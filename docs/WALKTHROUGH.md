@@ -215,6 +215,20 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   win conditions, chime) into the drawer with `moveIn()`. It leaves a
   placeholder comment where each one was, and `moveBack()` restores them on
   exit. Settings and event listeners never get out of sync.
+- **Presenter layouts:** pure CSS media queries, with no separate mode or
+  toggle:
+  - `(orientation:portrait)` stacks the call over the status panel and splits
+    the bottom bar into two rows;
+  - `(orientation:landscape) and (max-height:520px)` tightens everything for
+    a phone on its side;
+  - `(orientation:portrait) and (max-width:520px)` makes Controls and Exit
+    icon-only.
+
+  The browser re-applies them on rotation, and the status panel re-fits
+  through its `ResizeObserver`.
+- **Collapsible sections:** the triangle buttons (`.tog[data-sec]`) toggle a
+  section and save its state in `localStorage`. "Win with" stays open inside
+  the presenter drawer.
 - **Presenter side panel:** `renderStageStatus()` draws one of three tabs:
   - every card's status (`evalCard`);
   - the winners log (`winLog`);
