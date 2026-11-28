@@ -218,6 +218,9 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   the drawer with `moveIn()`. It leaves a
   placeholder comment where each one was, and `moveBack()` restores them on
   exit. Settings and event listeners never get out of sync.
+  Pop-ups (the BINGO banner, the "Called" note, keyboard help and the big
+  QR code) are moved inside `#stage` too while presenting, because a
+  full-screen element only shows its own descendants.
 - **Presenter layouts:** pure CSS media queries, with no separate mode or
   toggle:
   - `(orientation:portrait)` stacks the call over the status panel and splits

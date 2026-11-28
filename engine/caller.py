@@ -293,6 +293,7 @@ main > section:first-child{display:flex;flex-direction:column;gap:14px}
 .wins small{color:var(--muted);font-size:13px}
 .presenter-only{display:none}
 .s-drawer .presenter-only{display:flex}
+.s-drawer .d-players{margin-top:10px}
 /* auto-call countdown */
 .countdown{margin-top:10px;font-size:13px;font-weight:600;color:var(--muted);text-align:left}
 .countdown .track{height:6px;border-radius:99px;background:#ececf1;overflow:hidden;margin-bottom:4px}
@@ -339,6 +340,7 @@ main > section:first-child{display:flex;flex-direction:column;gap:14px}
 .stage .s-bar .countdown{flex:1;margin:0;max-width:420px}
 .stage .s-bar .btn.iconbtn{width:56px}
 #sCtl[aria-expanded=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+#sCtl[aria-expanded=true] .lbl,#sCtl[aria-expanded=true] .chev{color:#fff}
 #sCtl .chev{transition:transform .2s}#sCtl[aria-expanded=true] .chev{transform:rotate(180deg)}
 .stage .s-top{z-index:6}
 /* while presenting, the "Called ... Undo" banner sits above the presenter's button bar */
@@ -737,6 +739,7 @@ body.player{background:#f3f3f7;padding:0}
         </div>
         <label class="optline"><input type="checkbox" id="chime" checked> {{i:bell}} Chime and banner when a card gets bingo</label>
         <label class="optline presenter-only"><input type="checkbox" id="sShowCount" checked> Show bingo count in presenter mode</label>
+        <div class="presenter-only d-players"><button class="btn" id="dQr" type="button">{{i:qr}}Player cards QR code</button></div>
         <div class="row">
           <button class="btn" id="undo" type="button">{{i:undo}}Undo last call</button>
           <button class="btn warn" id="reset" type="button" aria-label="New game">{{i:restart}}<span class="rl"><span class="ra">New game</span><span class="rb">Clear Boards?</span></span></button>
@@ -795,7 +798,6 @@ body.player{background:#f3f3f7;padding:0}
   <div class="s-top" id="sTop">
     <div class="words"><div class="ttl"><h1 id="sT"></h1><span id="sSt"></span></div><div class="s-hcount" id="sCountTop"></div></div>
     <div class="s-tools">
-      <button class="btn ghost round" id="sQr" type="button" aria-label="Show the player QR code" title="Player QR code">{{i:qr}}</button>
       <button class="btn ghost round" id="sHelp" type="button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">{{i:help}}</button>
       <button class="btn" id="sCtl" type="button" aria-expanded="false" aria-controls="sDrawer">{{i:sliders}}<span class="lbl">Controls</span> <span class="chev">▾</span></button>
       <button class="btn ghost" id="sExit" type="button" aria-label="Exit presenter">{{i:x}}<span class="lbl">Exit</span></button>
@@ -1257,6 +1259,8 @@ function setStage(open) {
   document.body.style.overflow = open ? 'hidden' : '';
   if (open) {
     moveIn($('callBody'), $('dCall')); moveIn($('gameBody'), $('dGame'));
+    // full screen shows only the presenter element, so pop-ups move inside it while presenting
+    ['toast', 'snack', 'help', 'qrBig'].forEach(id => moveIn($(id), $('stage')));
     setDrawer(false);
     document.body.classList.add('presenting');
     renderStage(); drawCountdown();
@@ -1539,7 +1543,8 @@ function showQrBig(open) {
   $('qrBigSub').textContent = 'Cards 1–' + G.cards.length + ' · use your printed card number, or pick one at random';
   $('qrBigX').focus();
 }
-$('plBig').onclick = $('sQr').onclick = () => showQrBig(true);
+$('plBig').onclick = () => showQrBig(true);
+$('dQr').onclick = () => { setDrawer(false); showQrBig(true); };
 $('plQr').onclick = () => showQrBig(true);
 $('plQr').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showQrBig(true); } };
 $('qrBigX').onclick = () => showQrBig(false);
