@@ -1,0 +1,71 @@
+"""Load a theme pack from library/<slug>/.
+
+A theme pack is a folder:
+    theme.json   name, text, look (colors), drawing style notes, scenes, presets (icon lists)
+    icons.py     defines ICONS = {"Name": "<svg markup on a 100x100 canvas>", ...}
+    scenes.py    (optional) defines SCENES = {"name": function_returning_svg_markup, ...}
+    generations/ saved runs: each has settings.json (+ the PDFs), so a set can be
+                 rebuilt or reprinted without redoing any work
+"""
+import importlib.util
+import json
+import os
+
+from .svgkit import wrap_icon, wrap_scene
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+LIBRARY = os.path.join(ROOT, "library")
+
+NEUTRAL_LOOK = {
+    "frame_outer": "#444444", "frame_inner": "#999999",
+    "title_color": "#2B2B2B", "subtitle_color": "#555555", "free_top_color": "#2B2B2B", "free_bottom_color": "#555555",
+    "letter_colors": {"B": "#C8102E", "I": "#1E7B3A", "N": "#C98A00", "G": "#2E6DA4", "O": "#7A1F5C"},
+    "title_font": "Lora", "free_bottom_font": "Lora",
+}
+
+
+def _load_module(path, name):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def list_themes():
+    if not os.path.isdir(LIBRARY):
+        return []
+    return sorted(d for d in os.listdir(LIBRARY) if os.path.isfile(os.path.join(LIBRARY, d, "theme.json")))
+
+
+class Theme:
+    def __init__(self, slug):
+        self.slug = slug
+        self.dir = os.path.join(LIBRARY, slug)
+        cfg_path = os.path.join(self.dir, "theme.json")
+        if not os.path.isfile(cfg_path):
+            raise SystemExit(f"No theme '{slug}' in library/. Available: {', '.join(list_themes()) or 'none'}")
+        with open(cfg_path) as f:
+            self.meta = json.load(f)
+        self.icons = _load_module(os.path.join(self.dir, "icons.py"), f"theme_{slug}_icons").ICONS
+        sp = os.path.join(self.dir, "scenes.py")
+        self.scenes = _load_module(sp, f"theme_{slug}_scenes").SCENES if os.path.isfile(sp) else {}
+        draw = self.meta.get("drawing", {})
+        self.outline = draw.get("outline_color", "#2B2B2B")
+        self.outline_width = draw.get("outline_width", 2.5)
+
+    # --- presets: a named icon list (priority order) + optional text/scene overrides
+    def preset(self, name=None):
+        presets = self.meta.get("presets", {})
+        name = name or self.meta.get("default_preset") or next(iter(presets), None)
+        if name not in presets:
+            raise SystemExit(f"Theme '{self.slug}' has no preset '{name}'. Presets: {', '.join(presets)}")
+        return name, presets[name]
+
+    def look(self):
+        return {**NEUTRAL_LOOK, **self.meta.get("look", {})}
+
+    def icon_svg(self, name, finish):
+        return wrap_icon(self.icons[name], finish, self.outline, self.outline_width)
+
+    def scene_svg(self, name, uid, finish):
+        return wrap_scene(self.scenes[name](), uid, finish)

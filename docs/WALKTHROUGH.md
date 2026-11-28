@@ -1,0 +1,181 @@
+# How the code works
+
+A step-by-step walkthrough of BingoGenerator. For usage, see the main README.
+
+## 1. The big idea
+
+Nothing is drawn in a design program. Everything is **text that describes
+pictures**, which is why it can be parameterized:
+
+1. **Icons are SVG code.** Each picture is a few dozen lines of shapes
+   (`<circle>`, `<path>`, `<rect>`) on a 100×100 grid. SVG scales to any size
+   without blurring, so the same icon works in a 0.6" bingo square and a 1.2"
+   calling card.
+2. **Pages are HTML + CSS.** Cards are laid out like a web page, but measured in
+   inches (`width:5.5in`), so the browser places everything exactly on paper.
+3. **A headless browser prints the HTML to PDF.** Chrome does this from the
+   command line, with no window: `chrome --headless --print-to-pdf=out.pdf page.html`.
+4. **Python glues it together.** It decides which pictures go on which card,
+   fills the HTML templates, and calls Chrome.
+
+```
+settings ─► generate.py ─► engine/theme.py (loads library/<theme>/: icons, scenes, look)
+                      ├─► engine/planner.py (columns + cards)
+                      ├─► engine/pages.py (HTML) ─► engine/svgkit.py (outline + finish)
+                      └─► engine/pdf.py (Chrome) ─► PDFs (+ settings.json)
+```
+
+## 2. Engine vs. library
+
+The **engine** (`engine/`) is generic and never mentions Christmas. A
+**theme pack** (`library/<slug>/`) supplies everything theme-specific:
+
+- `theme.json` — the name, card text (title, FREE square), the **look**
+  (frame, title and letter colors, fonts), the **drawing** notes (style
+  description, palette, outline color and width, so new icons match), the
+  scenes to rotate, and **presets**: named picture lists in priority order.
+- `icons.py` — `ICONS = {"Name": "<svg markup>"}`.
+- `scenes.py` — `SCENES = {"name": function}` (optional).
+- `generations/<name>/` — a saved run: `settings.json` holds every option,
+  the exact picture list and column plan, plus the PDFs. Rebuild it with
+  `build --config .../settings.json`.
+
+`engine/theme.py` loads a pack with `importlib` (so pack folders don't need to
+be Python packages), merges the theme's look over neutral defaults, and gives
+the layouts two functions: `icon_svg(name, finish)` and `scene_svg(...)`.
+
+## 3. How an icon is built (`library/<theme>/icons.py`)
+
+```python
+I["Candle"] = f'''
+<ellipse cx="50" cy="88" rx="34" ry="8" fill="{GOLD}"/>          # gold dish
+<rect x="37" y="40" width="26" height="46" fill="{R}"/>          # red candle
+<path d="M50 8 Q62 22 58 30 Q54 37 50 37 Q42 36 42 29 Q42 20 50 8 Z" fill="{ORANGE}"/>  # flame
+{holly_leaf(36,84,190,0.55)}{holly_leaf(64,84,-10,0.55)}{berries(50,86,3.5)}
+'''
+```
+
+- **Coordinates:** (0,0) is the top-left, (100,100) the bottom-right. Later
+  shapes paint over earlier ones, so draw back to front.
+- **Path commands:** `M` = move to, `L` = line to, `Q` = curve (one control
+  point), `C` = curve (two), `A` = arc, `Z` = close the shape.
+- **One palette** (`R`, `G`, `GOLD`, `SKIN`, `INK`…) at the top of the file
+  keeps every icon in the same colors.
+- **The shared look comes from `engine/svgkit.wrap_icon()`:** it wraps each icon in
+  `<g stroke="<outline color>" stroke-width="<outline width>" stroke-linejoin="round">`
+  (both set in theme.json), so every shape gets the same rounded outline. Shapes that shouldn't be outlined
+  (eye dots, highlights) say `stroke="none"`.
+- **Reusable helpers:** `holly_leaf()`, `berries()` and `star_pts()` (computes
+  the corners of any star) are used across many icons.
+- **Outline trick for thick lines** (candy cane, rocking horse legs): draw the
+  same path twice, wide and dark first, then narrower and colored on top. A
+  third pass with `stroke-dasharray="8 8"` makes the candy-cane stripes.
+
+**Drawing style vs. finish.** These are two different things:
+
+- The **drawing style** (cartoon, flat, realistic-ish, line art…) is decided
+  when a theme's icons are drawn. Changing it means redrawing, so it lives in
+  `theme.json` → `drawing.style` as instructions for whoever draws more icons.
+- A **finish** is applied at print time to any theme (`engine/svgkit.py`):
+  - `color` — as drawn.
+  - `pastel` — a regular expression finds every `#RRGGBB` color and blends
+    it 45% toward white.
+  - `grayscale` — keeps only the brightness (`0.299·R + 0.587·G + 0.114·B`).
+  - `coloring` — keeps the dark ink lines and fades fills to near-white.
+  - `sketch` — adds an SVG `feTurbulence` + `feDisplacementMap` filter that
+    gently wobbles every line, for a hand-drawn look.
+
+## 4. The game logic (`engine/planner.py`)
+
+**Column plan**, `plan_columns(pool, per_letter, fix_letters, alpha)`:
+
+1. Take the first `5 × per_letter` icons from the theme (themes list icons in
+   priority order, so difficulty 7 uses the top 35 and difficulty 12 the top 60).
+2. If `fix_letters`, a picture whose name starts with B, I, N, G or O goes
+   under that letter. If a letter has more matches than slots, random ones stay
+   and the rest go back into the pool.
+3. The remaining pictures are sorted A–Z (`alpha`) or shuffled. They fill the
+   empty slots left to right, B first and O last, so B gets the earliest names.
+4. If `alpha`, each column is then sorted A–Z. That's why "Bells" sits between
+   "Angel" and "Candle".
+
+**Cards**, `make_cards(groups, count, free_space, seed)`: for each card, pick
+5 random pictures from each column (4 from N when there's a FREE space). A card
+is reduced to a "fingerprint" (the sorted pictures in each column) and stored
+in a `set`. If a new card's fingerprint is already in the set, it's thrown
+away, which guarantees every card is different.
+
+**Seeds:** `random.Random(1225)` makes the "random" choices repeatable. The
+same seed always produces the same cards, which is how the default config
+recreates the printed set. Change `card_seed` to get a fresh set.
+
+## 5. The layouts (`engine/pages.py`)
+
+- **Two cards per sheet:** each `.page` is the paper size
+  (`@page{size:11in 8.5in}` for landscape). It holds two `.card` halves and a
+  dashed `.cut` line positioned exactly at the middle.
+- **Square cells (landscape):** a 5.5"-wide card leaves room for 5 columns of
+  0.93", and CSS grid makes the rows the same height:
+  `grid-template-columns:repeat(5,0.93in); grid-template-rows:repeat(5,0.93in)`.
+- **Portrait:** each card is 8.5"×5.5", so cells are wide and the name sits
+  beside the picture.
+- **The serif "I":** B‑I‑N‑G‑O letters use Bitter Black, a slab serif, so the
+  I has top and bottom bars.
+- **Text that always fits:** a small script (`FIT_JS`) runs before printing.
+  For each name it checks whether the text overflows its box and lowers the
+  font size in ¼-pt steps until it fits. Long words like "Gingerbread" shrink
+  slightly; short ones stay big.
+- **Header scene:** an SVG absolutely positioned behind the title.
+  `preserveAspectRatio="xMidYMax slice"` keeps the ground anchored to the
+  bottom, and the script sizes it to end right at the letters. Colors and fonts
+  come from the theme's `look` (the CSS has `__TOKENS__` that `_skin()` fills in). A white
+  `text-shadow` glow keeps the title readable. Scenes rotate by card number
+  (`scenes[(num-1) % len(scenes)]`).
+- **Legend:** both pages use the same grid, so the calling cards line up over
+  the master sheet. Row height is `min(0.98in, 8.55in / per_letter)`, so 7–12
+  rows always fit on one page. Calling cards get a light tint with
+  `color-mix(in srgb, <letter color> 11%, white)` and a pre-drawn checkmark.
+- **Printer-friendly:** everything sits on white. Letter tiles are outlines,
+  not solid fills, and the only solid color areas are on the master sheet's
+  column headers.
+
+## 6. Options
+
+See the table in the main README (or run `python3 generate.py build --help`).
+
+**Difficulty notes:** more pictures per letter means more pictures in the game
+that a given card doesn't have, so games last longer.
+
+| Pictures per letter | Share of the called pictures on any one card |
+|---|---|
+| 7 | ~70% |
+| 8 | ~60% |
+| 12 | ~40% |
+
+## 7. Extending it
+
+- **New theme:** run `python3 generate.py new-theme easter --name "Easter"`.
+  This creates a pack with templates. Then:
+  - Fill in `drawing.style` and a palette.
+  - Draw the icons. You need only `5 × pictures per letter`, e.g. 40 for 8 per letter.
+  - List them in a preset.
+  - Run `build --theme easter --sample`.
+- **New icon:** add `ICONS["Name"] = f'''...'''` (or `I["Name"]` in the Christmas
+  pack) using the theme's palette, drawn back to front. Keep it readable at 0.6".
+- **New scene:** a function returning SVG on a 500×188 canvas. Keep the
+  middle third clear and the colors pale, then add it to `SCENES` and to
+  `theme.json` → `scenes`.
+- **Save a set:** add `--save-as YYYY-MM-DD-description` to `build`, then commit
+  the new `generations/` folder so the set lives in the library.
+
+## 8. Requirements
+
+- **Python 3.9+.** No extra packages are needed.
+- **Google Chrome or Chromium,** to make the PDFs (`engine/pdf.py` also tries
+  Playwright). If you don't have it, run
+  `--html-only` and use Print → Save as PDF in Chrome, turning on
+  "Background graphics".
+- **Fonts used:** Lora, Bitter, Fira Sans, Poppins and Archivo Black (all free
+  from Google Fonts), plus TeX Gyre Chorus for "Merry Christmas". If a font is
+  missing, the browser substitutes a similar one. Install them for the exact
+  look.

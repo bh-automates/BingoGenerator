@@ -1,0 +1,78 @@
+"""The game logic: which pictures go under which letter, and what's on each card.
+
+Two steps:
+1. plan_columns() - split the icon pool into 5 columns (B, I, N, G, O) of
+   `per_letter` pictures each. Optional rules:
+     fix_letters: a picture whose name starts with a column's letter goes in
+                  that column ("Bells" -> B). If a letter has more matches than
+                  fit, the extras are picked at random to go back into the pool.
+     alpha:       fill the remaining slots in A-Z order, left to right (B column
+                  gets the earliest names, O the latest), then sort each column A-Z.
+                  When off, the pool is shuffled and columns keep that random order.
+2. make_cards() - each card picks 5 pictures from each column at random
+   (4 from N when there's a FREE space). Cards are checked so no two match.
+"""
+import random
+
+LETTERS = "BINGO"
+
+
+def plan_columns(pool, per_letter, fix_letters=True, alpha=True, seed=2026):
+    need = len(LETTERS) * per_letter
+    if len(pool) < need:
+        raise ValueError(f"{per_letter} per letter needs {need} icons, but only {len(pool)} are available")
+    pool = list(pool[:need])
+    rng = random.Random(seed)
+    groups = {L: [] for L in LETTERS}
+    rest = []
+    if fix_letters:
+        by_letter = {L: [n for n in pool if n[0].upper() == L] for L in LETTERS}
+        for L, matches in by_letter.items():
+            if len(matches) > per_letter:          # too many for one column: random ones stay
+                rng.shuffle(matches)
+            groups[L] = matches[:per_letter]
+        placed = {n for g in groups.values() for n in g}
+        rest = [n for n in pool if n not in placed]
+    else:
+        rest = pool
+    if alpha:
+        rest = sorted(rest, key=str.lower)
+    else:
+        rng.shuffle(rest)
+    rest.reverse()                                  # pop() hands them out in order
+    for L in LETTERS:
+        while len(groups[L]) < per_letter:
+            groups[L].append(rest.pop())
+    if alpha:
+        for L in LETTERS:
+            groups[L].sort(key=str.lower)
+    return groups
+
+
+def make_cards(groups, count, free_space=True, seed=1225):
+    rng = random.Random(seed)
+    seen, cards, tries = set(), [], 0
+    while len(cards) < count:
+        tries += 1
+        if tries > count * 1000:
+            raise ValueError("couldn't make that many different cards - add pictures or make fewer cards")
+        cols = {L: rng.sample(groups[L], 4 if (L == "N" and free_space) else 5) for L in LETTERS}
+        key = tuple(tuple(sorted(cols[L])) for L in LETTERS)
+        if key not in seen:
+            seen.add(key)
+            cards.append(cols)
+    return cards
+
+
+def card_rows(cols, free_space=True):
+    """Turn a card's columns into 5 rows of 5 cells; None marks the FREE space."""
+    rows = []
+    for r in range(5):
+        row = []
+        for L in LETTERS:
+            if free_space and L == "N":
+                row.append(None if r == 2 else cols[L][r if r < 2 else r - 1])
+            else:
+                row.append(cols[L][r])
+        rows.append(row)
+    return rows
