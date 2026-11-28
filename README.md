@@ -36,7 +36,7 @@ python3 generate.py new-theme easter --name "Easter"      # start a new theme pa
 | `--theme`, `--preset` | a folder in `library/`; a named picture list inside it | (required); theme's default |
 | `--orientation` | `landscape` (tall cards, square cells, name under picture) · `portrait` (wide cards) | landscape |
 | `--finish` | `color` · `pastel` · `grayscale` · `coloring` (coloring page) · `sketch` (hand-drawn wobble) | color |
-| `--per-letter` | difficulty: 5–12 pictures per letter (7–12 recommended) | 8 |
+| `--per-letter` | difficulty: 5–15 pictures per letter (7–8 quick, 9–12 standard, 13–15 full bingo; 15 = 75-ball) | 8 |
 | `--cards` | how many cards | 30 |
 | `--header / --no-header` | title on each card | on |
 | `--header-picture / --no-header-picture` | light scene behind the title | on |

@@ -132,8 +132,9 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   `text-shadow` glow keeps the title readable. Scenes rotate by card number
   (`scenes[(num-1) % len(scenes)]`).
 - **Legend:** both pages use the same grid, so the calling cards line up over
-  the master sheet. Row height is `min(0.98in, 8.55in / per_letter)`, so 7–12
-  rows always fit on one page. Calling cards get a light tint with
+  the master sheet. Row height is `min(0.98in, 8.55in / per_letter)`, so 5–15
+  rows always fit on one page. From 13 per letter up, the pictures take a
+  larger share of each short row and the letters get a little smaller. Calling cards get a light tint with
   `color-mix(in srgb, <letter color> 11%, white)` and a pre-drawn checkmark.
 - **Printer-friendly:** everything sits on white. Letter tiles are outlines,
   not solid fills, and the only solid color areas are on the master sheet's
@@ -215,6 +216,7 @@ that a given card doesn't have, so games last longer.
 | 7 | ~70% |
 | 8 | ~60% |
 | 12 | ~40% |
+| 15 (full 75-ball bingo) | ~33% |
 
 ## 8. Extending it
 
