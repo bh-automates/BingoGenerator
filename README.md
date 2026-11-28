@@ -108,7 +108,7 @@ Both are rebuilt automatically when a set is saved with `--save-as`.
   - **Other English voices** and **Other languages** follow.
   - **Hidden:** novelty and character voices (Sandy, Rocko, Grandma, Grandpa, Flo, Eddy, Bubbles, Zarvox…).
   - To change which voices are recommended or hidden, edit the `RECOMMENDED` and `HIDDEN` lists in `engine/caller.py`.
-- **Collapsible sections:** click the small triangle next to **Call settings**, **Game settings**, **Called so far**, **All cards** or **Winners, in order** to collapse or expand it. Each one remembers its state.
+- **Collapsible sections:** click the small triangle next to **Call settings**, **Game settings**, **Called so far**, **Check a card**, **All cards**, **Winners, in order** or **Master board** to collapse or expand it. Each one remembers its state.
 - **Keyboard:** **Space** or **N** calls, **U** undoes, **P** pauses or resumes auto-call, **F** opens presenter mode, **I** opens Info & print, and **?** lists them all.
 - After each call, a small banner, "Called **B** Bells · Undo", offers a quick undo for a few seconds.
 - On phones, **Call next**, the ⏸ / ▶ button and Undo stay pinned to the bottom of the screen, and the board switches to a compact picture-over-name layout.
