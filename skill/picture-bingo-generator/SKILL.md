@@ -11,7 +11,7 @@ Makes printable picture bingo sets:
 - Cut-apart calling cards that line up over the master sheet.
 - A self-contained **caller app**: random calls, auto-timer, read-aloud (letter, pause, name), rotating header scenes, master-board selector, history, undo, and a card checker. Each set has its own `caller.html`, and **`index.html`** is the library caller, which can pick any saved set.
 
-All the code and the theme library live in **github.com/bhessler6787/BingoGenerator**:
+All the code and the theme library live in **github.com/bh-automates/BingoGenerator**:
 - `engine/` is generic code.
 - `library/<theme>/` holds each theme's pictures, scenes, look, presets and saved `generations/`.
 - `docs/WALKTHROUGH.md` explains how it all works.
@@ -19,7 +19,8 @@ All the code and the theme library live in **github.com/bhessler6787/BingoGenera
 Run the scripts; don't rewrite them. Reading big files like `icons.py` costs tokens, so only open the parts you are editing.
 
 ## 0. Get the code
-- Attach the repo (`bhessler6787/BingoGenerator`; push access if you'll save back to it) and clone it.
+- Attach the repo (`bh-automates/BingoGenerator`; push access if you'll save back to it) and clone it.
+- If the user isn't the repo owner and wants to contribute their set, use **their fork** (`<their-account>/BingoGenerator`) instead. If they don't have a fork yet, they make one on GitHub with **Fork**. See `CONTRIBUTING.md`.
 - If the repo can't be reached, use an exported theme zip the user attaches. It has the same layout.
 - Run `python3 generate.py list` to see the themes, presets, icons and saved generations.
 
@@ -89,7 +90,7 @@ Ask with AskUserQuestion, in short rounds. Recommend defaults, but the user deci
 3. `python3 generate.py build ... --save-as <name>` writes `library/<slug>/generations/<name>/` with `settings.json`, `game.json`, `cards.pdf`, `caller_legend.pdf` and `caller.html`, and refreshes `library/index.json`, the `svg/` files and `index.html`. Check a middle page and both legend pages.
 4. **Deliver four files** from the generation folder (send them with SendUserFile), and list the final columns in the reply:
    - `cards.pdf` and `caller_legend.pdf`, for printing.
-   - `game.json`, the complete game with its pictures built in. Tell the user they can play it right away, with no waiting for the repo to update: open the online caller at **https://bhessler6787.github.io/BingoGenerator/**, click **ⓘ Info & print → Open game file…**, and choose this `game.json`. It also works in any copy of the caller.
+   - `game.json`, the complete game with its pictures built in. Tell the user they can play it right away, with no waiting for the repo to update: open the online caller at **https://bh-automates.github.io/BingoGenerator/**, click **ⓘ Info & print → Open game file…**, and choose this `game.json`. It also works in any copy of the caller.
    - `caller.html`, this set's own caller page. It works offline; just double-click it.
 
    Printing tips:
@@ -98,7 +99,7 @@ Ask with AskUserQuestion, in short rounds. Recommend defaults, but the user deci
    - Turn on background graphics.
 
    Optionally, also publish `caller.html` as an artifact so the user can call the game inside Claude. The artifact viewer blocks pop-up dialogs, so the app uses a two-tap New game.
-5. **Save to the library (repo owner only).** If this session has push access to the repo, ask before pushing, then commit the theme pack and generation on a fresh branch and give the user the compare link to open a PR to `main`. After merging, the set appears in the online caller's Version list for everyone. If there's no push access (anyone other than the owner), skip this step. The delivered `game.json` already lets them play and share the set, and they can send it to the repo owner to add later.
+5. **Save to the library (repo owner only).** If this session has push access to the repo, ask before pushing, then commit the theme pack and generation on a fresh branch and give the user the compare link to open a PR to `main`. After merging, the set appears in the online caller's Version list for everyone. If the user is working from **their fork**, push the branch there and give them the link to open a pull request to `bh-automates/BingoGenerator`; the owner reviews and merges. If there's no push access to either, skip this step. The delivered `game.json` already lets them play and share the set.
 6. **Sharing:** `python3 generate.py export --theme <slug> [--generation <name>]` makes a stand-alone zip (engine + theme + PDFs + RUN_ME.md) that runs without Claude.
 
 ## 5. Rules
