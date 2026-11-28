@@ -99,7 +99,8 @@ Both are rebuilt automatically when a set is saved with `--save-as`.
 - **ⓘ Info & print** (top right) opens a panel, so the calling screen stays clean. **Print this set** has buttons for the selected version's **Bingo cards (PDF)** and **Caller sheets (PDF)**, plus a link to its folder on GitHub. On GitHub Pages or in a downloaded copy of the repo, the buttons open the files next to the page. Anywhere else, they open the files on GitHub.
 - **Click any picture** on the board to mark or unmark it by hand.
 - **New game** needs two taps, so it isn't cleared by accident.
-- **Check a card:** type the number printed on the card (e.g. Card #7). It shows that card with its marks and says BINGO if a row, column or diagonal is complete (FREE counts).
+- **Check a card:** first choose the win conditions under **Win with**: **Line** (any row, column or diagonal; on by default), **Four Corners**, and/or **Cover All** (every square). Then type the number printed on the card (e.g. Card #7). It shows that card with its marks, highlights the winning squares, and names each condition met. FREE counts as marked, and your choices are remembered.
+- **All cards grid:** every card number in the set. After each call, cards with a bingo (under the ticked conditions) turn red with a ★, and new winners pulse briefly. A count shows how many cards are winning. Click any number to check that card.
 - The game survives a page refresh in the same browser.
 - **Optional:** turn on **GitHub Pages** (repo Settings → Pages → Deploy from branch `main`). The library caller is then at `https://bhessler6787.github.io/BingoGenerator/`, and each set's own caller at `.../library/<theme>/generations/<set>/caller.html`. This only works if the repo is public or your plan allows Pages for private repos.
 

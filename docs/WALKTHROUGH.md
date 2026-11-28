@@ -174,7 +174,17 @@ recreates the printed set. Change `card_seed` to get a fresh set.
 - **Header scenes** go inside a centered banner. **New game** advances
   `sceneIx`, which is saved along with the calls.
 - **The card checker** marks each square that's been called (or is FREE),
-  then tests the 12 possible lines (5 rows, 5 columns, 2 diagonals).
+  then tests the win conditions that are ticked:
+  - **Line:** any of the 12 lines (5 rows, 5 columns, 2 diagonals).
+  - **Four Corners:** squares 0, 4, 20 and 24.
+  - **Cover All:** all 25 squares.
+
+  Every square in a winning pattern is highlighted, and the ticked conditions
+  are saved in `localStorage`. `evalCard()` holds this logic and is shared by
+  the checker and the **All cards** grid. `renderCardGrid()` re-runs it for
+  every card after each call (cheap: 30 cards × 12 lines). Cards that just
+  became winners get a `new` class that pulses (skipped for people who prefer
+  reduced motion). Clicking a number puts it in the checker.
 - **State** is saved per game in `localStorage` (in `try/catch`, since some
   viewers block it). That includes which set was open last.
 - **Pop-up dialogs** (`confirm`) are blocked in some viewers, so New game uses
