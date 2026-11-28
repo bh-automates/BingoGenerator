@@ -418,6 +418,8 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
   .stage .s-side{gap:6px}
 }
 /* 1. picture chips in "Called so far" */
+.h2note{text-transform:none;letter-spacing:0;font-weight:400}
+.tog[aria-expanded=false] ~ .h2note{display:none}
 .history span{display:inline-flex;align-items:center;gap:5px;padding:2px 9px 2px 3px}
 .history span svg{width:22px;height:22px;flex:0 0 auto}
 /* 2. undo snackbar */
@@ -582,7 +584,8 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
       <div class="history" id="history"></div>
     </div>
     <div class="panel checker">
-      <h2 style="margin-top:0">Check a card</h2>
+      <h2 style="margin-top:0"><button type="button" class="tog" data-sec="check" aria-expanded="true"><span class="tri"></span>Check a card</button></h2>
+      <div id="checkBody">
       <div class="cg-head"><button type="button" class="tog" data-sec="cards" aria-expanded="true"><span class="tri"></span>All cards</button><span id="cgCount"></span></div>
       <div class="cardgrid" id="cardgrid" role="group" aria-label="All cards — click one to check it"></div>
       <div id="winWrap" hidden>
@@ -591,11 +594,12 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
       </div>
       <div class="row" style="margin-top:8px"><label for="cardno">Card #</label><input id="cardno" type="number" min="1"><button class="btn" id="check" type="button">Check card</button></div>
       <div id="mini"></div><div class="verdict" id="verdict"></div>
+      </div>
     </div>
 
   </section>
   <section class="panel">
-    <h2 style="margin-top:0">Master board <span style="text-transform:none;letter-spacing:0;font-weight:400">— click a picture to mark or unmark it by hand</span></h2>
+    <h2 style="margin-top:0"><button type="button" class="tog" data-sec="board" aria-expanded="true"><span class="tri"></span>Master board</button> <span class="h2note">— click a picture to mark or unmark it by hand</span></h2>
     <div class="board" id="board"></div>
   </section>
 </main>
@@ -1152,7 +1156,7 @@ $('chime').checked = store.get('bingo-caller:chime', true);
 $('chime').onchange = () => store.set('bingo-caller:chime', $('chime').checked);
 
 // Collapsible sections: the triangle hides/shows a section; state remembered.
-const SECTIONS = {call: () => [$('callBody')], game: () => [$('gameBody')], history: () => [$('history')], cards: () => [$('cardgrid')], winners: () => [$('winlog')]};
+const SECTIONS = {call: () => [$('callBody')], game: () => [$('gameBody')], history: () => [$('history')], cards: () => [$('cardgrid')], winners: () => [$('winlog')], check: () => [$('checkBody')], board: () => [$('board')]};
 const collapsed = store.get('bingo-caller:collapsed', {});
 function applySection(key) {
   const shut = !!collapsed[key];
