@@ -84,7 +84,7 @@ and draw the icons yourself. See `docs/WALKTHROUGH.md`.
 ## The database
 
 - **`library/index.json`:** lists every theme with its words, which letter each word anchors (if any), the path to each picture's `.svg` file, its presets, and every saved set with its column plan and file paths.
-- **`game.json`** in each saved set: the full game, meaning the column plan plus all 25 squares of every card (`null` = FREE). Any other app can read it.
+- **`game.json`** in each saved set: the full game. It has the column plan, all 25 squares of every card (`null` = FREE), and the pictures and header scenes themselves (`assets`). It's self-contained: any caller page can open it with **Open game file…**, even for a theme the page has never seen.
 
 Both are rebuilt automatically when a set is saved with `--save-as`.
 
@@ -109,7 +109,7 @@ Both are rebuilt automatically when a set is saved with `--save-as`.
 - **People who want to make their own cards without Claude:** run
   `python3 generate.py export --theme <slug> [--generation <name>]`. You get a
   zip with the engine, that one theme and its saved sets, plus a `RUN_ME.md`.
-- **Claude users:** install `skill/picture-bingo-generator/` as a skill. It
+- **Claude users:** upload `skill/picture-bingo-generator.zip` in Claude (**Customize → Skills → + → Create skill → Upload a skill**; **Code execution and file creation** must be on in **Settings → Capabilities**), then ask Claude for a set. The zip is rebuilt by `generate.py index`. It
   pulls this repo, runs the setup interview, and saves new themes back here.
 
 ## Printing tips

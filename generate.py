@@ -270,10 +270,26 @@ def write_index():
     with open(os.path.join(LIBRARY, "index.json"), "w") as f:
         json.dump(index, f, indent=1)
     print("index  -> library/index.json")
+    build_skill_zip()
     if library_games:   # the library caller: every saved set, with a Theme -> Saved set picker
         with open(os.path.join(ROOT, "index.html"), "w") as f:
             f.write(caller_html(library_games, library=True, source=repo_source()))
         print("library caller -> index.html")
+
+
+def build_skill_zip():
+    """skill/picture-bingo-generator.zip - ready to upload in Claude (Customize > Skills > Upload a skill).
+    The zip holds the skill folder at its root, as Claude expects."""
+    src = os.path.join(ROOT, "skill", "picture-bingo-generator")
+    if not os.path.isdir(src):
+        return
+    out = os.path.join(ROOT, "skill", "picture-bingo-generator.zip")
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        for base, _dirs, files in os.walk(src):
+            for fn in sorted(files):
+                full = os.path.join(base, fn)
+                z.write(full, os.path.relpath(full, os.path.dirname(src)))
+    print("skill  -> skill/picture-bingo-generator.zip")
 
 
 def cmd_index(_args):

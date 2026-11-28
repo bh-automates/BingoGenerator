@@ -143,7 +143,10 @@ recreates the printed set. Change `card_seed` to get a fresh set.
 
 - **`game_data()`** turns a saved set into plain data: the column plan, the
   theme's colors, the scene names, and every card as a list of 25 squares
-  (`null` = FREE). It's saved as `game.json`.
+  (`null` = FREE). It also includes `assets` (the set's pictures and scenes
+  as SVG). It's saved as `game.json`, so the file is a complete game on its
+  own. The library page leaves `assets` out of its built-in copy, because it
+  already stores pictures once per theme.
 - **`caller_html(games_by_theme, library)`** builds one HTML file with the
   data embedded as JSON. Pictures and scenes are stored once per theme
   (`themes[slug].icons / .scenes`), and the games just list picture names, so
@@ -178,12 +181,17 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   a two-tap confirm instead. The page also forces a light color scheme and
   sets button text colors explicitly; buttons don't inherit text color, so in
   dark mode they could otherwise turn white on white.
+- **Open game file…** reads a `game.json` and adds its `assets` pictures
+  (creating the theme if the page didn't have it), then puts it in the
+  Theme/Version pickers. It works on both the library and single-set pages.
 - **`generate.py index`** walks every theme pack. It:
   - writes each picture to `library/<theme>/svg/<word>.svg`;
   - rebuilds every saved set's `game.json` and `caller.html` from its
     `settings.json` (the same seeds give the same cards);
   - writes `library/index.json`;
-  - writes the library caller to `index.html`.
+  - writes the library caller to `index.html`;
+  - zips `skill/picture-bingo-generator/` into `skill/picture-bingo-generator.zip`,
+    ready to upload to Claude.
 
 ## 7. Options
 
