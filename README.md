@@ -75,7 +75,7 @@ docs/WALKTHROUGH.md    how the code works, step by step
 
 | Theme | Pictures | Presets | Scenes | Saved sets |
 |---|---|---|---|---|
-| `christmas` | 60 | `christ-centered`, `classic`, `nativity` | hills, forest, village, bethlehem, pond | `2026-11-27-christ-centered-30-cards` |
+| `christmas` | 60 | `christ-centered`, `classic`, `nativity` | hills, forest, village, bethlehem, pond | `2026-11-27-christ-centered-30-cards`, `2026-11-27-classic-winter-30-cards` |
 
 To add a theme, either ask Claude (with the skill) to make one or run `new-theme`
 and draw the icons yourself. See `docs/WALKTHROUGH.md`.
