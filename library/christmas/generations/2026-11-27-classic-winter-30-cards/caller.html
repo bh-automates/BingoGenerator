@@ -18,8 +18,12 @@ body{margin:0;font-family:Poppins,"Segoe UI",system-ui,sans-serif;color:var(--in
 .field{display:flex;flex-direction:column;gap:3px}
 .field .lbl{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .field .val{font-size:15px;font-weight:600;min-height:44px;display:flex;align-items:center}
-.source{font-size:13px;color:var(--muted);padding:6px 22px 0}
-.source a{color:var(--inner);font-weight:600}
+.info{background:#f3f3f7;border-bottom:1px solid var(--line);padding:16px 22px}
+.info-in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;max-width:1100px}
+.about .src{margin:0 0 10px;font-size:15px}
+.about .src a{color:var(--inner);font-weight:600}
+.about p{margin:0 0 10px}
+#infoBtn[aria-expanded=true]{background:var(--ink);color:#fff}
 .btn.on{background:var(--ink);color:#fff}
 .print .btns{display:flex;flex-direction:column;gap:8px;margin-top:6px}
 .print a.btn{display:flex;flex-direction:column;align-items:flex-start;text-decoration:none;gap:2px}
@@ -79,16 +83,36 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
   <span class="pick" id="pick" hidden>
     <label class="field"><span class="lbl">Theme</span><select id="themeSel"></select></label>
     <label class="field"><span class="lbl">Version</span><select id="setSel"></select></label>
-    <button class="btn" id="openBtn" type="button">Open game file…</button>
-    <input type="file" id="file" accept=".json,application/json" hidden>
   </span>
   <span class="pick" id="fixed" hidden>
     <span class="field"><span class="lbl">Theme</span><span class="val" id="themeVal"></span></span>
     <span class="field"><span class="lbl">Version</span><span class="val" id="setVal"></span></span>
   </span>
   <span class="count" id="count"></span>
+  <button class="btn" id="infoBtn" type="button" aria-expanded="false" aria-controls="info">ⓘ Info &amp; print</button>
 </div>
-<div class="source" id="source"></div>
+<section class="info" id="info" hidden>
+  <div class="info-in">
+    <div class="panel print">
+      <h2 style="margin-top:0">Print this set</h2>
+      <div class="btns" id="printBtns"></div>
+      <div class="note" id="noPrint" hidden>No PDFs are recorded for this set.</div>
+      <a class="folder" id="folderLink" target="_blank" rel="noopener" hidden>View this set’s folder on GitHub ↗</a>
+      <div class="note">Print at “Actual size”. Cards print landscape; turn on background graphics for the calling-card tints.</div>
+    </div>
+    <div class="panel about">
+      <h2 style="margin-top:0">About these games</h2>
+      <p class="src" id="source"></p>
+      <div id="openWrap" hidden>
+        <p class="note">Have a set that isn’t listed? Load its <b>game.json</b> (from its folder in the library).</p>
+        <button class="btn" id="openBtn" type="button">Open game file…</button>
+        <input type="file" id="file" accept=".json,application/json" hidden>
+      </div>
+      <p class="note"><b>Tips:</b> Spacebar calls the next picture · click any picture on the board to mark it by hand · New game needs two taps.</p>
+      <button class="btn" id="infoClose" type="button" style="margin-top:6px">Close</button>
+    </div>
+  </div>
+</section>
 <main>
   <section>
     <div class="panel current">
@@ -116,12 +140,7 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
       <div class="row" style="margin-top:4px"><label for="cardno">Card #</label><input id="cardno" type="number" min="1"><button class="btn" id="check" type="button">Check card</button></div>
       <div id="mini"></div><div class="verdict" id="verdict"></div>
     </div>
-    <div class="panel print" id="printPanel" style="margin-top:16px" hidden>
-      <h2 style="margin-top:0">Print this set</h2>
-      <div class="btns" id="printBtns"></div>
-      <a class="folder" id="folderLink" target="_blank" rel="noopener" hidden>View this set’s folder on GitHub ↗</a>
-      <div class="note">Print at “Actual size”. Cards print landscape; turn on background graphics for the calling-card tints.</div>
-    </div>
+
   </section>
   <section class="panel">
     <h2 style="margin-top:0">Master board <span style="text-transform:none;letter-spacing:0;font-weight:400">— click a picture to mark or unmark it by hand</span></h2>
@@ -198,7 +217,7 @@ function showPrint() {
   const items = [];
   if (f.cards) items.push('<a class="btn" target="_blank" rel="noopener" href="' + esc(fileHref(f.cards)) + '">🖨 Bingo cards (PDF)<small>' + G.cards.length + ' cards · ' + sheets + ' sheets</small></a>');
   if (f.legend) items.push('<a class="btn" target="_blank" rel="noopener" href="' + esc(fileHref(f.legend)) + '">🖨 Caller sheets (PDF)<small>master sheet + calling cards</small></a>');
-  $('printPanel').hidden = !items.length;
+  $('noPrint').hidden = !!items.length;
   $('printBtns').innerHTML = items.join('');
   const fl = $('folderLink');
   if (f.folder && src.repo) { fl.href = src.repo + '/tree/main/' + f.folder.split('/').map(encodeURIComponent).join('/'); fl.hidden = false; }
@@ -273,6 +292,12 @@ $('reset').onclick = () => {      // two taps: pop-up confirm dialogs are blocke
 };
 document.addEventListener('keydown', e => { if (e.code === 'Space' && !['INPUT', 'SELECT', 'BUTTON', 'TEXTAREA'].includes(e.target.tagName)) { e.preventDefault(); next(); } });
 
+// Info & print panel (kept off the calling screen)
+function setInfo(open) { $('info').hidden = !open; $('infoBtn').setAttribute('aria-expanded', open); if (open) $('info').scrollIntoView({block: 'nearest'}); }
+$('infoBtn').onclick = () => setInfo($('info').hidden);
+$('infoClose').onclick = () => { setInfo(false); $('infoBtn').focus(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('info').hidden) setInfo(false); });
+
 // card checker: 5 rows, 5 columns, 2 diagonals; FREE (null) counts as marked
 const LINES = [];
 for (let i = 0; i < 5; i++) { LINES.push([0,1,2,3,4].map(c => i * 5 + c)); LINES.push([0,1,2,3,4].map(r => r * 5 + i)); }
@@ -306,12 +331,11 @@ function fillSets(themeSlug, pickId) {
   const src = DATA.source || {}, el = $('source');
   let html = DATA.library ? 'Games built into this page' : 'This game is built into this page';
   if (src.repo) html += ' from <a href="' + esc(src.repo) + '" target="_blank" rel="noopener">' + esc(src.repo.replace(/^https?:\/\//, '')) + '</a>';
-  if (src.updated) html += ' · library updated ' + esc(src.updated);
-  html += DATA.library ? ' · more sets: Open game file… (a game.json)' : '';
-  el.innerHTML = html;
+  if (src.updated) html += ' · library updated <span style="white-space:nowrap">' + esc(src.updated) + '</span>';
+  el.innerHTML = html + '.';
 }
 if (DATA.library) {
-  $('pick').hidden = false;
+  $('pick').hidden = false; $('openWrap').hidden = false;
   const slugs = Object.keys(DATA.themes).filter(s => DATA.games.some(g => g.theme === s));
   $('themeSel').innerHTML = slugs.map(s => '<option value="' + esc(s) + '">' + esc(DATA.themes[s].name) + '</option>').join('');
   $('themeSel').onchange = () => fillSets($('themeSel').value);
