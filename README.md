@@ -110,14 +110,14 @@ Both are rebuilt automatically when a set is saved with `--save-as`.
   - To change which voices are recommended or hidden, edit the `RECOMMENDED` and `HIDDEN` lists in `engine/caller.py`.
 - **Collapsible sections:** click the small triangle next to **Call settings**, **Game settings**, **Called so far**, **Check a card**, **All cards**, **Winners, in order** or **Master board** to collapse or expand it. Each one remembers its state.
 - **Keyboard:** **Space** or **N** calls, **U** undoes, **P** pauses or resumes auto-call, **F** opens presenter mode, **I** opens Game setup, and **?** lists them all.
-- After each call, a small banner, "Called **B** Bells · Undo", offers a quick undo for a few seconds.
+- **↶ Undo** sits next to Call next and ⏸ / ▶ in every view. After each call a small see-through note, "Called **B** Bells", shows for a few seconds; in portrait it sits top right and the BINGO banner top left, and in landscape presenter mode both sit top left.
 - On phones, the call count sits under the title, the top row is just **?**, Presenter and the gear (Install app moves into Game setup), and **Call next**, the ⏸ / ▶ button and Undo stay pinned to the bottom of the screen, and the board switches to a compact picture-over-name layout.
 - The browser tab shows the current call (e.g. "B · Bells — Christmas Picture Bingo"), and each call is announced to screen readers.
 - **Read calls aloud** says the letter's name ("bee", not "capital B"), pauses half a second, then says the picture name as normal words.
 - **Presenter** (or press **F**) opens a full-screen view for a TV or projector. It shows a giant current picture, the letter and name, the last calls, the countdown, and Call next / Pause. **Esc** exits.
   - **Controls** (top right, next to **Exit**) drops down a panel over the screen with the same two groups as the normal view, **Call settings** and **Game settings**, always expanded. Game settings also has a **Show bingo count** checkbox, which turns the "· 16 cards have bingo" part of the count line on or off. Close the drawer with **Controls** again or with the **×** at its top right. These are the actual controls, moved over while presenting, so both views always share one set of settings.
   - The count line reads "21 of 40 called · 16 cards have bingo". In portrait, and on a phone on its side, it moves up into the header in smaller text to save height.
-  - The bottom bar holds only **Call next**, the ⏸ / ▶ button, **↶ Undo** and the countdown.
+  - **Call next**, ⏸ / ▶, **↶ Undo** and the countdown sit along the bottom in portrait. In landscape they sit under the picture, so the status panel on the right gets the full height.
   - Under it, four tabs (your choice is remembered):
     - **All cards:** every card number, with bingos lit in red with a ★. Sized to fit the panel, with no scrollbar.
     - **Winners:** each card's first bingo, in order, with ties flagged.
