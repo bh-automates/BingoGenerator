@@ -282,6 +282,13 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   card shows it in `#checkOut` (closed by its × or by tapping the same number
   again, `clearCheck()`); in presenter mode `showStageCard()` shows it in the
   `#sCard` pop-up and refreshes it on every call while it's open.
+- **Screen wake lock:** `updateWakeLock()` holds `navigator.wakeLock` while
+  presenting or while auto-call is running, and re-acquires it when the page
+  becomes visible again (the browser drops it when the screen goes dark).
+  Leaving full screen closes presenter mode only if the page didn't just
+  change visibility, so a phone screen turning off doesn't exit it; the next
+  tap restores full screen. `sessionStorage` reopens presenter mode after a
+  reload in the same tab.
 - **Game setup panel** (`#info`, the gear button): Theme/Version pickers,
   "Use as an app" (online caller only), printing, make-your-own and about.
   It opens by itself when no set has been picked before
