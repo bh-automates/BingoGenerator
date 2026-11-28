@@ -65,9 +65,13 @@ def resolve(cfg):
     preset_name, preset = theme.preset(cfg["preset"])
     cfg["preset"] = preset_name
     text = {**theme.meta.get("text", {}), **preset.get("text", {})}
+    # Card title = "<theme name>" + "Picture Bingo" unless the theme/preset/config says otherwise,
+    # so a new theme never inherits another theme's wording.
+    fallback = {"title": theme.meta.get("name") or theme.slug.replace("-", " ").title(),
+                "subtitle": "Picture Bingo", "free_top": "FREE", "free_bottom": ""}
     for key in ("title", "subtitle", "free_top", "free_bottom"):
         if cfg[key] is None:
-            cfg[key] = text.get(key, "" if key != "free_top" else "FREE")
+            cfg[key] = text.get(key) or fallback[key]
     if cfg["scenes"] is None:
         cfg["scenes"] = preset.get("scenes", theme.meta.get("scenes", []))
     if not cfg["icons"]:

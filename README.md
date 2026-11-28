@@ -44,7 +44,7 @@ python3 generate.py new-theme easter --name "Easter"      # start a new theme pa
 | `--alpha / --no-alpha` | A–Z column plan, left to right, A–Z within each column (off = random) | on |
 | `--labels / --no-labels` | names on cards (off = pictures only) | on |
 | `--free-space / --no-free-space` | FREE center square | on |
-| `--title --subtitle --free-top --free-bottom` | card text | from the theme |
+| `--title --subtitle --free-top --free-bottom` | card text | from the theme (if unset: theme name + "Picture Bingo", and plain "FREE") |
 | `--card-seed` | change to get a new set of cards with the same plan | 1225 |
 | `--save-as NAME` | keep this run in `library/<theme>/generations/NAME/` | — |
 | `--sample` | 1 sheet of cards + legend | — |
