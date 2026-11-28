@@ -93,6 +93,7 @@ Ask with AskUserQuestion, in short rounds. Recommend defaults, but the user deci
   - One bold subject per icon, readable at 0.6". Keep similar subjects clearly different.
 - **Scenes:** 500x188 canvas, pale colors, the middle third kept clear for the title.
 - **List the pictures in a preset** in `theme.json`, in priority order.
+- **Write a fun fact for every picture** under `facts` in `theme.json`: one true, kid-friendly line, under about 90 characters, with a Bible reference for faith pictures. Only include facts you're confident are accurate; leave a picture out rather than guess. The caller shows them in presenter mode (never read aloud).
 - **Check:** render a contact sheet (each icon at about 180px with its name, via headless Chrome `--screenshot`), look at it, and fix clipping, overflow or unclear pictures.
 
 ## 4. Sample, approve, build, save
