@@ -215,9 +215,16 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   win conditions, chime) into the drawer with `moveIn()`. It leaves a
   placeholder comment where each one was, and `moveBack()` restores them on
   exit. Settings and event listeners never get out of sync.
-- **Presenter side panel:** `renderStageStatus()` draws either every card's
-  status (`evalCard`) or the winners log (`winLog`). It reruns after every call
-  and whenever the win conditions change.
+- **Presenter side panel:** `renderStageStatus()` draws one of three tabs:
+  - every card's status (`evalCard`);
+  - the winners log (`winLog`);
+  - a mini master board of called pictures.
+
+  It reruns after every call, whenever the win conditions change, and (through
+  a `ResizeObserver`) whenever the panel changes size. `fitCells()` tries every
+  column count and keeps the one that gives the biggest squares that fit the
+  panel, so there's no scrollbar. On very small screens it stops shrinking at
+  a readable size and scrolls instead. The eye tab hides the panel.
 - **Countdown:** auto-call schedules one call at a time with `setTimeout` and
   records when the next is due (`nextAt`). `drawCountdown()` animates the bar
   with `requestAnimationFrame` until then.
