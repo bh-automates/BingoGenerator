@@ -161,6 +161,17 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
 .wins legend{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:0 4px}
 .wins label{font-size:15px;display:flex;align-items:center;gap:8px;min-height:32px}
 .wins small{color:var(--muted);font-size:13px}
+.cg-head{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 4px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.cg-head #cgCount{text-transform:none;letter-spacing:0;font-size:13px}
+.cardgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:4px}
+.cardgrid button{font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:#fff;border:1.5px solid #cfcfd8;border-radius:6px;min-height:34px;padding:0;cursor:pointer}
+.cardgrid button:hover{border-color:var(--ink)}
+.cardgrid button.win{background:var(--outer);border-color:var(--outer);color:#fff}
+.cardgrid button.win::after{content:" ★";font-size:10px}
+.cardgrid button.sel{outline:3px solid var(--inner);outline-offset:1px}
+@keyframes flash{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+.cardgrid button.new{animation:flash .5s ease-in-out 3}
+@media (prefers-reduced-motion:reduce){.cardgrid button.new{animation:none}}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 .pop{animation:pop .35s ease-out}
 @media (prefers-reduced-motion:reduce){.pop{animation:none}}
@@ -253,6 +264,8 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
         <label><input type="checkbox" id="winCorners"> Four Corners</label>
         <label><input type="checkbox" id="winAll"> Cover All <small>every square</small></label>
       </fieldset>
+      <div class="cg-head"><span>All cards</span><span id="cgCount"></span></div>
+      <div class="cardgrid" id="cardgrid" role="group" aria-label="All cards — click one to check it"></div>
       <div class="row" style="margin-top:8px"><label for="cardno">Card #</label><input id="cardno" type="number" min="1"><button class="btn" id="check" type="button">Check card</button></div>
       <div id="mini"></div><div class="verdict" id="verdict"></div>
     </div>
@@ -312,6 +325,7 @@ function load(game) {
     $('board').appendChild(col);
   });
   $('cardno').value = ''; $('cardno').max = G.cards.length; $('mini').innerHTML = ''; $('verdict').textContent = '';
+  prevWinners = new Set();
   store.set('bingo-caller:last', G.id);
   showPrint();
   render(false);
@@ -377,6 +391,7 @@ function render(announce) {
   $('history').innerHTML = called.map(n => '<span><b style="color:' + G.letter_colors[letterOf[n]] + '">' + letterOf[n] + '</b> ' + esc(n) + '</span>').reverse().join('');
   $('next').disabled = called.length === ALL.length; $('undo').disabled = !called.length;
   if ($('cardno').value) check();
+  renderCardGrid(announce);
 }
 
 function next() {
@@ -425,10 +440,9 @@ LINES.push([0,6,12,18,24]); LINES.push([4,8,12,16,20]);
 const CORNERS = [0, 4, 20, 24], ALL25 = [...Array(25).keys()];
 const WIN_IDS = ['winLine', 'winCorners', 'winAll'];
 const savedWins = store.get('bingo-caller:wins', {winLine: true});
-WIN_IDS.forEach(id => { $(id).checked = !!savedWins[id]; $(id).onchange = () => { store.set('bingo-caller:wins', Object.fromEntries(WIN_IDS.map(k => [k, $(k).checked]))); if ($('cardno').value) check(); }; });
-function check() {
-  const no = parseInt($('cardno').value, 10), card = G.cards[no - 1];
-  if (!card) { $('mini').innerHTML = ''; $('verdict').style.color = ''; $('verdict').textContent = 'Card #' + ($('cardno').value || '?') + " isn't in this set (1–" + G.cards.length + ').'; return; }
+WIN_IDS.forEach(id => { $(id).checked = !!savedWins[id]; $(id).onchange = () => { store.set('bingo-caller:wins', Object.fromEntries(WIN_IDS.map(k => [k, $(k).checked]))); $('cardno').value ? check() : renderCardGrid(false); }; });
+// Does a card win under the ticked conditions? Returns what it met and which squares.
+function evalCard(card) {
   const hit = card.map(n => n === null || called.includes(n));
   const full = cells => cells.every(i => hit[i]);
   const met = [], winCells = new Set();
@@ -438,6 +452,34 @@ function check() {
   }
   if ($('winCorners').checked && full(CORNERS)) { met.push('Four Corners'); CORNERS.forEach(i => winCells.add(i)); }
   if ($('winAll').checked && full(ALL25)) { met.push('Cover All'); ALL25.forEach(i => winCells.add(i)); }
+  return {hit, met, winCells};
+}
+
+// The grid of every card number: winners light up after each call; click one to check it.
+let prevWinners = new Set();
+function renderCardGrid(flashNew) {
+  if (!G) return;
+  const sel = parseInt($('cardno').value, 10), winners = new Set();
+  $('cardgrid').innerHTML = G.cards.map((card, i) => {
+    const no = i + 1, win = evalCard(card).met.length > 0;
+    if (win) winners.add(no);
+    const cls = (win ? 'win' : '') + (no === sel ? ' sel' : '') + (win && flashNew && !prevWinners.has(no) ? ' new' : '');
+    return '<button type="button" class="' + cls + '" data-no="' + no + '" aria-label="Card ' + no + (win ? ', has bingo' : '') + '">' + no + '</button>';
+  }).join('');
+  prevWinners = winners;
+  const n = winners.size;
+  $('cgCount').textContent = !WIN_IDS.some(id => $(id).checked) ? '' : n ? n + (n === 1 ? ' card has' : ' cards have') + ' bingo ★' : 'no bingos yet';
+}
+$('cardgrid').onclick = e => {
+  const b = e.target.closest('button[data-no]'); if (!b) return;
+  $('cardno').value = b.dataset.no; check();
+};
+
+function check() {
+  const no = parseInt($('cardno').value, 10), card = G.cards[no - 1];
+  renderCardGrid(false);
+  if (!card) { $('mini').innerHTML = ''; $('verdict').style.color = ''; $('verdict').textContent = 'Card #' + ($('cardno').value || '?') + " isn't in this set (1–" + G.cards.length + ').'; return; }
+  const {hit, met, winCells} = evalCard(card);
   let html = '<div class="mini">' + G.letters.map(L => '<div class="lh" style="background:' + G.letter_colors[L] + '">' + L + '</div>').join('');
   card.forEach((n, i) => {
     const cls = (winCells.has(i) ? 'win' : hit[i] ? 'hit' : '') + (n === null ? ' free' : '');
@@ -445,8 +487,7 @@ function check() {
   });
   $('mini').innerHTML = html + '</div>';
   const marked = hit.filter(Boolean).length;
-  const chosen = WIN_IDS.filter(id => $(id).checked);
-  if (!chosen.length) { $('verdict').style.color = ''; $('verdict').textContent = 'Tick at least one win condition above.'; return; }
+  if (!WIN_IDS.some(id => $(id).checked)) { $('verdict').style.color = ''; $('verdict').textContent = 'Tick at least one win condition above.'; return; }
   $('verdict').textContent = met.length ? '✅ BINGO! Card #' + no + ' has ' + met.join(' + ') + '.'
                                         : 'No bingo yet — ' + marked + ' of 25 squares marked.';
   $('verdict').style.color = met.length ? G.colors.frame_outer : '';

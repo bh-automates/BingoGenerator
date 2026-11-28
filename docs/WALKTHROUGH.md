@@ -180,7 +180,11 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   - **Cover All:** all 25 squares.
 
   Every square in a winning pattern is highlighted, and the ticked conditions
-  are saved in `localStorage`.
+  are saved in `localStorage`. `evalCard()` holds this logic and is shared by
+  the checker and the **All cards** grid. `renderCardGrid()` re-runs it for
+  every card after each call (cheap: 30 cards × 12 lines). Cards that just
+  became winners get a `new` class that pulses (skipped for people who prefer
+  reduced motion). Clicking a number puts it in the checker.
 - **State** is saved per game in `localStorage` (in `try/catch`, since some
   viewers block it). That includes which set was open last.
 - **Pop-up dialogs** (`confirm`) are blocked in some viewers, so New game uses
