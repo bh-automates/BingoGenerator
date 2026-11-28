@@ -102,7 +102,7 @@ Both are rebuilt automatically when a set is saved with `--save-as`.
 - **Check a card:** first choose the win conditions under **Win with**: **Line** (any row, column or diagonal; on by default), **Four Corners**, and/or **Cover All** (every square). Then type the number printed on the card (e.g. Card #7). It shows that card with its marks, highlights the winning squares, and names each condition met. FREE counts as marked, and your choices are remembered.
 - **All cards grid:** every card number in the set. After each call, cards with a bingo (under the ticked conditions) turn red with a ★, and new winners pulse briefly. A count shows how many cards are winning. Click any number to check that card.
 - The game survives a page refresh in the same browser.
-- **Optional:** turn on **GitHub Pages** (repo Settings → Pages → Deploy from branch `main`). The library caller is then at `https://bhessler6787.github.io/BingoGenerator/`, and each set's own caller at `.../library/<theme>/generations/<set>/caller.html`. This only works if the repo is public or your plan allows Pages for private repos.
+- **Optional:** turn on **GitHub Pages** (repo Settings → Pages → Deploy from branch `main`). The library caller is then at `https://bh-automates.github.io/BingoGenerator/`, and each set's own caller at `.../library/<theme>/generations/<set>/caller.html`. This only works if the repo is public or your plan allows Pages for private repos.
 
 ## Sharing
 
@@ -112,6 +112,11 @@ Both are rebuilt automatically when a set is saved with `--save-as`.
   zip with the engine, that one theme and its saved sets, plus a `RUN_ME.md`.
 - **Claude users:** upload `skill/picture-bingo-generator.zip` in Claude (**Customize → Skills → + → Create skill → Upload a skill**; **Code execution and file creation** must be on in **Settings → Capabilities**), then ask Claude for a set. The zip is rebuilt by `generate.py index`. It
   pulls this repo, runs the setup interview, and saves new themes back here.
+
+## Contributing
+
+Anyone can suggest a new theme or set with a pull request, and only the owner
+can merge. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Printing tips
 

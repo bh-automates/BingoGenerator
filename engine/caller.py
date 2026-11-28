@@ -510,7 +510,7 @@ function fillSets(themeSlug, pickId) {
   if (src.repo) html += ' from <a href="' + esc(src.repo) + '" target="_blank" rel="noopener">' + esc(src.repo.replace(/^https?:\/\//, '')) + '</a>';
   if (src.updated) html += ' · library updated <span style="white-space:nowrap">' + esc(src.updated) + '</span>';
   el.innerHTML = html + '.';
-  const repo = src.repo || 'https://github.com/bhessler6787/BingoGenerator';
+  const repo = src.repo || 'https://github.com/bh-automates/BingoGenerator';
   $('skillZip').href = repo + '/raw/main/skill/picture-bingo-generator.zip';
   $('repoZip').href = repo;
 }
