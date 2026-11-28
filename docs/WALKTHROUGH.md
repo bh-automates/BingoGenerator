@@ -275,6 +275,10 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   button next to Pause in every view, not part of the note. In portrait the
   banner sits top left and the note top right; in landscape presenter mode
   both stack top left under the header (`--stop`, set on `body`).
+- **Card bingo map:** `cardView(no)` builds one card's map and verdict. Check a
+  card shows it in `#checkOut` (closed by its × or by tapping the same number
+  again, `clearCheck()`); in presenter mode `showStageCard()` shows it in the
+  `#sCard` pop-up and refreshes it on every call while it's open.
 - **Game setup panel** (`#info`, the gear button): Theme/Version pickers,
   "Use as an app" (online caller only), printing, make-your-own and about.
   It opens by itself when no set has been picked before
