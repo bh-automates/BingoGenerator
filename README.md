@@ -53,6 +53,10 @@ python3 generate.py new-theme easter --name "Easter"      # start a new theme pa
 
 ```
 generate.py            command line: list / build / export / new-theme / caller / index
+index.html             the online caller (library of every saved set) - installable app
+manifest.webmanifest, sw.js, app/   install-as-app files (icon, offline support)
+tests/check_library.py checks every theme and saved set (runs on every pull request)
+.github/workflows/     automatic checks and rebuilds
 bingo.json             this repo's GitHub address (used for links in the caller app)
 engine/                generic - knows nothing about any theme
   svgkit.py            shared drawing helpers, outline wrapper, finishes
@@ -90,6 +94,8 @@ Both are rebuilt automatically when a set is saved with `--save-as`.
 
 ## Using the caller app
 
+**Install it as an app:** on the online caller (GitHub Pages), Chrome and Edge show an **Install app** button in the top bar, or use the browser menu's **Install**. On iPhone or iPad, tap **Share → Add to Home Screen**. It then opens full-screen from its own icon and works offline. Sets and PDFs you've opened stay available without internet.
+
 - Open **`index.html`** (all saved sets, with a Theme → Version picker) or a set's own **`caller.html`** in any browser. Both work offline; everything is inside the file.
 - **Spacebar** calls the next picture. **Auto-call** calls on a timer: 6 seconds by default, adjustable from 3 to 15.
 - **⏸ Pause / ▶ Resume** stops auto-call without unticking it. Resuming picks up again only if Auto-call is still ticked.
@@ -112,6 +118,14 @@ Both are rebuilt automatically when a set is saved with `--save-as`.
   zip with the engine, that one theme and its saved sets, plus a `RUN_ME.md`.
 - **Claude users:** upload `skill/picture-bingo-generator.zip` in Claude (**Customize → Skills → + → Create skill → Upload a skill**; **Code execution and file creation** must be on in **Settings → Capabilities**), then ask Claude for a set. The zip is rebuilt by `generate.py index`. It
   pulls this repo, runs the setup interview, and saves new themes back here.
+
+## Automatic checks and rebuilds
+
+A GitHub workflow (`.github/workflows/library.yml`) runs on every pull request and every merge to `main`:
+- **Pull requests:** `tests/check_library.py` confirms every picture draws and every saved set still rebuilds to exactly the cards that were printed.
+- **After a merge:** the same check runs, then `generate.py index` rebuilds the library index, every caller page, the online caller, the app files and the skill zip, and commits them. New sets appear on GitHub Pages without anyone running anything.
+
+If the rebuild can't push, set **Settings → Actions → General → Workflow permissions** to **Read and write**.
 
 ## Contributing
 

@@ -1,0 +1,52 @@
+# Checks every pull request, and rebuilds the library after each merge to main.
+#
+#  Pull requests: runs tests/check_library.py - every picture draws, every saved
+#                 set still rebuilds to exactly the cards that were printed.
+#  Push to main:  runs the same check, then `generate.py index`, which rebuilds
+#                 library/index.json, the svg/ files, every caller.html, the online
+#                 caller (index.html), the app files and the skill zip - and commits
+#                 them, so merged sets appear on GitHub Pages automatically.
+name: Library
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: library-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check-and-rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check the library
+        run: python3 tests/check_library.py
+
+      - name: Rebuild index, callers, app files and skill zip (app icon PNGs are kept as committed)
+        if: github.event_name != 'pull_request'
+        run: |
+          python3 generate.py index
+
+      - name: Commit rebuilt files
+        if: github.event_name != 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing to rebuild."
+          else
+            git commit -m "Rebuild library index, callers and app files [skip ci]"
+            git push
+          fi

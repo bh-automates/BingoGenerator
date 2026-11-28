@@ -78,9 +78,12 @@ request**). `docs/WALKTHROUGH.md` explains how icons, scenes and settings work.
 
 **Keep it family-friendly.**
 
-The owner rebuilds `library/index.json`, the `svg/` files and the online
-caller (`index.html`) after merging, so you don't need to include those. It's
-fine if your PR includes them anyway.
+An automatic check runs on every pull request. It makes sure every picture
+draws and every saved set still rebuilds to exactly the cards that were
+printed. You can run the same check yourself: `python3 tests/check_library.py`.
+After merging, GitHub rebuilds `library/index.json`, the `svg/` files and the
+online caller (`index.html`) automatically, so you don't need to include
+those. It's fine if your PR includes them anyway.
 
 ## Review
 

@@ -17,8 +17,52 @@ each new game, master board you can click to mark by hand, history, undo,
 two-tap new game, card checker with bingo detection, state kept per game.
 """
 import json
+import urllib.parse
 
 from .planner import LETTERS, card_rows
+
+# UI icons: 24x24 line icons (stroke = currentColor), so they match the text
+# colour and look the same on every device (emoji/symbol glyphs don't).
+UI_ICONS = {
+    "play": '<path d="M7 4.5v15l12-7.5z"/>',
+    "pause": '<path d="M8 5v14M16 5v14"/>',
+    "undo": '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+    "restart": '<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/>',
+    "info": '<circle cx="12" cy="12" r="9.5"/><path d="M12 16v-4.5"/><path d="M12 8h.01"/>',
+    "printer": '<path d="M6 9V3h12v6"/><path d="M6 18H4.5A2.5 2.5 0 0 1 2 15.5v-4A2.5 2.5 0 0 1 4.5 9h15a2.5 2.5 0 0 1 2.5 2.5v4a2.5 2.5 0 0 1-2.5 2.5H18"/><path d="M6 14h12v7H6z"/>',
+    "x": '<path d="M18 6 6 18M6 6l12 12"/>',
+    "check": '<path d="M20 6 9 17l-5-5"/>',
+    "check-circle": '<circle cx="12" cy="12" r="9.5"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/>',
+    "upload": '<path d="M21 15v3.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5V15"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+    "external": '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v5.5a2.5 2.5 0 0 1-2.5 2.5h-10A2.5 2.5 0 0 1 3 18.5v-10A2.5 2.5 0 0 1 5.5 6H11"/>',
+    "install": '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>',
+    "search": '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+}
+
+
+def icon(name, cls="i"):
+    return f'<svg class="{cls}" viewBox="0 0 24 24" aria-hidden="true">{UI_ICONS[name]}</svg>'
+
+
+def app_icon_svg(maskable=False):
+    """The app's own icon (favicon, home-screen icon): a bingo ball with a slab-serif B."""
+    bg = '<rect width="512" height="512" fill="#C8102E"/>' if maskable else '<rect width="512" height="512" rx="112" fill="#C8102E"/>'
+    r = 150 if maskable else 168          # maskable icons get cropped to a circle - keep inside the safe zone
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' + bg +
+            f'<circle cx="256" cy="256" r="{r}" fill="#fff"/>'
+            f'<circle cx="256" cy="256" r="{r - 36}" fill="none" stroke="#1E7B3A" stroke-width="16"/>'
+            f'<text x="256" y="{256 + r * 0.39:.0f}" text-anchor="middle" font-family="Bitter, Georgia, serif" font-weight="900" '
+            f'font-size="{r * 1.17:.0f}" fill="#C8102E">B</text></svg>')
+
+
+def _mask(inner):
+    svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">{inner}</svg>'
+    return 'url("data:image/svg+xml,' + urllib.parse.quote(svg) + '")'
+
+
+STAR_MASK = 'url("data:image/svg+xml,' + urllib.parse.quote(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12 2 3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z"/></svg>') + '")'
+
 
 
 def game_data(cfg, theme, groups, cards, set_name=None, files=None):
@@ -64,25 +108,40 @@ def _theme_block(theme, games):
     }
 
 
-def caller_html(games_by_theme, library=False, source=None, page_dir=""):
+def caller_html(games_by_theme, library=False, source=None, page_dir="", pwa=False):
     """games_by_theme: list of (Theme, [game_data, ...]). library=True shows the Theme/Version picker.
     source: {"repo": url or None, "updated": "YYYY-MM-DD"} shown in the page's Source line."""
-    data = {"themes": {}, "games": [], "library": library, "source": source or {}, "page_dir": page_dir}
+    data = {"themes": {}, "games": [], "library": library, "source": source or {}, "page_dir": page_dir, "pwa": pwa}
     for theme, games in games_by_theme:
         data["themes"][theme.slug] = _theme_block(theme, games)
         data["games"].extend({k: v for k, v in g.items() if k != "assets"} for g in games)  # pictures stored once per theme
     payload = json.dumps(data).replace("</", "<\\/")
     g0 = data["games"][0]
     title = "Picture Bingo — Caller" if library else f'{g0["title"]} {g0["subtitle"]} — Caller'
-    return TEMPLATE.replace("__DATA__", payload).replace("__TITLE__", title)
+    head = FAVICON.replace("__FAV__", "data:image/svg+xml," + urllib.parse.quote(app_icon_svg()))
+    if pwa:   # the library caller on GitHub Pages can be installed as an app
+        head += PWA_HEAD
+    html = TEMPLATE
+    for name in UI_ICONS:
+        html = html.replace("{{i:" + name + "}}", icon(name))
+    return (html.replace("__HEAD__", head).replace("__CK__", _mask(UI_ICONS["check"])).replace("__STAR__", STAR_MASK)
+                .replace("__ICONS__", json.dumps(UI_ICONS)).replace("__DATA__", payload).replace("__TITLE__", title))
+
+
+FAVICON = '<link rel="icon" href="__FAV__">\n'
+PWA_HEAD = ('<link rel="manifest" href="manifest.webmanifest">\n<meta name="theme-color" content="#C8102E">\n'
+            '<link rel="apple-touch-icon" href="app/apple-touch-icon.png">\n'
+            '<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Bingo Caller">\n')
 
 
 TEMPLATE = r"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>__TITLE__</title>
+__HEAD__<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@900&family=Lora:wght@700&family=Poppins:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light;--ink:#2b2b2b;--muted:#5f5f6a;--line:#e3e3ea;--bg:#fafafb;--outer:#C8102E;--inner:#1E7B3A;--title:#C8102E;--subtitle:#1E7B3A}
+:root{--ck:__CK__;--star:__STAR__;color-scheme:light;--ink:#2b2b2b;--muted:#5f5f6a;--line:#e3e3ea;--bg:#fafafb;--outer:#C8102E;--inner:#1E7B3A;--title:#C8102E;--subtitle:#1E7B3A}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;font-family:Poppins,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
@@ -97,7 +156,8 @@ body{margin:0;font-family:Poppins,"Segoe UI",system-ui,sans-serif;color:var(--in
 .field{display:flex;flex-direction:column;gap:3px}
 .field .lbl{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .field .val{font-size:15px;font-weight:600;min-height:44px;display:flex;align-items:center}
-.info{background:#f3f3f7;border-bottom:1px solid var(--line);padding:16px 22px}
+.info{position:relative;background:#f3f3f7;border-bottom:1px solid var(--line);padding:16px 64px 16px 22px}
+.info .closex{position:absolute;top:12px;right:14px}
 .info-in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;max-width:1240px;align-items:start}
 .about .src{margin:0 0 10px;font-size:15px}
 .make p,.make li{font-size:15px;line-height:1.45}
@@ -108,12 +168,13 @@ body{margin:0;font-family:Poppins,"Segoe UI",system-ui,sans-serif;color:var(--in
 .make code{font-size:13px;background:#f1f1f5;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
 .about .src a{color:var(--inner);font-weight:600}
 .about p{margin:0 0 10px}
-#infoBtn[aria-expanded=true]{background:var(--ink);color:#fff}
-.btn.on{background:var(--ink);color:#fff}
+#infoBtn[aria-expanded=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.on{background:#fff4d9;border-color:#b07800;color:#6e4b00}
 .print .btns{display:flex;flex-direction:column;gap:8px;margin-top:6px}
-.print a.btn{display:flex;flex-direction:column;align-items:flex-start;text-decoration:none;gap:2px}
-.print a.btn small{font-weight:500;color:var(--muted);font-size:13px}
-.print .folder{display:inline-block;margin-top:10px;font-size:14px;color:var(--inner);font-weight:600}
+.print a.btn{justify-content:flex-start;text-align:left;gap:12px;padding:10px 14px}
+.print a.btn .i{width:22px;height:22px;color:var(--inner)}
+.print a.btn small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+.print .folder{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:14px;color:var(--inner);font-weight:600}
 .print .note{font-size:13px;color:var(--muted);margin-top:8px}
 .bar .count{margin-left:auto;font-weight:600;color:var(--muted)}
 .bar select{max-width:100%;font:inherit;font-size:15px;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:8px;padding:7px 10px;min-height:44px}
@@ -124,12 +185,20 @@ main{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:18
 .current .call{font-size:30px;font-weight:700;margin-top:4px;min-height:44px}
 .current .call b{font-family:Bitter,Georgia,serif;font-weight:900;font-size:40px;margin-right:8px}
 .current .hint{color:var(--muted);font-size:14px;min-height:20px}
-.btn{font:inherit;font-size:16px;font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:10px;padding:10px 16px;cursor:pointer;min-height:44px}
-.btn:hover{background:#f1f1f5}
-.btn.primary{background:var(--inner);border-color:var(--inner);color:#fff;font-size:19px;width:100%;padding:14px}
-.btn.primary:hover{filter:brightness(1.08);background:var(--inner)}
-.btn.warn{border-color:var(--outer);color:var(--outer)}
-.btn:disabled{opacity:.45;cursor:default}
+.i{width:1.15em;height:1.15em;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* Buttons: one filled primary action, outlined secondary, quiet ghost */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);background:#fff;border:1.5px solid #c6c6d0;border-radius:10px;padding:9px 14px;cursor:pointer;min-height:44px;text-decoration:none;line-height:1.2;transition:background .15s,border-color .15s,color .15s}
+.btn:hover{background:#f4f4f7;border-color:#8b8b97}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--inner);border-color:var(--inner);color:#fff;font-size:19px;font-weight:700;width:100%;padding:14px;box-shadow:0 3px 0 color-mix(in srgb,var(--inner) 65%,black)}
+.btn.primary:hover{background:color-mix(in srgb,var(--inner) 88%,white);border-color:var(--inner)}
+.btn.primary:active{box-shadow:0 1px 0 color-mix(in srgb,var(--inner) 65%,black);transform:translateY(2px)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn.ghost:hover{background:#ececf1;color:var(--ink)}
+.btn.warn{color:var(--outer);border-color:color-mix(in srgb,var(--outer) 40%,white)}
+.btn.warn:hover{background:color-mix(in srgb,var(--outer) 7%,white);border-color:var(--outer)}
+.btn.round{width:40px;height:40px;min-height:40px;padding:0;border-radius:999px}
+.btn:disabled,.btn:disabled:hover{opacity:.4;cursor:default;background:#fff;border-color:#c6c6d0;transform:none}
 .btn:focus-visible,select:focus-visible,input:focus-visible,.tile:focus-visible{outline:3px solid var(--inner);outline-offset:2px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
 .row label{font-size:15px;display:flex;align-items:center;gap:6px}
@@ -142,11 +211,13 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
 .board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .col{border:2px solid var(--c);border-radius:12px;overflow:hidden;background:#fff}
 .col .h{background:var(--c);color:#fff;font-family:Bitter,Georgia,serif;font-weight:900;font-size:30px;text-align:center;line-height:1.3}
-.tile{display:flex;align-items:center;gap:8px;padding:6px 30px 6px 8px;border-top:1px solid var(--line);cursor:pointer;position:relative;user-select:none}
+.tile{display:flex;align-items:center;gap:8px;padding:6px 8px;border-top:1px solid var(--line);cursor:pointer;position:relative;user-select:none}
 .tile svg{width:46px;height:46px;flex:0 0 auto}
 .tile .n{font-size:14px;font-weight:500;line-height:1.15}
 .tile.on{background:color-mix(in srgb,var(--c) 16%,white)}
-.tile.on::after{content:"✓";position:absolute;right:8px;top:50%;transform:translateY(-50%);font-weight:800;color:var(--c);font-size:20px}
+/* called: a round check badge on the picture's corner (keeps names readable) */
+.tile.on::before{content:"";position:absolute;left:40px;top:calc(50% + 5px);width:20px;height:20px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #fff}
+.tile.on::after{content:"";position:absolute;left:44px;top:calc(50% + 9px);width:12px;height:12px;background:#fff;-webkit-mask:var(--ck) center/contain no-repeat;mask:var(--ck) center/contain no-repeat}
 .tile.last{outline:3px solid var(--c);outline-offset:-3px}
 .checker input[type=number]{font:inherit;color:var(--ink);background:#fff;width:90px;padding:8px;border:2px solid var(--ink);border-radius:8px;min-height:44px}
 .mini{display:grid;grid-template-columns:repeat(5,1fr);margin-top:10px;border:2px solid var(--ink);max-width:340px}
@@ -156,7 +227,8 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
 .mini .hit{background:color-mix(in srgb,var(--inner) 22%,white)}
 .mini .win{background:color-mix(in srgb,var(--outer) 30%,white)}
 .mini .free{font-weight:800;color:var(--inner);font-size:12px}
-.verdict{font-weight:700;margin-top:8px;min-height:22px}
+.verdict{font-weight:700;margin-top:8px;min-height:22px;display:flex;gap:6px;align-items:flex-start}
+.verdict .i{width:20px;height:20px;margin-top:1px}
 .wins{border:1px solid var(--line);border-radius:10px;padding:6px 12px 8px;margin:4px 0 0;display:flex;flex-direction:column;gap:4px}
 .wins legend{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:0 4px}
 .wins label{font-size:15px;display:flex;align-items:center;gap:8px;min-height:32px}
@@ -167,7 +239,7 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
 .cardgrid button{font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:#fff;border:1.5px solid #cfcfd8;border-radius:6px;min-height:34px;padding:0;cursor:pointer}
 .cardgrid button:hover{border-color:var(--ink)}
 .cardgrid button.win{background:var(--outer);border-color:var(--outer);color:#fff}
-.cardgrid button.win::after{content:" ★";font-size:10px}
+.cardgrid button.win::after,.star{content:"";display:inline-block;width:10px;height:10px;margin-left:3px;vertical-align:0;background:currentColor;-webkit-mask:var(--star) center/contain no-repeat;mask:var(--star) center/contain no-repeat}
 .cardgrid button.sel{outline:3px solid var(--inner);outline-offset:1px}
 @keyframes flash{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 .cardgrid button.new{animation:flash .5s ease-in-out 3}
@@ -175,7 +247,7 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 .pop{animation:pop .35s ease-out}
 @media (prefers-reduced-motion:reduce){.pop{animation:none}}
-@media (max-width:900px){main{grid-template-columns:minmax(0,1fr)}.tile .n{font-size:11px}.tile svg{width:32px;height:32px}.tile{padding-right:20px}.banner{height:150px}.banner h1{font-size:32px}}
+@media (max-width:900px){main{grid-template-columns:minmax(0,1fr)}.tile .n{font-size:11px}.tile svg{width:32px;height:32px}.tile.on::before{left:28px;top:calc(50% + 1px);width:16px;height:16px}.tile.on::after{left:31px;top:calc(50% + 4px);width:10px;height:10px}.banner{height:150px}.banner h1{font-size:32px}}
 </style></head>
 <body>
 <div class="hero"><div class="banner" id="hero"><div class="words"><h1 id="t"></h1><span class="sub" id="st"></span></div></div></div>
@@ -189,15 +261,17 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
     <span class="field"><span class="lbl">Version</span><span class="val" id="setVal"></span></span>
   </span>
   <span class="count" id="count"></span>
-  <button class="btn" id="infoBtn" type="button" aria-expanded="false" aria-controls="info">ⓘ Info &amp; print</button>
+  <button class="btn ghost" id="installBtn" type="button" hidden>{{i:install}}Install app</button>
+  <button class="btn" id="infoBtn" type="button" aria-expanded="false" aria-controls="info">{{i:info}}Info &amp; print</button>
 </div>
-<section class="info" id="info" hidden>
+<section class="info" id="info" hidden aria-label="Info and print">
+  <button class="btn ghost round closex" id="infoX" type="button" aria-label="Close info">{{i:x}}</button>
   <div class="info-in">
     <div class="panel print">
       <h2 style="margin-top:0">Print this set</h2>
       <div class="btns" id="printBtns"></div>
       <div class="note" id="noPrint" hidden>No PDFs are recorded for this set.</div>
-      <a class="folder" id="folderLink" target="_blank" rel="noopener" hidden>View this set’s folder on GitHub ↗</a>
+      <a class="folder" id="folderLink" target="_blank" rel="noopener" hidden>View this set’s folder on GitHub{{i:external}}</a>
       <div class="note">Print at “Actual size”. Cards print landscape; turn on background graphics for the calling-card tints.</div>
     </div>
     <div class="panel make">
@@ -227,11 +301,12 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
       <p class="src" id="source"></p>
       <div id="openWrap" hidden>
         <p class="note">Have a set that isn’t listed? Load its <b>game.json</b> — yours, or one someone shared.</p>
-        <button class="btn" id="openBtn" type="button">Open game file…</button>
+        <button class="btn" id="openBtn" type="button">{{i:upload}}Open game file…</button>
         <input type="file" id="file" accept=".json,application/json" hidden>
       </div>
       <p class="note"><b>Tips:</b> Spacebar calls the next picture · click any picture on the board to mark it by hand · New game needs two taps · choose Line, Four Corners and/or Cover All under Check a card.</p>
-      <button class="btn" id="infoClose" type="button" style="margin-top:6px">Close</button>
+      <p class="note" id="installNote" hidden><b>Install as an app:</b> in Chrome or Edge use <b>Install app</b> (top bar) or the browser menu’s <b>Install</b>; on iPhone or iPad, tap <b>Share → Add to Home Screen</b>. It then opens full-screen and works offline.</p>
+      <button class="btn" id="infoClose" type="button" style="margin-top:6px">Done</button>
     </div>
   </div>
 </section>
@@ -245,14 +320,14 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
       <div class="row">
         <label><input type="checkbox" id="auto"> Auto-call every</label>
         <input type="range" id="secs" min="3" max="15" value="6" aria-label="Seconds between calls"><span id="secsv">6s</span>
-        <button class="btn" id="pause" type="button" aria-pressed="false">⏸ Pause</button>
+        <button class="btn" id="pause" type="button" aria-pressed="false">{{i:pause}}Pause</button>
       </div>
       <div class="row">
         <label><input type="checkbox" id="speak" checked> Read calls aloud</label>
       </div>
       <div class="row">
-        <button class="btn" id="undo" type="button">↶ Undo last call</button>
-        <button class="btn warn" id="reset" type="button">New game</button>
+        <button class="btn" id="undo" type="button">{{i:undo}}Undo last call</button>
+        <button class="btn warn" id="reset" type="button">{{i:restart}}New game</button>
       </div>
       <h2>Called so far</h2>
       <div class="history" id="history"></div>
@@ -279,6 +354,8 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
 <script>
 {
 const DATA = __DATA__;
+const IC = __ICONS__;
+const ic = n => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + IC[n] + '</svg>';
 const $ = id => document.getElementById(id);
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -347,8 +424,8 @@ function fileHref(path) {
 function showPrint() {
   const f = G.files || {}, src = DATA.source || {}, sheets = Math.ceil(G.cards.length / 2);
   const items = [];
-  if (f.cards) items.push('<a class="btn" target="_blank" rel="noopener" href="' + esc(fileHref(f.cards)) + '">🖨 Bingo cards (PDF)<small>' + G.cards.length + ' cards · ' + sheets + ' sheets</small></a>');
-  if (f.legend) items.push('<a class="btn" target="_blank" rel="noopener" href="' + esc(fileHref(f.legend)) + '">🖨 Caller sheets (PDF)<small>master sheet + calling cards</small></a>');
+  if (f.cards) items.push('<a class="btn" target="_blank" rel="noopener" href="' + esc(fileHref(f.cards)) + '">' + ic('printer') + '<span>Bingo cards (PDF)<small>' + G.cards.length + ' cards · ' + sheets + ' sheets</small></span></a>');
+  if (f.legend) items.push('<a class="btn" target="_blank" rel="noopener" href="' + esc(fileHref(f.legend)) + '">' + ic('printer') + '<span>Caller sheets (PDF)<small>master sheet + calling cards</small></span></a>');
   $('noPrint').hidden = !!items.length;
   $('printBtns').innerHTML = items.join('');
   const fl = $('folderLink');
@@ -409,7 +486,7 @@ function runTimer() {
 }
 function setPaused(p) {
   paused = p; $('pause').classList.toggle('on', p); $('pause').setAttribute('aria-pressed', p);
-  $('pause').textContent = p ? '▶ Resume' : '⏸ Pause'; runTimer();
+  $('pause').innerHTML = p ? ic('play') + 'Resume' : ic('pause') + 'Pause'; runTimer();
 }
 function stopAuto() { $('auto').checked = false; runTimer(); }
 $('auto').onchange = () => { if ($('auto').checked && !paused) next(); runTimer(); };
@@ -418,8 +495,9 @@ $('secs').oninput = () => { $('secsv').textContent = $('secs').value + 's'; runT
 $('next').onclick = next;
 $('undo').onclick = () => { called.pop(); save(); render(false); };
 $('reset').onclick = () => {      // two taps: pop-up confirm dialogs are blocked in some viewers
-  if (!armed) { $('reset').textContent = 'Tap again to clear'; armed = setTimeout(() => { armed = null; $('reset').textContent = 'New game'; }, 3000); return; }
-  clearTimeout(armed); armed = null; $('reset').textContent = 'New game';
+  const label = () => ic('restart') + 'New game';
+  if (!armed) { $('reset').innerHTML = ic('restart') + 'Tap again to clear'; armed = setTimeout(() => { armed = null; $('reset').innerHTML = label(); }, 3000); return; }
+  clearTimeout(armed); armed = null; $('reset').innerHTML = label();
   stopAuto(); called = []; sceneIx = (sceneIx + 1) % Math.max(1, T.scenes.length); save(); showScene();
   $('mini').innerHTML = ''; $('verdict').textContent = ''; $('cardno').value = ''; render(false);
 };
@@ -428,7 +506,7 @@ document.addEventListener('keydown', e => { if (e.code === 'Space' && !['INPUT',
 // Info & print panel (kept off the calling screen)
 function setInfo(open) { $('info').hidden = !open; $('infoBtn').setAttribute('aria-expanded', open); if (open) $('info').scrollIntoView({block: 'nearest'}); }
 $('infoBtn').onclick = () => setInfo($('info').hidden);
-$('infoClose').onclick = () => { setInfo(false); $('infoBtn').focus(); };
+$('infoClose').onclick = $('infoX').onclick = () => { setInfo(false); $('infoBtn').focus(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('info').hidden) setInfo(false); });
 
 // card checker. Win conditions (any combination):
@@ -470,7 +548,7 @@ function renderCardGrid(flashNew) {
   }).join('');
   prevWinners = winners;
   const n = winners.size;
-  $('cgCount').textContent = !WIN_IDS.some(id => $(id).checked) ? '' : n ? n + (n === 1 ? ' card has' : ' cards have') + ' bingo ★' : 'no bingos yet';
+  $('cgCount').innerHTML = !WIN_IDS.some(id => $(id).checked) ? '' : n ? n + (n === 1 ? ' card has' : ' cards have') + ' bingo <span class="star"></span>' : 'no bingos yet';
 }
 $('cardgrid').onclick = e => {
   const b = e.target.closest('button[data-no]'); if (!b) return;
@@ -490,8 +568,8 @@ function check() {
   $('mini').innerHTML = html + '</div>';
   const marked = hit.filter(Boolean).length;
   if (!WIN_IDS.some(id => $(id).checked)) { $('verdict').style.color = ''; $('verdict').textContent = 'Tick at least one win condition above.'; return; }
-  $('verdict').textContent = met.length ? '✅ BINGO! Card #' + no + ' has ' + met.join(' + ') + '.'
-                                        : 'No bingo yet — ' + marked + ' of 25 squares marked.';
+  $('verdict').innerHTML = met.length ? ic('check-circle') + '<span>BINGO! Card #' + no + ' has ' + esc(met.join(' + ')) + '.</span>'
+                                      : '<span>No bingo yet — ' + marked + ' of 25 squares marked.</span>';
   $('verdict').style.color = met.length ? G.colors.frame_outer : '';
 }
 $('check').onclick = check;
@@ -545,6 +623,17 @@ $('file').onchange = async () => {
   $('file').value = '';
 };
 
+
+// Installable app: register the offline worker and show "Install app" when the browser offers it.
+if (DATA.pwa) {
+  $('installNote').hidden = false;
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  let deferred = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('installBtn').hidden = false; });
+  window.addEventListener('appinstalled', () => { $('installBtn').hidden = true; });
+  $('installBtn').onclick = async () => { if (!deferred) return; deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; $('installBtn').hidden = true; };
+}
 
 if (DATA.library) {
   $('pick').hidden = false;

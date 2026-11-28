@@ -204,6 +204,47 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   - zips `skill/picture-bingo-generator/` into `skill/picture-bingo-generator.zip`,
     ready to upload to Claude.
 
+### Look and feel
+
+- **Fonts:** Poppins, Lora and Bitter load from Google Fonts, so the
+  slab-serif B‑I‑N‑G‑O and the titles look the same on every device.
+- **Icons:** buttons use small line icons (`UI_ICONS` in `engine/caller.py`)
+  drawn as inline SVG in the text colour, instead of emoji. Emoji draw
+  differently on every device, and some show them as empty boxes.
+- **Badges:** the board's "called" badge and the card grid's star are CSS
+  masks (`--ck`, `--star`), so they take each letter's colour.
+- **Buttons come in three kinds:**
+  - `primary`: filled (Call next).
+  - default: outlined.
+  - `ghost`: quiet (the × close, Install app).
+
+### Installable app (`generate.py write_app_files`)
+
+The library caller (`index.html`) works as an installable web app:
+- **`manifest.webmanifest`:** gives it a name, colours and icons, so browsers
+  offer **Install** and phones offer **Add to Home Screen**.
+- **`sw.js`, a service worker:**
+  - caches the page and its icons;
+  - fetches the page fresh when online (so new sets show up), falling back to
+    the cached copy offline;
+  - caches PDFs, game files and fonts the first time they're opened.
+
+  Its cache name includes a hash of `index.html`, so every rebuild replaces
+  the old cache.
+- **`app/`:** the app icon (a bingo ball with a slab-serif B) as SVG, plus
+  PNGs at 192, 512 and 180 px (Apple), and a full-bleed "maskable" version
+  that phones crop to circles or rounded squares.
+- **Where it's active:** only on `https://` or `localhost`. Single-set
+  `caller.html` pages and artifacts aren't installable.
+
+### Automatic checks (`tests/check_library.py`, `.github/workflows/library.yml`)
+
+The checker loads every theme and draws every picture. For each saved set it
+rebuilds the cards from `settings.json` and compares them with the committed
+`game.json`. If they differ, the printed cards would no longer match the
+caller, so the pull request fails. The workflow runs it on pull requests, and
+after a merge it runs `generate.py index` and commits the rebuilt files.
+
 ## 7. Options
 
 See the table in the main README (or run `python3 generate.py build --help`).
