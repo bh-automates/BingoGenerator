@@ -39,6 +39,9 @@ UI_ICONS = {
     "search": '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     "present": '<rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8 20.5h8M12 16.5v4"/>',
     "trophy": '<path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5.5h3V7a3 3 0 0 1-3 3M7 5.5H4V7a3 3 0 0 0 3 3"/>',
+    "sliders": '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+    "volume": '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+    "help": '<circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.5"/><path d="M12 17h.01"/>',
     "bell": '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/>',
 }
 
@@ -288,9 +291,53 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
 .stage .s-bar .countdown{flex:1;margin:0;max-width:420px}
 .stage .s-bar .spacer{flex:1}
 @media (max-width:700px){.stage .s-main{grid-template-columns:minmax(0,1fr)}.stage .s-side{display:none}}
+/* 1. picture chips in "Called so far" */
+.history span{display:inline-flex;align-items:center;gap:5px;padding:2px 9px 2px 3px}
+.history span svg{width:22px;height:22px;flex:0 0 auto}
+/* 2. undo snackbar */
+.snack{position:fixed;left:50%;bottom:20px;transform:translate(-50%,calc(100% + 40px));z-index:210;display:flex;align-items:center;gap:14px;background:#2b2b2b;color:#fff;font-size:15px;padding:10px 10px 10px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);visibility:hidden;transition:transform .3s ease,visibility 0s linear .3s;max-width:calc(100vw - 24px)}
+.snack.show{transform:translate(-50%,0);visibility:visible;transition:transform .3s ease}
+.snack b{font-family:Bitter,Georgia,serif}
+.snack button{font:inherit;font-weight:700;color:#ffd77a;background:transparent;border:0;padding:8px 10px;border-radius:8px;cursor:pointer;min-height:40px}
+.snack button:hover{background:rgba(255,255,255,.12)}
+/* 3. keyboard help */
+.help{position:fixed;inset:0;z-index:220;background:rgba(20,20,28,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.help .card{background:#fff;border-radius:16px;padding:20px 22px;max-width:420px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.3);position:relative}
+.help h3{margin:0 0 10px;font-size:18px}
+.help table{width:100%;border-collapse:collapse;font-size:15px}
+.help td{padding:7px 0;border-top:1px solid var(--line)}
+.help kbd{display:inline-block;min-width:30px;text-align:center;font:600 13px/1 Poppins,system-ui,sans-serif;background:#f3f3f7;border:1px solid #cfcfd8;border-bottom-width:2px;border-radius:6px;padding:5px 7px}
+.help .closex{position:absolute;top:10px;right:10px}
+/* 4. voice settings */
+.voice{margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:8px;background:#fafafb}
+.voice label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+.voice select{font:inherit;font-size:14px;color:var(--ink);background:#fff;border:1.5px solid #c6c6d0;border-radius:8px;padding:7px 8px;min-height:40px;max-width:100%}
+.voice .rng{display:flex;align-items:center;gap:8px}
+.voice .rng input{flex:1;width:auto}
+.voice .rng span{min-width:44px;font-weight:600;color:var(--ink);font-size:13px;text-align:right}
+.btn.sm{min-height:36px;padding:6px 10px;font-size:14px}
+/* 6. screen-reader-only text */
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* 7. phone: sticky call bar */
+.mbar{display:none}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 .pop{animation:pop .35s ease-out}
 @media (prefers-reduced-motion:reduce){.pop{animation:none}}
+@media (max-width:600px){
+  body{padding-bottom:84px}
+  .bar{padding:10px 14px}main{padding:14px 12px;gap:14px}
+  .mbar{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:90;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+  .mbar .btn.primary{flex:1;width:auto;padding:12px;font-size:18px}
+  .mbar .btn{flex:0 0 auto}
+  .current .row:has(#next){display:none}
+  .snack{bottom:92px}
+  .board{gap:6px}.col .h{font-size:22px}
+  .tile{flex-direction:column;gap:2px;padding:6px 2px 5px;text-align:center}
+  .tile svg{width:36px!important;height:36px!important}
+  .tile .n{font-size:10px!important;line-height:1.1;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+  .tile.on::before{left:calc(50% + 6px)!important;top:28px!important;width:16px!important;height:16px!important}
+  .tile.on::after{left:calc(50% + 9px)!important;top:31px!important;width:10px!important;height:10px!important}
+}
 @media (max-width:900px){main{grid-template-columns:minmax(0,1fr)}.tile .n{font-size:11px}.tile svg{width:32px;height:32px}.tile.on::before{left:28px;top:calc(50% + 1px);width:16px;height:16px}.tile.on::after{left:31px;top:calc(50% + 4px);width:10px;height:10px}.banner{height:150px}.banner h1{font-size:32px}}
 </style></head>
 <body>
@@ -306,6 +353,7 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
   </span>
   <span class="count" id="count"></span>
   <button class="btn ghost" id="installBtn" type="button" hidden>{{i:install}}Install app</button>
+  <button class="btn ghost round" id="helpBtn" type="button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">{{i:help}}</button>
   <button class="btn" id="stageBtn" type="button" title="Presenter mode (F)">{{i:present}}Presenter</button>
   <button class="btn" id="infoBtn" type="button" aria-expanded="false" aria-controls="info">{{i:info}}Info &amp; print</button>
 </div>
@@ -349,7 +397,7 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
         <button class="btn" id="openBtn" type="button">{{i:upload}}Open game file…</button>
         <input type="file" id="file" accept=".json,application/json" hidden>
       </div>
-      <p class="note"><b>Tips:</b> Spacebar calls the next picture · <b>F</b> opens Presenter mode for a TV or projector (Esc exits) · click any picture on the board to mark it by hand · New game needs two taps · choose Line, Four Corners and/or Cover All under Check a card; the Winners list shows who won first.</p>
+      <p class="note"><b>Tips:</b> Spacebar (or N) calls the next picture · press <b>?</b> for all keyboard shortcuts · <b>F</b> opens Presenter mode for a TV or projector (Esc exits) · click any picture on the board to mark it by hand · New game needs two taps · choose Line, Four Corners and/or Cover All under Check a card; the Winners list shows who won first.</p>
       <p class="note" id="installNote" hidden><b>Install as an app:</b> in Chrome or Edge use <b>Install app</b> (top bar) or the browser menu’s <b>Install</b>; on iPhone or iPad, tap <b>Share → Add to Home Screen</b>. It then opens full-screen and works offline.</p>
       <button class="btn" id="infoClose" type="button" style="margin-top:6px">Done</button>
     </div>
@@ -370,6 +418,13 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
       <div class="countdown" id="cd" hidden><div class="track"><div class="fill"></div></div><span class="cdText"></span></div>
       <div class="row">
         <label><input type="checkbox" id="speak" checked> Read calls aloud</label>
+        <button class="btn ghost sm" id="voiceBtn" type="button" aria-expanded="false" aria-controls="voice">{{i:sliders}}Voice</button>
+      </div>
+      <div class="voice" id="voice" hidden>
+        <label>Voice<select id="voiceSel"><option value="">Browser default</option></select></label>
+        <label>Speed<span class="rng"><input type="range" id="rate" min="0.6" max="1.3" step="0.05" value="0.9"><span id="rateV">0.9×</span></span></label>
+        <label>Pause between letter and picture<span class="rng"><input type="range" id="gap" min="0.2" max="1.5" step="0.1" value="0.5"><span id="gapV">0.5 s</span></span></label>
+        <div><button class="btn sm" id="voiceTest" type="button">{{i:volume}}Test voice</button></div>
       </div>
       <div class="row">
         <button class="btn" id="undo" type="button">{{i:undo}}Undo last call</button>
@@ -403,6 +458,24 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
   </section>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sr" id="live" aria-live="assertive"></div>
+<div class="snack" id="snack" role="status"><span id="snackText"></span><button type="button" id="snackUndo">Undo</button></div>
+<div class="mbar" id="mbar"><button class="btn primary" id="mNext" type="button">Call next</button><button class="btn" id="mUndo" type="button" aria-label="Undo last call">{{i:undo}}</button></div>
+<div class="help" id="help" hidden role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
+  <div class="card">
+    <button class="btn ghost round closex" id="helpX" type="button" aria-label="Close">{{i:x}}</button>
+    <h3>Keyboard shortcuts</h3>
+    <table>
+      <tr><td><kbd>Space</kbd> or <kbd>N</kbd></td><td>Call the next picture</td></tr>
+      <tr><td><kbd>U</kbd></td><td>Undo the last call</td></tr>
+      <tr><td><kbd>P</kbd></td><td>Pause / resume auto-call</td></tr>
+      <tr><td><kbd>F</kbd></td><td>Presenter mode (TV / projector)</td></tr>
+      <tr><td><kbd>I</kbd></td><td>Info &amp; print</td></tr>
+      <tr><td><kbd>?</kbd></td><td>This list</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Close presenter, panels and this list</td></tr>
+    </table>
+  </div>
+</div>
 <div class="stage" id="stage" hidden role="dialog" aria-label="Presenter mode">
   <div class="s-top" id="sTop"><div class="words"><h1 id="sT"></h1><span id="sSt"></span></div></div>
   <div class="s-main">
@@ -427,6 +500,8 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
+// Letter colour for SMALL text: a touch darker so it stays readable (e.g. the gold N).
+const tc = L => 'color-mix(in srgb,' + G.letter_colors[L] + ' 78%, black)';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 let G = null, T = null, letterOf = {}, ALL = [], called = [], sceneIx = 0, tiles = {}, timer = null, armed = null;
@@ -503,15 +578,39 @@ function showPrint() {
 // Letters are spelled the way they sound so voices don't say "capital B";
 // the picture name is lowercased so it's read as normal words.
 const SPOKEN = {B: 'bee', I: 'eye', N: 'en', G: 'gee', O: 'oh'};
+// 4. Voice settings (remembered): which voice, speed, and the pause after the letter.
+const vs = Object.assign({voice: '', rate: 0.9, gap: 0.5}, store.get('bingo-caller:voice', {}));
+let voices = [];
+function fillVoices() {
+  if (!('speechSynthesis' in window)) { $('voiceBtn').hidden = true; return; }
+  voices = speechSynthesis.getVoices();
+  const lang = (navigator.language || 'en').slice(0, 2);
+  const sorted = voices.slice().sort((a, b) => (b.lang.startsWith(lang) - a.lang.startsWith(lang)) || a.name.localeCompare(b.name));
+  $('voiceSel').innerHTML = '<option value="">Browser default</option>' +
+    sorted.map(v => '<option value="' + esc(v.voiceURI) + '">' + esc(v.name) + ' (' + esc(v.lang) + ')</option>').join('');
+  $('voiceSel').value = voices.some(v => v.voiceURI === vs.voice) ? vs.voice : '';
+}
+function saveVoice() { store.set('bingo-caller:voice', vs); }
+$('rate').value = vs.rate; $('rateV').textContent = (+vs.rate).toFixed(2).replace(/0$/, '') + '×';
+$('gap').value = vs.gap; $('gapV').textContent = (+vs.gap).toFixed(1) + ' s';
+$('rate').oninput = () => { vs.rate = +$('rate').value; $('rateV').textContent = vs.rate.toFixed(2).replace(/0$/, '') + '×'; saveVoice(); };
+$('gap').oninput = () => { vs.gap = +$('gap').value; $('gapV').textContent = vs.gap.toFixed(1) + ' s'; saveVoice(); };
+$('voiceSel').onchange = () => { vs.voice = $('voiceSel').value; saveVoice(); };
+$('voiceBtn').onclick = () => { const open = $('voice').hidden; $('voice').hidden = !open; $('voiceBtn').setAttribute('aria-expanded', open); };
+$('voiceTest').onclick = () => { const was = $('speak').checked; $('speak').checked = true; say('B', 'Bells'); $('speak').checked = was; };
+if ('speechSynthesis' in window) { fillVoices(); speechSynthesis.onvoiceschanged = fillVoices; } else { $('voiceBtn').hidden = true; }
+
 function say(L, name) {
   if (!$('speak').checked || !('speechSynthesis' in window)) return;
   try {
     speechSynthesis.cancel();
     const a = new SpeechSynthesisUtterance(SPOKEN[L] || L.toLowerCase()),
           b = new SpeechSynthesisUtterance(name.replace(/&/g, ' and ').toLowerCase());
-    a.rate = 0.85; b.rate = 0.9;
+    const v = voices.find(x => x.voiceURI === vs.voice);
+    if (v) { a.voice = b.voice = v; a.lang = b.lang = v.lang; }
+    a.rate = vs.rate * 0.95; b.rate = vs.rate;
     let done = false;
-    const second = () => { if (!done) { done = true; setTimeout(() => speechSynthesis.speak(b), 500); } };
+    const second = () => { if (!done) { done = true; setTimeout(() => speechSynthesis.speak(b), vs.gap * 1000); } };
     a.onend = second; a.onerror = second;
     setTimeout(second, 1500);          // fallback if a browser never fires onend
     speechSynthesis.speak(a);
@@ -527,13 +626,20 @@ function render(announce) {
     $('bigwrap').innerHTML = (T.icons[last] || '').replace('class="ico"', 'class="big pop"');
     $('call').innerHTML = '<b style="color:' + G.letter_colors[L] + '">' + L + '</b>' + esc(last);
     $('hint').textContent = called.length === ALL.length ? 'Every picture has been called!' : '';
-    if (announce) say(L, last);
+    if (announce) {
+      say(L, last);
+      $('live').textContent = L + ', ' + last + '. ' + called.length + ' of ' + ALL.length + ' called.';
+      snack('Called <b style="color:#ffd77a">' + L + '</b> ' + esc(last));
+    }
   } else {
     $('bigwrap').innerHTML = '';
     $('call').innerHTML = 'Press <b style="font-size:26px;color:var(--inner)">Call next</b> to start';
     $('hint').textContent = 'The spacebar also calls the next picture';
   }
-  $('history').innerHTML = called.map(n => '<span><b style="color:' + G.letter_colors[letterOf[n]] + '">' + letterOf[n] + '</b> ' + esc(n) + '</span>').reverse().join('');
+  $('history').innerHTML = called.map(n => '<span>' + (T.icons[n] || '') + '<b style="color:' + tc(letterOf[n]) + '">' + letterOf[n] + '</b> ' + esc(n) + '</span>').reverse().join('');
+  document.title = last ? letterOf[last] + ' · ' + last + ' — ' + G.title + ' ' + G.subtitle : G.title + ' ' + G.subtitle + ' — Caller';
+  ALL.forEach(n => tiles[n].setAttribute('aria-pressed', called.includes(n)));
+  $('mNext').disabled = called.length === ALL.length; $('mUndo').disabled = !called.length;
   $('next').disabled = called.length === ALL.length; $('undo').disabled = !called.length;
   if ($('cardno').value) check();
   renderCardGrid(announce);
@@ -578,8 +684,14 @@ $('sPause').onclick = () => setPaused(!paused);
 $('auto').onchange = () => { if ($('auto').checked && !paused) next(); runTimer(); };
 $('pause').onclick = () => setPaused(!paused);
 $('secs').oninput = () => { $('secsv').textContent = $('secs').value + 's'; runTimer(); };
-$('next').onclick = next;
-$('undo').onclick = () => { called.pop(); save(); render(false); };
+$('next').onclick = $('mNext').onclick = next;
+function undo() { if (!called.length) return; called.pop(); save(); render(false); hideSnack(); }
+$('undo').onclick = $('mUndo').onclick = undo;
+// 2. "Called B Bells · Undo" for a few seconds after each call
+let snackTimer = null;
+function snack(html) { $('snackText').innerHTML = html; $('snack').classList.add('show'); clearTimeout(snackTimer); snackTimer = setTimeout(hideSnack, 4500); }
+function hideSnack() { $('snack').classList.remove('show'); }
+$('snackUndo').onclick = undo;
 $('reset').onclick = () => {      // two taps: pop-up confirm dialogs are blocked in some viewers
   const label = () => ic('restart') + 'New game';
   if (!armed) { $('reset').innerHTML = ic('restart') + 'Tap again to clear'; armed = setTimeout(() => { armed = null; $('reset').innerHTML = label(); }, 3000); return; }
@@ -588,7 +700,24 @@ $('reset').onclick = () => {      // two taps: pop-up confirm dialogs are blocke
   sceneIx = (sceneIx + 1) % Math.max(1, T.scenes.length); save(); showScene();
   $('mini').innerHTML = ''; $('verdict').textContent = ''; $('cardno').value = ''; render(false);
 };
-document.addEventListener('keydown', e => { if (e.code === 'Space' && !['INPUT', 'SELECT', 'BUTTON', 'TEXTAREA'].includes(e.target.tagName)) { e.preventDefault(); next(); } });
+// 3. Keyboard shortcuts (ignored while typing in a field or with Ctrl/Cmd/Alt held).
+function setHelp(open) { $('help').hidden = !open; if (open) $('helpX').focus(); }
+$('helpBtn').onclick = () => setHelp(true);
+$('helpX').onclick = () => setHelp(false);
+$('help').onclick = e => { if (e.target === $('help')) setHelp(false); };
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const tag = e.target.tagName;
+  if (['INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) return;
+  const k = e.key;
+  if (k === 'Escape') { if (!$('help').hidden) { setHelp(false); e.preventDefault(); } return; }
+  if (!$('help').hidden && k !== '?') return;
+  if ((k === ' ' && tag !== 'BUTTON') || k === 'n' || k === 'N') { e.preventDefault(); next(); }
+  else if (k === 'u' || k === 'U') { e.preventDefault(); undo(); }
+  else if (k === 'p' || k === 'P') { if ($('auto').checked) { e.preventDefault(); setPaused(!paused); } }
+  else if (k === 'i' || k === 'I') { e.preventDefault(); setInfo($('info').hidden); }
+  else if (k === '?') { e.preventDefault(); setHelp($('help').hidden); }
+});
 
 // Presenter mode: a full-screen view for a TV or projector (F toggles, Esc exits).
 function renderStage() {
@@ -603,7 +732,7 @@ function renderStage() {
     $('sNow').innerHTML = '<div class="s-wait">Get ready…</div>';
   }
   $('sPrev').innerHTML = called.slice(-6, -1).reverse().map(n => '<div class="s-prev">' + (T.icons[n] || '') +
-    '<span><b style="color:' + G.letter_colors[letterOf[n]] + '">' + letterOf[n] + '</b> ' + esc(n) + '</span></div>').join('');
+    '<span><b style="color:' + tc(letterOf[n]) + '">' + letterOf[n] + '</b> ' + esc(n) + '</span></div>').join('');
   $('sCount').textContent = called.length + ' of ' + ALL.length + ' called';
   $('sNext').disabled = called.length === ALL.length;
 }
@@ -624,6 +753,7 @@ $('sExit').onclick = () => setStage(false);
 $('sNext').onclick = next;
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && !$('stage').hidden) setStage(false); });
 document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || !$('help').hidden) return;
   if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
   if (e.key === 'f' || e.key === 'F') { e.preventDefault(); setStage($('stage').hidden); }
   else if (e.key === 'Escape' && !$('stage').hidden) setStage(false);

@@ -99,6 +99,11 @@ Both are rebuilt automatically when a set is saved with `--save-as`.
 - Open **`index.html`** (all saved sets, with a Theme → Version picker) or a set's own **`caller.html`** in any browser. Both work offline; everything is inside the file.
 - **Spacebar** calls the next picture. **Auto-call** calls on a timer: 6 seconds by default, adjustable from 3 to 15.
 - **⏸ Pause / ▶ Resume** stops auto-call without unticking it. Resuming picks up again only if Auto-call is still ticked.
+- **Voice** (next to Read calls aloud) opens voice settings: choose any voice your device has, the speed, and the pause between the letter and the picture name. **Test voice** plays a sample, and your choices are remembered.
+- **Keyboard:** **Space** or **N** calls, **U** undoes, **P** pauses or resumes auto-call, **F** opens presenter mode, **I** opens Info & print, and **?** lists them all.
+- After each call, a small banner, "Called **B** Bells · Undo", offers a quick undo for a few seconds.
+- On phones, **Call next** and Undo stay pinned to the bottom of the screen, and the board switches to a compact picture-over-name layout.
+- The browser tab shows the current call (e.g. "B · Bells — Christmas Picture Bingo"), and each call is announced to screen readers.
 - **Read calls aloud** says the letter's name ("bee", not "capital B"), pauses half a second, then says the picture name as normal words.
 - **Presenter** (or press **F**) opens a full-screen view for a TV or projector. It shows a giant current picture, the letter and name, the last 5 calls, the countdown, and Call next / Pause. **Esc** exits.
 - While **Auto-call** is on, a **countdown bar** shows the seconds until the next call. It turns amber with "Auto-call paused" while paused.
