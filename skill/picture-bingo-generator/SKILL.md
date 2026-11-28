@@ -87,11 +87,18 @@ Ask with AskUserQuestion, in short rounds. Recommend defaults, but the user deci
    - The columns match the approved plan.
 2. Send the sample and wait for approval. Make changes and re-sample as needed.
 3. `python3 generate.py build ... --save-as <name>` writes `library/<slug>/generations/<name>/` with `settings.json`, `game.json`, `cards.pdf`, `caller_legend.pdf` and `caller.html`, and refreshes `library/index.json`, the `svg/` files and `index.html`. Check a middle page and both legend pages.
-4. Deliver both PDFs and list the final columns in the reply. Publish `index.html` (or the set's `caller.html`) as an artifact so the user can call the game right away; the artifact viewer blocks pop-up dialogs, so the app uses a two-tap New game. Printing tips:
+4. **Deliver four files** from the generation folder (send them with SendUserFile), and list the final columns in the reply:
+   - `cards.pdf` and `caller_legend.pdf`, for printing.
+   - `game.json`, the complete game with its pictures built in. Tell the user they can play it right away, with no waiting for the repo to update: open the online caller at **https://bhessler6787.github.io/BingoGenerator/**, click **ⓘ Info & print → Open game file…**, and choose this `game.json`. It also works in any copy of the caller.
+   - `caller.html`, this set's own caller page. It works offline; just double-click it.
+
+   Printing tips:
    - Print at "Actual size".
    - Use landscape for landscape cards.
    - Turn on background graphics.
-5. **Save to the library.** Ask before pushing, then commit the theme pack and generation on a branch and open a PR to `main`. That way the work is never redone.
+
+   Optionally, also publish `caller.html` as an artifact so the user can call the game inside Claude. The artifact viewer blocks pop-up dialogs, so the app uses a two-tap New game.
+5. **Save to the library (repo owner only).** If this session has push access to the repo, ask before pushing, then commit the theme pack and generation on a fresh branch and give the user the compare link to open a PR to `main`. After merging, the set appears in the online caller's Version list for everyone. If there's no push access (anyone other than the owner), skip this step. The delivered `game.json` already lets them play and share the set, and they can send it to the repo owner to add later.
 6. **Sharing:** `python3 generate.py export --theme <slug> [--generation <name>]` makes a stand-alone zip (engine + theme + PDFs + RUN_ME.md) that runs without Claude.
 
 ## 5. Rules
@@ -100,4 +107,4 @@ Ask with AskUserQuestion, in short rounds. Recommend defaults, but the user deci
 - **Calling cards use exactly the master sheet's order and grid,** with tinted backgrounds and checked boxes. The master sheet has empty boxes.
 - **Changing the picture list or column plan makes printed cards stale.** Tell the user to reprint cards and legend together.
 - **New themes and layouts always get a sample before the full build.**
-- **The caller app's card checker relies on `game.json` matching the printed cards.** Never change seeds or the plan of a saved set; save a new set instead.
+- **The caller app's card checker relies on `game.json` matching the printed cards.** Never change seeds or the plan of a saved set; save a new set instead. Always deliver the `game.json` from the same build as the PDFs.
