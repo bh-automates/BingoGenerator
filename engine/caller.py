@@ -154,6 +154,7 @@ __HEAD__<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="pr
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;font-family:Poppins,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+.hcount{display:none}
 .hero{background:#fff;border-bottom:3px solid var(--outer);padding:12px 16px}
 .banner{position:relative;max-width:820px;height:190px;margin:0 auto;border-radius:14px;overflow:hidden;border:2px solid var(--line);background:#fff}
 .banner .scene{position:absolute;inset:0;width:100%;height:100%}
@@ -255,7 +256,7 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
 @media (prefers-reduced-motion:reduce){.cardgrid button.new{animation:none}}
 /* collapsible sections (triangle) */
 .tog{font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;background:none;border:0;padding:2px 4px 2px 0;margin:0;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:28px;border-radius:6px}
-.tog:hover{color:var(--ink)}
+@media (hover:hover){.tog:hover{color:var(--ink)}}
 .tog .tri{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid currentColor;transition:transform .15s}
 .tog[aria-expanded=false] .tri{transform:rotate(-90deg)}
 .current h2 .tog{margin:0 auto}
@@ -287,7 +288,7 @@ main > section:first-child{display:flex;flex-direction:column;gap:14px}
 .winlog .tie{margin-left:auto;font-size:11px;font-weight:700;color:#6e4b00;background:#fff4d9;border:1px solid #e8c879;border-radius:99px;padding:1px 7px}
 .optline{font-size:14px;display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--muted)}
 /* new-winner banner */
-.toast{position:fixed;left:50%;top:16px;transform:translate(-50%,calc(-100% - 40px));z-index:200;display:flex;align-items:center;gap:10px;background:var(--outer);color:#fff;font-weight:700;font-size:18px;padding:12px 18px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .35s ease,visibility 0s linear .35s;max-width:calc(100vw - 24px);visibility:hidden}
+.toast{position:fixed;left:50%;top:16px;transform:translate(-50%,calc(-100% - 40px));z-index:200;display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--outer) 62%,transparent);pointer-events:none;color:#fff;font-weight:700;font-size:18px;padding:12px 18px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .35s ease,visibility 0s linear .35s;max-width:calc(100vw - 24px);visibility:hidden}
 .toast.show{transform:translate(-50%,0);visibility:visible;transition:transform .35s ease}
 .toast .i{width:24px;height:24px}
 /* presenter mode (TV / projector) */
@@ -420,17 +421,46 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
   .stage #sCount{display:none}
   .stage .s-side{gap:6px}
 }
+/* Presenter, landscape: the status panel runs the full height on the right and the call controls sit
+   under the picture on the left (not a full-width bottom bar), to give the panel more height. */
+@media (orientation:landscape){
+  .stage{grid-template-columns:minmax(0,1fr) var(--sidew,minmax(220px,26vw));grid-template-rows:auto minmax(0,1fr) auto;column-gap:2vw}
+  .stage .s-top{grid-column:1/-1}
+  .stage .s-main{display:contents}
+  .stage .s-now{grid-column:1;grid-row:2;padding:2vh 0 0 3vw;min-height:0}
+  .stage .s-side{grid-column:2;grid-row:2/4;padding:2vh 3vw 2vh 0;min-height:0}
+  .stage .s-bar{grid-column:1;grid-row:3;border-top:0;background:none;justify-content:center;padding:1vh 0 2vh 3vw}
+  .stage .s-bar .countdown{max-width:340px}
+  body.presenting .toast,body.presenting .snack{left:12px;right:auto;bottom:auto!important;max-width:min(420px,45vw);font-size:16px;padding:8px 14px;gap:8px;border-radius:12px;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+  body.presenting .snack{top:calc(var(--stop,70px) + 8px);transform:translateX(calc(-100% - 30px));background:rgba(30,30,30,.55)}
+  body.presenting .toast{top:calc(var(--stop,70px) + 58px);transform:translateX(calc(-100% - 30px));background:color-mix(in srgb,var(--outer) 62%,transparent)}
+  body.presenting .snack.show,body.presenting .toast.show{transform:translateX(0)}
+  body.presenting .toast .i{width:18px;height:18px;flex:0 0 auto}
+}
+@media (orientation:landscape) and (max-height:520px){.stage{--sidew:minmax(270px,36vw)}.stage .s-now{padding-top:1vh}.stage .s-bar{padding:4px 0 6px 3vw}}
 /* 1. picture chips in "Called so far" */
 .h2note{text-transform:none;letter-spacing:0;font-weight:400}
 .tog[aria-expanded=false] ~ .h2note{display:none}
 .history span{display:inline-flex;align-items:center;gap:5px;padding:2px 9px 2px 3px}
 .history span svg{width:22px;height:22px;flex:0 0 auto}
 /* 2. undo snackbar */
-.snack{position:fixed;left:50%;bottom:20px;transform:translate(-50%,calc(100% + 40px));z-index:210;display:flex;align-items:center;gap:14px;background:#2b2b2b;color:#fff;font-size:15px;padding:10px 10px 10px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);visibility:hidden;transition:transform .3s ease,visibility 0s linear .3s;max-width:calc(100vw - 24px)}
+.snack{position:fixed;left:50%;bottom:20px;transform:translate(-50%,calc(100% + 40px));z-index:210;display:flex;align-items:center;gap:14px;background:rgba(30,30,30,.55);color:#fff;font-size:15px;padding:10px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);visibility:hidden;pointer-events:none;transition:transform .3s ease,visibility 0s linear .3s;max-width:calc(100vw - 24px)}
 .snack.show{transform:translate(-50%,0);visibility:visible;transition:transform .3s ease}
 .snack b{font-family:Bitter,Georgia,serif}
-.snack button{font:inherit;font-weight:700;color:#ffd77a;background:transparent;border:0;padding:8px 10px;border-radius:8px;cursor:pointer;min-height:40px}
-.snack button:hover{background:rgba(255,255,255,.12)}
+.toast,.snack{text-shadow:0 1px 2px rgba(0,0,0,.45)}
+/* portrait (phones, tablets upright): the bingo banner sits top left and the "Called" note top right,
+   both see-through so the screen behind stays visible; Undo lives next to Call next instead */
+@media (orientation:portrait){
+  .toast{left:10px;top:10px;transform:translateY(calc(-100% - 30px));max-width:calc(50vw - 15px);font-size:15px;padding:8px 12px;gap:8px;border-radius:12px;
+    background:color-mix(in srgb,var(--outer) 62%,transparent);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+  .toast.show{transform:translateY(0)}
+  .toast .i{width:18px;height:18px;flex:0 0 auto}
+  .snack,body.presenting .snack{left:auto;right:10px;top:10px;bottom:auto!important;transform:translateY(calc(-100% - 30px));max-width:calc(50vw - 15px);
+    font-size:14px;padding:8px 12px;background:rgba(30,30,30,.55);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+  .snack.show,body.presenting .snack.show{transform:translateY(0)}
+  .toast,.snack{pointer-events:none}
+  body.presenting .toast,body.presenting .snack{top:calc(var(--stop,70px) + 8px)}   /* under the presenter header, clear of Controls / Exit */
+}
 /* 3. keyboard help */
 .help{position:fixed;inset:0;z-index:220;background:rgba(20,20,28,.45);display:flex;align-items:center;justify-content:center;padding:16px}
 .help .card{background:#fff;border-radius:16px;padding:20px 22px;max-width:420px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.3);position:relative}
@@ -456,7 +486,9 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
 @media (prefers-reduced-motion:reduce){.pop{animation:none}}
 @media (max-width:600px){
   body{padding-bottom:84px}
-  .bar{padding:10px 14px}.bar .blbl,.bar #stageBtn .blbl{display:none}main{padding:14px 12px;gap:14px}
+  .bar{padding:10px 14px;justify-content:flex-end}.bar .count,.bar #installBtn{display:none!important}
+  .hcount{display:block;margin-top:4px;font-size:14px;font-weight:700;color:var(--muted);text-shadow:0 0 6px #fff,0 0 10px #fff}
+  .bar .blbl,.bar #stageBtn .blbl{display:none}main{padding:14px 12px;gap:14px}
   .mbar{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:90;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.08)}
   .mbar .btn.primary{flex:1;width:auto;padding:12px;font-size:18px}
   .mbar .btn{flex:0 0 auto}
@@ -472,7 +504,7 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
 @media (max-width:900px){main{grid-template-columns:minmax(0,1fr)}.tile .n{font-size:11px}.tile svg{width:32px;height:32px}.tile.on::before{left:28px;top:calc(50% + 1px);width:16px;height:16px}.tile.on::after{left:31px;top:calc(50% + 4px);width:10px;height:10px}.banner{height:150px}.banner h1{font-size:32px}}
 </style></head>
 <body>
-<div class="hero"><div class="banner" id="hero"><div class="words"><h1 id="t"></h1><span class="sub" id="st"></span></div></div></div>
+<div class="hero"><div class="banner" id="hero"><div class="words"><h1 id="t"></h1><span class="sub" id="st"></span><span class="hcount" id="heroCount"></span></div></div></div>
 <div class="bar">
   <span class="count" id="count"></span>
   <button class="btn ghost" id="installBtn" type="button" hidden>{{i:install}}Install app</button>
@@ -531,7 +563,8 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
         <input type="file" id="file" accept=".json,application/json" hidden>
       </div>
       <p class="note"><b>Tips:</b> Spacebar (or N) calls the next picture · press <b>?</b> for all keyboard shortcuts · <b>F</b> opens Presenter mode for a TV or projector (Esc exits) · click any picture on the board to mark it by hand · New game needs two taps · choose Line, Four Corners and/or Cover All under Game settings; the Winners list shows who won first.</p>
-      <p class="note" id="installNote" hidden><b>Install as an app:</b> in Chrome or Edge use <b>Install app</b> (top bar) or the browser menu’s <b>Install</b>; on iPhone or iPad, tap <b>Share → Add to Home Screen</b>. It then opens full-screen and works offline.</p>
+      <button class="btn" id="installBtn2" type="button" hidden>{{i:install}}Install app</button>
+      <p class="note" id="installNote" hidden><b>Install as an app:</b> in Chrome or Edge use <b>Install app</b> or the browser menu’s <b>Install</b>; on iPhone or iPad, tap <b>Share → Add to Home Screen</b>. It then opens full-screen and works offline.</p>
       <button class="btn" id="infoClose" type="button" style="margin-top:6px">Done</button>
     </div>
   </div>
@@ -545,6 +578,7 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
       <div class="callrow">
         <button class="btn primary" id="next" type="button">Call next</button>
         <button class="btn iconbtn" id="pause" type="button" aria-pressed="false" aria-label="Pause auto-call" title="Pause / resume auto-call (P)" disabled>{{i:pause}}</button>
+        <button class="btn iconbtn" id="nUndo" type="button" aria-label="Undo last call" title="Undo last call (U)" disabled>{{i:undo}}</button>
       </div>
       <div class="countdown" id="cd" hidden><div class="track"><div class="fill"></div></div><span class="cdText"></span></div>
     </div>
@@ -610,7 +644,7 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="sr" id="live" aria-live="assertive"></div>
-<div class="snack" id="snack" role="status"><span id="snackText"></span><button type="button" id="snackUndo">Undo</button></div>
+<div class="snack" id="snack" role="status"><span id="snackText"></span></div>
 <div class="mbar" id="mbar"><button class="btn primary" id="mNext" type="button">Call next</button><button class="btn iconbtn" id="mPause" type="button" aria-label="Pause auto-call" disabled>{{i:pause}}</button><button class="btn iconbtn" id="mUndo" type="button" aria-label="Undo last call">{{i:undo}}</button></div>
 <div class="help" id="help" hidden role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
   <div class="card">
@@ -650,6 +684,7 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
   <div class="s-bar">
     <button class="btn primary" id="sNext" type="button">Call next</button>
     <button class="btn iconbtn" id="sPause" type="button" hidden aria-label="Pause auto-call" title="Pause / resume auto-call (P)">{{i:pause}}</button>
+    <button class="btn iconbtn" id="sUndo" type="button" aria-label="Undo last call" title="Undo last call (U)">{{i:undo}}</button>
     <div class="countdown" id="sCd" hidden><div class="track"><div class="fill"></div></div><span class="cdText"></span></div>
   </div>
 </div>
@@ -805,7 +840,7 @@ function say(L, name) {
 function render(announce) {
   const last = called[called.length - 1];
   ALL.forEach(n => { tiles[n].classList.toggle('on', called.includes(n)); tiles[n].classList.toggle('last', n === last); });
-  $('count').textContent = called.length + ' of ' + ALL.length + ' called';
+  $('count').textContent = $('heroCount').textContent = called.length + ' of ' + ALL.length + ' called';
   if (last) {
     const L = letterOf[last];
     $('bigwrap').innerHTML = (T.icons[last] || '').replace('class="ico"', 'class="big pop"');
@@ -824,7 +859,7 @@ function render(announce) {
   $('history').innerHTML = called.map(n => '<span>' + (T.icons[n] || '') + '<b style="color:' + tc(letterOf[n]) + '">' + letterOf[n] + '</b> ' + esc(n) + '</span>').reverse().join('');
   document.title = last ? letterOf[last] + ' · ' + last + ' — ' + G.title + ' ' + G.subtitle : G.title + ' ' + G.subtitle + ' — Caller';
   ALL.forEach(n => tiles[n].setAttribute('aria-pressed', called.includes(n)));
-  $('mNext').disabled = called.length === ALL.length; $('mUndo').disabled = !called.length;
+  $('mNext').disabled = called.length === ALL.length; $('mUndo').disabled = $('sUndo').disabled = $('nUndo').disabled = !called.length;
   $('next').disabled = called.length === ALL.length; $('undo').disabled = !called.length;
   if ($('cardno').value) check();
   renderCardGrid(announce);
@@ -872,12 +907,11 @@ $('pause').onclick = () => setPaused(!paused);
 $('secs').oninput = () => { $('secsv').textContent = $('secs').value + 's'; runTimer(); };
 $('next').onclick = $('mNext').onclick = next;
 function undo() { if (!called.length) return; called.pop(); save(); render(false); hideSnack(); }
-$('undo').onclick = $('mUndo').onclick = undo;
+$('undo').onclick = $('mUndo').onclick = $('sUndo').onclick = $('nUndo').onclick = undo;
 // 2. "Called B Bells · Undo" for a few seconds after each call
 let snackTimer = null;
 function snack(html) { $('snackText').innerHTML = html; $('snack').classList.add('show'); clearTimeout(snackTimer); snackTimer = setTimeout(hideSnack, 4500); }
 function hideSnack() { $('snack').classList.remove('show'); }
-$('snackUndo').onclick = undo;
 $('reset').onclick = () => {      // two taps: pop-up confirm dialogs are blocked in some viewers
   const label = () => ic('restart') + 'New game';
   if (!armed) { $('reset').innerHTML = ic('restart') + 'Tap again to clear'; armed = setTimeout(() => { armed = null; $('reset').innerHTML = label(); }, 3000); return; }
@@ -1025,7 +1059,7 @@ function setStage(open) {
     document.body.classList.add('presenting');
     renderStage(); drawCountdown();
     requestAnimationFrame(() => { document.body.style.setProperty('--sbar', document.querySelector('.s-bar').offsetHeight + 'px');
-                                  $('stage').style.setProperty('--stop', ($('sTop').offsetHeight + 6) + 'px'); });
+                                  document.body.style.setProperty('--stop', ($('sTop').offsetHeight + 6) + 'px'); });
     try { const p = $('stage').requestFullscreen && $('stage').requestFullscreen(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
     $('sNext').focus();
   } else {
@@ -1254,9 +1288,10 @@ if (DATA.pwa) {
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
     navigator.serviceWorker.register('sw.js').catch(() => {});
   let deferred = null;
-  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('installBtn').hidden = false; });
-  window.addEventListener('appinstalled', () => { $('installBtn').hidden = true; });
-  $('installBtn').onclick = async () => { if (!deferred) return; deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; $('installBtn').hidden = true; };
+  const showInstall = on => { $('installBtn').hidden = $('installBtn2').hidden = !on; };
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; showInstall(true); });
+  window.addEventListener('appinstalled', () => showInstall(false));
+  $('installBtn').onclick = $('installBtn2').onclick = async () => { if (!deferred) return; deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; showInstall(false); };
 }
 
 if (DATA.library) {
