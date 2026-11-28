@@ -110,7 +110,7 @@ Both are rebuilt automatically when a set is saved with `--save-as`.
 - The browser tab shows the current call (e.g. "B · Bells — Christmas Picture Bingo"), and each call is announced to screen readers.
 - **Read calls aloud** says the letter's name ("bee", not "capital B"), pauses half a second, then says the picture name as normal words.
 - **Presenter** (or press **F**) opens a full-screen view for a TV or projector. It shows a giant current picture, the letter and name, the last calls, the countdown, and Call next / Pause. **Esc** exits.
-  - **Controls** (bottom right) opens a drawer with the same settings as the normal view: Auto-call and its timer, Read calls aloud, Voice, Undo, New game, and **Win with ▾** for the win conditions and chime. These are the actual controls, moved over while presenting, so both views always share one set of settings.
+  - **Controls** (bottom right) opens a drawer with the same settings as the normal view: Auto-call and its timer, Read calls aloud, Voice, Undo, New game, **Win with ▾** for the win conditions, and **Chime and banner**. It also has a **Show bingo count** checkbox, which turns the "· 16 cards have bingo" part of the count line on or off. Close the drawer with **Controls** again or with the **×** at its top right. These are the actual controls, moved over while presenting, so both views always share one set of settings.
   - The count line reads "21 of 40 called · 16 cards have bingo".
   - Under it, four tabs (your choice is remembered):
     - **All cards:** every card number, with bingos lit in red with a ★. Sized to fit the panel, with no scrollbar.
