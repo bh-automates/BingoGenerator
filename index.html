@@ -117,7 +117,7 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
 @media (prefers-reduced-motion:reduce){.cardgrid button.new{animation:none}}
 /* collapsible sections (triangle) */
 .tog{font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;background:none;border:0;padding:2px 4px 2px 0;margin:0;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:28px;border-radius:6px}
-.tog:hover{color:var(--ink)}
+@media (hover:hover){.tog:hover{color:var(--ink)}}
 .tog .tri{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid currentColor;transition:transform .15s}
 .tog[aria-expanded=false] .tri{transform:rotate(-90deg)}
 .current h2 .tog{margin:0 auto}
@@ -291,6 +291,20 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
 .snack{position:fixed;left:50%;bottom:20px;transform:translate(-50%,calc(100% + 40px));z-index:210;display:flex;align-items:center;gap:14px;background:#2b2b2b;color:#fff;font-size:15px;padding:10px 10px 10px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);visibility:hidden;transition:transform .3s ease,visibility 0s linear .3s;max-width:calc(100vw - 24px)}
 .snack.show{transform:translate(-50%,0);visibility:visible;transition:transform .3s ease}
 .snack b{font-family:Bitter,Georgia,serif}
+/* portrait (phones, tablets upright): the bingo banner sits top left and the "Called" note top right,
+   both see-through so the screen behind stays visible; Undo lives next to Call next instead */
+@media (orientation:portrait){
+  .toast{left:10px;top:10px;transform:translateY(calc(-100% - 30px));max-width:calc(50vw - 15px);font-size:15px;padding:8px 12px;gap:8px;border-radius:12px;
+    background:color-mix(in srgb,var(--outer) 78%,transparent);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+  .toast.show{transform:translateY(0)}
+  .toast .i{width:18px;height:18px;flex:0 0 auto}
+  .snack,body.presenting .snack{left:auto;right:10px;top:10px;bottom:auto!important;transform:translateY(calc(-100% - 30px));max-width:calc(50vw - 15px);
+    font-size:14px;padding:8px 12px;background:rgba(43,43,43,.72);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+  .snack.show,body.presenting .snack.show{transform:translateY(0)}
+  .snack button{display:none}
+  .toast,.snack{pointer-events:none}
+  body.presenting .toast,body.presenting .snack{top:calc(var(--stop,70px) + 8px)}   /* under the presenter header, clear of Controls / Exit */
+}
 .snack button{font:inherit;font-weight:700;color:#ffd77a;background:transparent;border:0;padding:8px 10px;border-radius:8px;cursor:pointer;min-height:40px}
 .snack button:hover{background:rgba(255,255,255,.12)}
 /* 3. keyboard help */
