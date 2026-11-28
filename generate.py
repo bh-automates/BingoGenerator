@@ -1,0 +1,288 @@
+#!/usr/bin/env python3
+"""Picture Bingo Generator.
+
+Commands
+  list                               themes, presets, scenes, icons, saved generations
+  build  --theme T [options]         make cards + caller legend (output/ by default)
+  build  --config SETTINGS.json      rebuild from saved settings (e.g. a generation)
+  build  ... --save-as NAME          also save this run in library/T/generations/NAME/
+  build  ... --sample                one sheet of cards + the legend, for approval
+  export --theme T [--generation G]  stand-alone zip of the engine + one theme (+ PDFs)
+  new-theme SLUG --name "Easter"     start an empty theme pack to draw icons into
+
+Settings are merged lowest -> highest: DEFAULTS, theme.json, the preset,
+a --config file, then command-line flags. Run `build --help` for every option.
+"""
+import argparse
+import datetime
+import json
+import os
+import shutil
+import sys
+import zipfile
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, ROOT)
+from engine.theme import Theme, list_themes, LIBRARY          # noqa: E402
+from engine.svgkit import FINISHES                             # noqa: E402
+from engine.planner import plan_columns, make_cards, LETTERS   # noqa: E402
+from engine.pages import cards_html, legend_html               # noqa: E402
+from engine.pdf import html_to_pdf                             # noqa: E402
+
+DEFAULTS = {
+    "theme": None,              # required: a folder in library/
+    "preset": None,             # icon list inside the theme (None = theme's default_preset)
+    "icons": None,              # explicit icon list (priority order) - overrides the preset
+    "orientation": "landscape", # landscape (tall cards, square cells) | portrait (wide cards)
+    "finish": "color",          # color | pastel | grayscale | coloring | sketch
+    "per_letter": 8,            # difficulty: pictures per letter, 5-12 (7-12 recommended)
+    "cards": 30,
+    "header": True,             # title text on each card
+    "header_picture": True,     # scene behind the title (if the theme has scenes)
+    "scenes": None,             # scene names to rotate (None = preset's / theme's list)
+    "fix_letters": True,        # a picture starting with B/I/N/G/O goes in that column
+    "alpha": True,              # A-Z column plan (off = random)
+    "labels": True,             # picture names on the cards
+    "free_space": True,         # FREE center square
+    "title": None, "subtitle": None, "free_top": None, "free_bottom": None,
+    "column_seed": 2026,        # only matters when the plan is random
+    "card_seed": 1225,          # change for a different set of cards
+}
+BOOL_KEYS = ["header", "header_picture", "fix_letters", "alpha", "labels", "free_space"]
+
+
+# ------------------------------------------------------------------ settings
+def resolve(cfg):
+    theme = Theme(cfg["theme"])
+    preset_name, preset = theme.preset(cfg["preset"])
+    cfg["preset"] = preset_name
+    text = {**theme.meta.get("text", {}), **preset.get("text", {})}
+    for key in ("title", "subtitle", "free_top", "free_bottom"):
+        if cfg[key] is None:
+            cfg[key] = text.get(key, "" if key != "free_top" else "FREE")
+    if cfg["scenes"] is None:
+        cfg["scenes"] = preset.get("scenes", theme.meta.get("scenes", []))
+    if not cfg["icons"]:
+        cfg["icons"] = preset["icons"]
+    missing = [n for n in cfg["icons"] if n not in theme.icons]
+    if missing:
+        raise SystemExit(f"Not drawn yet in library/{theme.slug}/icons.py: {missing}")
+    bad = [s for s in cfg["scenes"] if s not in theme.scenes]
+    if bad:
+        raise SystemExit(f"Unknown scenes {bad}; theme has: {list(theme.scenes)}")
+    if cfg["finish"] not in FINISHES:
+        raise SystemExit(f"finish must be one of {FINISHES}")
+    if not 5 <= cfg["per_letter"] <= 12:
+        raise SystemExit("per_letter must be between 5 and 12")
+    return cfg, theme
+
+
+def build(cfg, sample=False, save_as=None, out=None, html_only=False):
+    cfg, theme = resolve(cfg)
+    try:
+        groups = plan_columns(cfg["icons"], cfg["per_letter"], cfg["fix_letters"], cfg["alpha"], cfg["column_seed"])
+        cards = make_cards(groups, 2 if sample else cfg["cards"], cfg["free_space"], cfg["card_seed"])
+    except ValueError as e:
+        raise SystemExit(f"{e}. Draw more icons or lower --per-letter.")
+
+    if save_as and not sample:
+        folder = os.path.join(theme.dir, "generations", save_as)
+    else:
+        folder = out or os.path.join(ROOT, "output", theme.slug)
+    os.makedirs(folder, exist_ok=True)
+    tag = "_SAMPLE" if sample else ""
+    files = {}
+    for kind, html in (("cards", cards_html(cfg, theme, cards)), ("caller_legend", legend_html(cfg, theme, groups))):
+        base = os.path.join(folder, f"{kind}{tag}")
+        with open(base + ".html", "w") as f:
+            f.write(html)
+        if html_only:
+            files[kind] = base + ".html"
+        else:
+            files[kind] = html_to_pdf(base + ".html", base + ".pdf")
+            if save_as:
+                os.remove(base + ".html")   # PDFs + settings are enough to keep; HTML rebuilds from settings
+
+    record = {k: cfg[k] for k in DEFAULTS}
+    record["icons"] = cfg["icons"][:5 * cfg["per_letter"]]
+    record["columns"] = groups
+    record["created"] = datetime.date.today().isoformat()
+    with open(os.path.join(folder, f"settings{tag}.json"), "w") as f:
+        json.dump(record, f, indent=2)
+
+    print(f"Theme: {theme.meta.get('name', theme.slug)}  preset: {cfg['preset']}")
+    for L in LETTERS:
+        print(f"  {L}: {', '.join(groups[L])}")
+    print(f"{len(cards)} cards -> {files['cards']}")
+    print(f"legend   -> {files['caller_legend']}")
+    return folder
+
+
+# ------------------------------------------------------------------ commands
+def cmd_list(_args):
+    for slug in list_themes():
+        t = Theme(slug)
+        print(f"\n{slug}: {t.meta.get('name', slug)} - {len(t.icons)} icons, scenes: {', '.join(t.scenes) or 'none'}")
+        for name, p in t.meta.get("presets", {}).items():
+            print(f"   preset {name}: {p.get('label', '')} ({len(p['icons'])} icons)")
+        gdir = os.path.join(t.dir, "generations")
+        if os.path.isdir(gdir):
+            for g in sorted(os.listdir(gdir)):
+                print(f"   generation {g}")
+        print(f"   icons: {', '.join(sorted(t.icons))}")
+
+
+def cmd_build(args):
+    cfg = dict(DEFAULTS)
+    if args.config:
+        with open(args.config) as f:
+            saved = json.load(f)
+        cfg.update({k: v for k, v in saved.items() if k in DEFAULTS})
+    for k in DEFAULTS:
+        v = getattr(args, k, None)
+        if v is not None:
+            cfg[k] = v
+    if not cfg["theme"]:
+        raise SystemExit("Pick a theme with --theme (see `generate.py list`) or give --config")
+    build(cfg, sample=args.sample, save_as=args.save_as, out=args.out, html_only=args.html_only)
+
+
+def cmd_export(args):
+    theme = Theme(args.theme)
+    name = f"{args.theme}-{args.generation}" if args.generation else args.theme
+    os.makedirs(os.path.join(ROOT, "dist"), exist_ok=True)
+    path = os.path.join(ROOT, "dist", f"bingo-{name}.zip")
+    top = f"bingo-{name}"
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        def add(src, arc):
+            z.write(src, os.path.join(top, arc))
+        add(os.path.join(ROOT, "generate.py"), "generate.py")
+        for f in sorted(os.listdir(os.path.join(ROOT, "engine"))):
+            if f.endswith(".py"):
+                add(os.path.join(ROOT, "engine", f), f"engine/{f}")
+        for f in ("theme.json", "icons.py", "scenes.py"):
+            if os.path.isfile(os.path.join(theme.dir, f)):
+                add(os.path.join(theme.dir, f), f"library/{args.theme}/{f}")
+        gens = [args.generation] if args.generation else (
+            sorted(os.listdir(os.path.join(theme.dir, "generations"))) if os.path.isdir(os.path.join(theme.dir, "generations")) else [])
+        for g in gens:
+            gd = os.path.join(theme.dir, "generations", g)
+            if not os.path.isdir(gd):
+                raise SystemExit(f"No generation '{g}' in {theme.slug}")
+            for f in sorted(os.listdir(gd)):
+                add(os.path.join(gd, f), f"library/{args.theme}/generations/{g}/{f}")
+        first = gens[0] if gens else None
+        run = f"""# {theme.meta.get('name', args.theme)} Picture Bingo
+
+## Just want to play?
+{"Open `library/%s/generations/%s/` and print `cards.pdf` (landscape, Actual size) and `caller_legend.pdf`." % (args.theme, first) if first else "Build the cards first (below)."}
+
+## Make new cards (no Claude needed)
+Needs Python 3.9+ and Google Chrome.
+
+    python3 generate.py list
+    python3 generate.py build --theme {args.theme} --cards 40 --card-seed 7
+{"    python3 generate.py build --config library/%s/generations/%s/settings.json   # rebuild this exact set" % (args.theme, first) if first else ""}
+
+New PDFs appear in `output/{args.theme}/`. Run `python3 generate.py build --help` for every option
+(portrait/landscape, finish, pictures per letter, header on/off, and more).
+"""
+        z.writestr(os.path.join(top, "RUN_ME.md"), run)
+    print("exported ->", path)
+
+
+TEMPLATE_ICONS = '''"""{name} theme - icon library.
+
+Drawing style: describe it in theme.json "drawing" and keep every icon consistent.
+Each icon is inner SVG markup on a 100x100 canvas, drawn back to front. The
+engine adds the shared outline (theme.json drawing.outline_*) to every shape;
+use stroke="none" for eye dots and highlights.
+"""
+from engine.svgkit import star_pts  # noqa: F401  (handy for stars, flowers)
+
+# Palette - use only these so the set matches.
+RED, GREEN, GOLD, BLUE, WHITE, INK = "#D42A3A", "#2E8B47", "#F2B632", "#3F7FC1", "#FFFFFF", "#2B2B2B"
+
+ICONS = {{}}
+
+ICONS["Example Star"] = f\'\'\'
+<polygon points="{{star_pts(50, 54, 40, 17)}}" fill="{{GOLD}}"/>
+\'\'\'
+'''
+
+TEMPLATE_SCENES = '''"""{name} theme - header scenes (500x188 canvas, pale colors, keep the middle third clear)."""
+
+
+def scene_plain():
+    return ('<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">'
+            '<stop offset="0" stop-color="#EEF3F8"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient></defs>'
+            '<rect width="500" height="188" fill="url(#sky)"/>'
+            '<path d="M0 160 Q250 140 500 160 L500 188 L0 188 Z" fill="#F4F7FA" stroke="#C9D4DE" stroke-width="1.4"/>')
+
+
+SCENES = {{"plain": scene_plain}}
+'''
+
+
+def cmd_new_theme(args):
+    d = os.path.join(LIBRARY, args.slug)
+    if os.path.exists(d):
+        raise SystemExit(f"library/{args.slug} already exists")
+    os.makedirs(os.path.join(d, "generations"))
+    meta = {
+        "name": args.name, "description": "",
+        "drawing": {"style": "Describe the drawing style here (e.g. flat cartoon clip-art, bold shapes, dark rounded outline).",
+                    "canvas": "100x100, drawn back to front", "outline_color": "#2B2B2B", "outline_width": 2.5},
+        "text": {"title": args.name, "subtitle": "Picture Bingo", "free_top": "FREE", "free_bottom": ""},
+        "look": {}, "scenes": ["plain"], "default_preset": "main",
+        "presets": {"main": {"label": "Main set", "icons": ["Example Star"]}},
+    }
+    with open(os.path.join(d, "theme.json"), "w") as f:
+        json.dump(meta, f, indent=2)
+    with open(os.path.join(d, "icons.py"), "w") as f:
+        f.write(TEMPLATE_ICONS.format(name=args.name))
+    with open(os.path.join(d, "scenes.py"), "w") as f:
+        f.write(TEMPLATE_SCENES.format(name=args.name))
+    open(os.path.join(d, "generations", ".gitkeep"), "w").close()
+    print(f"created library/{args.slug}/ - draw icons in icons.py, list them in theme.json presets")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    sub.add_parser("list", help="themes, presets, scenes, icons, generations").set_defaults(fn=cmd_list)
+
+    b = sub.add_parser("build", help="make cards + legend")
+    b.add_argument("--config", help="settings JSON (e.g. library/<theme>/generations/<name>/settings.json)")
+    b.add_argument("--theme"); b.add_argument("--preset")
+    b.add_argument("--orientation", choices=["landscape", "portrait"])
+    b.add_argument("--finish", choices=FINISHES)
+    b.add_argument("--per-letter", dest="per_letter", type=int)
+    b.add_argument("--cards", type=int)
+    for k in BOOL_KEYS:
+        b.add_argument("--" + k.replace("_", "-"), dest=k, action=argparse.BooleanOptionalAction, default=None)
+    for k in ("title", "subtitle", "free_top", "free_bottom"):
+        b.add_argument("--" + k.replace("_", "-"), dest=k)
+    b.add_argument("--card-seed", dest="card_seed", type=int)
+    b.add_argument("--column-seed", dest="column_seed", type=int)
+    b.add_argument("--save-as", dest="save_as", help="save to library/<theme>/generations/NAME/")
+    b.add_argument("--out", help="output folder (default output/<theme>/)")
+    b.add_argument("--sample", action="store_true", help="1 sheet of cards + legend")
+    b.add_argument("--html-only", dest="html_only", action="store_true", help="skip PDF printing")
+    b.set_defaults(fn=cmd_build)
+
+    e = sub.add_parser("export", help="stand-alone zip of engine + one theme")
+    e.add_argument("--theme", required=True); e.add_argument("--generation")
+    e.set_defaults(fn=cmd_export)
+
+    n = sub.add_parser("new-theme", help="start an empty theme pack")
+    n.add_argument("slug"); n.add_argument("--name", required=True)
+    n.set_defaults(fn=cmd_new_theme)
+
+    args = ap.parse_args(argv)
+    args.fn(args)
+
+
+if __name__ == "__main__":
+    main()

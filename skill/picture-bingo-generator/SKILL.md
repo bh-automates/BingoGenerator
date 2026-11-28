@@ -1,0 +1,99 @@
+---
+name: picture-bingo-generator
+description: Make printable picture bingo sets (cards, caller's master sheet, calling cards) for any theme using the BingoGenerator repo and its saved theme library, after a short setup interview.
+---
+
+# Picture Bingo Generator
+
+Makes printable picture bingo sets:
+- Bingo cards, 2 per letter-size sheet with a cut line.
+- A caller's master sheet.
+- Cut-apart calling cards that line up over the master sheet.
+
+All the code and the theme library live in **github.com/bhessler6787/BingoGenerator**:
+- `engine/` is generic code.
+- `library/<theme>/` holds each theme's pictures, scenes, look, presets and saved `generations/`.
+- `docs/WALKTHROUGH.md` explains how it all works.
+
+Run the scripts; don't rewrite them. Reading big files like `icons.py` costs tokens, so only open the parts you are editing.
+
+## 0. Get the code
+- Attach the repo (`bhessler6787/BingoGenerator`; push access if you'll save back to it) and clone it.
+- If the repo can't be reached, use an exported theme zip the user attaches. It has the same layout.
+- Run `python3 generate.py list` to see the themes, presets, icons and saved generations.
+
+## 1. Check the library first
+If a theme already fits the request, offer the cheapest path before drawing anything:
+- **Reprint a saved set:** send its `generations/<name>/` PDFs.
+- **New cards, same plan:** `build --config <generation>/settings.json --card-seed <new number> --cards N`.
+- **Remix:** another preset, finish, orientation, difficulty or text, using the existing pictures.
+- **Extend:** draw only the few new pictures the user wants and add them to a preset.
+
+## 2. Setup interview (new theme or remix)
+Ask with AskUserQuestion, in short rounds. Recommend defaults, but the user decides.
+
+**Round 1: Theme and pictures**
+- **Theme / occasion.**
+- **Drawing style.** It's fixed once drawn, so ask now. Offer styles that hand-coded SVG does well:
+  - flat cartoon clip-art with a dark outline (the house style)
+  - bold kids' style
+  - thin line art
+  - minimal geometric
+  - soft flat colors with no outline
+
+  Photo-realistic is not possible. A hand-drawn look is available later as the `sketch` finish.
+- **Difficulty:** pictures per letter, 7-12 (default 8). The number of pictures needed is **5 × that number**. Draw exactly that many; no extras "just in case".
+- **Picture list.** Brainstorm before drawing:
+  - Group candidates into categories.
+  - Give each a note on what the picture shows. Abstract words need a concrete symbol (Peace = dove).
+  - Flag words that start with B/I/N/G/O.
+  - Flag near-duplicates and anything hard to read at 0.6".
+  - Have the user approve swaps, and clearly confirm any call you made for them.
+  - Show the final list in columns.
+
+**Round 2: Layout and look**
+- **Orientation:** landscape (tall cards, square cells, recommended) or portrait (wide cards).
+- **Finish:** color, pastel, grayscale (B&W printers), coloring (coloring page) or sketch (hand-drawn wobble).
+- **Header title on/off,** plus title, subtitle and FREE text.
+- **Header picture on/off,** and which scenes (draw new ones if the theme needs them).
+- **Names on the cards on/off.**
+- **FREE square on/off.**
+- **Colors** for the frame, title and letters.
+
+**Round 3: Plan and quantity**
+- **Letter-fixing on/off:** pictures starting with B/I/N/G/O go in that column. Extras beyond the column size are assigned randomly.
+- **A–Z plan on/off:** the rest fill A–Z left to right, and each column is sorted A–Z.
+- **Number of cards:** one per player plus spares (default 30). More cards means more ties.
+- **Name for the saved set,** e.g. `2026-12-01-classroom-40-cards`.
+
+## 3. Draw (new theme or new pictures only)
+- **New theme:** `python3 generate.py new-theme <slug> --name "<Name>"`. Record the drawing style and palette in `theme.json` → `drawing`, the colors in `look`, and the text in `text`.
+- **Icons** go in `library/<slug>/icons.py`:
+  - 100x100 canvas, drawn back to front, theme palette only.
+  - The engine adds the shared outline. Use `stroke="none"` for eye dots and highlights.
+  - For thick lines, draw the path twice: a wide outline color first, then a narrower fill color on top.
+  - One bold subject per icon, readable at 0.6". Keep similar subjects clearly different.
+- **Scenes:** 500x188 canvas, pale colors, the middle third kept clear for the title.
+- **List the pictures in a preset** in `theme.json`, in priority order.
+- **Check:** render a contact sheet (each icon at about 180px with its name, via headless Chrome `--screenshot`), look at it, and fix clipping, overflow or unclear pictures.
+
+## 4. Sample, approve, build, save
+1. `python3 generate.py build --theme <slug> [options] --sample`. Render to PNG with `pdftoppm` and check it yourself:
+   - Names fit.
+   - The scene doesn't hide the title or the border.
+   - The columns match the approved plan.
+2. Send the sample and wait for approval. Make changes and re-sample as needed.
+3. `python3 generate.py build ... --save-as <name>` writes `library/<slug>/generations/<name>/` with `settings.json`, `cards.pdf` and `caller_legend.pdf`. Check a middle page and both legend pages.
+4. Deliver both PDFs and list the final columns in the reply. Printing tips:
+   - Print at "Actual size".
+   - Use landscape for landscape cards.
+   - Turn on background graphics.
+5. **Save to the library.** Ask before pushing, then commit the theme pack and generation on a branch and open a PR to `main`. That way the work is never redone.
+6. **Sharing:** `python3 generate.py export --theme <slug> [--generation <name>]` makes a stand-alone zip (engine + theme + PDFs + RUN_ME.md) that runs without Claude.
+
+## 5. Rules
+- **Every card is unique.** Each column draws only from its own letter's pictures in random order, and N has 4 plus FREE. The planner enforces this.
+- **White backgrounds on cards.** Letter tiles are outlines, because home printers can fail on big color fills.
+- **Calling cards use exactly the master sheet's order and grid,** with tinted backgrounds and checked boxes. The master sheet has empty boxes.
+- **Changing the picture list or column plan makes printed cards stale.** Tell the user to reprint cards and legend together.
+- **New themes and layouts always get a sample before the full build.**
