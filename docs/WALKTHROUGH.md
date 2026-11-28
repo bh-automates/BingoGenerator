@@ -222,6 +222,22 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   sound file to load. It plays with the banner only when a call creates a new
   winner.
 
+### Voice, shortcuts and small touches
+
+- **Voice settings:** `speechSynthesis.getVoices()` fills the list, with voices
+  in your own language first. The list refreshes when the browser reports
+  `voiceschanged`, because some browsers load voices late. The chosen voice,
+  speed and pause length are saved in `localStorage` and used by `say()`.
+- **Keyboard:** one `keydown` handler. It ignores keys while you're typing in
+  a field or holding Ctrl, Cmd or Alt, so browser shortcuts still work.
+- **Undo banner:** a "snackbar" that shows for 4.5 s after each call.
+- **Screen readers:** a visually hidden `aria-live` region announces each
+  call, and board tiles report `aria-pressed`.
+- **Small text in letter colours:** uses `tc(L)`, the letter colour mixed
+  with 22% black, so the gold N stays readable at small sizes.
+- **Phones (≤600 px):** a fixed bottom bar with Call next and Undo, and the
+  board switches to a compact picture-over-name layout.
+
 ### Look and feel
 
 - **Fonts:** Poppins, Lora and Bitter load from Google Fonts, so the
