@@ -289,6 +289,17 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   change visibility, so a phone screen turning off doesn't exit it; the next
   tap restores full screen. `sessionStorage` reopens presenter mode after a
   reload in the same tab.
+- **Player cards:** `?play=<set id>&win=…&card=…` switches the page into
+  player mode (`startPlayer()`, `body.player` hides the caller). The card is
+  drawn from the same game data and pictures as the PDFs (`G.cards`, the
+  set's `fonts`, `colors`, `header`, `labels`, and the header scene
+  `(card - 1) % scenes`). Marks live in `localStorage`
+  (`bingo-player:<set id>:<card>`), and `playerEval()` checks them against
+  the win conditions from the link. The caller's QR code comes from
+  `engine/qr.js`, a small offline QR generator (byte mode, level M).
+- **Pictures per art style:** each theme's pictures are stored per finish
+  (`themes[slug].art[finish]`) and `themeArt(g)` picks the game's own, so two
+  sets of one theme in different styles each look like their PDFs.
 - **Game setup panel** (`#info`, the gear button): Theme/Version pickers,
   "Use as an app" (online caller only), printing, make-your-own and about.
   It opens by itself when no set has been picked before

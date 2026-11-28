@@ -92,8 +92,16 @@
   "frame_outer": "#C8102E",
   "frame_inner": "#1E7B3A",
   "title_color": "#C8102E",
-  "subtitle_color": "#1E7B3A"
+  "subtitle_color": "#1E7B3A",
+  "free_top_color": "#1E7B3A",
+  "free_bottom_color": "#C8102E"
  },
+ "fonts": {
+  "title": "Lora",
+  "free_bottom": "TeX Gyre Chorus"
+ },
+ "header": true,
+ "labels": true,
  "columns": {
   "B": [
    "Angel",

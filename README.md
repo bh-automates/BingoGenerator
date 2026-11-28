@@ -141,6 +141,17 @@ Both are rebuilt automatically when a set is saved with `--save-as`.
 - The game survives a page refresh in the same browser.
 - **Optional:** turn on **GitHub Pages** (repo Settings → Pages → Deploy from branch `main`). The library caller is then at `https://bh-automates.github.io/BingoGenerator/`, and each set's own caller at `.../library/<theme>/generations/<set>/caller.html`. This only works if the repo is public or your plan allows Pages for private repos.
 
+## Player cards (digital)
+
+Players can play on their own phones instead of (or alongside) paper cards.
+
+- **Caller:** open **⚙ Game setup → Player cards**. Players scan the QR code, or you send them the link (**Copy link**, or **Share** on phones). **Show big** fills the screen with the QR code; in presenter mode, the QR button in the header does the same, so the room can scan it from the TV.
+- **Player:** the link opens just their card, with no caller controls. They pick their card number (the number on a printed card, or one the caller hands out) or tap **Random card**. Card #7 on a phone is exactly printed card #7: same pictures, same squares, same header scene and colors, in the set's art style.
+- They tap pictures as you call them (tap again to unmark). When the marks make a bingo under your **Win with** choices (sent in the link), the phone shows **BINGO! Show card #7 to the caller** and buzzes. You confirm it with **Check a card** as usual.
+- Marks are saved on the player's phone, so a refresh doesn't lose them. **Clear marks** (two taps) starts a new game. The screen stays awake while the card is open.
+- Phones don't sync with the caller: players mark their own cards, as on paper. Two players can pick the same number, so hand out numbers if that matters.
+- Player links work for sets built into the online caller (GitHub Pages), not sets opened from a file. The link format is `…/BingoGenerator/?play=<theme>%2F<set>&win=line,corners,cover`, plus optional `&card=7`.
+
 ## Sharing
 
 - **People who just want to play:** send the PDFs in a generation folder.
