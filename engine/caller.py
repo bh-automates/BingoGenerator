@@ -208,6 +208,14 @@ main{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:18
 .btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
 .btn.ghost:hover{background:#ececf1;color:var(--ink)}
 .btn.warn{color:var(--outer);border-color:color-mix(in srgb,var(--outer) 40%,white)}
+.rl{display:inline-grid}.rl > span{grid-area:1/1;text-align:center}
+#reset .rb,#reset.armed .ra{visibility:hidden}#reset.armed .rb{visibility:visible}
+#reset.armed{background:var(--outer);border-color:var(--outer);color:#fff}
+/* Pause button: hover shows what a click will do - red to pause, green to resume */
+@media (hover:hover){
+  .pausebtn:not(:disabled):not(.on):hover{background:#fdeaea;border-color:#c62828;color:#b71c1c}
+  .pausebtn.on:not(:disabled):hover{background:#e6f4e8;border-color:#2e7d32;color:#1b5e20}
+}
 .btn.warn:hover{background:color-mix(in srgb,var(--outer) 7%,white);border-color:var(--outer)}
 .btn.round{width:40px;height:40px;min-height:40px;padding:0;border-radius:999px}
 .btn:disabled,.btn:disabled:hover{opacity:.4;cursor:default;background:#fff;border-color:#c6c6d0;transform:none}
@@ -605,7 +613,7 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
       <div class="hint" id="hint"></div>
       <div class="callrow">
         <button class="btn primary" id="next" type="button">Call next</button>
-        <button class="btn iconbtn" id="pause" type="button" aria-pressed="false" aria-label="Pause auto-call" title="Pause / resume auto-call (P)" disabled>{{i:pause}}</button>
+        <button class="pausebtn btn iconbtn" id="pause" type="button" aria-pressed="false" aria-label="Pause auto-call" title="Pause / resume auto-call (P)" disabled>{{i:pause}}</button>
         <button class="btn iconbtn" id="nUndo" type="button" aria-label="Undo last call" title="Undo last call (U)" disabled>{{i:undo}}</button>
       </div>
       <div class="countdown" id="cd" hidden><div class="track"><div class="fill"></div></div><span class="cdText"></span></div>
@@ -642,7 +650,7 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
         <label class="optline presenter-only"><input type="checkbox" id="sShowCount" checked> Show bingo count in presenter mode</label>
         <div class="row">
           <button class="btn" id="undo" type="button">{{i:undo}}Undo last call</button>
-          <button class="btn warn" id="reset" type="button">{{i:restart}}New game</button>
+          <button class="btn warn" id="reset" type="button" aria-label="New game">{{i:restart}}<span class="rl"><span class="ra">New game</span><span class="rb">Clear Boards?</span></span></button>
         </div>
       </div>
     </div>
@@ -673,7 +681,7 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="sr" id="live" aria-live="assertive"></div>
 <div class="snack" id="snack" role="status"><span id="snackText"></span></div>
-<div class="mbar" id="mbar"><button class="btn primary" id="mNext" type="button">Call next</button><button class="btn iconbtn" id="mPause" type="button" aria-label="Pause auto-call" disabled>{{i:pause}}</button><button class="btn iconbtn" id="mUndo" type="button" aria-label="Undo last call">{{i:undo}}</button></div>
+<div class="mbar" id="mbar"><button class="btn primary" id="mNext" type="button">Call next</button><button class="pausebtn btn iconbtn" id="mPause" type="button" aria-label="Pause auto-call" disabled>{{i:pause}}</button><button class="btn iconbtn" id="mUndo" type="button" aria-label="Undo last call">{{i:undo}}</button></div>
 <div class="help" id="help" hidden role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
   <div class="card">
     <button class="btn ghost round closex" id="helpX" type="button" aria-label="Close">{{i:x}}</button>
@@ -714,7 +722,7 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
   <div class="s-card" id="sCard" hidden role="dialog" aria-modal="true" aria-labelledby="sCardT"><div class="s-card-in"><button class="btn ghost round closex" id="sCardX" type="button" aria-label="Close this card">{{i:x}}</button><h3 id="sCardT"></h3><div id="sCardMini"></div><div class="verdict" id="sCardV"></div></div></div>
   <div class="s-bar">
     <button class="btn primary" id="sNext" type="button">Call next</button>
-    <button class="btn iconbtn" id="sPause" type="button" hidden aria-label="Pause auto-call" title="Pause / resume auto-call (P)">{{i:pause}}</button>
+    <button class="pausebtn btn iconbtn" id="sPause" type="button" hidden aria-label="Pause auto-call" title="Pause / resume auto-call (P)">{{i:pause}}</button>
     <button class="btn iconbtn" id="sUndo" type="button" aria-label="Undo last call" title="Undo last call (U)">{{i:undo}}</button>
     <div class="countdown" id="sCd" hidden><div class="track"><div class="fill"></div></div><span class="cdText"></span></div>
   </div>
@@ -911,7 +919,7 @@ function runTimer() {
     period = $('secs').value * 1000; nextAt = Date.now() + period;
     timer = setTimeout(() => { next(); if (called.length < ALL.length) runTimer(); else stopAuto(); }, period);
   }
-  drawCountdown();
+  drawCountdown(); updateWakeLock();
 }
 function drawCountdown() {
   const on = $('auto').checked;
@@ -931,6 +939,23 @@ function setPaused(p) {
     $(id).setAttribute('aria-label', p ? 'Resume auto-call' : 'Pause auto-call'); });
   runTimer();
 }
+// Keep the screen awake while presenting or auto-calling: browsers pause a page once the
+// screen goes dark, so calls can't continue with the screen off.
+let wakeLock = null;
+async function updateWakeLock() {
+  const want = !$('stage').hidden || ($('auto').checked && !paused);
+  try {
+    if (want && !wakeLock && document.visibilityState === 'visible' && navigator.wakeLock) {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    } else if (!want && wakeLock) { const w = wakeLock; wakeLock = null; await w.release(); }
+  } catch (e) { wakeLock = null; }
+}
+let lastVisChange = 0;
+document.addEventListener('visibilitychange', () => {
+  lastVisChange = Date.now();
+  if (document.visibilityState === 'visible') { updateWakeLock(); if ($('auto').checked && !paused && nextAt && Date.now() >= nextAt) runTimer(); }
+});
 function stopAuto() { $('auto').checked = false; runTimer(); }
 $('sPause').onclick = $('mPause').onclick = () => setPaused(!paused);
 $('auto').onchange = () => { if ($('auto').checked && !paused) next(); runTimer(); };
@@ -944,9 +969,10 @@ let snackTimer = null;
 function snack(html) { $('snackText').innerHTML = html; $('snack').classList.add('show'); clearTimeout(snackTimer); snackTimer = setTimeout(hideSnack, 4500); }
 function hideSnack() { $('snack').classList.remove('show'); }
 $('reset').onclick = () => {      // two taps: pop-up confirm dialogs are blocked in some viewers
-  const label = () => ic('restart') + 'New game';
-  if (!armed) { $('reset').innerHTML = ic('restart') + 'Tap again to clear'; armed = setTimeout(() => { armed = null; $('reset').innerHTML = label(); }, 3000); return; }
-  clearTimeout(armed); armed = null; $('reset').innerHTML = label();
+  // Both labels sit in the same spot (the wider one sets the width), so the button never moves.
+  const arm = on => { $('reset').classList.toggle('armed', on); $('reset').setAttribute('aria-label', on ? 'Clear boards? Tap again to confirm' : 'New game'); };
+  if (!armed) { arm(true); armed = setTimeout(() => { armed = null; arm(false); }, 3000); return; }
+  clearTimeout(armed); armed = null; arm(false);
   stopAuto(); called = []; prevWinners = new Set(); $('toast').classList.remove('show');
   sceneIx = (sceneIx + 1) % Math.max(1, T.scenes.length); save(); showScene();
   $('mini').innerHTML = ''; $('verdict').textContent = ''; $('cardno').value = ''; render(false);
@@ -1134,7 +1160,7 @@ function setStage(open) {
     renderStage(); drawCountdown();
     requestAnimationFrame(() => { document.body.style.setProperty('--sbar', document.querySelector('.s-bar').offsetHeight + 'px');
                                   document.body.style.setProperty('--stop', ($('sTop').offsetHeight + 6) + 'px'); });
-    try { const p = $('stage').requestFullscreen && $('stage').requestFullscreen(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+    goFullscreen();
     $('sNext').focus();
   } else {
     moveBack();
@@ -1143,11 +1169,22 @@ function setStage(open) {
     try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {}
     $('stageBtn').focus();
   }
+  try { sessionStorage.setItem('bingo-caller:presenting', open ? '1' : ''); } catch (e) {}   // survives a reload
+  updateWakeLock();
 }
+function goFullscreen() { try { const p = $('stage').requestFullscreen && $('stage').requestFullscreen(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+// Back from a dark screen: full screen was dropped, so the next tap on the presenter restores it.
+$('stage').addEventListener('pointerdown', () => { if (!document.fullscreenElement && document.fullscreenEnabled) goFullscreen(); });
 $('stageBtn').onclick = () => setStage(true);
 $('sExit').onclick = () => setStage(false);
 $('sNext').onclick = next;
-document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && !$('stage').hidden) setStage(false); });
+// Leaving full screen (e.g. Esc) closes presenter mode - but not when the screen just went
+// dark or the app was switched away, which also drops full screen on phones.
+document.addEventListener('fullscreenchange', () => {
+  if (document.fullscreenElement || $('stage').hidden) return;
+  if (document.visibilityState !== 'visible' || Date.now() - lastVisChange < 2000) return;
+  setStage(false);
+});
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || !$('help').hidden) return;
   if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
@@ -1392,6 +1429,7 @@ if (DATA.library) {
   $('fixed').hidden = false;
   load(DATA.games[0]);
 }
+try { if (sessionStorage.getItem('bingo-caller:presenting') === '1') setStage(true); } catch (e) {}
 }
 </script>
 </body></html>
