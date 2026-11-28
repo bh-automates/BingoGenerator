@@ -96,7 +96,7 @@ Both are rebuilt automatically when a set is saved with `--save-as`.
 
 **Install it as an app:** on the online caller (GitHub Pages), Chrome and Edge show an **Install app** button in the top bar, or use the browser menu's **Install**. On iPhone or iPad, tap **Share → Add to Home Screen**. It then opens full-screen from its own icon and works offline. Sets and PDFs you've opened stay available without internet.
 
-- Open **`index.html`** (all saved sets, with a Theme → Version picker) or a set's own **`caller.html`** in any browser. Both work offline; everything is inside the file.
+- Open **`index.html`** (all saved sets; pick one under ⚙ Game setup) or a set's own **`caller.html`** in any browser. Both work offline; everything is inside the file.
 - **Spacebar** calls the next picture. **Auto-call** calls on a timer: 6 seconds by default, adjustable from 3 to 15.
 - **The left column** is grouped into cards:
   - **Now calling:** the current picture, a big **Call next**, and an icon-only **⏸ / ▶** button that pauses or resumes auto-call without unticking it (greyed out while Auto-call is off).
@@ -109,7 +109,7 @@ Both are rebuilt automatically when a set is saved with `--save-as`.
   - **Hidden:** novelty and character voices (Sandy, Rocko, Grandma, Grandpa, Flo, Eddy, Bubbles, Zarvox…).
   - To change which voices are recommended or hidden, edit the `RECOMMENDED` and `HIDDEN` lists in `engine/caller.py`.
 - **Collapsible sections:** click the small triangle next to **Call settings**, **Game settings**, **Called so far**, **Check a card**, **All cards**, **Winners, in order** or **Master board** to collapse or expand it. Each one remembers its state.
-- **Keyboard:** **Space** or **N** calls, **U** undoes, **P** pauses or resumes auto-call, **F** opens presenter mode, **I** opens Info & print, and **?** lists them all.
+- **Keyboard:** **Space** or **N** calls, **U** undoes, **P** pauses or resumes auto-call, **F** opens presenter mode, **I** opens Game setup, and **?** lists them all.
 - After each call, a small banner, "Called **B** Bells · Undo", offers a quick undo for a few seconds.
 - On phones, **Call next**, the ⏸ / ▶ button and Undo stay pinned to the bottom of the screen, and the board switches to a compact picture-over-name layout.
 - The browser tab shows the current call (e.g. "B · Bells — Christmas Picture Bingo"), and each call is announced to screen readers.
@@ -130,7 +130,7 @@ Both are rebuilt automatically when a set is saved with `--save-as`.
 - **Chime and banner:** when a call gives a card a new bingo, a short chime plays and a banner shows "BINGO! Card 12 — Line". You can turn this off.
 - **Theme** and **Version** at the top show which set is loaded. In the library caller they're dropdowns. The **Source** line links to this repo and shows when the built-in library was last updated.
 - **The header** shows the theme's scenes and moves to the next one with each **New game**.
-- **ⓘ Info & print** (top right) opens a panel, so the calling screen stays clean. **Print this set** has buttons for the selected version's **Bingo cards (PDF)** and **Caller sheets (PDF)**, plus a link to its folder on GitHub. On GitHub Pages or in a downloaded copy of the repo, the buttons open the files next to the page. Anywhere else, they open the files on GitHub.
+- **⚙ Game setup** (top right; just the gear on phones) opens a panel, so the calling screen stays clean. It opens by itself the first time you use the app. **Theme** and **Version** pick the set that matches your printed cards; each set keeps its own calls. **Print this set** has buttons for the selected version's **Bingo cards (PDF)** and **Caller sheets (PDF)**, plus a link to its folder on GitHub. On GitHub Pages or in a downloaded copy of the repo, the buttons open the files next to the page. Anywhere else, they open the files on GitHub.
 - **Click any picture** on the board to mark or unmark it by hand.
 - **New game** needs two taps, so it isn't cleared by accident.
 - **Check a card:** first choose the win conditions under **Win with**: **Line** (any row, column or diagonal; on by default), **Four Corners**, and/or **Cover All** (every square). Then type the number printed on the card (e.g. Card #7). It shows that card with its marks, highlights the winning squares, and names each condition met. FREE counts as marked, and your choices are remembered.

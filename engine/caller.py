@@ -28,6 +28,7 @@ UI_ICONS = {
     "pause": '<path d="M8 5v14M16 5v14"/>',
     "undo": '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
     "restart": '<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/>',
+    "gear": '<path d="M10.3 4.3c.4-1.8 3-1.8 3.4 0a1.7 1.7 0 0 0 2.6 1.1c1.5-.9 3.3.8 2.4 2.4a1.7 1.7 0 0 0 1 2.5c1.8.4 1.8 3 0 3.4a1.7 1.7 0 0 0-1 2.6c.9 1.5-.9 3.3-2.4 2.4a1.7 1.7 0 0 0-2.6 1c-.4 1.8-3 1.8-3.4 0a1.7 1.7 0 0 0-2.6-1c-1.5.9-3.3-.9-2.4-2.4a1.7 1.7 0 0 0-1-2.6c-1.8-.4-1.8-3 0-3.4a1.7 1.7 0 0 0 1-2.5c-.9-1.6.9-3.3 2.4-2.4a1.7 1.7 0 0 0 2.6-1.1z"/><circle cx="12" cy="12" r="3"/>',
     "info": '<circle cx="12" cy="12" r="9.5"/><path d="M12 16v-4.5"/><path d="M12 8h.01"/>',
     "printer": '<path d="M6 9V3h12v6"/><path d="M6 18H4.5A2.5 2.5 0 0 1 2 15.5v-4A2.5 2.5 0 0 1 4.5 9h15a2.5 2.5 0 0 1 2.5 2.5v4a2.5 2.5 0 0 1-2.5 2.5H18"/><path d="M6 14h12v7H6z"/>',
     "x": '<path d="M18 6 6 18M6 6l12 12"/>',
@@ -160,7 +161,9 @@ body{margin:0;font-family:Poppins,"Segoe UI",system-ui,sans-serif;color:var(--in
 .banner h1{margin:0;font-family:Lora,Georgia,serif;font-size:42px;line-height:1;color:var(--title)}
 .banner .sub{font-family:Lora,Georgia,serif;font-size:24px;color:var(--subtitle);font-weight:700}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 22px;background:#fff;border-bottom:1px solid var(--line)}
-.bar .pick{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.pick{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:8px}
+.pick select{max-width:100%}.pick .field{min-width:0;flex:1 1 140px}.pick .field:last-child{flex:2 1 220px}
+.print h2 + .btns{margin-top:6px}
 .field{display:flex;flex-direction:column;gap:3px}
 .field .lbl{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .field .val{font-size:15px;font-weight:600;min-height:44px;display:flex;align-items:center}
@@ -185,7 +188,7 @@ body{margin:0;font-family:Poppins,"Segoe UI",system-ui,sans-serif;color:var(--in
 .print .folder{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:14px;color:var(--inner);font-weight:600}
 .print .note{font-size:13px;color:var(--muted);margin-top:8px}
 .bar .count{margin-left:auto;font-weight:600;color:var(--muted)}
-.bar select{max-width:100%;font:inherit;font-size:15px;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:8px;padding:7px 10px;min-height:44px}
+.pick select{width:100%;font:inherit;font-size:15px;color:var(--ink);background:#fff;border:1.5px solid #c6c6d0;border-radius:8px;padding:7px 10px;min-height:44px}
 main{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:18px;padding:18px 22px;align-items:start}
 .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
 .current{text-align:center}
@@ -453,7 +456,7 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
 @media (prefers-reduced-motion:reduce){.pop{animation:none}}
 @media (max-width:600px){
   body{padding-bottom:84px}
-  .bar{padding:10px 14px}main{padding:14px 12px;gap:14px}
+  .bar{padding:10px 14px}.bar .blbl,.bar #stageBtn .blbl{display:none}main{padding:14px 12px;gap:14px}
   .mbar{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:90;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.08)}
   .mbar .btn.primary{flex:1;width:auto;padding:12px;font-size:18px}
   .mbar .btn{flex:0 0 auto}
@@ -471,25 +474,27 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
 <body>
 <div class="hero"><div class="banner" id="hero"><div class="words"><h1 id="t"></h1><span class="sub" id="st"></span></div></div></div>
 <div class="bar">
-  <span class="pick" id="pick" hidden>
-    <label class="field"><span class="lbl">Theme</span><select id="themeSel"></select></label>
-    <label class="field"><span class="lbl">Version</span><select id="setSel"></select></label>
-  </span>
-  <span class="pick" id="fixed" hidden>
-    <span class="field"><span class="lbl">Theme</span><span class="val" id="themeVal"></span></span>
-    <span class="field"><span class="lbl">Version</span><span class="val" id="setVal"></span></span>
-  </span>
   <span class="count" id="count"></span>
   <button class="btn ghost" id="installBtn" type="button" hidden>{{i:install}}Install app</button>
   <button class="btn ghost round" id="helpBtn" type="button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">{{i:help}}</button>
-  <button class="btn" id="stageBtn" type="button" title="Presenter mode (F)">{{i:present}}Presenter</button>
-  <button class="btn" id="infoBtn" type="button" aria-expanded="false" aria-controls="info">{{i:info}}Info &amp; print</button>
+  <button class="btn" id="stageBtn" type="button" title="Presenter mode (F)" aria-label="Presenter">{{i:present}}<span class="blbl">Presenter</span></button>
+  <button class="btn" id="infoBtn" type="button" aria-expanded="false" aria-controls="info" aria-label="Game setup" title="Game setup (I)">{{i:gear}}<span class="blbl">Game setup</span></button>
 </div>
-<section class="info" id="info" hidden aria-label="Info and print">
+<section class="info" id="info" hidden aria-label="Game setup">
   <button class="btn ghost round closex" id="infoX" type="button" aria-label="Close info">{{i:x}}</button>
   <div class="info-in">
     <div class="panel print">
-      <h2 style="margin-top:0">Print this set</h2>
+      <h2 style="margin-top:0">Game setup</h2>
+      <span class="pick" id="pick" hidden>
+        <label class="field"><span class="lbl">Theme</span><select id="themeSel"></select></label>
+        <label class="field"><span class="lbl">Version</span><select id="setSel"></select></label>
+      </span>
+      <span class="pick" id="fixed" hidden>
+        <span class="field"><span class="lbl">Theme</span><span class="val" id="themeVal"></span></span>
+        <span class="field"><span class="lbl">Version</span><span class="val" id="setVal"></span></span>
+      </span>
+      <div class="note">Pick the set that matches the cards you printed. Each set keeps its own calls.</div>
+      <h2>Print this set</h2>
       <div class="btns" id="printBtns"></div>
       <div class="note" id="noPrint" hidden>No PDFs are recorded for this set.</div>
       <a class="folder" id="folderLink" target="_blank" rel="noopener" hidden>View this set’s folder on GitHub{{i:external}}</a>
@@ -525,7 +530,7 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
         <button class="btn" id="openBtn" type="button">{{i:upload}}Open game file…</button>
         <input type="file" id="file" accept=".json,application/json" hidden>
       </div>
-      <p class="note"><b>Tips:</b> Spacebar (or N) calls the next picture · press <b>?</b> for all keyboard shortcuts · <b>F</b> opens Presenter mode for a TV or projector (Esc exits) · click any picture on the board to mark it by hand · New game needs two taps · choose Line, Four Corners and/or Cover All under Check a card; the Winners list shows who won first.</p>
+      <p class="note"><b>Tips:</b> Spacebar (or N) calls the next picture · press <b>?</b> for all keyboard shortcuts · <b>F</b> opens Presenter mode for a TV or projector (Esc exits) · click any picture on the board to mark it by hand · New game needs two taps · choose Line, Four Corners and/or Cover All under Game settings; the Winners list shows who won first.</p>
       <p class="note" id="installNote" hidden><b>Install as an app:</b> in Chrome or Edge use <b>Install app</b> (top bar) or the browser menu’s <b>Install</b>; on iPhone or iPad, tap <b>Share → Add to Home Screen</b>. It then opens full-screen and works offline.</p>
       <button class="btn" id="infoClose" type="button" style="margin-top:6px">Done</button>
     </div>
@@ -616,7 +621,7 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
       <tr><td><kbd>U</kbd></td><td>Undo the last call</td></tr>
       <tr><td><kbd>P</kbd></td><td>Pause / resume auto-call</td></tr>
       <tr><td><kbd>F</kbd></td><td>Presenter mode (TV / projector)</td></tr>
-      <tr><td><kbd>I</kbd></td><td>Info &amp; print</td></tr>
+      <tr><td><kbd>I</kbd></td><td>Game setup (set, printing, info)</td></tr>
       <tr><td><kbd>?</kbd></td><td>This list</td></tr>
       <tr><td><kbd>Esc</kbd></td><td>Close presenter, panels and this list</td></tr>
     </table>
@@ -1042,8 +1047,8 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Escape' && !$('stage').hidden) setStage(false);
 });
 
-// Info & print panel (kept off the calling screen)
-function setInfo(open) { $('info').hidden = !open; $('infoBtn').setAttribute('aria-expanded', open); if (open) $('info').scrollIntoView({block: 'nearest'}); }
+// Game setup panel: which set is loaded, printing and info (kept off the calling screen)
+function setInfo(open, quiet) { $('info').hidden = !open; $('infoBtn').setAttribute('aria-expanded', open); if (open && !quiet) $('info').scrollIntoView({block: 'nearest'}); }
 $('infoBtn').onclick = () => setInfo($('info').hidden);
 $('infoClose').onclick = $('infoX').onclick = () => { setInfo(false); $('infoBtn').focus(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('info').hidden) setInfo(false); });
@@ -1263,6 +1268,7 @@ if (DATA.library) {
   const lastId = store.get('bingo-caller:last', null);
   const start = DATA.games.find(g => g.id === lastId) || DATA.games[0];
   $('themeSel').value = start.theme; fillSets(start.theme, start.id);
+  if (!lastId) setInfo(true, true);   // first visit: start at Game setup so the right set gets picked
 } else {
   $('fixed').hidden = false;
   load(DATA.games[0]);
