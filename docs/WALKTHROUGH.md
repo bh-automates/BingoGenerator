@@ -161,7 +161,11 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   that never report "ended".
 - **Auto-call** runs only while "Auto-call" is ticked *and* Pause is off.
   `runTimer()` checks both every time either one changes.
-- **Source line:** `generate.py` reads the git remote (`repo_source()`) and
+- **Print this set:** each game records its PDFs' repo paths (`files`). The page
+  works out the link from where it's opened. Inside the repo (`file:`, `*.github.io`,
+  localhost) it uses a path relative to the page. Anywhere else it uses
+  `<repo>/raw/main/<path>`. The folder link is `<repo>/tree/main/<folder>`.
+- **Source line:** `generate.py` reads `bingo.json` (or else the git remote; see `repo_source()`) and
   stores the repo link and today's date in the page, so anyone holding a
   copy can tell where it came from.
 - **Header scenes** go inside a centered banner. **New game** advances

@@ -52,7 +52,8 @@ python3 generate.py new-theme easter --name "Easter"      # start a new theme pa
 ## How it's organized
 
 ```
-generate.py            command line: list / build / export / new-theme
+generate.py            command line: list / build / export / new-theme / caller / index
+bingo.json             this repo's GitHub address (used for links in the caller app)
 engine/                generic - knows nothing about any theme
   svgkit.py            shared drawing helpers, outline wrapper, finishes
   theme.py             loads a theme pack from library/
@@ -95,6 +96,7 @@ Both are rebuilt automatically when a set is saved with `--save-as`.
 - **Read calls aloud** says the letter's name ("bee", not "capital B"), pauses half a second, then says the picture name as normal words.
 - **Theme** and **Version** at the top show which set is loaded. In the library caller they're dropdowns. The **Source** line links to this repo and shows when the built-in library was last updated.
 - **The header** shows the theme's scenes and moves to the next one with each **New game**.
+- **Print this set** has buttons for the selected version's **Bingo cards (PDF)** and **Caller sheets (PDF)**, plus a link to its folder on GitHub. On GitHub Pages or in a downloaded copy of the repo, the buttons open the files next to the page. Anywhere else, they open the files on GitHub.
 - **Click any picture** on the board to mark or unmark it by hand.
 - **New game** needs two taps, so it isn't cleared by accident.
 - **Check a card:** type the number printed on the card (e.g. Card #7). It shows that card with its marks and says BINGO if a row, column or diagonal is complete (FREE counts).

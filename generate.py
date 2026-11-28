@@ -111,11 +111,13 @@ def build(cfg, sample=False, save_as=None, out=None, html_only=False):
             if save_as:
                 os.remove(base + ".html")   # PDFs + settings are enough to keep; HTML rebuilds from settings
 
-    data = game_data(cfg, theme, groups, cards, save_as if (save_as and not sample) else None)
+    saved = bool(save_as and not sample)
+    data = game_data(cfg, theme, groups, cards, save_as if saved else None, set_files(folder) if saved else None)
     with open(os.path.join(folder, f"game{tag}.json"), "w") as f:
         json.dump(data, f, indent=1)
     with open(os.path.join(folder, f"caller{tag}.html"), "w") as f:
-        f.write(caller_html([(theme, [data])], source=repo_source()))
+        f.write(caller_html([(theme, [data])], source=repo_source(),
+                            page_dir=set_files(folder)["folder"] if saved else ""))
     files["caller"] = os.path.join(folder, f"caller{tag}.html")
 
     record = {k: cfg[k] for k in DEFAULTS}
@@ -165,10 +167,27 @@ def cmd_build(args):
     build(cfg, sample=args.sample, save_as=args.save_as, out=args.out, html_only=args.html_only)
 
 
+def set_files(folder):
+    """Repo-relative paths of a saved set's PDFs (only those that exist)."""
+    rel = os.path.relpath(os.path.abspath(folder), ROOT).replace(os.sep, "/")
+    out = {"folder": rel}
+    for key, fn in (("cards", "cards.pdf"), ("legend", "caller_legend.pdf")):
+        if os.path.isfile(os.path.join(folder, fn)):
+            out[key] = f"{rel}/{fn}"
+    return out
+
+
 def repo_source():
-    """Where the games come from, shown in the caller's Source line: the git remote (as a web link) + today."""
+    """Where the games come from, shown in the caller's Source line: bingo.json's "repo"
+    (or else the git remote, as a web link) + today's date."""
     import subprocess
     repo = None
+    cfg_path = os.path.join(ROOT, "bingo.json")
+    if os.path.isfile(cfg_path):
+        with open(cfg_path) as f:
+            repo = json.load(f).get("repo")
+        if repo:
+            return {"repo": repo.rstrip("/"), "updated": datetime.date.today().isoformat()}
     try:
         url = subprocess.run(["git", "-C", ROOT, "remote", "get-url", "origin"], capture_output=True, text=True).stdout.strip()
         m = re.search(r"github\.com[:/]+([^/]+)/([^/.\s]+)", url)
@@ -190,12 +209,13 @@ def game_from_settings(settings_path, write=True):
     groups = plan_columns(cfg["icons"], cfg["per_letter"], cfg["fix_letters"], cfg["alpha"], cfg["column_seed"])
     cards = make_cards(groups, cfg["cards"], cfg["free_space"], cfg["card_seed"])
     folder = os.path.dirname(os.path.abspath(settings_path))
-    data = game_data(cfg, theme, groups, cards, os.path.basename(folder))
+    files = set_files(folder)
+    data = game_data(cfg, theme, groups, cards, os.path.basename(folder), files)
     if write:
         with open(os.path.join(folder, "game.json"), "w") as f:
             json.dump(data, f, indent=1)
         with open(os.path.join(folder, "caller.html"), "w") as f:
-            f.write(caller_html([(theme, [data])], source=repo_source()))
+            f.write(caller_html([(theme, [data])], source=repo_source(), page_dir=files["folder"]))
     return theme, data
 
 

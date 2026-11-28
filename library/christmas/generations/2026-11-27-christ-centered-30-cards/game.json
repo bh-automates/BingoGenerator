@@ -1,4 +1,9 @@
 {
+ "files": {
+  "folder": "library/christmas/generations/2026-11-27-christ-centered-30-cards",
+  "cards": "library/christmas/generations/2026-11-27-christ-centered-30-cards/cards.pdf",
+  "legend": "library/christmas/generations/2026-11-27-christ-centered-30-cards/caller_legend.pdf"
+ },
  "id": "christmas/2026-11-27-christ-centered-30-cards",
  "label": "2026-11-27-christ-centered-30-cards",
  "theme": "christmas",

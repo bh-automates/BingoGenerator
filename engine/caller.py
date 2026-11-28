@@ -21,10 +21,12 @@ import json
 from .planner import LETTERS, card_rows
 
 
-def game_data(cfg, theme, groups, cards, set_name=None):
-    """The 'database' record for one saved set (also written as game.json)."""
+def game_data(cfg, theme, groups, cards, set_name=None, files=None):
+    """The 'database' record for one saved set (also written as game.json).
+    files: {"cards": "library/.../cards.pdf", "legend": ..., "folder": "library/..."} (repo-relative)."""
     look = theme.look()
     return {
+        "files": files or {},
         "id": f"{theme.slug}/{set_name or 'unsaved'}",
         "label": set_name or "Unsaved set",
         "theme": theme.slug, "theme_name": theme.meta.get("name", theme.slug),
@@ -55,10 +57,10 @@ def _theme_block(theme, games):
     }
 
 
-def caller_html(games_by_theme, library=False, source=None):
+def caller_html(games_by_theme, library=False, source=None, page_dir=""):
     """games_by_theme: list of (Theme, [game_data, ...]). library=True shows the Theme/Version picker.
     source: {"repo": url or None, "updated": "YYYY-MM-DD"} shown in the page's Source line."""
-    data = {"themes": {}, "games": [], "library": library, "source": source or {}}
+    data = {"themes": {}, "games": [], "library": library, "source": source or {}, "page_dir": page_dir}
     for theme, games in games_by_theme:
         data["themes"][theme.slug] = _theme_block(theme, games)
         data["games"].extend(games)
@@ -91,6 +93,11 @@ body{margin:0;font-family:Poppins,"Segoe UI",system-ui,sans-serif;color:var(--in
 .source{font-size:13px;color:var(--muted);padding:6px 22px 0}
 .source a{color:var(--inner);font-weight:600}
 .btn.on{background:var(--ink);color:#fff}
+.print .btns{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.print a.btn{display:flex;flex-direction:column;align-items:flex-start;text-decoration:none;gap:2px}
+.print a.btn small{font-weight:500;color:var(--muted);font-size:13px}
+.print .folder{display:inline-block;margin-top:10px;font-size:14px;color:var(--inner);font-weight:600}
+.print .note{font-size:13px;color:var(--muted);margin-top:8px}
 .bar .count{margin-left:auto;font-weight:600;color:var(--muted)}
 .bar select{max-width:100%;font:inherit;font-size:15px;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:8px;padding:7px 10px;min-height:44px}
 main{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:18px;padding:18px 22px;align-items:start}
@@ -181,6 +188,12 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
       <div class="row" style="margin-top:4px"><label for="cardno">Card #</label><input id="cardno" type="number" min="1"><button class="btn" id="check" type="button">Check card</button></div>
       <div id="mini"></div><div class="verdict" id="verdict"></div>
     </div>
+    <div class="panel print" id="printPanel" style="margin-top:16px" hidden>
+      <h2 style="margin-top:0">Print this set</h2>
+      <div class="btns" id="printBtns"></div>
+      <a class="folder" id="folderLink" target="_blank" rel="noopener" hidden>View this set’s folder on GitHub ↗</a>
+      <div class="note">Print at “Actual size”. Cards print landscape; turn on background graphics for the calling-card tints.</div>
+    </div>
   </section>
   <section class="panel">
     <h2 style="margin-top:0">Master board <span style="text-transform:none;letter-spacing:0;font-weight:400">— click a picture to mark or unmark it by hand</span></h2>
@@ -237,7 +250,31 @@ function load(game) {
   });
   $('cardno').value = ''; $('cardno').max = G.cards.length; $('mini').innerHTML = ''; $('verdict').textContent = '';
   store.set('bingo-caller:last', G.id);
+  showPrint();
   render(false);
+}
+
+// Print links: next to the page when it sits inside the repo (GitHub Pages, a
+// downloaded copy); otherwise (shared link, artifact) the file on GitHub.
+function fileHref(path) {
+  const src = DATA.source || {}, host = location.hostname || '';
+  const inRepo = location.protocol === 'file:' || host.endsWith('github.io') || host === 'localhost' || host === '127.0.0.1';
+  if (inRepo || !src.repo) {
+    const dir = (DATA.page_dir || '').split('/').filter(Boolean);
+    return '../'.repeat(dir.length) + path;
+  }
+  return src.repo + '/raw/main/' + path.split('/').map(encodeURIComponent).join('/');
+}
+function showPrint() {
+  const f = G.files || {}, src = DATA.source || {}, sheets = Math.ceil(G.cards.length / 2);
+  const items = [];
+  if (f.cards) items.push('<a class="btn" target="_blank" rel="noopener" href="' + esc(fileHref(f.cards)) + '">🖨 Bingo cards (PDF)<small>' + G.cards.length + ' cards · ' + sheets + ' sheets</small></a>');
+  if (f.legend) items.push('<a class="btn" target="_blank" rel="noopener" href="' + esc(fileHref(f.legend)) + '">🖨 Caller sheets (PDF)<small>master sheet + calling cards</small></a>');
+  $('printPanel').hidden = !items.length;
+  $('printBtns').innerHTML = items.join('');
+  const fl = $('folderLink');
+  if (f.folder && src.repo) { fl.href = src.repo + '/tree/main/' + f.folder.split('/').map(encodeURIComponent).join('/'); fl.hidden = false; }
+  else fl.hidden = true;
 }
 
 // Read aloud: the letter's name, a half-second pause, then the picture's name.
