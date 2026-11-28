@@ -138,9 +138,9 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
         <ol>
           <li>Download the <a id="repoZip" target="_blank" rel="noopener">BingoGenerator project</a> (Code → Download ZIP) and unzip it.</li>
           <li>Install Python 3.9+ and Google Chrome.</li>
-          <li>In a terminal in that folder, run:<br><code>python3 generate.py build --theme christmas --cards 40 --card-seed 7 --save-as my-set</code></li>
+          <li>In a terminal in that folder, run:<br><code id="cmdEx">python3 generate.py build --theme christmas --cards 40 --card-seed 7 --save-as my-set</code></li>
         </ol>
-        <p class="note">Your files appear in <code>library/christmas/generations/my-set/</code>: cards.pdf, caller_legend.pdf, caller.html and game.json. Change <code>--card-seed</code> for a new set of cards; run <code>python3 generate.py build --help</code> for every option. New themes need new pictures drawn in code, which is where the Claude route is much faster.</p>
+        <p class="note">Your files appear in <code id="pathEx">library/christmas/generations/my-set/</code>: cards.pdf, caller_legend.pdf, caller.html and game.json. Change <code>--card-seed</code> for a new set of cards; run <code>python3 generate.py build --help</code> for every option. New themes need new pictures drawn in code, which is where the Claude route is much faster.</p>
       </details>
     </div>
     <div class="panel about">
@@ -225,6 +225,8 @@ function load(game) {
   r.setProperty('--title', G.colors.title_color); r.setProperty('--subtitle', G.colors.subtitle_color);
   $('t').textContent = G.title; $('st').textContent = G.subtitle;
   $('themeVal').textContent = T.name; $('setVal').textContent = G.label;
+  $('cmdEx').textContent = 'python3 generate.py build --theme ' + G.theme + ' --cards 40 --card-seed 7 --save-as my-set';
+  $('pathEx').textContent = 'library/' + G.theme + '/generations/my-set/';
   letterOf = {}; G.letters.forEach(L => G.columns[L].forEach(n => letterOf[n] = L));
   ALL = Object.keys(letterOf);
   const saved = store.get(KEY(), {});

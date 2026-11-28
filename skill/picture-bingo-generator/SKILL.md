@@ -70,7 +70,7 @@ Ask with AskUserQuestion, in short rounds. Recommend defaults, but the user deci
 - **Name for the saved set,** e.g. `2026-12-01-classroom-40-cards`.
 
 ## 3. Draw (new theme or new pictures only)
-- **New theme:** `python3 generate.py new-theme <slug> --name "<Name>"`. Record the drawing style and palette in `theme.json` → `drawing`, the colors in `look`, and the text in `text`.
+- **New theme:** `python3 generate.py new-theme <slug> --name "<Name>"`. Record the drawing style and palette in `theme.json` → `drawing`, the colors in `look`, and the text in `text`. The card title is `text.title` + `text.subtitle`, normally "<Theme name>" + "Picture Bingo". If it's left out, it falls back to the theme's `name` + "Picture Bingo". Never copy another theme's title or FREE-square wording (e.g. "Merry Christmas") into a new theme.
 - **Icons** go in `library/<slug>/icons.py`:
   - 100x100 canvas, drawn back to front, theme palette only.
   - The engine adds the shared outline. Use `stroke="none"` for eye dots and highlights.
