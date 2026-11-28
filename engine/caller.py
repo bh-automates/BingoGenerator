@@ -97,6 +97,10 @@ def game_data(cfg, theme, groups, cards, set_name=None, files=None):
         "theme": theme.slug, "theme_name": theme.meta.get("name", theme.slug),
         "title": cfg["title"], "subtitle": cfg["subtitle"],
         "free_space": cfg["free_space"], "free_top": cfg["free_top"], "free_bottom": cfg["free_bottom"],
+        # one short fun fact per picture (shown in presenter mode, never read aloud)
+        # facts may be one string or a list (one per round); always stored as a list
+        "facts": {n: (f if isinstance(f, list) else [f]) for n in names
+                  for f in [theme.meta.get("facts", {}).get(n)] if f},
         "finish": cfg["finish"], "scenes": list(cfg["scenes"]) if cfg["header_picture"] else [],
         "letters": list(LETTERS), "letter_colors": look["letter_colors"],
         "colors": {k: look[k] for k in ("frame_outer", "frame_inner", "title_color", "subtitle_color",
@@ -128,6 +132,25 @@ def _theme_block(theme, games):
 QR_JS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "qr.js"), encoding="utf-8").read().split("if (typeof module")[0]
 
 
+def pattern_glyph(cells):
+    """A tiny 5x5 picture of a winning pattern, for the Win with list."""
+    on = ' class="on"'
+    rects = "".join('<rect x="%g" y="%g" width="3.2" height="3.2" rx=".6"%s/>' % (1 + (i % 5) * 4, 1 + (i // 5) * 4, on if i in cells else "")
+                    for i in range(25))
+    return f'<svg class="pat" viewBox="0 0 21 21" aria-hidden="true">{rects}</svg>'
+
+
+_ROW = set(range(10, 15))
+PATTERNS = {
+    "line": _ROW,
+    "corners": {0, 4, 20, 24},
+    "cover": set(range(25)),
+    "x": {0, 6, 12, 18, 24, 4, 8, 16, 20},
+    "plus": _ROW | {2, 7, 17, 22},
+    "frame": {i for i in range(25) if i // 5 in (0, 4) or i % 5 in (0, 4)},
+}
+
+
 def caller_html(games_by_theme, library=False, source=None, page_dir="", pwa=False):
     """games_by_theme: list of (Theme, [game_data, ...]). library=True shows the Theme/Version picker.
     source: {"repo": url or None, "updated": "YYYY-MM-DD"} shown in the page's Source line."""
@@ -144,6 +167,8 @@ def caller_html(games_by_theme, library=False, source=None, page_dir="", pwa=Fal
     html = TEMPLATE
     for name in UI_ICONS:
         html = html.replace("{{i:" + name + "}}", icon(name))
+    for name, cells in PATTERNS.items():
+        html = html.replace("{{p:" + name + "}}", pattern_glyph(cells))
     return (html.replace("__HEAD__", head).replace("__CK__", _mask(UI_ICONS["check"])).replace("__STAR__", STAR_MASK)
                 .replace("__ICONS__", json.dumps(UI_ICONS)).replace("__QR__", QR_JS).replace("__DATA__", payload).replace("__TITLE__", title))
 
@@ -262,6 +287,9 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
 .verdict .i{width:20px;height:20px;margin-top:1px}
 .wins label{font-size:15px;display:flex;align-items:center;gap:8px;min-height:32px}
 .wins small{color:var(--muted);font-size:13px}
+.pat{width:22px;height:22px;flex:0 0 auto}.pat rect{fill:#dcdce4}.pat rect.on{fill:var(--outer)}
+.stage .s-fact{max-width:min(900px,92%);margin:1.2vh auto 0;font-size:clamp(15px,1.7vw,28px);line-height:1.3;color:var(--muted);font-weight:500;text-wrap:balance}
+@media (orientation:landscape) and (max-height:520px){.stage .s-fact{font-size:13px;margin-top:2px}}
 .cg-head{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 4px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .cg-head #cgCount{text-transform:none;letter-spacing:0;font-size:13px}
 .cardgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:4px}
@@ -726,6 +754,7 @@ body.player{background:#f3f3f7;padding:0}
           <label>Pause between letter and picture<span class="rng"><input type="range" id="gap" min="0.2" max="1.5" step="0.1" value="0.5"><span id="gapV">0.5 s</span></span></label>
           <div><button class="btn sm" id="voiceTest" type="button">{{i:volume}}Test voice</button></div>
         </div>
+        <label class="optline" id="factsLine"><input type="checkbox" id="showFacts" checked><span>Show a fun fact in presenter mode <small style="color:var(--muted);white-space:nowrap">(never read aloud)</small></span></label>
       </div>
     </div>
     <div class="panel sect">
@@ -733,9 +762,12 @@ body.player{background:#f3f3f7;padding:0}
       <div class="secbody" id="gameBody">
         <div class="sublbl">Win with</div>
         <div class="wins" id="winsBox">
-          <label><input type="checkbox" id="winLine" checked> Line <small>row, column or diagonal</small></label>
-          <label><input type="checkbox" id="winCorners"> Four Corners</label>
-          <label><input type="checkbox" id="winAll"> Cover All <small>every square</small></label>
+          <label><input type="checkbox" id="winLine" checked>{{p:line}} Line <small>row, column or diagonal</small></label>
+          <label><input type="checkbox" id="winCorners">{{p:corners}} Four Corners</label>
+          <label><input type="checkbox" id="winX">{{p:x}} X <small>both diagonals</small></label>
+          <label><input type="checkbox" id="winPlus">{{p:plus}} Plus <small>middle row and column</small></label>
+          <label><input type="checkbox" id="winFrame">{{p:frame}} Picture Frame <small>the outside edge</small></label>
+          <label><input type="checkbox" id="winAll">{{p:cover}} Cover All <small>every square</small></label>
         </div>
         <label class="optline"><input type="checkbox" id="chime" checked> {{i:bell}} Chime and banner when a card gets bingo</label>
         <label class="optline presenter-only"><input type="checkbox" id="sShowCount" checked> Show bingo count in presenter mode</label>
@@ -841,7 +873,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 
 let G = null, T = null, letterOf = {}, ALL = [], called = [], sceneIx = 0, tiles = {}, timer = null, armed = null;
 const KEY = () => 'bingo-caller:' + G.id + ':' + ALL.length + ':' + G.cards.length;
-const save = () => store.set(KEY(), {called, scene: sceneIx});
+let factRound = 0;   // which fun fact each picture shows; moves on with every New game
+const save = () => store.set(KEY(), {called, scene: sceneIx, round: factRound});
 function rand(n) { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
 
 function showScene() {
@@ -868,9 +901,10 @@ function load(game) {
   ALL = Object.keys(letterOf);
   const saved = store.get(KEY(), {});
   called = (Array.isArray(saved) ? saved : (saved.called || [])).filter(n => letterOf[n]);
-  sceneIx = saved.scene || 0;
+  sceneIx = saved.scene || 0; factRound = saved.round || 0;
   showScene();
   if (typeof renderPlayerQr === 'function') renderPlayerQr();
+  $('factsLine').hidden = !(G.facts && Object.keys(G.facts).length);   // only for themes that have facts
   tiles = {}; $('board').innerHTML = '';
   G.letters.forEach(L => {
     const col = document.createElement('div'); col.className = 'col'; col.style.setProperty('--c', G.letter_colors[L]);
@@ -1078,7 +1112,7 @@ $('reset').onclick = () => {      // two taps: pop-up confirm dialogs are blocke
   if (!armed) { arm(true); armed = setTimeout(() => { armed = null; arm(false); }, 3000); return; }
   clearTimeout(armed); armed = null; arm(false);
   stopAuto(); called = []; prevWinners = new Set(); $('toast').classList.remove('show');
-  sceneIx = (sceneIx + 1) % Math.max(1, T.scenes.length); save(); showScene();
+  sceneIx = (sceneIx + 1) % Math.max(1, T.scenes.length); factRound++; save(); showScene();
   $('mini').innerHTML = ''; $('verdict').textContent = ''; $('cardno').value = ''; render(false);
 };
 // 3. Keyboard shortcuts (ignored while typing in a field or with Ctrl/Cmd/Alt held).
@@ -1101,6 +1135,12 @@ document.addEventListener('keydown', e => {
 });
 
 // Presenter mode: a full-screen view for a TV or projector (F toggles, Esc exits).
+// Each picture has several fun facts; every round (New game) shows the next one.
+function factFor(name) {
+  const f = G && G.facts && G.facts[name]; if (!f) return '';
+  const list = Array.isArray(f) ? f : [f];
+  return list[factRound % list.length];
+}
 function renderStage() {
   if ($('stage').hidden) return;
   const last = called[called.length - 1];
@@ -1108,7 +1148,8 @@ function renderStage() {
   if (last) {
     const L = letterOf[last];
     $('sNow').innerHTML = (T.icons[last] || '').replace('class="ico"', 'class="pop"') +
-      '<div class="s-call"><b style="color:' + G.letter_colors[L] + '">' + L + '</b>' + esc(last) + '</div>';
+      '<div class="s-call"><b style="color:' + G.letter_colors[L] + '">' + L + '</b>' + esc(last) + '</div>' +
+      (factFor(last) && $('showFacts').checked ? '<div class="s-fact">' + esc(factFor(last)) + '</div>' : '');
   } else {
     $('sNow').innerHTML = '<div class="s-wait">Get ready…</div>';
   }
@@ -1313,7 +1354,12 @@ const LINES = [];
 for (let i = 0; i < 5; i++) { LINES.push([0,1,2,3,4].map(c => i * 5 + c)); LINES.push([0,1,2,3,4].map(r => r * 5 + i)); }
 LINES.push([0,6,12,18,24]); LINES.push([4,8,12,16,20]);
 const CORNERS = [0, 4, 20, 24], ALL25 = [...Array(25).keys()];
-const WIN_IDS = ['winLine', 'winCorners', 'winAll'];
+const X5 = [0, 6, 12, 18, 24, 4, 8, 16, 20], PLUS = [10, 11, 12, 13, 14, 2, 7, 17, 22];
+const FRAME = ALL25.filter(i => i < 5 || i >= 20 || i % 5 === 0 || i % 5 === 4);
+// Shape patterns: [checkbox id, link key, name in messages, cells]
+const SHAPES = [['winCorners', 'corners', 'Four Corners', CORNERS], ['winX', 'x', 'an X', X5], ['winPlus', 'plus', 'a Plus', PLUS],
+                ['winFrame', 'frame', 'a Picture Frame', FRAME], ['winAll', 'cover', 'Cover All', ALL25]];
+const WIN_IDS = ['winLine', 'winCorners', 'winX', 'winPlus', 'winFrame', 'winAll'];
 const savedWins = store.get('bingo-caller:wins', {winLine: true});
 WIN_IDS.forEach(id => { $(id).checked = !!savedWins[id]; $(id).onchange = () => { store.set('bingo-caller:wins', Object.fromEntries(WIN_IDS.map(k => [k, $(k).checked]))); $('cardno').value ? check() : renderCardGrid(false); renderPlayerQr(); }; });
 // Does a card win under the ticked conditions? Returns what it met and which squares.
@@ -1326,8 +1372,7 @@ function evalCard(card, calledSet) {
     const lines = LINES.filter(full);
     if (lines.length) { met.push(lines.length > 1 ? lines.length + ' lines' : 'a line'); lines.flat().forEach(i => winCells.add(i)); }
   }
-  if ($('winCorners').checked && full(CORNERS)) { met.push('Four Corners'); CORNERS.forEach(i => winCells.add(i)); }
-  if ($('winAll').checked && full(ALL25)) { met.push('Cover All'); ALL25.forEach(i => winCells.add(i)); }
+  SHAPES.forEach(([id, , name, cells]) => { if ($(id).checked && full(cells)) { met.push(name); cells.forEach(i => winCells.add(i)); } });
   return {hit, met, winCells};
 }
 
@@ -1410,6 +1455,9 @@ function announceWinners(nos) {
 }
 $('chime').checked = store.get('bingo-caller:chime', true);
 $('chime').onchange = () => store.set('bingo-caller:chime', $('chime').checked);
+// Fun facts show under the picture name in presenter mode only, and are never read aloud.
+$('showFacts').checked = store.get('bingo-caller:facts', true);
+$('showFacts').onchange = () => { store.set('bingo-caller:facts', $('showFacts').checked); renderStage(); };
 
 // Collapsible sections: the triangle hides/shows a section; state remembered.
 const SECTIONS = {call: () => [$('callBody')], game: () => [$('gameBody')], history: () => [$('history')], cards: () => [$('cardgrid')], winners: () => [$('winlog')], check: () => [$('checkBody')], board: () => [$('board')]};
@@ -1516,7 +1564,7 @@ $('file').onchange = async () => {
 // ---------- Player cards ----------
 // A player link is this page + ?play=<set id>&win=line,corners,cover. The player picks a card
 // number (the same cards as the printed ones), taps pictures as they're called, and sees BINGO.
-const WIN_KEYS = {winLine: 'line', winCorners: 'corners', winAll: 'cover'};
+const WIN_KEYS = {winLine: 'line', winCorners: 'corners', winX: 'x', winPlus: 'plus', winFrame: 'frame', winAll: 'cover'};
 function playerBase() {
   if (/^https?:$/.test(location.protocol)) return location.origin + location.pathname;
   const m = /github\.com\/([^/]+)\/([^/?#]+)/.exec((DATA.source || {}).repo || '');   // opened from a file: use GitHub Pages
@@ -1564,8 +1612,7 @@ function playerEval(card, marks, wins) {
   const hit = card.map((n, i) => n === null || marks.has(i)), full = cells => cells.every(i => hit[i]);
   const met = [], winCells = new Set();
   if (wins.includes('line')) { const ls = LINES.filter(full); if (ls.length) { met.push(ls.length > 1 ? ls.length + ' lines' : 'a line'); ls.flat().forEach(i => winCells.add(i)); } }
-  if (wins.includes('corners') && full(CORNERS)) { met.push('Four Corners'); CORNERS.forEach(i => winCells.add(i)); }
-  if (wins.includes('cover') && full(ALL25)) { met.push('Cover All'); ALL25.forEach(i => winCells.add(i)); }
+  SHAPES.forEach(([, key, name, cells]) => { if (wins.includes(key) && full(cells)) { met.push(name); cells.forEach(i => winCells.add(i)); } });
   return {met, winCells};
 }
 function renderPlayer(fresh) {
@@ -1609,9 +1656,9 @@ function startPlayer(id, params) {
   if (!game) { $('player').innerHTML = '<div class="p-msg"><h2>That game isn’t here</h2><p>Ask the caller for a new link or QR code.</p></div>'; return; }
   load(game); stopAuto();
   document.title = 'Card — ' + G.title + ' ' + G.subtitle;
-  const wins = (params.get('win') || 'line').split(',').filter(w => ['line', 'corners', 'cover'].includes(w));
+  const wins = (params.get('win') || 'line').split(',').filter(w => Object.values(WIN_KEYS).includes(w));
   PL = {no: 0, marks: new Set(), wins: wins.length ? wins : ['line'], won: false};
-  const names = {line: 'a line', corners: 'Four Corners', cover: 'Cover All'};
+  const names = {line: 'a line', corners: 'Four Corners', x: 'an X', plus: 'a Plus', frame: 'a Picture Frame', cover: 'Cover All'};
   $('pWin').textContent = 'Win with ' + PL.wins.map(w => names[w]).join(' or ');
   const want = parseInt(params.get('card'), 10), saved = store.get('bingo-player:card:' + G.id, 0);
   const start = want >= 1 && want <= G.cards.length ? want : saved >= 1 && saved <= G.cards.length ? saved : 0;

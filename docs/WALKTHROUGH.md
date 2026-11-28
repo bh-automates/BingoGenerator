@@ -178,7 +178,15 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   then tests the win conditions that are ticked:
   - **Line:** any of the 12 lines (5 rows, 5 columns, 2 diagonals).
   - **Four Corners:** squares 0, 4, 20 and 24.
+  - **X:** both diagonals (9 squares).
+  - **Plus:** the middle row and middle column (9 squares).
+  - **Picture Frame:** the outside edge (16 squares).
   - **Cover All:** all 25 squares.
+
+  The shape patterns live in one `SHAPES` table, shared by the caller's
+  `evalCard()` and the player card's `playerEval()`; the player link carries
+  them as `win=line,corners,x,plus,frame,cover`. The little pattern pictures
+  in Win with come from `PATTERNS` / `pattern_glyph()` in `engine/caller.py`.
 
   Every square in a winning pattern is highlighted, and the ticked conditions
   are saved in `localStorage`. `evalCard()` holds this logic and is shared by
@@ -300,6 +308,9 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   (`bingo-player:<set id>:<card>`), and `playerEval()` checks them against
   the win conditions from the link. The caller's QR code comes from
   `engine/qr.js`, a small offline QR generator (byte mode, level M).
+- **Fun facts:** `G.facts[name]` is a list; `factFor()` shows item
+  `factRound % length`. `factRound` is saved with the set's calls and goes up
+  by one with every New game.
 - **Pictures per art style:** each theme's pictures are stored per finish
   (`themes[slug].art[finish]`) and `themeArt(g)` picks the game's own, so two
   sets of one theme in different styles each look like their PDFs.

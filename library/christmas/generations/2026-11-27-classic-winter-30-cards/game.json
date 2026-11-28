@@ -68,6 +68,288 @@
  "free_space": true,
  "free_top": "FREE",
  "free_bottom": "Merry Christmas",
+ "facts": {
+  "Angel": [
+   "An angel announced Jesus' birth to shepherds in the fields (Luke 2:8\u201311).",
+   "The angel Gabriel told Mary she would have a son named Jesus (Luke 1:30\u201331).",
+   "An angel told Joseph in a dream not to be afraid (Matthew 1:20).",
+   "A whole crowd of angels praised God after the first angel spoke (Luke 2:13).",
+   "Many families top their Christmas tree with an angel."
+  ],
+  "Bells": [
+   "In 1965, \u201cJingle Bells\u201d became the first song played in space, on Gemini 6.",
+   "\u201cJingle Bells\u201d was written by James Lord Pierpont and published in 1857.",
+   "Sleigh bells warned people that a horse-drawn sleigh was coming.",
+   "The biggest church bells can weigh more than an elephant.",
+   "\u201cCarol of the Bells\u201d is based on a Ukrainian folk song."
+  ],
+  "Candle": [
+   "In Ireland, a candle in the window welcomed travelers on Christmas Eve.",
+   "Candles were once made from animal fat called tallow.",
+   "Beeswax candles burn brighter and smell sweeter than tallow ones.",
+   "Jesus called himself \u201cthe light of the world\u201d (John 8:12).",
+   "Christmas trees were lit with real candles before electric lights."
+  ],
+  "Candy Cane": [
+   "Candy canes began as plain white sugar sticks; the red stripes came around 1900.",
+   "Turn a candy cane upside down and it looks like the letter J.",
+   "December 26 is National Candy Cane Day in the U.S.",
+   "A machine for bending candy canes was invented in the 1950s.",
+   "Candy canes are easy to hang on a tree by their hooks."
+  ],
+  "Cardinal": [
+   "Cardinals don't fly south, so their red feathers brighten snowy winters.",
+   "Only male cardinals are bright red; females are brown with red tints.",
+   "The cardinal is the state bird of seven U.S. states.",
+   "Both male and female cardinals sing.",
+   "Cardinals get their red color from the food they eat."
+  ],
+  "Carolers": [
+   "The word \u201ccarol\u201d once meant a dance done in a circle while singing.",
+   "\u201cSilent Night\u201d was first sung in Austria in 1818.",
+   "\u201cHark! The Herald Angels Sing\u201d was written by Charles Wesley in 1739.",
+   "Wassailing was an old English way of going door to door singing.",
+   "\u201cAway in a Manger\u201d first appeared in print in 1885."
+  ],
+  "Christmas Lights": [
+   "The first electric Christmas tree lights glowed in New York City in 1882.",
+   "Before electric lights, Christmas trees were lit with real candles.",
+   "LED lights use far less electricity than old-style bulbs.",
+   "Electric tree lights became common in homes in the 1920s and 1930s.",
+   "Many towns light a big tree in a public square each December."
+  ],
+  "Christmas Tree": [
+   "Germany is credited with starting the Christmas tree tradition.",
+   "Most Christmas trees grow for about 7 years before they're cut.",
+   "Rockefeller Center in New York has lit a giant tree every year since 1933.",
+   "Prince Albert helped make Christmas trees popular in England.",
+   "Evergreens stay green all winter, a sign of life in the cold."
+  ],
+  "Drum": [
+   "\u201cThe Little Drummer Boy\u201d was written in 1941.",
+   "Drums are among the oldest musical instruments in the world.",
+   "A snare drum gets its buzzy sound from wires stretched underneath.",
+   "Marching drummers once helped soldiers keep in step.",
+   "In the carol, the little drummer boy plays his drum for baby Jesus."
+  ],
+  "Elf": [
+   "Elves come from old Norse and German folk tales.",
+   "Iceland has 13 Yule Lads who visit in the days before Christmas.",
+   "In stories, Santa's elves make toys at the North Pole.",
+   "The Elf on the Shelf was first published as a book in 2005.",
+   "In Scandinavia, a little gnome called a tomte or nisse guards the farm."
+  ],
+  "Fireplace": [
+   "Yule logs were burned in the fireplace through the twelve days of Christmas.",
+   "In the 1823 poem, St. Nicholas comes down the chimney with a bound.",
+   "A chimney carries smoke up and out of the house.",
+   "A b\u00fbche de No\u00ebl is a French Christmas cake shaped like a Yule log.",
+   "Families gathered by the fire to tell stories on long winter nights."
+  ],
+  "Gifts": [
+   "The Wise Men brought gifts of gold, frankincense and myrrh (Matthew 2:11).",
+   "Christmas gifts remind us of God's gift of Jesus (John 3:16).",
+   "In Spain, many children get gifts on January 6, Three Kings Day.",
+   "In the Netherlands, Sinterklaas brings gifts on December 5.",
+   "Boxing Day, December 26, began as a day for giving gifts to workers."
+  ],
+  "Gingerbread House": [
+   "Gingerbread houses became popular in Germany after the tale of Hansel and Gretel.",
+   "A gingerbread house built in Texas in 2013 set a world record for size.",
+   "Royal icing works like glue to hold gingerbread walls together.",
+   "Bergen, Norway, builds a whole gingerbread town every Christmas.",
+   "Gingerbread is flavored with ginger, cinnamon and molasses."
+  ],
+  "Gingerbread Man": [
+   "Queen Elizabeth I is said to have served gingerbread shaped like her guests.",
+   "The Gingerbread Man story first appeared in print in 1875.",
+   "\u201cRun, run, as fast as you can!\u201d is the Gingerbread Man's famous line.",
+   "Ginger is a spicy root that grows underground.",
+   "In the story, a sly fox finally catches the Gingerbread Man."
+  ],
+  "Holly": [
+   "Holly stays green all winter, even under the snow.",
+   "Only female holly plants grow the red berries.",
+   "Holly berries are pretty but poisonous to people.",
+   "Birds such as robins eat holly berries in winter.",
+   "\u201cDeck the Halls\u201d tells us to decorate with boughs of holly."
+  ],
+  "Hot Cocoa": [
+   "The Maya and Aztecs drank chocolate long before anyone made it sweet.",
+   "Mini marshmallows for cocoa first appeared in the 1950s.",
+   "Cocoa beans grow in big pods on cacao trees.",
+   "Hot chocolate became a fancy drink in Europe in the 1600s.",
+   "Cacao trees only grow in warm places near the equator."
+  ],
+  "Ice Skate": [
+   "The oldest known ice skates were made from animal bones.",
+   "Figure skates have little teeth on the front called toe picks.",
+   "A thin layer of water under the blade helps a skate glide.",
+   "Rockefeller Center's famous ice rink opened in 1936.",
+   "Hockey skates are built for speed and quick turns."
+  ],
+  "Lantern": [
+   "Before electric lights, lanterns lit the way on dark winter nights.",
+   "Paper lanterns have been made in China for about 2,000 years.",
+   "\u201cThy word is a lamp unto my feet\u201d (Psalm 119:105).",
+   "In Germany, children carry lanterns in a parade on St. Martin's Day.",
+   "Old lanterns kept a candle or oil flame safe behind glass."
+  ],
+  "Milk & Cookies": [
+   "Leaving cookies out for Santa became popular in America in the 1930s.",
+   "Many kids also leave carrots out for Santa's reindeer.",
+   "Chocolate chip cookies were invented in Massachusetts in the 1930s.",
+   "In the U.K., children often leave Santa a mince pie.",
+   "Dunking a cookie in milk softens it in just a few seconds."
+  ],
+  "Mistletoe": [
+   "Mistletoe grows high up on tree branches, not in the ground.",
+   "Kissing under the mistletoe is an old English Christmas custom.",
+   "Mistletoe berries are white and sticky.",
+   "Mistletoe stays green in winter while its host tree is bare.",
+   "Birds spread mistletoe seeds from tree to tree."
+  ],
+  "Mitten": [
+   "Mittens keep hands warmer than gloves because fingers share their heat.",
+   "The Three Little Kittens lost their mittens in an old nursery rhyme.",
+   "Some mittens have a flap so you can pop your fingers out.",
+   "Wool mittens stay warm even when they get a little damp.",
+   "Jan Brett's book The Mitten is about animals squeezing into a lost mitten."
+  ],
+  "Mouse": [
+   "\u201cNot a creature was stirring, not even a mouse\u201d comes from a poem written in 1823.",
+   "A mouse's front teeth never stop growing.",
+   "Mice can squeeze through a gap about the width of a pencil.",
+   "A mouse uses its tail to help it balance as it climbs.",
+   "Mice use their whiskers to feel their way in the dark."
+  ],
+  "North Pole": [
+   "The North Pole sits on floating sea ice, not on land.",
+   "At the North Pole, the sun doesn't rise for months in winter.",
+   "Every direction from the North Pole points south.",
+   "Robert Peary claimed to reach the North Pole in 1909.",
+   "North Pole, Alaska, is a real town with a Santa Claus House."
+  ],
+  "Nutcracker": [
+   "Tchaikovsky's ballet The Nutcracker was first performed in 1892.",
+   "Wooden nutcracker dolls became popular in Germany in the 1800s.",
+   "In the ballet, Clara's nutcracker comes to life.",
+   "The Sugar Plum Fairy's dance uses a bell-like instrument called a celesta.",
+   "Nutcracker dolls are often carved to look like soldiers or kings."
+  ],
+  "Ornament": [
+   "The first glass Christmas ornaments were made in Lauscha, Germany.",
+   "Early Christmas trees were decorated with apples, nuts and cookies.",
+   "Some families add a new ornament each year to remember special moments.",
+   "Hiding a pickle ornament is called a German custom, but it may be American.",
+   "Glass ball ornaments are blown like bubbles from hot glass."
+  ],
+  "Penguin": [
+   "Emperor penguins huddle together to stay warm through Antarctic winters.",
+   "Penguins can't fly, but they're excellent swimmers.",
+   "Almost all penguins live south of the equator.",
+   "Emperor penguin dads keep the egg warm on their feet.",
+   "Penguins slide on their bellies across the ice, called tobogganing."
+  ],
+  "Peppermint": [
+   "Peppermint is a natural cross between watermint and spearmint.",
+   "Peppermint oil gives candy canes their cool flavor.",
+   "Menthol in peppermint makes your mouth feel cold.",
+   "Peppermint bark is chocolate layered with crushed candy canes.",
+   "Peppermint plants spread quickly with underground runners."
+  ],
+  "Poinsettia": [
+   "Poinsettias come from Mexico, where they bloom around Christmas.",
+   "Poinsettias are named after Joel Poinsett, who brought them to the U.S.",
+   "A poinsettia's red \u201cpetals\u201d are really special leaves called bracts.",
+   "December 12 is National Poinsettia Day.",
+   "In Mexico, the poinsettia is called Flor de Nochebuena, the Christmas Eve flower."
+  ],
+  "Reindeer": [
+   "Both male and female reindeer grow antlers.",
+   "In North America, wild reindeer are called caribou.",
+   "Reindeer hooves are soft in summer and hard-edged in winter.",
+   "Reindeer can see ultraviolet light.",
+   "Rudolph the Red-Nosed Reindeer was created in 1939 for a store booklet."
+  ],
+  "Rocking Horse": [
+   "Rocking horses became popular toys in the 1600s.",
+   "Some old rocking horses were covered in real horsehair.",
+   "Many old rocking horses were carved and painted by hand.",
+   "Rocking horses help young children practice their balance.",
+   "A rocking horse sits on curved rockers or on a springy stand."
+  ],
+  "Santa": [
+   "Santa Claus is based on St. Nicholas, a bishop known for giving gifts in secret.",
+   "St. Nicholas lived in what is now Turkey, in the 300s.",
+   "In England, Santa is often called Father Christmas.",
+   "NORAD has tracked Santa's flight every Christmas Eve since 1955.",
+   "The name Santa Claus comes from the Dutch Sinterklaas."
+  ],
+  "Scarf": [
+   "In ancient Rome, scarves were for wiping your face, not keeping warm.",
+   "Knitted scarves are made from loops of yarn linked together.",
+   "A scarf keeps warm air from escaping around your neck.",
+   "Many sports fans wear scarves in their team's colors.",
+   "A scarf is a great first project for someone learning to knit."
+  ],
+  "Sleigh": [
+   "\u201cJingle Bells\u201d is all about a ride in a one-horse open sleigh.",
+   "Sleighs have runners instead of wheels to glide over snow.",
+   "Santa's sleigh is pulled by nine reindeer, counting Rudolph.",
+   "Horse-drawn sleighs were a way to travel in snowy winters.",
+   "The song \u201cSleigh Ride\u201d was written by composer Leroy Anderson."
+  ],
+  "Snow Globe": [
+   "Snow globes were first shown at the 1878 world's fair in Paris.",
+   "Early snow globe \u201csnow\u201d was made from bits of porcelain or bone.",
+   "Snow globes hold water and a little glycerin so the flakes fall slowly.",
+   "Some snow globes play music when you wind them up.",
+   "Snow globes became popular souvenirs in the 1900s."
+  ],
+  "Snowflake": [
+   "Almost every snowflake has six sides.",
+   "Wilson \u201cSnowflake\u201d Bentley first photographed a snowflake in 1885.",
+   "Snowflakes form when water vapor freezes onto tiny specks of dust.",
+   "Snow looks white because it reflects all colors of light.",
+   "Snowflakes drift down slowly, at about 1 to 4 miles per hour."
+  ],
+  "Snowman": [
+   "A 122-foot snow-woman built in Maine in 2008 is the tallest on record.",
+   "Wet, packing snow makes the best snowmen.",
+   "Frosty the Snowman first appeared in a song in 1950.",
+   "People have been drawing snowmen since the Middle Ages.",
+   "A classic snowman has coal eyes and a carrot nose."
+  ],
+  "Star": [
+   "Stars twinkle because their light bends as it passes through moving air.",
+   "The Sun is a star, the closest one to Earth.",
+   "God told Abraham his family would be as many as the stars (Genesis 15:5).",
+   "The starlight you see tonight left its star long ago.",
+   "Many trees are topped with a star to remember the Star of Bethlehem."
+  ],
+  "Stocking": [
+   "Legend says St. Nicholas dropped gold coins into stockings drying by the fire.",
+   "Some families put an orange in each stocking, a reminder of St. Nicholas' gold.",
+   "Children who misbehave are said to get coal in their stockings.",
+   "Stockings are hung on Christmas Eve and opened on Christmas morning.",
+   "Many families stitch each person's name on their stocking."
+  ],
+  "Teddy Bear": [
+   "Teddy bears are named after President Theodore \u201cTeddy\u201d Roosevelt.",
+   "The first teddy bears were made in 1902 and 1903.",
+   "Roosevelt refused to shoot a tied-up bear, and the teddy bear was born.",
+   "The Steiff company in Germany began making toy bears at the same time.",
+   "Winnie-the-Pooh was based on a real teddy bear owned by Christopher Robin Milne."
+  ],
+  "Wreath": [
+   "A wreath's circle has no end, a symbol of everlasting life.",
+   "Wreaths are made from evergreens, which stay green all winter.",
+   "Wreaths hang in the White House windows every Christmas.",
+   "In ancient Greece, wreaths of leaves were given to winners.",
+   "Holly, pinecones and bows are popular wreath decorations."
+  ]
+ },
  "finish": "color",
  "scenes": [
   "hills",

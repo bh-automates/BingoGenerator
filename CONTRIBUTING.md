@@ -58,6 +58,13 @@ request**). `docs/WALKTHROUGH.md` explains how icons, scenes and settings work.
 - No copyrighted characters, logos or brands.
 - Make similar subjects clearly different from each other.
 
+**Fun facts**
+- Add five short, true, kid-friendly facts per picture under `facts` in
+  `theme.json`, as a list (`"Reindeer": ["Both male and female reindeer grow antlers.", …]`).
+  The caller shows the next one each round.
+  Keep each under about 90 characters. Faith pictures can use a Bible
+  reference. Facts show in presenter mode only and are never read aloud.
+
 **Text**
 - The card title is the theme's name + "Picture Bingo".
 - Don't reuse another theme's wording, e.g. "Merry Christmas".
