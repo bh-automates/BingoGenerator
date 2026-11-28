@@ -109,7 +109,7 @@ Both are rebuilt automatically when a set is saved with `--save-as`.
   - **Hidden:** novelty and character voices (Sandy, Rocko, Grandma, Grandpa, Flo, Eddy, Bubbles, Zarvox…).
   - To change which voices are recommended or hidden, edit the `RECOMMENDED` and `HIDDEN` lists in `engine/caller.py`.
 - **Collapsible sections:** click the small triangle next to **Call settings**, **Game settings**, **Called so far**, **Check a card**, **All cards**, **Winners, in order** or **Master board** to collapse or expand it. Each one remembers its state.
-- **Keyboard** (the **?** button shows on laptops and desktops; it's hidden on phones and tablets): **Space** or **N** calls, **U** undoes, **P** pauses or resumes auto-call, **F** opens presenter mode, **I** opens Game setup, and **?** lists them all.
+- **Keyboard** (the **?** button shows on laptops and desktops, in the normal view and in presenter mode's header; it's hidden on phones and tablets): **Space** or **N** calls, **U** undoes, **P** pauses or resumes auto-call, **F** opens presenter mode, **I** opens Game setup, and **?** lists them all.
 - **↶ Undo** sits next to Call next and ⏸ / ▶ in every view. After each call a small see-through note, "Called **B** Bells", shows for a few seconds; in portrait it sits top right and the BINGO banner top left, and in landscape presenter mode both sit top left.
 - **On phones:** the call count sits under the title, and the top row is just **?**, Presenter and the gear. **Call next**, ⏸ / ▶ and Undo stay pinned to the bottom of the screen, and the board switches to a compact picture-over-name layout.
 - The browser tab shows the current call (e.g. "B · Bells — Christmas Picture Bingo"), and each call is announced to screen readers.
@@ -121,7 +121,7 @@ Both are rebuilt automatically when a set is saved with `--save-as`.
   - Under it, four tabs (your choice is remembered):
     - **All cards:** every card number, with bingos lit in red with a ★. Sized to fit the panel, with no scrollbar.
     - **Winners:** each card's first bingo, in order, with ties flagged.
-    - **Called:** a mini master board with called pictures checked off. Also sized to fit; when height is scarce (phones) it turns sideways, with B-I-N-G-O down the left, so the pictures stay big.
+    - **Called:** a mini master board with called pictures checked off, sized to fit. It picks whichever layout gives the biggest pictures: B‑I‑N‑G‑O across the top, B‑I‑N‑G‑O down the side (short, wide screens), or two half-boards side by side (many pictures per letter). In landscape, if the pictures would still be small, the board takes half the screen and the current picture shrinks. Tap any picture to see its letter and name.
     - **Eye:** shows or hides this panel.
     - Tap a card number (All cards) or a winner (Winners) to pop up that card's bingo map, kept up to date as calls come in. Close it with **×**, **Esc**, or a tap outside it.
   - **Portrait or landscape:** presenter mode switches layout automatically, including when you rotate a phone or tablet mid-game. In portrait, the big call sits on top with the status panel below, and the bottom bar uses two rows (Call next, ⏸ / ▶ and Undo, then the countdown). In landscape, the controls sit under the picture and the status panel runs the full height on the right; on short screens like a phone on its side, everything tightens further.
