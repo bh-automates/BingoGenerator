@@ -98,7 +98,9 @@ def game_data(cfg, theme, groups, cards, set_name=None, files=None):
         "title": cfg["title"], "subtitle": cfg["subtitle"],
         "free_space": cfg["free_space"], "free_top": cfg["free_top"], "free_bottom": cfg["free_bottom"],
         # one short fun fact per picture (shown in presenter mode, never read aloud)
-        "facts": {n: theme.meta.get("facts", {})[n] for n in names if n in theme.meta.get("facts", {})},
+        # facts may be one string or a list (one per round); always stored as a list
+        "facts": {n: (f if isinstance(f, list) else [f]) for n in names
+                  for f in [theme.meta.get("facts", {}).get(n)] if f},
         "finish": cfg["finish"], "scenes": list(cfg["scenes"]) if cfg["header_picture"] else [],
         "letters": list(LETTERS), "letter_colors": look["letter_colors"],
         "colors": {k: look[k] for k in ("frame_outer", "frame_inner", "title_color", "subtitle_color",
@@ -871,7 +873,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 
 let G = null, T = null, letterOf = {}, ALL = [], called = [], sceneIx = 0, tiles = {}, timer = null, armed = null;
 const KEY = () => 'bingo-caller:' + G.id + ':' + ALL.length + ':' + G.cards.length;
-const save = () => store.set(KEY(), {called, scene: sceneIx});
+let factRound = 0;   // which fun fact each picture shows; moves on with every New game
+const save = () => store.set(KEY(), {called, scene: sceneIx, round: factRound});
 function rand(n) { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
 
 function showScene() {
@@ -898,7 +901,7 @@ function load(game) {
   ALL = Object.keys(letterOf);
   const saved = store.get(KEY(), {});
   called = (Array.isArray(saved) ? saved : (saved.called || [])).filter(n => letterOf[n]);
-  sceneIx = saved.scene || 0;
+  sceneIx = saved.scene || 0; factRound = saved.round || 0;
   showScene();
   if (typeof renderPlayerQr === 'function') renderPlayerQr();
   $('factsLine').hidden = !(G.facts && Object.keys(G.facts).length);   // only for themes that have facts
@@ -1109,7 +1112,7 @@ $('reset').onclick = () => {      // two taps: pop-up confirm dialogs are blocke
   if (!armed) { arm(true); armed = setTimeout(() => { armed = null; arm(false); }, 3000); return; }
   clearTimeout(armed); armed = null; arm(false);
   stopAuto(); called = []; prevWinners = new Set(); $('toast').classList.remove('show');
-  sceneIx = (sceneIx + 1) % Math.max(1, T.scenes.length); save(); showScene();
+  sceneIx = (sceneIx + 1) % Math.max(1, T.scenes.length); factRound++; save(); showScene();
   $('mini').innerHTML = ''; $('verdict').textContent = ''; $('cardno').value = ''; render(false);
 };
 // 3. Keyboard shortcuts (ignored while typing in a field or with Ctrl/Cmd/Alt held).
@@ -1132,6 +1135,12 @@ document.addEventListener('keydown', e => {
 });
 
 // Presenter mode: a full-screen view for a TV or projector (F toggles, Esc exits).
+// Each picture has several fun facts; every round (New game) shows the next one.
+function factFor(name) {
+  const f = G && G.facts && G.facts[name]; if (!f) return '';
+  const list = Array.isArray(f) ? f : [f];
+  return list[factRound % list.length];
+}
 function renderStage() {
   if ($('stage').hidden) return;
   const last = called[called.length - 1];
@@ -1140,7 +1149,7 @@ function renderStage() {
     const L = letterOf[last];
     $('sNow').innerHTML = (T.icons[last] || '').replace('class="ico"', 'class="pop"') +
       '<div class="s-call"><b style="color:' + G.letter_colors[L] + '">' + L + '</b>' + esc(last) + '</div>' +
-      (G.facts && G.facts[last] && $('showFacts').checked ? '<div class="s-fact">' + esc(G.facts[last]) + '</div>' : '');
+      (factFor(last) && $('showFacts').checked ? '<div class="s-fact">' + esc(factFor(last)) + '</div>' : '');
   } else {
     $('sNow').innerHTML = '<div class="s-wait">Get ready…</div>';
   }

@@ -308,6 +308,9 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   (`bingo-player:<set id>:<card>`), and `playerEval()` checks them against
   the win conditions from the link. The caller's QR code comes from
   `engine/qr.js`, a small offline QR generator (byte mode, level M).
+- **Fun facts:** `G.facts[name]` is a list; `factFor()` shows item
+  `factRound % length`. `factRound` is saved with the set's calls and goes up
+  by one with every New game.
 - **Pictures per art style:** each theme's pictures are stored per finish
   (`themes[slug].art[finish]`) and `themeArt(g)` picks the game's own, so two
   sets of one theme in different styles each look like their PDFs.

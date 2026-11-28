@@ -71,46 +71,286 @@
  "free_top": "FREE",
  "free_bottom": "Give Thanks",
  "facts": {
-  "Acorn": "A single oak tree can drop thousands of acorns in one year.",
-  "Apple": "Apples float because they're about one-quarter air.",
-  "Apple Cider": "Fresh apple cider is pressed apple juice that hasn't been filtered.",
-  "Barn": "Barns were often painted red because red paint was cheap to make.",
-  "Butternut Squash": "Squash was one of the \u201cThree Sisters\u201d crops, grown with corn and beans.",
-  "Candle": "Before electricity, families ate by candlelight on dark autumn evenings.",
-  "Corn": "An ear of corn almost always has an even number of rows.",
-  "Cornucopia": "Cornucopia means \u201chorn of plenty\u201d in Latin.",
-  "Cranberry Sauce": "Fresh cranberries bounce and float, which helps farmers harvest them.",
-  "Deer": "A buck's antlers fall off every winter and grow back in spring.",
-  "Dinner Roll": "Parker House rolls were invented at a Boston hotel in the 1870s.",
-  "Family": "Thanksgiving is one of the busiest travel times of the year in the U.S.",
-  "Football": "Football has been played on Thanksgiving Day since 1876.",
-  "Fox": "A fox wraps its bushy tail around itself like a blanket to stay warm.",
-  "Goose": "Geese fly in a V shape to save energy on long trips.",
-  "Gravy Boat": "Gravy boats got their name from their little ship-like shape.",
-  "Green Beans": "Green bean casserole was invented in 1955 by a cook at Campbell's.",
-  "Hay Bale": "Hay is dried grass that feeds farm animals all winter long.",
-  "Leaf Pile": "Leaves change color in fall as their green chlorophyll fades away.",
-  "Maple Leaf": "It takes about 40 gallons of maple sap to make one gallon of syrup.",
-  "Mashed Potatoes": "Potatoes were the first vegetable grown in space, in 1995.",
-  "Mayflower": "The Mayflower carried 102 passengers across the Atlantic in 1620.",
-  "Owl": "An owl can turn its head about 270 degrees.",
-  "Pilgrim Hat": "Pilgrims rarely wore buckles on their hats; those came later, in pictures.",
-  "Place Setting": "The fork goes on the left and the knife goes on the right.",
-  "Pumpkin": "Pumpkins are a fruit: they grow from flowers and hold seeds.",
-  "Pumpkin Pie": "Pumpkin pie probably wasn't served at the first Thanksgiving in 1621.",
-  "Rake": "The best reward for raking leaves is jumping in the pile!",
-  "Rolling Pin": "Rolling pins have flattened dough for thousands of years.",
-  "Scarecrow": "Scarecrows have guarded crops for over 3,000 years, since ancient Egypt.",
-  "Scarf": "In ancient Rome, scarves were for wiping your face, not keeping warm.",
-  "Squirrel": "Squirrels forget where they bury many nuts, which helps new trees grow.",
-  "Stuffing": "Stuffing is also called dressing, especially in the South.",
-  "Sunflower": "A sunflower's center is made of up to 2,000 tiny flowers.",
-  "Thankful": "\u201cIn every thing give thanks\u201d (1 Thessalonians 5:18).",
-  "Tractor": "Before tractors, farmers used horses and oxen to pull their plows.",
-  "Turkey": "Only male turkeys gobble.",
-  "Turkey Dinner": "Americans eat about 46 million turkeys on Thanksgiving.",
-  "Wheat": "Wheat is one of the oldest crops, grown for more than 10,000 years.",
-  "Wishbone": "Pulling a wishbone for luck dates back to the ancient Etruscans."
+  "Acorn": [
+   "A single oak tree can drop thousands of acorns in one year.",
+   "Acorns are the nuts of oak trees.",
+   "\u201cMighty oaks from little acorns grow\u201d is an old saying.",
+   "Blue jays bury acorns and help plant new oak forests.",
+   "Squirrels, deer and wild turkeys all eat acorns."
+  ],
+  "Apple": [
+   "Apples float because they're about one-quarter air.",
+   "There are more than 7,500 kinds of apples in the world.",
+   "Johnny Appleseed planted apple trees across the Midwest.",
+   "An apple tree can take several years to grow its first apples.",
+   "Apples belong to the rose family."
+  ],
+  "Apple Cider": [
+   "Fresh apple cider is pressed apple juice that hasn't been filtered.",
+   "It takes about 30 to 40 apples to make a gallon of cider.",
+   "Hot mulled cider is warmed with cinnamon and cloves.",
+   "Cider was a favorite drink in early America.",
+   "Apple cider donuts are a fall treat at many orchards."
+  ],
+  "Barn": [
+   "Barns were often painted red because red paint was cheap to make.",
+   "Barns store hay and shelter animals and farm tools.",
+   "A hayloft is the upper floor of a barn where hay is kept.",
+   "Round barns let farmers feed their animals in a circle.",
+   "Barn owls often nest in the rafters of old barns."
+  ],
+  "Butternut Squash": [
+   "Squash was one of the \u201cThree Sisters\u201d crops, grown with corn and beans.",
+   "Butternut squash tastes sweet and nutty when it's roasted.",
+   "Butternut squash can keep for months in a cool, dry place.",
+   "Squash first grew in the Americas.",
+   "Butternut squash is orange inside because of beta-carotene."
+  ],
+  "Candle": [
+   "Before electricity, families ate by candlelight on dark autumn evenings.",
+   "Early colonists made candles by dipping wicks in melted fat.",
+   "Bayberry candles were an early American favorite with a fresh scent.",
+   "The blue part at the bottom of a candle flame is the hottest.",
+   "Pumpkin spice is one of the most popular fall candle scents."
+  ],
+  "Corn": [
+   "An ear of corn almost always has an even number of rows.",
+   "Each strand of corn silk connects to one kernel.",
+   "Popcorn pops because the water inside each kernel turns to steam.",
+   "The Wampanoag showed the Pilgrims how to grow corn.",
+   "A corn plant can grow taller than a grown-up."
+  ],
+  "Cornucopia": [
+   "Cornucopia means \u201chorn of plenty\u201d in Latin.",
+   "A cornucopia is shown overflowing with fruits and vegetables.",
+   "In Greek myth, the horn of plenty came from a goat named Amalthea.",
+   "Many cornucopias are woven baskets shaped like a horn.",
+   "The cornucopia is a symbol of a good harvest."
+  ],
+  "Cranberry Sauce": [
+   "Fresh cranberries bounce and float, which helps farmers harvest them.",
+   "Cranberries grow on low vines in sandy bogs.",
+   "Canned cranberry sauce first went on sale in 1941.",
+   "Cranberries are one of the few fruits native to North America.",
+   "Wisconsin grows more cranberries than any other state."
+  ],
+  "Deer": [
+   "A buck's antlers fall off every winter and grow back in spring.",
+   "A baby deer is called a fawn and is born with white spots.",
+   "Deer can run up to about 30 miles per hour.",
+   "White-tailed deer flash their white tails to warn of danger.",
+   "A deer's eyes are on the sides of its head to watch for danger."
+  ],
+  "Dinner Roll": [
+   "Parker House rolls were invented at a Boston hotel in the 1870s.",
+   "Yeast makes dough rise by giving off tiny bubbles of gas.",
+   "Crescent rolls are shaped like a moon.",
+   "Kneading dough helps make bread soft and chewy.",
+   "Warm rolls are often served with butter or honey."
+  ],
+  "Family": [
+   "Thanksgiving is one of the busiest travel times of the year in the U.S.",
+   "President Lincoln made Thanksgiving a national holiday in 1863.",
+   "Many families go around the table and share what they're thankful for.",
+   "Sarah Josepha Hale wrote letters for years asking for a national Thanksgiving.",
+   "The 1621 harvest feast lasted three days."
+  ],
+  "Football": [
+   "Football has been played on Thanksgiving Day since 1876.",
+   "The Detroit Lions have played on Thanksgiving almost every year since 1934.",
+   "The Dallas Cowboys have hosted a Thanksgiving game most years since 1966.",
+   "A football is nicknamed a \u201cpigskin.\u201d",
+   "Many families play a backyard football game on Thanksgiving."
+  ],
+  "Fox": [
+   "A fox wraps its bushy tail around itself like a blanket to stay warm.",
+   "Foxes can hear a mouse squeak from far away.",
+   "Red foxes pounce on mice hidden under the snow.",
+   "A baby fox is called a kit.",
+   "Foxes belong to the dog family."
+  ],
+  "Goose": [
+   "Geese fly in a V shape to save energy on long trips.",
+   "A group of geese on the ground is called a gaggle.",
+   "Canada geese honk to keep the flock together as they fly.",
+   "Geese take turns leading the V when the front bird gets tired.",
+   "Geese usually stay with the same mate for life."
+  ],
+  "Gravy Boat": [
+   "Gravy boats got their name from their little ship-like shape.",
+   "Gravy is made from the juices left after roasting meat.",
+   "A gravy boat has a spout and a handle for easy pouring.",
+   "Some gravy boats come with a little saucer underneath.",
+   "Turkey gravy is a Thanksgiving favorite on mashed potatoes."
+  ],
+  "Green Beans": [
+   "Green bean casserole was invented in 1955 by a cook at Campbell's.",
+   "Green beans are picked before the beans inside grow big.",
+   "Green beans are also called snap beans because they snap when broken.",
+   "Crispy fried onions top the classic green bean casserole.",
+   "Beans were one of the \u201cThree Sisters\u201d crops."
+  ],
+  "Hay Bale": [
+   "Hay is dried grass that feeds farm animals all winter long.",
+   "Hay is cut, dried in the sun and pressed into bales.",
+   "Hay bales come in square and round shapes.",
+   "Hayrides are a popular fall activity on farms.",
+   "Straw is different from hay: it's the stalks left after grain is harvested."
+  ],
+  "Leaf Pile": [
+   "Leaves change color in fall as their green chlorophyll fades away.",
+   "Red and purple leaf colors come from sugars made in the fall.",
+   "Fallen leaves break down and feed the soil.",
+   "A big tree can drop hundreds of thousands of leaves in the fall.",
+   "Yellow and orange were in the leaves all along, hidden by green."
+  ],
+  "Maple Leaf": [
+   "It takes about 40 gallons of maple sap to make one gallon of syrup.",
+   "A maple leaf is on Canada's flag.",
+   "Maple trees turn bright red, orange and yellow in the fall.",
+   "Maple sap is collected in late winter and early spring.",
+   "Maple seeds spin like little helicopters as they fall."
+  ],
+  "Mashed Potatoes": [
+   "Potatoes were the first vegetable grown in space, in 1995.",
+   "Potatoes were first grown in South America, in the Andes mountains.",
+   "Gravy and mashed potatoes are a classic Thanksgiving pair.",
+   "Idaho grows more potatoes than any other U.S. state.",
+   "Potatoes are a kind of underground stem called a tuber."
+  ],
+  "Mayflower": [
+   "The Mayflower carried 102 passengers across the Atlantic in 1620.",
+   "The Mayflower's trip across the ocean took about 66 days.",
+   "The Pilgrims signed the Mayflower Compact before going ashore.",
+   "The Mayflower reached Cape Cod in November 1620.",
+   "A baby named Oceanus was born on the Mayflower during the voyage."
+  ],
+  "Owl": [
+   "An owl can turn its head about 270 degrees.",
+   "Great horned owls hoot a deep \u201choo-hoo-hoo.\u201d",
+   "Owls swallow small prey whole and cough up pellets.",
+   "Owls have very large eyes for seeing at night.",
+   "Barn owls have heart-shaped faces."
+  ],
+  "Pilgrim Hat": [
+   "Pilgrims rarely wore buckles on their hats; those came later, in pictures.",
+   "The Pilgrims came to America seeking freedom to worship.",
+   "Pilgrims wore brown, green and other colors, not just black.",
+   "The Pilgrims founded Plymouth Colony in 1620.",
+   "Squanto helped the Pilgrims learn to farm and fish."
+  ],
+  "Place Setting": [
+   "The fork goes on the left and the knife goes on the right.",
+   "Your napkin goes on your lap when you sit down to eat.",
+   "The bread plate goes at the upper left of the place setting.",
+   "Your drinking glass goes above the knife, on the right.",
+   "Place cards show guests where to sit."
+  ],
+  "Pumpkin": [
+   "Pumpkins are a fruit: they grow from flowers and hold seeds.",
+   "Pumpkins are about 90 percent water.",
+   "The heaviest pumpkins weigh more than 2,000 pounds.",
+   "Illinois grows more pumpkins than any other state.",
+   "Pumpkin seeds can be roasted for a crunchy snack."
+  ],
+  "Pumpkin Pie": [
+   "Pumpkin pie probably wasn't served at the first Thanksgiving in 1621.",
+   "Most canned pumpkin is made from a squash very much like pumpkin.",
+   "Pumpkin pie spice mixes cinnamon, ginger, nutmeg and cloves.",
+   "Pumpkin pie is often topped with whipped cream.",
+   "Early colonists cooked pumpkin custard inside a hollowed-out pumpkin."
+  ],
+  "Rake": [
+   "The best reward for raking leaves is jumping in the pile!",
+   "Rakes have been used on farms for thousands of years.",
+   "A leaf rake's springy tines gather leaves without digging up the grass.",
+   "Rakes were once made entirely of wood.",
+   "Raked leaves make great compost for gardens."
+  ],
+  "Rolling Pin": [
+   "Rolling pins have flattened dough for thousands of years.",
+   "French rolling pins have no handles and taper at the ends.",
+   "A cold rolling pin helps keep pie dough from getting sticky.",
+   "A rolling pin flattens dough into an even sheet.",
+   "Some rolling pins are carved with patterns to print designs on cookies."
+  ],
+  "Scarecrow": [
+   "Scarecrows have guarded crops for over 3,000 years, since ancient Egypt.",
+   "Scarecrows are stuffed with straw and dressed in old clothes.",
+   "In Japan, scarecrows are called kakashi.",
+   "The Scarecrow in The Wizard of Oz wanted a brain.",
+   "Crows are clever and can learn when a scarecrow isn't real."
+  ],
+  "Scarf": [
+   "In ancient Rome, scarves were for wiping your face, not keeping warm.",
+   "Knitted scarves are made from loops of yarn linked together.",
+   "A scarf keeps warm air from escaping around your neck.",
+   "Many sports fans wear scarves in their team's colors.",
+   "A scarf is a great first project for someone learning to knit."
+  ],
+  "Squirrel": [
+   "Squirrels forget where they bury many nuts, which helps new trees grow.",
+   "A squirrel's front teeth never stop growing.",
+   "Squirrels use their bushy tails for balance and as umbrellas.",
+   "Some squirrels pretend to bury nuts to fool thieves.",
+   "Flying squirrels glide from tree to tree; they can't truly fly."
+  ],
+  "Stuffing": [
+   "Stuffing is also called dressing, especially in the South.",
+   "Stuffing is made from bread, celery, onions and herbs.",
+   "Sage is the classic herb in Thanksgiving stuffing.",
+   "Cornbread dressing is a favorite in the South.",
+   "Some families add sausage, apples or nuts to their stuffing."
+  ],
+  "Sunflower": [
+   "A sunflower's center is made of up to 2,000 tiny flowers.",
+   "Young sunflowers turn to follow the sun across the sky.",
+   "Sunflower seeds are a favorite snack for birds and people.",
+   "The tallest sunflower on record grew over 30 feet tall.",
+   "The sunflower is the state flower of Kansas."
+  ],
+  "Thankful": [
+   "\u201cIn every thing give thanks\u201d (1 Thessalonians 5:18).",
+   "\u201cO give thanks unto the Lord; for he is good\u201d (Psalm 136:1).",
+   "Jesus gave thanks before feeding the five thousand (John 6:11).",
+   "\u201cEnter into his gates with thanksgiving\u201d (Psalm 100:4).",
+   "One healed man came back to thank Jesus (Luke 17:15\u201316)."
+  ],
+  "Tractor": [
+   "Before tractors, farmers used horses and oxen to pull their plows.",
+   "Early tractors ran on steam.",
+   "Big tractor tires can be taller than a grown-up.",
+   "Tractors pull plows, planters and hay wagons.",
+   "Some tractors today can steer themselves using GPS."
+  ],
+  "Turkey": [
+   "Only male turkeys gobble.",
+   "Wild turkeys can fly short distances and run up to 25 miles per hour.",
+   "The red, wobbly skin under a turkey's beak is called a wattle.",
+   "Benjamin Franklin praised the turkey in a letter to his daughter.",
+   "Baby turkeys are called poults."
+  ],
+  "Turkey Dinner": [
+   "Americans eat about 46 million turkeys on Thanksgiving.",
+   "Each year a U.S. president \u201cpardons\u201d a turkey before Thanksgiving.",
+   "A big turkey can take four hours or more to roast.",
+   "The Wampanoag brought five deer to the 1621 harvest feast.",
+   "Leftover turkey sandwiches are a favorite the day after Thanksgiving."
+  ],
+  "Wheat": [
+   "Wheat is one of the oldest crops, grown for more than 10,000 years.",
+   "Wheat is ground into flour to make bread.",
+   "Kansas is known as the Wheat State.",
+   "Each wheat stalk grows a head full of kernels.",
+   "Wheat fields turn golden when the grain is ready to harvest."
+  ],
+  "Wishbone": [
+   "Pulling a wishbone for luck dates back to the ancient Etruscans.",
+   "A wishbone's real name is the furcula.",
+   "Birds use their wishbone to help them fly.",
+   "Whoever gets the bigger piece of the wishbone gets the wish.",
+   "A wishbone snaps more easily after it dries for a few days."
+  ]
  },
  "finish": "color",
  "scenes": [
