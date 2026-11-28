@@ -100,6 +100,10 @@ Both are rebuilt automatically when a set is saved with `--save-as`.
 - **Spacebar** calls the next picture. **Auto-call** calls on a timer: 6 seconds by default, adjustable from 3 to 15.
 - **⏸ Pause / ▶ Resume** stops auto-call without unticking it. Resuming picks up again only if Auto-call is still ticked.
 - **Read calls aloud** says the letter's name ("bee", not "capital B"), pauses half a second, then says the picture name as normal words.
+- **Presenter** (or press **F**) opens a full-screen view for a TV or projector. It shows a giant current picture, the letter and name, the last 5 calls, the countdown, and Call next / Pause. **Esc** exits.
+- While **Auto-call** is on, a **countdown bar** shows the seconds until the next call. It turns amber with "Auto-call paused" while paused.
+- **Winners, in order** (under Check a card) lists each card's first bingo, with the call number and how it won (Line, Four Corners, Cover All), and flags **ties** on the same call. Click an entry to check that card. It's worked out from the call order, so it stays correct after an Undo or a change of win conditions.
+- **Chime and banner:** when a call gives a card a new bingo, a short chime plays and a banner shows "BINGO! Card 12 — Line". You can turn this off.
 - **Theme** and **Version** at the top show which set is loaded. In the library caller they're dropdowns. The **Source** line links to this repo and shows when the built-in library was last updated.
 - **The header** shows the theme's scenes and moves to the next one with each **New game**.
 - **ⓘ Info & print** (top right) opens a panel, so the calling screen stays clean. **Print this set** has buttons for the selected version's **Bingo cards (PDF)** and **Caller sheets (PDF)**, plus a link to its folder on GitHub. On GitHub Pages or in a downloaded copy of the repo, the buttons open the files next to the page. Anywhere else, they open the files on GitHub.

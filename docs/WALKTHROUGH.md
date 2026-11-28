@@ -204,6 +204,24 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   - zips `skill/picture-bingo-generator/` into `skill/picture-bingo-generator.zip`,
     ready to upload to Claude.
 
+### Presenter mode, countdown, winners log
+
+- **Presenter mode:** a full-screen layer (`#stage`) redrawn by `renderStage()`
+  on every call. It asks the browser for real full-screen (`requestFullscreen`)
+  and quietly carries on if the browser refuses. **F** toggles it and **Esc**
+  exits; leaving full-screen also closes it.
+- **Countdown:** auto-call schedules one call at a time with `setTimeout` and
+  records when the next is due (`nextAt`). `drawCountdown()` animates the bar
+  with `requestAnimationFrame` until then.
+- **Winners log (`winLog()`):** for each card, it notes the call number on
+  which each square was called. Each pattern finishes on the latest call
+  among its squares, and the card's first win is the earliest of those across
+  the ticked patterns. It needs no saved history, so Undo and changing the win
+  conditions keep it correct. Same call number = tie.
+- **Chime:** two short sine notes made with the Web Audio API, so there's no
+  sound file to load. It plays with the banner only when a call creates a new
+  winner.
+
 ### Look and feel
 
 - **Fonts:** Poppins, Lora and Bitter load from Google Fonts, so the
