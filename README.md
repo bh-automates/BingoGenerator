@@ -99,7 +99,11 @@ Both are rebuilt automatically when a set is saved with `--save-as`.
 - Open **`index.html`** (all saved sets, with a Theme → Version picker) or a set's own **`caller.html`** in any browser. Both work offline; everything is inside the file.
 - **Spacebar** calls the next picture. **Auto-call** calls on a timer: 6 seconds by default, adjustable from 3 to 15.
 - **⏸ Pause / ▶ Resume** stops auto-call without unticking it. Resuming picks up again only if Auto-call is still ticked.
-- **Voice** (next to Read calls aloud) opens voice settings: choose any voice your device has, the speed, and the pause between the letter and the picture name. **Test voice** plays a sample, and your choices are remembered.
+- **Voice** (next to Read calls aloud) opens voice settings: the voice, the speed, and the pause between the letter and the picture name. **Test voice** plays a sample, and your choices are remembered. The list is curated for clear calling:
+  - **Recommended (clear):** Google US English, Samantha, Tessa and Daniel. The first one your device has is the default.
+  - **Other English voices** and **Other languages** follow.
+  - **Hidden:** novelty and character voices (Sandy, Rocko, Grandma, Grandpa, Flo, Eddy, Bubbles, Zarvox…).
+  - To change which voices are recommended or hidden, edit the `RECOMMENDED` and `HIDDEN` lists in `engine/caller.py`.
 - **Keyboard:** **Space** or **N** calls, **U** undoes, **P** pauses or resumes auto-call, **F** opens presenter mode, **I** opens Info & print, and **?** lists them all.
 - After each call, a small banner, "Called **B** Bells · Undo", offers a quick undo for a few seconds.
 - On phones, **Call next** and Undo stay pinned to the bottom of the screen, and the board switches to a compact picture-over-name layout.
