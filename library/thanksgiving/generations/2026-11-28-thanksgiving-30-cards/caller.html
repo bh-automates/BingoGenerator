@@ -109,6 +109,15 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
 @keyframes flash{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 .cardgrid button.new{animation:flash .5s ease-in-out 3}
 @media (prefers-reduced-motion:reduce){.cardgrid button.new{animation:none}}
+/* collapsible sections (triangle) */
+.tog{font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;background:none;border:0;padding:2px 4px 2px 0;margin:0;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:28px;border-radius:6px}
+.tog:hover{color:var(--ink)}
+.tog .tri{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid currentColor;transition:transform .15s}
+.tog[aria-expanded=false] .tri{transform:rotate(-90deg)}
+.current h2 .tog{margin:0 auto}
+.wins.collapsed > label{display:none}
+.s-drawer .wins.collapsed > label{display:flex}          /* in the presenter drawer, Win with always shows its options */
+.s-drawer .wins .tog .tri{display:none}
 /* auto-call countdown */
 .countdown{margin-top:10px;font-size:13px;font-weight:600;color:var(--muted);text-align:left}
 .countdown .track{height:6px;border-radius:99px;background:#ececf1;overflow:hidden;margin-bottom:4px}
@@ -152,6 +161,8 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
 .stage .s-bar .spacer{flex:1}
 #sCtl[aria-expanded=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 #sCtl .chev{transition:transform .2s}#sCtl[aria-expanded=true] .chev{transform:rotate(180deg)}
+/* while presenting, the "Called ... Undo" banner sits above the presenter's button bar */
+body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
 /* presenter controls drawer: the real controls are moved in here while presenting */
 .s-drawer .dx{position:absolute;top:8px;right:12px}
 .s-drawer{position:relative;border-top:1px solid var(--line);background:#fff;padding:12px calc(3vw + 52px) 12px 3vw;display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;max-height:46vh;overflow:auto}
@@ -165,8 +176,9 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
 .s-drawer .optline{margin:0}
 #sWinBtn[aria-expanded=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 /* presenter side panel: all-cards status or winners */
-.s-seg{display:flex;border:1.5px solid #c6c6d0;border-radius:10px;overflow:hidden;align-self:flex-start}
-.s-seg button{font:inherit;font-size:clamp(13px,1.1vw,16px);font-weight:600;color:var(--muted);background:#fff;border:0;padding:7px 14px;cursor:pointer;min-height:38px}
+.s-seg{display:flex;border:1.5px solid #c6c6d0;border-radius:10px;overflow:hidden;align-self:flex-start;max-width:100%}
+.s-seg button{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.s-seg button{white-space:nowrap;font:inherit;font-size:clamp(13px,1.1vw,16px);font-weight:600;color:var(--muted);background:#fff;border:0;padding:7px 14px;cursor:pointer;min-height:38px}
 .s-seg button + button{border-left:1.5px solid #c6c6d0}
 .s-seg button[aria-pressed=true]{background:var(--ink);color:#fff}
 .s-status{flex:1 1 0;min-height:0;overflow:hidden}
@@ -202,7 +214,43 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
 .s-wl .callno{font-weight:700;color:var(--muted);font-size:.8em;min-width:4.6em}
 .s-wl .card{font-weight:700;color:var(--outer)}
 .s-wl .tie{margin-left:auto;font-size:.7em;font-weight:700;color:#6e4b00;background:#fff4d9;border:1px solid #e8c879;border-radius:99px;padding:1px 7px}
-@media (max-width:700px){.stage .s-main{grid-template-columns:minmax(0,1fr)}.stage .s-side{display:none}}
+/* Presenter adapts to the screen's shape automatically (also when a phone/tablet is rotated). */
+@media (orientation:portrait){
+  .stage .s-main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:2vh;padding:2vh 4vw}
+  .stage .s-now svg{width:min(34vh,72vw);height:min(34vh,72vw)}
+  .stage .s-call{font-size:clamp(30px,8.5vw,84px)}
+  .stage .s-side{border-top:1px solid var(--line);padding-top:1.5vh}
+  .stage .s-side h3{display:none}
+  .stage #sPrev{flex-direction:row;flex-wrap:wrap;gap:6px}
+  .stage.status-on #sPrev .s-prev:nth-child(n+3){display:none}
+  .stage .s-prev{flex:1 1 40%;min-width:0}
+  .stage .s-bar{flex-wrap:wrap;gap:8px 10px;padding:10px 4vw calc(10px + env(safe-area-inset-bottom))}
+  .stage .s-bar .btn.primary{flex:1 1 100%;min-width:0;order:-1}
+  .stage .s-bar .countdown{flex:1 1 60px;min-width:0;max-width:none}
+  .stage .s-bar .countdown .cdText{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .stage .s-bar .spacer{display:none}
+  .stage .s-drawer{padding:12px 56px 12px 4vw;gap:10px 14px;max-height:52vh}
+  .stage .s-drawer .dg + .dg{padding-left:0;border-left:0}
+  .stage .s-drawer .dg{flex-basis:100%}
+}
+@media (orientation:portrait) and (max-width:520px){
+  .stage .s-bar .lbl{display:none}            /* icon-only Controls / Exit on phones */
+  .stage .s-bar .btn{padding:9px 12px}
+  .stage .s-top{height:64px}
+}
+@media (orientation:landscape) and (max-height:520px){   /* phone on its side: every pixel of height counts */
+  .stage .s-top{height:48px}
+  .stage .s-top h1{font-size:24px}.stage .s-top span{font-size:17px}
+  .stage .s-main{padding:1vh 3vw;gap:2vw;grid-template-columns:minmax(0,1fr) minmax(270px,36vw)}
+  .stage .s-now svg{width:min(42vh,30vw);height:min(42vh,30vw)}
+  .stage .s-call{font-size:clamp(26px,4.6vw,48px);margin-top:0}
+  .stage .s-side h3,.stage #sPrev{display:none}
+  .stage .s-bar{padding:6px 3vw calc(6px + env(safe-area-inset-bottom));gap:8px}
+  .stage .s-bar .btn{min-height:40px;padding:6px 12px}
+  .stage .s-bar .btn.primary{min-width:160px;padding:8px 14px;font-size:17px}
+  .s-seg button{padding:5px 8px;min-height:32px;font-size:12px}
+  .stage .s-drawer{max-height:60vh;padding-top:8px;padding-bottom:8px}
+}
 /* 1. picture chips in "Called so far" */
 .history span{display:inline-flex;align-items:center;gap:5px;padding:2px 9px 2px 3px}
 .history span svg{width:22px;height:22px;flex:0 0 auto}
@@ -342,21 +390,21 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
         <button class="btn" id="undo" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo last call</button>
         <button class="btn warn" id="reset" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></svg>New game</button>
       </div>
-      <h2>Called so far</h2>
+      <h2><button type="button" class="tog" data-sec="history" aria-expanded="true"><span class="tri"></span>Called so far</button></h2>
       <div class="history" id="history"></div>
     </div>
     <div class="panel checker" style="margin-top:16px">
       <h2 style="margin-top:0">Check a card</h2>
-      <fieldset class="wins" id="winsBox"><legend>Win with</legend>
+      <fieldset class="wins" id="winsBox"><legend><button type="button" class="tog" data-sec="wins" aria-expanded="true"><span class="tri"></span>Win with</button></legend>
         <label><input type="checkbox" id="winLine" checked> Line <small>row, column or diagonal</small></label>
         <label><input type="checkbox" id="winCorners"> Four Corners</label>
         <label><input type="checkbox" id="winAll"> Cover All <small>every square</small></label>
       </fieldset>
-      <div class="cg-head"><span>All cards</span><span id="cgCount"></span></div>
+      <div class="cg-head"><button type="button" class="tog" data-sec="cards" aria-expanded="true"><span class="tri"></span>All cards</button><span id="cgCount"></span></div>
       <div class="cardgrid" id="cardgrid" role="group" aria-label="All cards — click one to check it"></div>
       <label class="optline"><input type="checkbox" id="chime" checked> <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg> Chime and banner when a card gets bingo</label>
       <div id="winWrap" hidden>
-        <div class="cg-head"><span>Winners, in order</span><span id="winCount"></span></div>
+        <div class="cg-head"><button type="button" class="tog" data-sec="winners" aria-expanded="true"><span class="tri"></span>Winners, in order</button><span id="winCount"></span></div>
         <ol class="winlog" id="winlog"></ol>
       </div>
       <div class="row" style="margin-top:8px"><label for="cardno">Card #</label><input id="cardno" type="number" min="1"><button class="btn" id="check" type="button">Check card</button></div>
@@ -410,8 +458,8 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
     <button class="btn" id="sPause" type="button" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>Pause</button>
     <div class="countdown" id="sCd" hidden><div class="track"><div class="fill"></div></div><span class="cdText"></span></div>
     <span class="spacer"></span>
-    <button class="btn" id="sCtl" type="button" aria-expanded="false" aria-controls="sDrawer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>Controls <span class="chev">▴</span></button>
-    <button class="btn ghost" id="sExit" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>Exit presenter</button>
+    <button class="btn" id="sCtl" type="button" aria-expanded="false" aria-controls="sDrawer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span class="lbl">Controls</span> <span class="chev">▴</span></button>
+    <button class="btn ghost" id="sExit" type="button" aria-label="Exit presenter"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg><span class="lbl">Exit presenter</span></button>
   </div>
 </div>
 <script>
@@ -782,11 +830,14 @@ function setStage(open) {
     $('dShow').appendChild($('sShowCount').closest('label'));
     moveIn($('voice'), $('dPanels')); moveIn($('winsBox'), $('dPanels'));
     setWinsPanel(false); setDrawer(false);
+    document.body.classList.add('presenting');
     renderStage(); drawCountdown();
+    requestAnimationFrame(() => document.body.style.setProperty('--sbar', document.querySelector('.s-bar').offsetHeight + 'px'));
     try { const p = $('stage').requestFullscreen && $('stage').requestFullscreen(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
     $('sNext').focus();
   } else {
     moveBack();
+    document.body.classList.remove('presenting');
     $('winsBox').hidden = false;   // always shown in the normal view
     try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {}
     $('stageBtn').focus();
@@ -915,6 +966,22 @@ function announceWinners(nos) {
 }
 $('chime').checked = store.get('bingo-caller:chime', true);
 $('chime').onchange = () => store.set('bingo-caller:chime', $('chime').checked);
+
+// Collapsible sections: the triangle hides/shows a section; state remembered.
+const SECTIONS = {history: () => [$('history')], wins: () => [], cards: () => [$('cardgrid')], winners: () => [$('winlog')]};
+const collapsed = store.get('bingo-caller:collapsed', {});
+function applySection(key) {
+  const shut = !!collapsed[key];
+  document.querySelectorAll('.tog[data-sec="' + key + '"]').forEach(b => b.setAttribute('aria-expanded', !shut));
+  SECTIONS[key]().forEach(el => { el.hidden = shut; });
+  if (key === 'wins') $('winsBox').classList.toggle('collapsed', shut);
+}
+document.querySelectorAll('.tog[data-sec]').forEach(b => b.onclick = () => {
+  const k = b.dataset.sec;
+  if (k === 'wins' && $('sDrawer').contains($('winsBox'))) return;   // not collapsible inside the presenter drawer
+  collapsed[k] = !collapsed[k]; store.set('bingo-caller:collapsed', collapsed); applySection(k);
+});
+Object.keys(SECTIONS).forEach(applySection);
 
 $('cardgrid').onclick = e => {
   const b = e.target.closest('button[data-no]'); if (!b) return;

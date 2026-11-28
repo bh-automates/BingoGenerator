@@ -104,6 +104,7 @@ Both are rebuilt automatically when a set is saved with `--save-as`.
   - **Other English voices** and **Other languages** follow.
   - **Hidden:** novelty and character voices (Sandy, Rocko, Grandma, Grandpa, Flo, Eddy, Bubbles, Zarvox…).
   - To change which voices are recommended or hidden, edit the `RECOMMENDED` and `HIDDEN` lists in `engine/caller.py`.
+- **Collapsible sections:** click the small triangle next to **Called so far**, **Win with**, **All cards** or **Winners, in order** to collapse or expand it. Each one remembers its state.
 - **Keyboard:** **Space** or **N** calls, **U** undoes, **P** pauses or resumes auto-call, **F** opens presenter mode, **I** opens Info & print, and **?** lists them all.
 - After each call, a small banner, "Called **B** Bells · Undo", offers a quick undo for a few seconds.
 - On phones, **Call next** and Undo stay pinned to the bottom of the screen, and the board switches to a compact picture-over-name layout.
@@ -117,6 +118,7 @@ Both are rebuilt automatically when a set is saved with `--save-as`.
     - **Winners:** each card's first bingo, in order, with ties flagged.
     - **Called:** a mini master board with called pictures checked off. Also sized to fit.
     - **Eye:** shows or hides this panel.
+  - **Portrait or landscape:** presenter mode switches layout automatically, including when you rotate a phone or tablet mid-game. In portrait, the big call sits on top with the status panel below, and the bottom bar uses two rows (a full-width Call next, then Pause, the countdown, Controls and Exit). On short landscape screens like a phone on its side, everything tightens to fit.
   - While a tab is showing, "Last called" shrinks to the last 3. The Called tab hides it entirely, since the board already shows every call.
 - While **Auto-call** is on, a **countdown bar** shows the seconds until the next call. It turns amber with "Auto-call paused" while paused.
 - **Winners, in order** (under Check a card) lists each card's first bingo, with the call number and how it won (Line, Four Corners, Cover All), and flags **ties** on the same call. Click an entry to check that card. It's worked out from the call order, so it stays correct after an Undo or a change of win conditions.
