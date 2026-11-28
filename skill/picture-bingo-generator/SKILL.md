@@ -99,7 +99,7 @@ Ask with AskUserQuestion, in short rounds. Recommend defaults, but the user deci
    - Turn on background graphics.
 
    Optionally, also publish `caller.html` as an artifact so the user can call the game inside Claude. The artifact viewer blocks pop-up dialogs, so the app uses a two-tap New game.
-5. **Save to the library (repo owner only).** If this session has push access to the repo, ask before pushing, then commit the theme pack and generation on a fresh branch and give the user the compare link to open a PR to `main`. After merging, the set appears in the online caller's Version list for everyone. If the user is working from **their fork**, push the branch there and give them the link to open a pull request to `bh-automates/BingoGenerator`; the owner reviews and merges. If there's no push access to either, skip this step. The delivered `game.json` already lets them play and share the set.
+5. **Save to the library.** If this session has push access to the repo (the owner), ask before pushing, then commit the theme pack and generation on a fresh branch and give the user the compare link to open a PR to `main`. After merging, the set appears in the online caller's Version list for everyone. If the user is working from **their fork**, push the branch there and give them the link to open a pull request to `bh-automates/BingoGenerator`; the owner reviews and merges. If there's no push access to either, skip this step. The delivered `game.json` already lets them play and share the set.
 6. **Sharing:** `python3 generate.py export --theme <slug> [--generation <name>]` makes a stand-alone zip (engine + theme + PDFs + RUN_ME.md) that runs without Claude.
 
 ## 5. Rules
