@@ -101,20 +101,20 @@ def game_data(cfg, theme, groups, cards, set_name=None, files=None):
 
 
 def _theme_block(theme, games):
-    """Pictures and header scenes for one theme, shared by all its games."""
-    names = sorted({n for g in games for L in g["letters"] for n in g["columns"][L]})
-    finish = games[0].get("finish", "color")
-    scene_names = []
+    """Pictures and header scenes for one theme, kept per art style ("finish"), so sets of the
+    same theme drawn in different styles each show their own look (matching their PDFs)."""
+    art = {}
     for g in games:
+        f = g.get("finish", "color")
+        a = art.setdefault(f, {"icons": {}, "scenes": {}})
+        for L in g["letters"]:
+            for n in g["columns"][L]:
+                if n not in a["icons"]:
+                    a["icons"][n] = theme.icon_svg(n, f)
         for s in g.get("scenes", []):
-            if s in theme.scenes and s not in scene_names:
-                scene_names.append(s)
-    return {
-        "name": theme.meta.get("name", theme.slug),
-        "icons": {n: theme.icon_svg(n, finish) for n in names},
-        "scenes": [theme.scene_svg(s, f"{theme.slug}_{i}", finish) for i, s in enumerate(scene_names)],
-        "scene_names": scene_names,
-    }
+            if s in theme.scenes and s not in a["scenes"]:
+                a["scenes"][s] = theme.scene_svg(s, f"{theme.slug}_{f}_{len(a['scenes'])}", f)
+    return {"name": theme.meta.get("name", theme.slug), "art": art}
 
 
 def caller_html(games_by_theme, library=False, source=None, page_dir="", pwa=False):
@@ -751,9 +751,14 @@ function showScene() {
   if (T.scenes && T.scenes.length) hero.insertAdjacentHTML('afterbegin', T.scenes[sceneIx % T.scenes.length]);
 }
 
+// The pictures and header scenes for one game, in that game's art style.
+function themeArt(g) {
+  const th = DATA.themes[g.theme] || {}, a = (th.art || {})[g.finish || 'color'] || {icons: {}, scenes: {}};
+  return {name: th.name, icons: a.icons, scenes: (g.scenes || []).map(n => a.scenes[n]).filter(Boolean)};
+}
 function load(game) {
   stopAuto();
-  G = game; T = DATA.themes[G.theme];
+  G = game; T = themeArt(G);
   const r = document.documentElement.style;
   r.setProperty('--outer', G.colors.frame_outer); r.setProperty('--inner', G.colors.frame_inner);
   r.setProperty('--title', G.colors.title_color); r.setProperty('--subtitle', G.colors.subtitle_color);
@@ -1381,14 +1386,17 @@ $('file').onchange = async () => {
     const g = JSON.parse(await f.text());
     if (!g.columns || !g.cards || !g.letters) throw new Error('not a game.json');
     if (g.assets) {                         // pictures travel inside game.json
-      const th = DATA.themes[g.theme] || (DATA.themes[g.theme] = {name: g.assets.name, icons: {}, scenes: g.assets.scenes || [], scene_names: g.assets.scene_names || []});
-      Object.assign(th.icons, g.assets.icons || {});
+      const th = DATA.themes[g.theme] || (DATA.themes[g.theme] = {name: g.assets.name, art: {}});
+      const a = th.art[g.finish || 'color'] || (th.art[g.finish || 'color'] = {icons: {}, scenes: {}});
+      Object.assign(a.icons, g.assets.icons || {});
+      (g.assets.scene_names || []).forEach((n, i) => { if (g.assets.scenes && g.assets.scenes[i] && !a.scenes[n]) a.scenes[n] = g.assets.scenes[i]; });
+      g.scenes = g.assets.scene_names || g.scenes || [];
       delete g.assets;
       if (![...$('themeSel').options].some(o => o.value === g.theme))
         $('themeSel').insertAdjacentHTML('beforeend', '<option value="' + esc(g.theme) + '">' + esc(th.name) + '</option>');
     }
-    const th = DATA.themes[g.theme];
-    if (!th || g.letters.some(L => (g.columns[L] || []).some(n => !th.icons[n]))) {
+    const art = themeArt(g);
+    if (!DATA.themes[g.theme] || g.letters.some(L => (g.columns[L] || []).some(n => !art.icons[n]))) {
       $('hint').textContent = 'That file is missing some pictures — rebuild it with the latest generator, or open its own caller.html.'; setInfo(false); return;
     }
     g.id = g.id || (g.theme + '/' + f.name); g.label = (g.label || f.name) + ' (opened)';
