@@ -1,6 +1,7 @@
 // Minimal QR code generator (byte mode, error correction level M), after Project Nayuki's
 // public-domain reference design. Used by the caller to show a "join as a player" code offline.
-// qrSvg(text) -> an <svg> string; qrMatrix(text) -> array of rows of booleans (true = dark).
+// QR.svg(text) -> an <svg> string; QR.matrix(text, mask?) -> rows of booleans (true = dark).
+// mask (0-7) is only for tests; normally the best mask is chosen automatically.
 const QR = (() => {
   const ECC_M = [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28];
   const BLOCKS_M = [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23, 25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43, 45, 47, 49];
@@ -24,7 +25,7 @@ const QR = (() => {
     for (const b of data) { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => { r[i] ^= mul(c, f); }); }
     return r;
   }
-  function matrix(text) {
+  function matrix(text, forceMask) {
     const bytes = Array.from(new TextEncoder().encode(text));
     let ver = 1;
     for (; ver <= 40; ver++) if (4 + (ver <= 9 ? 8 : 16) + bytes.length * 8 <= dataCodewords(ver) * 8) break;
@@ -111,6 +112,7 @@ const QR = (() => {
     };
     let best = 0, bestP = Infinity;
     for (let m = 0; m < 8; m++) { apply(m); format(m); const p = penalty(); if (p < bestP) { bestP = p; best = m; } apply(m); }
+    if (forceMask !== undefined) best = forceMask;
     apply(best); format(best);
     return M;
   }

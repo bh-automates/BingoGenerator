@@ -88,6 +88,8 @@ request**). `docs/WALKTHROUGH.md` explains how icons, scenes and settings work.
 An automatic check runs on every pull request. It makes sure every picture
 draws and every saved set still rebuilds to exactly the cards that were
 printed. You can run the same check yourself: `python3 tests/check_library.py`.
+Changing the caller app or engine? Run `python3 tests/run_ui.py` too, and see
+`skill/bingo-dev/SKILL.md` for the development routine.
 After merging, GitHub rebuilds `library/index.json`, the `svg/` files and the
 online caller (`index.html`) automatically, so you don't need to include
 those. It's fine if your PR includes them anyway.

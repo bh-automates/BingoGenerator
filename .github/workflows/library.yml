@@ -1,8 +1,11 @@
 # Checks every pull request, and rebuilds the library after each merge to main.
 #
 #  Pull requests: runs tests/check_library.py - every picture draws, every saved
-#                 set still rebuilds to exactly the cards that were printed.
-#  Push to main:  runs the same check, then `generate.py index`, which rebuilds
+#                 set still rebuilds to exactly the cards that were printed -
+#                 then builds the caller and runs tests/run_ui.py in headless
+#                 Chrome (layouts at 7 screen sizes, pop-ups, shortcuts, win
+#                 patterns, fun facts, player cards, QR codes).
+#  Push to main:  runs the same checks, then `generate.py index`, which rebuilds
 #                 library/index.json, the svg/ files, every caller.html, the online
 #                 caller (index.html), the app files and the skill zip - and commits
 #                 them, so merged sets appear on GitHub Pages automatically.
@@ -34,9 +37,14 @@ jobs:
         run: python3 tests/check_library.py
 
       - name: Rebuild index, callers, app files and skill zip (app icon PNGs are kept as committed)
-        if: github.event_name != 'pull_request'
         run: |
           python3 generate.py index
+
+      - name: Install the QR decoder for the tests
+        run: pip install opencv-python-headless
+
+      - name: Browser tests (headless Chrome)
+        run: python3 tests/run_ui.py --no-build
 
       - name: Commit rebuilt files
         if: github.event_name != 'pull_request'

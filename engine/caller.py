@@ -319,8 +319,8 @@ main > section:first-child{display:flex;flex-direction:column;gap:14px}
 .wins{display:flex;flex-direction:column;gap:2px}
 .wins label{font-size:15px;display:flex;align-items:center;gap:8px;min-height:32px}
 .wins small{color:var(--muted);font-size:13px}
-.presenter-only{display:none}
-.s-drawer .presenter-only{display:flex}
+.presenter-only{display:none!important}   /* beats .optline's display:flex */
+.s-drawer .presenter-only{display:flex!important}
 .s-drawer .d-players{margin-top:10px}
 /* auto-call countdown */
 .countdown{margin-top:10px;font-size:13px;font-weight:600;color:var(--muted);text-align:left}
@@ -443,6 +443,7 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
   .stage .s-drawer{right:2vw;left:2vw;width:auto}
   .stage.view-board .s-now svg{width:min(24vh,56vw);height:min(24vh,56vw)}   /* Called board needs the room */
   .stage.view-board .s-call{font-size:clamp(26px,7vw,72px)}
+  .stage.status-on .s-fact{font-size:13px;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}   /* keep the panel's height */
 }
 @media (orientation:portrait) and (max-width:520px){
   .stage .lbl{display:none}            /* icon-only Controls / Exit on phones */

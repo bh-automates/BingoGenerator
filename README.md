@@ -165,10 +165,24 @@ Players can play on their own phones instead of (or alongside) paper cards.
 ## Automatic checks and rebuilds
 
 A GitHub workflow (`.github/workflows/library.yml`) runs on every pull request and every merge to `main`:
-- **Pull requests:** `tests/check_library.py` confirms every picture draws and every saved set still rebuilds to exactly the cards that were printed.
-- **After a merge:** the same check runs, then `generate.py index` rebuilds the library index, every caller page, the online caller, the app files and the skill zip, and commits them. New sets appear on GitHub Pages without anyone running anything.
+- **Pull requests:** `tests/check_library.py` confirms every picture draws and every saved set still rebuilds to exactly the cards that were printed. Then the caller is built and `tests/run_ui.py` runs about 180 browser checks in headless Chrome: presenter layouts at seven screen sizes, every pop-up and Esc case, keyboard shortcuts, win patterns, fun-fact rounds, player cards (matching printed cards square for square) and QR codes. A failing check blocks the merge.
+- **After a merge:** the same checks run, then `generate.py index` rebuilds the library index, every caller page, the online caller, the app files and the skill zip, and commits them. New sets appear on GitHub Pages without anyone running anything.
 
 If the rebuild can't push, set **Settings → Actions → General → Workflow permissions** to **Read and write**.
+
+## Developing
+
+Changing the app or engine? Read **`skill/bingo-dev/SKILL.md`** first: the routine (branch, change, test, look, document), the map of the code, and the rules this project learned the hard way (full screen, Esc, touch, layout, printed cards).
+
+```bash
+python3 tests/run_ui.py               # rebuild, then run every browser test
+python3 tests/run_ui.py layout esc    # only some tests
+python3 tests/run_ui.py --shots       # also save screenshots to tests/ui/shots/
+```
+
+Tests live in `tests/ui/*.js` (one file per area); add one for every feature or bug fix. They need Google Chrome or Chromium and Node; the QR check also uses `pip install opencv-python-headless`.
+
+**With Claude:** add `skill/bingo-dev/SKILL.md` as a skill so development follows the same routine. In Claude Code, `.claude/agents/bingo-reviewer.md` adds a reviewer that runs the tests and checks a branch against the rules with fresh eyes, without editing anything (ask: "have the bingo-reviewer review this branch").
 
 ## Contributing
 

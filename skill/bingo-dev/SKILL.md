@@ -1,0 +1,120 @@
+---
+name: bingo-dev
+description: Develop, fix or review the BingoGenerator caller app and engine (bh-automates/BingoGenerator) with its tests, layout checks and hard-won rules. Use for any code change to the repo; use picture-bingo-generator instead to make a new bingo set.
+---
+
+# Developing BingoGenerator
+
+The repo makes printable picture-bingo sets and a caller web app (one self-contained HTML page with
+presenter mode, card checking and player cards on phones). This skill is the working routine for
+changing it safely. Follow every step; most bugs in this project came from skipping one.
+
+## Map
+
+- `engine/caller.py` — the whole caller app: `TEMPLATE` (HTML, CSS, JS in one string), `game_data()`
+  (one set's data, also written as `game.json`), `_theme_block()` (pictures per theme and art style),
+  `caller_html()`. Most app changes happen here.
+- `engine/qr.js` — offline QR generator, embedded into the page. `engine/pages.py` — the PDF layouts.
+  `engine/planner.py` — column plan and cards. `engine/svgkit.py`, `engine/theme.py` — drawing.
+- `library/<theme>/` — `theme.json` (look, text, presets, `facts`), `icons.py`, `scenes.py`,
+  `generations/<set>/` (settings.json, game.json, PDFs, caller.html).
+- `generate.py` — CLI. `generate.py index` rebuilds every generated file.
+- `tests/check_library.py` — saved sets still rebuild to exactly the printed cards.
+- `tests/run_ui.py` + `tests/ui/*.js` — browser tests in headless Chrome.
+- Docs to keep current: `README.md`, `docs/WALKTHROUGH.md`, `CONTRIBUTING.md`,
+  `skill/picture-bingo-generator/SKILL.md`, and this file.
+
+**Never hand-edit generated files**: `index.html`, any `caller.html` or `game.json`, `library/index.json`,
+`sw.js`, `manifest.webmanifest`, `skill/*.zip`. Change the engine, then run `python3 generate.py index`.
+
+## Routine for every change
+
+1. **Branch from the latest main**: `git fetch origin && git checkout -B <short-name> origin/main`.
+   If the user hasn't merged an earlier branch this change depends on, branch from that branch and
+   say so. Never commit to main.
+2. **Read before editing.** Find every place a thing is used (`grep -n`) before renaming or moving it.
+   The template is one big string: edit with exact, unique replacements and check each one applied.
+3. **Make the change** in the engine or theme files.
+4. **Add or update a test** in `tests/ui/` for the new behavior or the bug you fixed (see Tests).
+5. **Rebuild and test**:
+   ```
+   python3 generate.py index
+   python3 tests/check_library.py
+   python3 tests/run_ui.py          # rebuilds index.html first; add test names to run a subset
+   ```
+   All must pass. A failing check is a finding: fix the code (or a test that is genuinely wrong,
+   saying why), never loosen a check to make it pass.
+6. **Look at it**: `python3 tests/run_ui.py --shots <test>` saves screenshots to `tests/ui/shots/`.
+   For any visual change, view at least phone portrait (390x844), phone landscape (844x390) and a
+   laptop (1600x900), normal view and presenter mode. Read the screenshots; don't assume.
+7. **Update the docs** that describe what changed (README user-facing text, WALKTHROUGH internals,
+   CONTRIBUTING / the set-making skill if theme authors are affected). Rebuild so the skill zip updates.
+8. **Commit** with a short subject and a body listing user-visible changes. **Push the branch** and
+   give the user the compare link: `https://github.com/bh-automates/BingoGenerator/compare/main...<branch>?expand=1`.
+9. **Report** in plain language: what changed for the caller and players, what you fixed along the way,
+   which checks ran, and what only a real device can confirm (see Limits). Send screenshots of
+   visual changes.
+
+## Rules learned the hard way
+
+**Presenter mode and full screen**
+- Full screen shows only the `#stage` element. Any pop-up that must appear while presenting has to be
+  inside `#stage` then: add its id to the `moveIn(...)` list in `setStage(true)` (it moves back on exit).
+- Esc closes the top pop-up first and only exits presenter mode when nothing is open. Capture-phase
+  handlers close pop-ups and call `stopImmediatePropagation()` / `preventDefault()`; the exit handler
+  ignores `e.defaultPrevented`. In real full screen the browser takes Esc itself:
+  `closePresenterPopups()` in the `fullscreenchange` handler keeps presenter mode if a pop-up was open.
+  A new pop-up must be added to both lists.
+- A dark phone screen or app switch also drops full screen: presenter mode must stay (visibility check).
+
+**Layout**
+- Every screen shape: portrait, landscape, and short landscape (`max-height:520px`, phones on their
+  side). Presenter panels are sized by script to fit with no scrollbar (`fitCells`, the Called board's
+  three layouts). Anything added under the current call (like fun facts) takes height from the panel:
+  re-run `layout` and `board_sizes`.
+- Buttons whose label changes keep their width: stack both labels in one grid cell (see `#reset .rl`).
+- `[hidden]` must win over component `display` rules; `presenter-only` uses `!important` for this reason.
+- Changing text or layout in one view can break another: the normal view, the presenter, the drawer,
+  phones' bottom bar (`.mbar`), and the player card all share code.
+
+**Touch, keyboard and sound**
+- Nothing may depend on hover. Hover styles go inside `@media (hover:hover)` (tapped items otherwise
+  stay "hovered" on phones). Keyboard-only help (`?`) is hidden on touch devices.
+- Keyboard shortcuts ignore typing in fields and modifier keys, do nothing while a confirm pop-up is
+  open, and never run in player mode.
+- Read-aloud says only the letter's name and the picture name. Fun facts are never spoken.
+- Two-step confirms (New game, Clear marks) instead of `confirm()`, which some viewers block.
+
+**Data and printed cards**
+- Printed cards must never change: `tests/check_library.py` compares rebuilt cards to each saved
+  `game.json`. New fields in `game_data()` are fine (sets rebuild from settings.json); changing the
+  planner, seeds or card order is not.
+- Pictures are stored per theme **and art style** (`themes[slug].art[finish]`); use `themeArt(g)`.
+- Player cards must match printed cards square for square (the `player` test checks this).
+- Old saved data must keep working: `store.get(key, default)` and tolerate missing fields.
+- `localStorage` keys start with `bingo-caller:` or `bingo-player:`; always go through `store`.
+
+**Code**
+- Python must run on 3.9+: no nested same-quote f-strings (3.12-only) or other new syntax.
+- The page must work offline from a single file: no new network dependencies beyond Google Fonts.
+- QR codes: verify by decoding (the `qr` test uses three decoders; any one must read every code).
+
+**Content**
+- Fun facts and other kid-facing text must be true. Hedge legends ("legend says", "is said to"),
+  quote Bible verses only from the KJV (public domain) with references, keep facts under ~90 characters,
+  and leave a fact out rather than guess. Point out any that rest on commonly repeated but uncertain claims.
+
+## Tests
+
+`tests/ui/<name>.js` defines `async function test(t)` and checks with `t.ok(name, condition, detail)`.
+Header lines (first comment block): `// sizes: 390x844 1600x900`, `// query: ?play=...`, `// budget: 9000`.
+Helpers from `tests/ui/harness.js`: `$`, `wait`, `key`, `setup()`, `present()`, `tiles()`,
+`callFirst(n)`, `callNames([...])`, `count()`, `visible`, `inView`, `overlaps([...ids])`, `fits(el)`.
+`window.__dbg.G` / `.T` give the loaded game and pictures; `window.__dbg.rss()` redraws the presenter panel.
+Each run uses a fresh browser profile. Write the check so it would have failed before your fix.
+
+## Limits — say these, don't hide them
+
+Headless Chrome cannot enter real full screen, keep a screen awake, play speech, show hover on touch,
+or scan a QR code with a camera. After changes in those areas, ask the user to try it on a real phone,
+laptop and TV, and list exactly what to try.
