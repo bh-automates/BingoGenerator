@@ -239,9 +239,12 @@ recreates the printed set. Change `card_seed` to get a fresh set.
 - **Presenter side panel:** `renderStageStatus()` draws one of three tabs:
   - every card's status (`evalCard`);
   - the winners log (`winLog`);
-  - a mini master board of called pictures. It works out the tile size with
-    the letters across the top and down the side, and uses whichever gives
-    bigger tiles (sideways wins on short screens).
+  - a mini master board of called pictures. It works out the tile size for
+    three layouts (letters across, letters down the side, or two half-boards
+    side by side) and uses whichever gives the biggest tiles. In landscape,
+    tiles under 34 px add `.wide-board` to the stage, which gives the panel
+    48vw and redraws; a window resize starts that choice over. Tapping a tile
+    shows its letter and name in `#sTip` for about two seconds.
 
   It reruns after every call, whenever the win conditions change, and (through
   a `ResizeObserver`) whenever the panel changes size. `fitCells()` tries every

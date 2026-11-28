@@ -308,7 +308,7 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
 .snack{position:fixed;left:50%;bottom:20px;transform:translate(-50%,calc(100% + 40px));z-index:210;display:flex;align-items:center;gap:14px;background:rgba(30,30,30,.55);color:#fff;font-size:15px;padding:10px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);visibility:hidden;pointer-events:none;transition:transform .3s ease,visibility 0s linear .3s;max-width:calc(100vw - 24px)}
 .snack.show{transform:translate(-50%,0);visibility:visible;transition:transform .3s ease}
 .snack b{font-family:Bitter,Georgia,serif}
-@media (hover:none) and (pointer:coarse),(max-width:600px){#helpBtn{display:none!important}}   /* keyboard shortcuts: laptops and desktops only */
+@media (hover:none) and (pointer:coarse),(max-width:600px){#helpBtn,#sHelp{display:none!important}}   /* keyboard shortcuts: laptops and desktops only */
 .checkout{position:relative;margin-top:6px}
 .checkout .closex{position:absolute;top:2px;right:0}
 .checkout .mini{margin-right:44px}
@@ -323,6 +323,16 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
 .s-card .verdict{font-size:clamp(15px,1.6vw,22px);justify-content:center;text-align:center}
 @media (orientation:landscape) and (max-height:520px){.s-card .mini{width:min(56vh,60vw)}.s-card .mini div{font-size:8px}.s-card .mini div svg{width:72%;height:72%}}
 .s-cg div[data-no],.s-wl li[data-no]{cursor:pointer}
+/* Called board with many pictures per letter: in landscape the board takes half the screen */
+@media (orientation:landscape){
+  .stage.wide-board{--sidew:minmax(0,48vw)!important}
+  .stage.wide-board .s-now svg{width:min(40vh,26vw);height:min(40vh,26vw)}
+  .stage.wide-board .s-call{font-size:clamp(24px,3.6vw,64px)}
+}
+.s-mb .t{cursor:pointer}
+.s-mb2{display:flex;align-items:flex-start}
+.s-tip{position:fixed;z-index:9;pointer-events:none;background:rgba(30,30,30,.85);color:#fff;font-weight:700;font-size:15px;padding:5px 10px;border-radius:8px;white-space:nowrap;transform:translate(-50%,calc(-100% - 6px));box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.s-tip b{font-family:Bitter,Georgia,serif;font-weight:900;margin-right:4px}
 .s-cg div[data-no]:hover{border-color:var(--ink)}
 .toast,.snack{text-shadow:0 1px 2px rgba(0,0,0,.45)}
 /* portrait (phones, tablets upright): the bingo banner sits top left and the "Called" note top right,
@@ -544,6 +554,7 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
   <div class="s-top" id="sTop">
     <div class="words"><div class="ttl"><h1 id="sT"></h1><span id="sSt"></span></div><div class="s-hcount" id="sCountTop"></div></div>
     <div class="s-tools">
+      <button class="btn ghost round" id="sHelp" type="button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.5"/><path d="M12 17h.01"/></svg></button>
       <button class="btn" id="sCtl" type="button" aria-expanded="false" aria-controls="sDrawer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span class="lbl">Controls</span> <span class="chev">▾</span></button>
       <button class="btn ghost" id="sExit" type="button" aria-label="Exit presenter"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg><span class="lbl">Exit</span></button>
     </div>
@@ -560,6 +571,7 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
       <div class="s-status" id="sStatus"></div>
     </div>
   </div>
+  <div class="s-tip" id="sTip" hidden></div>
   <div class="s-card" id="sCard" hidden role="dialog" aria-modal="true" aria-labelledby="sCardT"><div class="s-card-in"><button class="btn ghost round closex" id="sCardX" type="button" aria-label="Close this card"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button><h3 id="sCardT"></h3><div id="sCardMini"></div><div class="verdict" id="sCardV"></div></div></div>
   <div class="s-bar">
     <button class="btn primary" id="sNext" type="button">Call next</button>
@@ -802,7 +814,7 @@ $('reset').onclick = () => {      // two taps: pop-up confirm dialogs are blocke
 };
 // 3. Keyboard shortcuts (ignored while typing in a field or with Ctrl/Cmd/Alt held).
 function setHelp(open) { $('help').hidden = !open; if (open) $('helpX').focus(); }
-$('helpBtn').onclick = () => setHelp(true);
+$('helpBtn').onclick = $('sHelp').onclick = () => setHelp(true);
 $('helpX').onclick = () => setHelp(false);
 $('help').onclick = e => { if (e.target === $('help')) setHelp(false); };
 document.addEventListener('keydown', e => {
@@ -869,6 +881,7 @@ function renderStageStatus() {
   const box = $('sStatus');
   $('stage').classList.toggle('status-on', sShow);
   $('stage').classList.toggle('view-board', sShow && sView === 'board');
+  if (!(sShow && sView === 'board')) $('stage').classList.remove('wide-board');
   box.hidden = !sShow; if (!sShow) return;
   box.classList.toggle('scroll', sView === 'wins');
   const W = box.clientWidth, H = box.clientHeight, gap = 5;
@@ -883,25 +896,38 @@ function renderStageStatus() {
   } else if (sView === 'board') {
     // Letters across the top (like the master sheet), or down the side when that gives bigger
     // pictures - e.g. a phone on its side, where height is scarce.
-    const k = Math.max(...G.letters.map(L => G.columns[L].length)), g2 = 4;
+    const k = Math.max(...G.letters.map(L => G.columns[L].length)), g2 = 4, half = Math.ceil(k / 2), split = 14;
+    // Three layouts; whichever gives the biggest pictures wins:
+    //   across - B I N G O over the columns (like the master sheet)
+    //   down   - letters down the left side (short, wide screens)
+    //   halves - two "across" boards side by side, rows split between them (many pictures per letter)
     const across = Math.floor(Math.min((W - 4 * g2) / 5, (H - k * g2) / (k + 0.7), 72));
     const down = Math.floor(Math.min((W - k * g2) / (k + 0.7), (H - 4 * g2) / 5, 72));
-    const side = down > across;
-    let size = Math.max(across, down);
+    const halves = k >= 8 ? Math.floor(Math.min((W - 8 * g2 - split) / 10, (H - half * g2) / (half + 0.7), 72)) : 0;
+    let size = Math.max(across, down, halves);
+    const mode = size === halves ? 'halves' : size === across ? 'across' : 'down';
+    // Small pictures on a landscape screen: give the board half the width and draw again at
+    // the new size. Window resizes start the choice over.
+    if (size < 34 && !$('stage').classList.contains('wide-board') && matchMedia('(orientation:landscape)').matches) { $('stage').classList.add('wide-board'); return renderStageStatus(); }
     if (size < 16) { size = 16; box.classList.add('scroll'); }   // tiny screens: readable + scroll
     const head = Math.round(size * 0.7);
     const tile = (L, r) => { const name = G.columns[L][r];
-      return name ? '<div class="t' + (cs.has(name) ? ' on' : '') + '" style="--c:' + G.letter_colors[L] + ';height:' + size + 'px" title="' + esc(L + ' ' + name) + '">' + (T.icons[name] || '') + '</div>' : '<div></div>'; };
-    const hdr = L => '<div class="h" style="background:' + G.letter_colors[L] + ';font-size:' + Math.round(head * 0.72) + 'px' + (side ? ';height:' + size + 'px' : '') + '">' + L + '</div>';
+      return name ? '<div class="t' + (cs.has(name) ? ' on' : '') + '" style="--c:' + G.letter_colors[L] + ';height:' + size + 'px" title="' + esc(L + ' ' + name) + '" data-l="' + L + '" data-name="' + esc(name) + '">' + (T.icons[name] || '') + '</div>' : '<div style="height:' + size + 'px"></div>'; };
+    const hdr = L => '<div class="h" style="background:' + G.letter_colors[L] + ';font-size:' + Math.round(head * 0.72) + 'px' + (mode === 'down' ? ';height:' + size + 'px' : '') + '">' + L + '</div>';
+    const acrossBoard = (r0, r1) => {
+      let h = '<div class="s-mb" style="grid-template-columns:repeat(5,' + size + 'px);grid-template-rows:' + head + 'px">' + G.letters.map(hdr).join('');
+      for (let r = r0; r < r1; r++) G.letters.forEach(L => { h += tile(L, r); });
+      return h + '</div>';
+    };
     let html;
-    if (side) {
+    if (mode === 'down') {
       html = '<div class="s-mb" style="grid-template-columns:' + head + 'px repeat(' + k + ',' + size + 'px)">';
       G.letters.forEach(L => { html += hdr(L); for (let r = 0; r < k; r++) html += tile(L, r); });
-    } else {
-      html = '<div class="s-mb" style="grid-template-columns:repeat(5,' + size + 'px);grid-template-rows:' + head + 'px">' + G.letters.map(hdr).join('');
-      for (let r = 0; r < k; r++) G.letters.forEach(L => { html += tile(L, r); });
-    }
-    box.innerHTML = html + '</div>';
+      html += '</div>';
+    } else if (mode === 'halves') {
+      html = '<div class="s-mb2" style="gap:' + split + 'px">' + acrossBoard(0, half) + acrossBoard(half, k) + '</div>';
+    } else html = acrossBoard(0, k);
+    box.innerHTML = html;
   } else {
     const log = anyCond ? winLog() : [], per = {};
     log.forEach(w => per[w.call] = (per[w.call] || 0) + 1);
@@ -919,7 +945,21 @@ function showStageCard(no, keepFocus) {
   $('sCardV').innerHTML = v.verdict; $('sCardV').style.color = v.color; $('sCard').hidden = false; if (!keepFocus) $('sCardX').focus();
 }
 function hideStageCard() { sCardNo = 0; $('sCard').hidden = true; }
-$('sStatus').addEventListener('click', e => { const t = e.target.closest('[data-no]'); if (t) showStageCard(+t.dataset.no); });
+$('sStatus').addEventListener('click', e => {
+  const t = e.target.closest('[data-no]'); if (t) { showStageCard(+t.dataset.no); return; }
+  const p = e.target.closest('.t[data-name]'); if (p) showTip(p);
+});
+// Called board: tap a picture to see its letter and name for a moment.
+let tipTimer = null;
+function showTip(el) {
+  const r = el.getBoundingClientRect(), tip = $('sTip');
+  tip.innerHTML = '<b style="color:color-mix(in srgb,' + G.letter_colors[el.dataset.l] + ' 55%, white)">' + el.dataset.l + '</b>' + esc(el.dataset.name);
+  tip.hidden = false;
+  const half = tip.offsetWidth / 2 + 6, x = Math.min(Math.max(r.left + r.width / 2, half), innerWidth - half);
+  tip.style.left = x + 'px'; tip.style.top = Math.max(r.top, tip.offsetHeight + 12) + 'px';
+  clearTimeout(tipTimer); tipTimer = setTimeout(() => { tip.hidden = true; }, 2200);
+}
+window.addEventListener('resize', () => { $('sTip').hidden = true; if ($('stage').classList.contains('wide-board')) { $('stage').classList.remove('wide-board'); renderStageStatus(); } });
 $('sStatus').addEventListener('keydown', e => { const t = e.target.closest('[data-no]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); showStageCard(+t.dataset.no); } });
 $('sCardX').onclick = hideStageCard;
 $('sCard').onclick = e => { if (e.target === $('sCard')) hideStageCard(); };   // tap outside the card
