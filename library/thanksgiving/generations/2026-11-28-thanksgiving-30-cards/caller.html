@@ -89,7 +89,7 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
 .tile.last{outline:3px solid var(--c);outline-offset:-3px}
 .checker input[type=number]{font:inherit;color:var(--ink);background:#fff;width:90px;padding:8px;border:2px solid var(--ink);border-radius:8px;min-height:44px}
 .mini{display:grid;grid-template-columns:repeat(5,1fr);margin-top:10px;border:2px solid var(--ink);max-width:340px}
-.mini div{aspect-ratio:1;border:1px solid #bbb;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9px;text-align:center;padding:2px}
+.mini div{aspect-ratio:1;overflow:hidden;min-width:0;border:1px solid #bbb;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9px;text-align:center;padding:2px}
 .mini div svg{width:62%;height:62%}
 .mini .lh{aspect-ratio:auto;font-family:Bitter,Georgia,serif;font-weight:900;font-size:18px;color:#fff;border:none;padding:2px 0}
 .mini .hit{background:color-mix(in srgb,var(--inner) 22%,white)}
@@ -303,6 +303,22 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
 .snack{position:fixed;left:50%;bottom:20px;transform:translate(-50%,calc(100% + 40px));z-index:210;display:flex;align-items:center;gap:14px;background:rgba(30,30,30,.55);color:#fff;font-size:15px;padding:10px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);visibility:hidden;pointer-events:none;transition:transform .3s ease,visibility 0s linear .3s;max-width:calc(100vw - 24px)}
 .snack.show{transform:translate(-50%,0);visibility:visible;transition:transform .3s ease}
 .snack b{font-family:Bitter,Georgia,serif}
+@media (hover:none) and (pointer:coarse),(max-width:600px){#helpBtn{display:none!important}}   /* keyboard shortcuts: laptops and desktops only */
+.checkout{position:relative;margin-top:6px}
+.checkout .closex{position:absolute;top:2px;right:0}
+.checkout .mini{margin-right:44px}
+/* presenter: a card's bingo map pops up over the screen */
+.s-card{position:absolute;inset:0;z-index:8;background:rgba(20,20,30,.35);display:flex;align-items:center;justify-content:center;padding:2vh 2vw}
+.s-card-in{position:relative;background:#fff;border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.25);padding:14px 18px 16px;max-height:100%;overflow:auto;display:flex;flex-direction:column;align-items:center}
+.s-card-in h3{margin:0 44px 4px;font-size:clamp(18px,2.2vw,28px);color:var(--ink)}
+.s-card-in .closex{position:absolute;top:8px;right:8px}
+.s-card .mini{width:min(62vh,86vw);max-width:none;margin-top:6px}
+.s-card .mini div{font-size:clamp(9px,1.3vh,14px)}
+.s-card .mini .lh{font-size:clamp(18px,3vh,32px)}
+.s-card .verdict{font-size:clamp(15px,1.6vw,22px);justify-content:center;text-align:center}
+@media (orientation:landscape) and (max-height:520px){.s-card .mini{width:min(56vh,60vw)}.s-card .mini div{font-size:8px}.s-card .mini div svg{width:72%;height:72%}}
+.s-cg div[data-no],.s-wl li[data-no]{cursor:pointer}
+.s-cg div[data-no]:hover{border-color:var(--ink)}
 .toast,.snack{text-shadow:0 1px 2px rgba(0,0,0,.45)}
 /* portrait (phones, tablets upright): the bingo banner sits top left and the "Called" note top right,
    both see-through so the screen behind stays visible; Undo lives next to Call next instead */
@@ -490,7 +506,7 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
         <ol class="winlog" id="winlog"></ol>
       </div>
       <div class="row" style="margin-top:8px"><label for="cardno">Card #</label><input id="cardno" type="number" min="1"><button class="btn" id="check" type="button">Check card</button></div>
-      <div id="mini"></div><div class="verdict" id="verdict"></div>
+      <div class="checkout" id="checkOut" hidden><button class="btn ghost round closex" id="checkX" type="button" aria-label="Close this card"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button><div id="mini"></div><div class="verdict" id="verdict"></div></div>
       </div>
     </div>
 
@@ -539,6 +555,7 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
       <div class="s-status" id="sStatus"></div>
     </div>
   </div>
+  <div class="s-card" id="sCard" hidden role="dialog" aria-modal="true" aria-labelledby="sCardT"><div class="s-card-in"><button class="btn ghost round closex" id="sCardX" type="button" aria-label="Close this card"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button><h3 id="sCardT"></h3><div id="sCardMini"></div><div class="verdict" id="sCardV"></div></div></div>
   <div class="s-bar">
     <button class="btn primary" id="sNext" type="button">Call next</button>
     <button class="btn iconbtn" id="sPause" type="button" hidden aria-label="Pause auto-call" title="Pause / resume auto-call (P)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
@@ -834,6 +851,7 @@ function fitCells(n, W, H, gap) {
 }
 function renderStageStatus() {
   if ($('stage').hidden || !G) return;
+  if (sCardNo) showStageCard(sCardNo, true);   // keep an open card up to date as calls come in
   const anyCond = WIN_IDS.some(id => $(id).checked), cs = new Set(called);
   // "# called · # cards have bingo" on one line
   let n = 0;
@@ -855,7 +873,7 @@ function renderStageStatus() {
     box.innerHTML = '<div class="s-cg" style="grid-template-columns:repeat(' + f.cols + ',' + f.size + 'px)">' +
       G.cards.map((card, i) => {
         const win = anyCond && evalCard(card, cs).met.length > 0;
-        return '<div class="' + (win ? 'win' : '') + '" style="height:' + f.size + 'px;font-size:' + Math.max(11, Math.round(f.size * 0.36)) + 'px">' + (i + 1) + '</div>';
+        return '<div role="button" tabindex="0" data-no="' + (i + 1) + '" aria-label="Card ' + (i + 1) + '" class="' + (win ? 'win' : '') + '" style="height:' + f.size + 'px;font-size:' + Math.max(11, Math.round(f.size * 0.36)) + 'px">' + (i + 1) + '</div>';
       }).join('') + '</div>' + (anyCond ? '' : '<p class="s-note">No win condition ticked</p>');
   } else if (sView === 'board') {
     // Letters across the top (like the master sheet), or down the side when that gives bigger
@@ -883,11 +901,24 @@ function renderStageStatus() {
     const log = anyCond ? winLog() : [], per = {};
     log.forEach(w => per[w.call] = (per[w.call] || 0) + 1);
     box.innerHTML = log.length
-      ? '<ol class="s-wl">' + log.map(w => '<li><span class="callno">Call #' + w.call + '</span><span class="card">Card ' + w.no + '</span><span>' +
+      ? '<ol class="s-wl">' + log.map(w => '<li data-no="' + w.no + '" role="button" tabindex="0"><span class="callno">Call #' + w.call + '</span><span class="card">Card ' + w.no + '</span><span>' +
           esc(w.met.join(' + ')) + '</span>' + (per[w.call] > 1 ? '<span class="tie">tie</span>' : '') + '</li>').join('') + '</ol>'
       : '<p class="s-note">' + (anyCond ? 'No winners yet' : 'No win condition ticked') + '</p>';
   }
 }
+// Presenter: tap a card number (All cards) or a winner to pop up that card's bingo map.
+var sCardNo = 0;
+function showStageCard(no, keepFocus) {
+  sCardNo = no; const v = cardView(no);
+  $('sCardT').textContent = 'Card #' + no; $('sCardMini').innerHTML = v.mini;
+  $('sCardV').innerHTML = v.verdict; $('sCardV').style.color = v.color; $('sCard').hidden = false; if (!keepFocus) $('sCardX').focus();
+}
+function hideStageCard() { sCardNo = 0; $('sCard').hidden = true; }
+$('sStatus').addEventListener('click', e => { const t = e.target.closest('[data-no]'); if (t) showStageCard(+t.dataset.no); });
+$('sStatus').addEventListener('keydown', e => { const t = e.target.closest('[data-no]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); showStageCard(+t.dataset.no); } });
+$('sCardX').onclick = hideStageCard;
+$('sCard').onclick = e => { if (e.target === $('sCard')) hideStageCard(); };   // tap outside the card
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sCard').hidden) { e.stopImmediatePropagation(); e.preventDefault(); hideStageCard(); } }, true);
 const pickView = v => { sView = v; sShow = true; store.set('bingo-caller:stageView', v); store.set('bingo-caller:stageShow', true); renderStageStatus(); };
 $('sViewCards').onclick = () => pickView('cards');
 $('sViewWins').onclick = () => pickView('wins');
@@ -909,6 +940,7 @@ $('sDrawerX').onclick = () => { setDrawer(false); $('sCtl').focus(); };
 $('sShowCount').checked = store.get('bingo-caller:stageShowCount', true);
 $('sShowCount').onchange = () => { store.set('bingo-caller:stageShowCount', $('sShowCount').checked); renderStageStatus(); };
 function setStage(open) {
+  if (!open && typeof hideStageCard === 'function') hideStageCard();
   $('stage').hidden = !open;
   document.body.style.overflow = open ? 'hidden' : '';
   if (open) {
@@ -1068,26 +1100,36 @@ Object.keys(SECTIONS).forEach(applySection);
 
 $('cardgrid').onclick = e => {
   const b = e.target.closest('button[data-no]'); if (!b) return;
+  if (b.dataset.no === $('cardno').value && !$('checkOut').hidden) { clearCheck(); return; }
   $('cardno').value = b.dataset.no; check();
 };
 
-function check() {
-  const no = parseInt($('cardno').value, 10), card = G.cards[no - 1];
-  renderCardGrid(false);
-  if (!card) { $('mini').innerHTML = ''; $('verdict').style.color = ''; $('verdict').textContent = 'Card #' + ($('cardno').value || '?') + " isn't in this set (1–" + G.cards.length + ').'; return; }
+// One card's bingo map and verdict (used by Check a card and the presenter pop-up).
+function cardView(no) {
+  const card = G.cards[no - 1];
+  if (!card) return {mini: '', verdict: 'Card #' + (no || '?') + " isn't in this set (1–" + G.cards.length + ').', color: ''};
   const {hit, met, winCells} = evalCard(card);
   let html = '<div class="mini">' + G.letters.map(L => '<div class="lh" style="background:' + G.letter_colors[L] + '">' + L + '</div>').join('');
   card.forEach((n, i) => {
     const cls = (winCells.has(i) ? 'win' : hit[i] ? 'hit' : '') + (n === null ? ' free' : '');
     html += '<div class="' + cls + '">' + (n === null ? esc(G.free_top) : (T.icons[n] || '') + esc(n)) + '</div>';
   });
-  $('mini').innerHTML = html + '</div>';
+  html += '</div>';
   const marked = hit.filter(Boolean).length;
-  if (!WIN_IDS.some(id => $(id).checked)) { $('verdict').style.color = ''; $('verdict').textContent = 'Tick at least one win condition above.'; return; }
-  $('verdict').innerHTML = met.length ? ic('check-circle') + '<span>BINGO! Card #' + no + ' has ' + esc(met.join(' + ')) + '.</span>'
-                                      : '<span>No bingo yet — ' + marked + ' of 25 squares marked.</span>';
-  $('verdict').style.color = met.length ? G.colors.frame_outer : '';
+  if (!WIN_IDS.some(id => $(id).checked)) return {mini: html, verdict: 'Tick at least one win condition in Game settings.', color: ''};
+  return {mini: html, color: met.length ? G.colors.frame_outer : '',
+          verdict: met.length ? ic('check-circle') + '<span>BINGO! Card #' + no + ' has ' + esc(met.join(' + ')) + '.</span>'
+                              : '<span>No bingo yet — ' + marked + ' of 25 squares marked.</span>'};
 }
+function check() {
+  const v = cardView(parseInt($('cardno').value, 10));
+  renderCardGrid(false);
+  $('checkOut').hidden = false;
+  $('mini').innerHTML = v.mini; $('verdict').innerHTML = v.verdict; $('verdict').style.color = v.color;
+}
+// Close the checked card (the x, or tapping the same card number again).
+function clearCheck() { $('cardno').value = ''; $('checkOut').hidden = true; $('mini').innerHTML = $('verdict').innerHTML = ''; renderCardGrid(false); }
+$('checkX').onclick = clearCheck;
 $('check').onclick = check;
 $('cardno').addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
 
