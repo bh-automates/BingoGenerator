@@ -51,6 +51,15 @@ Ask with AskUserQuestion, in short rounds. Recommend defaults, but the user deci
   - **Standard picture bingo (9–12 per letter, 45–60 pictures).**
   - **Full bingo (13–15 per letter, up to 75 pictures):** 15 per letter matches standard 75-ball American bingo (B 1–15 … O 61–75). The longest games, and the most pictures to draw. British 80/90-ball bingo uses differently shaped cards without B-I-N-G-O columns, so it isn't supported.
 
+  Ask in two steps, since AskUserQuestion allows at most 4 options per question:
+  1. **Level:** Quick / Standard / Full bingo.
+  2. **Exact number** within that level. Label each option with the total number of pictures (e.g. "10 per letter, 50 pictures") and put the recommended one first:
+     - Quick: **8** (recommended), 7
+     - Standard: **10** (recommended), 9, 11, 12
+     - Full bingo: **15** (recommended, true 75-ball), 13, 14
+
+     The user can type any number from 5 to 15 via "Other".
+
   The number of pictures needed is **5 × that number**. Draw exactly that many; no extras "just in case". If a saved theme has fewer pictures than the chosen level needs (e.g. Christmas has 60, Full bingo needs 75), offer to draw the missing ones in the theme's style and add them to a preset.
 - **Picture list.** Brainstorm before drawing:
   - Group candidates into categories.
