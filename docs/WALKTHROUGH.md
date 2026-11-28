@@ -223,6 +223,9 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   - `(orientation:portrait)` stacks the call over the status panel and splits
     the bottom bar into two rows, and shows the count in the header
     (`#sCountTop`);
+  - `(orientation:landscape)` turns `.s-main` into `display:contents` so the
+    status panel spans the full height on the right and the call controls
+    (`.s-bar`) sit under the picture on the left;
   - `(orientation:landscape) and (max-height:520px)` tightens everything for
     a phone on its side;
   - `(orientation:portrait) and (max-width:520px)` makes Controls and Exit
@@ -267,7 +270,15 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   speed and pause length are saved in `localStorage` and used by `say()`.
 - **Keyboard:** one `keydown` handler. It ignores keys while you're typing in
   a field or holding Ctrl, Cmd or Alt, so browser shortcuts still work.
-- **Undo banner:** a "snackbar" that shows for 4.5 s after each call.
+- **Pop-ups:** the "Called B Bells" note (`.snack`, 4.5 s after each call)
+  and the BINGO banner (`.toast`) are see-through and ignore taps. Undo is a
+  button next to Pause in every view, not part of the note. In portrait the
+  banner sits top left and the note top right; in landscape presenter mode
+  both stack top left under the header (`--stop`, set on `body`).
+- **Game setup panel** (`#info`, the gear button): Theme/Version pickers,
+  "Use as an app" (online caller only), printing, make-your-own and about.
+  It opens by itself when no set has been picked before
+  (`bingo-caller:last` is empty).
 - **Screen readers:** a visually hidden `aria-live` region announces each
   call, and board tiles report `aria-pressed`.
 - **Small text in letter colours:** uses `tc(L)`, the letter colour mixed

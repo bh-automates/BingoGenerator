@@ -910,7 +910,7 @@ $('secs').oninput = () => { $('secsv').textContent = $('secs').value + 's'; runT
 $('next').onclick = $('mNext').onclick = next;
 function undo() { if (!called.length) return; called.pop(); save(); render(false); hideSnack(); }
 $('undo').onclick = $('mUndo').onclick = $('sUndo').onclick = $('nUndo').onclick = undo;
-// 2. "Called B Bells · Undo" for a few seconds after each call
+// 2. "Called B Bells" note for a few seconds after each call (Undo is a button next to Pause)
 let snackTimer = null;
 function snack(html) { $('snackText').innerHTML = html; $('snack').classList.add('show'); clearTimeout(snackTimer); snackTimer = setTimeout(hideSnack, 4500); }
 function hideSnack() { $('snack').classList.remove('show'); }
