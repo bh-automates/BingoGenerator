@@ -268,7 +268,7 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
 .toast.show{transform:translate(-50%,0);visibility:visible;transition:transform .35s ease}
 .toast .i{width:24px;height:24px}
 /* presenter mode (TV / projector) */
-.stage{position:fixed;inset:0;z-index:100;background:#fff;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+.stage{position:fixed;inset:0;z-index:100;background:#fff;display:grid;grid-template-rows:auto 1fr auto auto;overflow:hidden}
 .stage .s-top{position:relative;height:clamp(72px,12vh,130px);overflow:hidden;border-bottom:3px solid var(--outer);background:linear-gradient(180deg,color-mix(in srgb,var(--inner) 9%,white),#fff)}
 .stage .s-top .scene{position:absolute;inset:0;width:100%;height:100%}
 .stage .s-top .words{position:relative;height:100%;display:flex;align-items:center;justify-content:center;gap:16px;text-shadow:0 0 6px #fff,0 0 12px #fff}
@@ -280,7 +280,8 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
 .stage .s-call{font-weight:700;font-size:clamp(34px,5.6vw,92px);text-wrap:balance;line-height:1.05;margin-top:1vh}
 .stage .s-call b{font-family:Bitter,Georgia,serif;font-weight:900;margin-right:.25em}
 .stage .s-wait{font-size:clamp(28px,4vw,60px);color:var(--muted);font-weight:600}
-.stage .s-side{display:flex;flex-direction:column;gap:1.2vh;min-height:0;overflow:hidden}
+.stage .s-side{display:flex;flex-direction:column;gap:1.2vh;min-height:0;overflow:auto}
+.stage.drawer-open .s-side h3,.stage.drawer-open #sPrev{display:none}   /* room for the status squares while controls are open */
 .stage .s-side h3{margin:0;font-size:clamp(14px,1.4vw,20px);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .stage .s-prev{display:flex;align-items:center;gap:12px;background:#f6f6f9;border-radius:12px;padding:8px 12px;font-size:clamp(16px,1.6vw,26px);font-weight:600}
 .stage .s-prev svg{width:clamp(36px,4vw,64px);height:clamp(36px,4vw,64px);flex:0 0 auto}
@@ -290,6 +291,35 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
 .stage .s-bar .btn.primary{width:auto;min-width:220px}
 .stage .s-bar .countdown{flex:1;margin:0;max-width:420px}
 .stage .s-bar .spacer{flex:1}
+#sCtl[aria-expanded=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+#sCtl .chev{transition:transform .2s}#sCtl[aria-expanded=true] .chev{transform:rotate(180deg)}
+/* presenter controls drawer: the real controls are moved in here while presenting */
+.s-drawer{border-top:1px solid var(--line);background:#fff;padding:12px 3vw;display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;max-height:46vh;overflow:auto}
+.s-drawer .dg{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.s-drawer .dg + .dg{padding-left:22px;border-left:1px solid var(--line)}
+.s-drawer label{font-size:15px;display:flex;align-items:center;gap:6px}
+.s-drawer .full{flex-basis:100%;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.s-drawer .full:empty{display:none}
+.s-drawer .voice{margin-top:0;min-width:280px;max-width:420px;flex:1}
+.s-drawer .wins{margin:0;min-width:260px;max-width:420px;flex:1;background:#fafafb}
+.s-drawer .optline{margin:0}
+#sWinBtn[aria-expanded=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+/* presenter side panel: all-cards status or winners */
+.s-seg{display:flex;border:1.5px solid #c6c6d0;border-radius:10px;overflow:hidden;align-self:flex-start}
+.s-seg button{font:inherit;font-size:clamp(13px,1.1vw,16px);font-weight:600;color:var(--muted);background:#fff;border:0;padding:7px 14px;cursor:pointer;min-height:38px}
+.s-seg button + button{border-left:1.5px solid #c6c6d0}
+.s-seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.s-status{flex:1;min-height:0;overflow:auto}
+.s-cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(34px,3vw,48px),1fr));gap:5px}
+.s-cg div{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:clamp(13px,1.1vw,17px);border:1.5px solid #d4d4dc;border-radius:7px;min-height:clamp(32px,3vw,44px);color:var(--ink);background:#fff}
+.s-cg div.win{background:var(--outer);border-color:var(--outer);color:#fff}
+.s-cg div.win::after{content:"";display:inline-block;width:9px;height:9px;margin-left:2px;background:currentColor;-webkit-mask:var(--star) center/contain no-repeat;mask:var(--star) center/contain no-repeat}
+.s-note{font-size:clamp(13px,1.1vw,16px);color:var(--muted);margin:6px 0 0;font-weight:600}
+.s-wl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.s-wl li{display:flex;align-items:center;gap:10px;background:#f6f6f9;border-radius:10px;padding:7px 10px;font-size:clamp(14px,1.3vw,20px)}
+.s-wl .callno{font-weight:700;color:var(--muted);font-size:.8em;min-width:4.6em}
+.s-wl .card{font-weight:700;color:var(--outer)}
+.s-wl .tie{margin-left:auto;font-size:.7em;font-weight:700;color:#6e4b00;background:#fff4d9;border:1px solid #e8c879;border-radius:99px;padding:1px 7px}
 @media (max-width:700px){.stage .s-main{grid-template-columns:minmax(0,1fr)}.stage .s-side{display:none}}
 /* 1. picture chips in "Called so far" */
 .history span{display:inline-flex;align-items:center;gap:5px;padding:2px 9px 2px 3px}
@@ -435,7 +465,7 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
     </div>
     <div class="panel checker" style="margin-top:16px">
       <h2 style="margin-top:0">Check a card</h2>
-      <fieldset class="wins"><legend>Win with</legend>
+      <fieldset class="wins" id="winsBox"><legend>Win with</legend>
         <label><input type="checkbox" id="winLine" checked> Line <small>row, column or diagonal</small></label>
         <label><input type="checkbox" id="winCorners"> Four Corners</label>
         <label><input type="checkbox" id="winAll"> Cover All <small>every square</small></label>
@@ -480,13 +510,23 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
   <div class="s-top" id="sTop"><div class="words"><h1 id="sT"></h1><span id="sSt"></span></div></div>
   <div class="s-main">
     <div class="s-now" id="sNow"></div>
-    <div class="s-side"><h3>Last called</h3><div id="sPrev"></div><div class="s-count" id="sCount"></div></div>
+    <div class="s-side"><h3>Last called</h3><div id="sPrev"></div><div class="s-count" id="sCount"></div>
+      <div class="s-seg" role="group" aria-label="Show"><button type="button" id="sViewCards" aria-pressed="true">All cards</button><button type="button" id="sViewWins" aria-pressed="false">Winners</button></div>
+      <div class="s-status" id="sStatus"></div>
+    </div>
+  </div>
+  <div class="s-drawer" id="sDrawer" hidden>
+    <div class="dg" id="dAuto"></div>
+    <div class="dg" id="dVoice"></div>
+    <div class="dg" id="dGame"><button class="btn" id="sWinBtn" type="button" aria-expanded="false">Win with ▾</button></div>
+    <div class="full" id="dPanels"></div>
   </div>
   <div class="s-bar">
     <button class="btn primary" id="sNext" type="button">Call next</button>
     <button class="btn" id="sPause" type="button" hidden>{{i:pause}}Pause</button>
     <div class="countdown" id="sCd" hidden><div class="track"><div class="fill"></div></div><span class="cdText"></span></div>
     <span class="spacer"></span>
+    <button class="btn" id="sCtl" type="button" aria-expanded="false" aria-controls="sDrawer">{{i:sliders}}Controls <span class="chev">▴</span></button>
     <button class="btn ghost" id="sExit" type="button">{{i:x}}Exit presenter</button>
   </div>
 </div>
@@ -753,19 +793,63 @@ function renderStage() {
   } else {
     $('sNow').innerHTML = '<div class="s-wait">Get ready…</div>';
   }
-  $('sPrev').innerHTML = called.slice(-6, -1).reverse().map(n => '<div class="s-prev">' + (T.icons[n] || '') +
+  $('sPrev').innerHTML = called.slice(-5, -1).reverse().map(n => '<div class="s-prev">' + (T.icons[n] || '') +
     '<span><b style="color:' + tc(letterOf[n]) + '">' + letterOf[n] + '</b> ' + esc(n) + '</span></div>').join('');
   $('sCount').textContent = called.length + ' of ' + ALL.length + ' called';
   $('sNext').disabled = called.length === ALL.length;
+  renderStageStatus();
 }
+// Side panel: every card's status squares, or the winners in order (choice remembered).
+let sView = store.get('bingo-caller:stageView', 'cards');
+function renderStageStatus() {
+  if ($('stage').hidden || !G) return;
+  $('sViewCards').setAttribute('aria-pressed', sView === 'cards'); $('sViewWins').setAttribute('aria-pressed', sView === 'wins');
+  const anyCond = WIN_IDS.some(id => $(id).checked);
+  if (sView === 'cards') {
+    const cs = new Set(called); let n = 0;
+    const cells = G.cards.map((card, i) => { const win = anyCond && evalCard(card, cs).met.length > 0; if (win) n++;
+      return '<div class="' + (win ? 'win' : '') + '">' + (i + 1) + '</div>'; }).join('');
+    $('sStatus').innerHTML = '<div class="s-cg">' + cells + '</div><p class="s-note">' +
+      (!anyCond ? 'No win condition ticked' : n ? n + (n === 1 ? ' card has' : ' cards have') + ' bingo' : 'No bingos yet') + '</p>';
+  } else {
+    const log = anyCond ? winLog() : [], per = {};
+    log.forEach(w => per[w.call] = (per[w.call] || 0) + 1);
+    $('sStatus').innerHTML = log.length
+      ? '<ol class="s-wl">' + log.map(w => '<li><span class="callno">Call #' + w.call + '</span><span class="card">Card ' + w.no + '</span><span>' +
+          esc(w.met.join(' + ')) + '</span>' + (per[w.call] > 1 ? '<span class="tie">tie</span>' : '') + '</li>').join('') + '</ol>'
+      : '<p class="s-note">' + (anyCond ? 'No winners yet' : 'No win condition ticked') + '</p>';
+  }
+}
+$('sViewCards').onclick = () => { sView = 'cards'; store.set('bingo-caller:stageView', sView); renderStageStatus(); };
+$('sViewWins').onclick = () => { sView = 'wins'; store.set('bingo-caller:stageView', sView); renderStageStatus(); };
+
+// Controls drawer: while presenting, the REAL controls are moved into the drawer (and moved
+// back on exit), so both views always share one set of settings and listeners.
+const moved = [];
+function moveIn(el, dest) { if (!el) return; const ph = document.createComment('ph'); el.parentNode.insertBefore(ph, el); dest.appendChild(el); moved.push([el, ph]); }
+function moveBack() { while (moved.length) { const [el, ph] = moved.pop(); ph.parentNode.insertBefore(el, ph); ph.remove(); } }
+function setDrawer(open) { $('sDrawer').hidden = !open; $('sCtl').setAttribute('aria-expanded', open); $('stage').classList.toggle('drawer-open', open); }
+function setWinsPanel(open) {
+  $('winsBox').hidden = !open; $('chime').closest('label').hidden = !open; $('sWinBtn').setAttribute('aria-expanded', open);
+}
+$('sCtl').onclick = () => setDrawer($('sDrawer').hidden);
+$('sWinBtn').onclick = () => setWinsPanel($('winsBox').hidden);
 function setStage(open) {
   $('stage').hidden = !open;
   document.body.style.overflow = open ? 'hidden' : '';
   if (open) {
+    moveIn($('auto').closest('label'), $('dAuto')); moveIn($('secs'), $('dAuto')); moveIn($('secsv'), $('dAuto'));
+    moveIn($('speak').closest('label'), $('dVoice')); moveIn($('voiceBtn'), $('dVoice'));
+    moveIn($('undo'), $('dGame')); moveIn($('reset'), $('dGame'));
+    $('dGame').appendChild($('sWinBtn'));
+    moveIn($('voice'), $('dPanels')); moveIn($('winsBox'), $('dPanels')); moveIn($('chime').closest('label'), $('dPanels'));
+    setWinsPanel(false); setDrawer(false);
     renderStage(); drawCountdown();
     try { const p = $('stage').requestFullscreen && $('stage').requestFullscreen(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
     $('sNext').focus();
   } else {
+    moveBack();
+    $('winsBox').hidden = false; $('chime').closest('label').hidden = false;   // always shown in the normal view
     try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {}
     $('stageBtn').focus();
   }
@@ -829,6 +913,7 @@ function renderCardGrid(flashNew) {
   prevWinners = winners;
   renderWinLog();
   if (flashNew && fresh.length) announceWinners(fresh);
+  renderStageStatus();
   const n = winners.size;
   $('cgCount').innerHTML = !WIN_IDS.some(id => $(id).checked) ? '' : n ? n + (n === 1 ? ' card has' : ' cards have') + ' bingo <span class="star"></span>' : 'no bingos yet';
 }

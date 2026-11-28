@@ -210,6 +210,14 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   on every call. It asks the browser for real full-screen (`requestFullscreen`)
   and quietly carries on if the browser refuses. **F** toggles it and **Esc**
   exits; leaving full-screen also closes it.
+- **Presenter controls drawer:** rather than duplicating inputs, `setStage(true)`
+  moves the real controls (auto-call, timer, read-aloud, voice, undo, new game,
+  win conditions, chime) into the drawer with `moveIn()`. It leaves a
+  placeholder comment where each one was, and `moveBack()` restores them on
+  exit. Settings and event listeners never get out of sync.
+- **Presenter side panel:** `renderStageStatus()` draws either every card's
+  status (`evalCard`) or the winners log (`winLog`). It reruns after every call
+  and whenever the win conditions change.
 - **Countdown:** auto-call schedules one call at a time with `setTimeout` and
   records when the next is due (`nextAt`). `drawCountdown()` animates the bar
   with `requestAnimationFrame` until then.
