@@ -9,7 +9,7 @@ Makes printable picture bingo sets:
 - Bingo cards, 2 per letter-size sheet with a cut line.
 - A caller's master sheet.
 - Cut-apart calling cards that line up over the master sheet.
-- A self-contained **caller app** (`caller.html`): random calls, auto-timer, read-aloud, master-board selector, history, undo, and a card checker.
+- A self-contained **caller app**: random calls, auto-timer, read-aloud (letter, pause, name), rotating header scenes, master-board selector, history, undo, and a card checker. Each set has its own `caller.html`, and **`index.html`** is the library caller, which can pick any saved set.
 
 All the code and the theme library live in **github.com/bhessler6787/BingoGenerator**:
 - `engine/` is generic code.
@@ -26,7 +26,7 @@ Run the scripts; don't rewrite them. Reading big files like `icons.py` costs tok
 ## 1. Check the library first
 If a theme already fits the request, offer the cheapest path before drawing anything:
 - **Reprint a saved set:** send its `generations/<name>/` PDFs.
-- **Call a saved set:** open its `caller.html`. If it's missing, run `python3 generate.py caller --config <generation>/settings.json`.
+- **Call a saved set:** open `index.html` (the library caller) or the set's own `caller.html`. To rebuild them, run `python3 generate.py index`.
 - **See every theme's words and saved sets** in `library/index.json`.
 - **New cards, same plan:** `build --config <generation>/settings.json --card-seed <new number> --cards N`.
 - **Remix:** another preset, finish, orientation, difficulty or text, using the existing pictures.
@@ -86,8 +86,8 @@ Ask with AskUserQuestion, in short rounds. Recommend defaults, but the user deci
    - The scene doesn't hide the title or the border.
    - The columns match the approved plan.
 2. Send the sample and wait for approval. Make changes and re-sample as needed.
-3. `python3 generate.py build ... --save-as <name>` writes `library/<slug>/generations/<name>/` with `settings.json`, `game.json`, `cards.pdf`, `caller_legend.pdf` and `caller.html`, and refreshes `library/index.json` and the `svg/` files. Check a middle page and both legend pages.
-4. Deliver both PDFs and list the final columns in the reply. Publish `caller.html` as an artifact so the user can call the game right away; the artifact viewer blocks pop-up dialogs, so the app uses a two-tap New game. Printing tips:
+3. `python3 generate.py build ... --save-as <name>` writes `library/<slug>/generations/<name>/` with `settings.json`, `game.json`, `cards.pdf`, `caller_legend.pdf` and `caller.html`, and refreshes `library/index.json`, the `svg/` files and `index.html`. Check a middle page and both legend pages.
+4. Deliver both PDFs and list the final columns in the reply. Publish `index.html` (or the set's `caller.html`) as an artifact so the user can call the game right away; the artifact viewer blocks pop-up dialogs, so the app uses a two-tap New game. Printing tips:
    - Print at "Actual size".
    - Use landscape for landscape cards.
    - Turn on background graphics.

@@ -1,4 +1,6 @@
 {
+ "id": "christmas/2026-11-27-christ-centered-30-cards",
+ "label": "2026-11-27-christ-centered-30-cards",
  "theme": "christmas",
  "theme_name": "Christmas",
  "title": "Christmas",
@@ -6,6 +8,14 @@
  "free_space": true,
  "free_top": "FREE",
  "free_bottom": "Merry Christmas",
+ "finish": "color",
+ "scenes": [
+  "hills",
+  "forest",
+  "village",
+  "bethlehem",
+  "pond"
+ ],
  "letters": [
   "B",
   "I",

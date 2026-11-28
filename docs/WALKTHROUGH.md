@@ -141,25 +141,38 @@ recreates the printed set. Change `card_seed` to get a fresh set.
 
 ## 6. The caller app and database (`engine/caller.py`, `generate.py index`)
 
-- **`game_data()`** turns a set into plain data: the column plan, the
-  theme's colors, and every card as a list of 25 squares (`null` = FREE).
-  It's saved as `game.json`.
-- **`caller_html()`** embeds that data, plus each picture's SVG, into one HTML
-  file as JSON (`const D = {...}`). No server or internet is needed.
+- **`game_data()`** turns a saved set into plain data: the column plan, the
+  theme's colors, the scene names, and every card as a list of 25 squares
+  (`null` = FREE). It's saved as `game.json`.
+- **`caller_html(games_by_theme, library)`** builds one HTML file with the
+  data embedded as JSON. Pictures and scenes are stored once per theme
+  (`themes[slug].icons / .scenes`), and the games just list picture names, so
+  a library of many sets stays small. With `library=True` the page shows a
+  Theme → Saved set picker.
 - **Random calls** use `crypto.getRandomValues` to pick from the pictures not
   yet called, so nothing repeats.
 - **The board and the history** are drawn from the `called` list. Clicking a
   tile adds it to or removes it from that list, so hand-marking and random
   calling share one record.
+- **Read-aloud** speaks the letter as one utterance. When it ends, it waits
+  500 ms, then speaks the name (a 1.5 s fallback covers browsers that never
+  report "ended").
+- **Header scenes** go inside a centered banner. **New game** advances
+  `sceneIx`, which is saved along with the calls.
 - **The card checker** marks each square that's been called (or is FREE),
   then tests the 12 possible lines (5 rows, 5 columns, 2 diagonals).
-- **State** is saved in `localStorage` (wrapped in `try/catch`, since some
-  viewers block it), keyed by theme, title and size, so different sets don't
-  mix.
-- **Read-aloud** uses the browser's built-in `speechSynthesis`.
-- **`generate.py index`** walks every theme pack. It writes each picture to
-  `library/<theme>/svg/<word>.svg` and collects words, presets and saved sets
-  into `library/index.json`.
+- **State** is saved per game in `localStorage` (in `try/catch`, since some
+  viewers block it). That includes which set was open last.
+- **Pop-up dialogs** (`confirm`) are blocked in some viewers, so New game uses
+  a two-tap confirm instead. The page also forces a light color scheme and
+  sets button text colors explicitly; buttons don't inherit text color, so in
+  dark mode they could otherwise turn white on white.
+- **`generate.py index`** walks every theme pack. It:
+  - writes each picture to `library/<theme>/svg/<word>.svg`;
+  - rebuilds every saved set's `game.json` and `caller.html` from its
+    `settings.json` (the same seeds give the same cards);
+  - writes `library/index.json`;
+  - writes the library caller to `index.html`.
 
 ## 7. Options
 

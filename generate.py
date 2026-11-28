@@ -10,7 +10,8 @@ Commands
   export --theme T [--generation G]  stand-alone zip of the engine + one theme (+ PDFs)
   new-theme SLUG --name "Easter"     start an empty theme pack to draw icons into
   caller --config SETTINGS.json      (re)make the caller app for a saved set
-  index                              rebuild library/index.json + per-picture SVG files
+  index                              rebuild library/index.json, per-picture SVGs, every
+                                     set's caller.html, and index.html (the library caller)
 
 Every build also writes game.json (columns + every card) and caller.html,
 a self-contained calling app for that set.
@@ -110,11 +111,11 @@ def build(cfg, sample=False, save_as=None, out=None, html_only=False):
             if save_as:
                 os.remove(base + ".html")   # PDFs + settings are enough to keep; HTML rebuilds from settings
 
-    data = game_data(cfg, theme, groups, cards)
+    data = game_data(cfg, theme, groups, cards, save_as if (save_as and not sample) else None)
     with open(os.path.join(folder, f"game{tag}.json"), "w") as f:
         json.dump(data, f, indent=1)
     with open(os.path.join(folder, f"caller{tag}.html"), "w") as f:
-        f.write(caller_html(data, theme, cfg["finish"]))
+        f.write(caller_html([(theme, [data])]))
     files["caller"] = os.path.join(folder, f"caller{tag}.html")
 
     record = {k: cfg[k] for k in DEFAULTS}
@@ -164,22 +165,29 @@ def cmd_build(args):
     build(cfg, sample=args.sample, save_as=args.save_as, out=args.out, html_only=args.html_only)
 
 
-def cmd_caller(args):
-    with open(args.config) as f:
+def game_from_settings(settings_path, write=True):
+    """Rebuild a saved set's game data from its settings.json (deterministic: same seeds -> same cards).
+    Writes game.json + caller.html next to it. Returns (theme, data)."""
+    with open(settings_path) as f:
         saved = json.load(f)
     cfg = dict(DEFAULTS)
     cfg.update({k: v for k, v in saved.items() if k in DEFAULTS})
     cfg, theme = resolve(cfg)
     groups = plan_columns(cfg["icons"], cfg["per_letter"], cfg["fix_letters"], cfg["alpha"], cfg["column_seed"])
     cards = make_cards(groups, cfg["cards"], cfg["free_space"], cfg["card_seed"])
-    folder = os.path.dirname(os.path.abspath(args.config))
-    data = game_data(cfg, theme, groups, cards)
-    with open(os.path.join(folder, "game.json"), "w") as f:
-        json.dump(data, f, indent=1)
-    path = os.path.join(folder, "caller.html")
-    with open(path, "w") as f:
-        f.write(caller_html(data, theme, cfg["finish"]))
-    print("caller ->", path)
+    folder = os.path.dirname(os.path.abspath(settings_path))
+    data = game_data(cfg, theme, groups, cards, os.path.basename(folder))
+    if write:
+        with open(os.path.join(folder, "game.json"), "w") as f:
+            json.dump(data, f, indent=1)
+        with open(os.path.join(folder, "caller.html"), "w") as f:
+            f.write(caller_html([(theme, [data])]))
+    return theme, data
+
+
+def cmd_caller(args):
+    game_from_settings(args.config)
+    print("caller ->", os.path.join(os.path.dirname(os.path.abspath(args.config)), "caller.html"))
 
 
 def _slug(name):
@@ -190,6 +198,7 @@ def write_index():
     """library/index.json: every theme, its words (with letter + svg path), presets and saved sets.
     Also writes each picture as library/<theme>/svg/<word>.svg so other apps can use them."""
     index = {"themes": []}
+    library_games = []
     for slug in list_themes():
         t = Theme(slug)
         sdir = os.path.join(t.dir, "svg")
@@ -201,11 +210,13 @@ def write_index():
                 f.write(t.icon_svg(name, "color").replace('class="ico" ', ""))
             words.append({"word": name, "letter_if_fixed": name[0].upper() if name[0].upper() in LETTERS else None,
                           "svg": f"library/{slug}/svg/{fn}"})
-        gens = []
+        gens, games = [], []
         gdir = os.path.join(t.dir, "generations")
         for g in sorted(os.listdir(gdir)) if os.path.isdir(gdir) else []:
             sp = os.path.join(gdir, g, "settings.json")
             if os.path.isfile(sp):
+                _, gd = game_from_settings(sp)
+                games.append(gd)
                 with open(sp) as f:
                     st = json.load(f)
                 gens.append({"name": g, "preset": st.get("preset"), "cards": st.get("cards"),
@@ -220,9 +231,15 @@ def write_index():
             "presets": {k: v["icons"] for k, v in t.meta.get("presets", {}).items()},
             "generations": gens,
         })
+        if games:
+            library_games.append((t, games))
     with open(os.path.join(LIBRARY, "index.json"), "w") as f:
         json.dump(index, f, indent=1)
     print("index  -> library/index.json")
+    if library_games:   # the library caller: every saved set, with a Theme -> Saved set picker
+        with open(os.path.join(ROOT, "index.html"), "w") as f:
+            f.write(caller_html(library_games, library=True))
+        print("library caller -> index.html")
 
 
 def cmd_index(_args):
