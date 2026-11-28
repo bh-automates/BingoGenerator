@@ -237,8 +237,6 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
 .mini .free{font-weight:800;color:var(--inner);font-size:12px}
 .verdict{font-weight:700;margin-top:8px;min-height:22px;display:flex;gap:6px;align-items:flex-start}
 .verdict .i{width:20px;height:20px;margin-top:1px}
-.wins{border:1px solid var(--line);border-radius:10px;padding:6px 12px 8px;margin:4px 0 0;display:flex;flex-direction:column;gap:4px}
-.wins legend{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:0 4px}
 .wins label{font-size:15px;display:flex;align-items:center;gap:8px;min-height:32px}
 .wins small{color:var(--muted);font-size:13px}
 .cg-head{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 4px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
@@ -258,9 +256,20 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
 .tog .tri{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid currentColor;transition:transform .15s}
 .tog[aria-expanded=false] .tri{transform:rotate(-90deg)}
 .current h2 .tog{margin:0 auto}
-.wins.collapsed > label{display:none}
-.s-drawer .wins.collapsed > label{display:flex}          /* in the presenter drawer, Win with always shows its options */
-.s-drawer .wins .tog .tri{display:none}
+main > section:first-child{display:flex;flex-direction:column;gap:14px}
+.panel.sect{padding:10px 16px 14px}
+.panel.sect h2{margin:2px 0 6px}
+.secbody .row:first-child{margin-top:4px}
+.callrow{display:flex;gap:10px;align-items:stretch;margin-top:12px}
+.callrow .btn.primary{flex:1;width:auto;font-size:18px;padding:11px 14px}
+.btn.iconbtn{width:52px;padding:0;flex:0 0 auto}
+.btn.iconbtn .i{width:22px;height:22px}
+.sublbl{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:6px 0 2px}
+.wins{display:flex;flex-direction:column;gap:2px}
+.wins label{font-size:15px;display:flex;align-items:center;gap:8px;min-height:32px}
+.wins small{color:var(--muted);font-size:13px}
+.presenter-only{display:none}
+.s-drawer .presenter-only{display:flex}
 /* auto-call countdown */
 .countdown{margin-top:10px;font-size:13px;font-weight:600;color:var(--muted);text-align:left}
 .countdown .track{height:6px;border-radius:99px;background:#ececf1;overflow:hidden;margin-bottom:4px}
@@ -280,9 +289,13 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
 .toast .i{width:24px;height:24px}
 /* presenter mode (TV / projector) */
 .stage{position:fixed;inset:0;z-index:100;background:#fff;display:grid;grid-template-rows:auto 1fr auto auto;overflow:hidden}
-.stage .s-top{position:relative;height:clamp(72px,12vh,130px);overflow:hidden;border-bottom:3px solid var(--outer);background:linear-gradient(180deg,color-mix(in srgb,var(--inner) 9%,white),#fff)}
+.stage .s-top{position:relative;height:clamp(72px,12vh,130px);border-bottom:3px solid var(--outer);background:linear-gradient(180deg,color-mix(in srgb,var(--inner) 9%,white),#fff)}
 .stage .s-top .scene{position:absolute;inset:0;width:100%;height:100%}
-.stage .s-top .words{position:relative;height:100%;display:flex;align-items:center;justify-content:center;gap:16px;text-shadow:0 0 6px #fff,0 0 12px #fff}
+.stage .s-top .words{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-shadow:0 0 6px #fff,0 0 12px #fff;padding:0 200px}
+.stage .s-top .ttl{display:flex;align-items:baseline;justify-content:center;gap:16px;flex-wrap:wrap}
+.stage .s-hcount{display:none;font-size:14px;font-weight:700;color:var(--muted);text-shadow:none}
+.stage .s-hcount .bingos{color:var(--outer);font:inherit;color:var(--outer)}
+.stage .s-tools{position:absolute;right:2vw;top:50%;transform:translateY(-50%);display:flex;gap:6px;align-items:center}
 .stage .s-top h1{margin:0;font-family:Lora,Georgia,serif;font-size:clamp(26px,4vw,52px);color:var(--title)}
 .stage .s-top span{font-family:Lora,Georgia,serif;font-weight:700;font-size:clamp(18px,2.6vw,34px);color:var(--subtitle)}
 .stage .s-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,26vw);gap:2vw;padding:2vh 3vw;min-height:0}
@@ -292,7 +305,7 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
 .stage .s-call b{font-family:Bitter,Georgia,serif;font-weight:900;margin-right:.25em}
 .stage .s-wait{font-size:clamp(28px,4vw,60px);color:var(--muted);font-weight:600}
 .stage .s-side{display:flex;flex-direction:column;gap:1.2vh;min-height:0;overflow:hidden}
-.stage.drawer-open .s-side h3,.stage.drawer-open #sPrev{display:none}   /* room for the status squares while controls are open */
+
 .stage .s-side h3{margin:0;font-size:clamp(14px,1.4vw,20px);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .stage .s-prev{display:flex;align-items:center;gap:12px;background:#f6f6f9;border-radius:12px;padding:8px 12px;font-size:clamp(16px,1.6vw,26px);font-weight:600}
 .stage .s-prev svg{width:clamp(36px,4vw,64px);height:clamp(36px,4vw,64px);flex:0 0 auto}
@@ -301,23 +314,22 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
 .stage .s-bar{display:flex;align-items:center;gap:12px;padding:12px 3vw;border-top:1px solid var(--line);background:#fafafb}
 .stage .s-bar .btn.primary{width:auto;min-width:220px}
 .stage .s-bar .countdown{flex:1;margin:0;max-width:420px}
-.stage .s-bar .spacer{flex:1}
+.stage .s-bar .btn.iconbtn{width:56px}
 #sCtl[aria-expanded=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 #sCtl .chev{transition:transform .2s}#sCtl[aria-expanded=true] .chev{transform:rotate(180deg)}
+.stage .s-top{z-index:6}
 /* while presenting, the "Called ... Undo" banner sits above the presenter's button bar */
 body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
 /* presenter controls drawer: the real controls are moved in here while presenting */
-.s-drawer .dx{position:absolute;top:8px;right:12px}
-.s-drawer{position:relative;border-top:1px solid var(--line);background:#fff;padding:12px calc(3vw + 52px) 12px 3vw;display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;max-height:46vh;overflow:auto}
-.s-drawer .dg{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.s-drawer .dg + .dg{padding-left:22px;border-left:1px solid var(--line)}
+/* controls drawer: drops down from the header and floats OVER the content (keeps the panel's full height) */
+.s-drawer{position:absolute;z-index:5;top:var(--stop,110px);right:2vw;width:min(780px,96vw);max-height:calc(100% - var(--stop,110px) - 90px);overflow:auto;
+  background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.22);padding:14px 52px 16px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 26px}
+.s-drawer .dx{position:absolute;top:8px;right:8px}
+.s-drawer h3{margin:0 0 6px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .s-drawer label{font-size:15px;display:flex;align-items:center;gap:6px}
-.s-drawer .full{flex-basis:100%;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
-.s-drawer .full:empty{display:none}
-.s-drawer .voice{margin-top:0;min-width:280px;max-width:420px;flex:1}
-.s-drawer .wins{margin:0;min-width:260px;max-width:420px;flex:1;background:#fafafb}
-.s-drawer .optline{margin:0}
-#sWinBtn[aria-expanded=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.s-drawer .row{margin-top:8px}
+.s-drawer .voice{margin-top:8px}
+.s-drawer .secbody[hidden]{display:block!important}     /* show settings here even if collapsed in the normal view */
 /* presenter side panel: all-cards status or winners */
 .s-seg{display:flex;border:1.5px solid #c6c6d0;border-radius:10px;overflow:hidden;align-self:flex-start;max-width:100%}
 .s-seg button{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -368,21 +380,28 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
   .stage.status-on #sPrev .s-prev:nth-child(n+3){display:none}
   .stage .s-prev{flex:1 1 40%;min-width:0}
   .stage .s-bar{flex-wrap:wrap;gap:8px 10px;padding:10px 4vw calc(10px + env(safe-area-inset-bottom))}
-  .stage .s-bar .btn.primary{flex:1 1 100%;min-width:0;order:-1}
-  .stage .s-bar .countdown{flex:1 1 60px;min-width:0;max-width:none}
+  .stage .s-bar .btn.primary{flex:1 1 auto;min-width:0}
+  .stage .s-bar .countdown{flex:1 1 100%;min-width:0;max-width:none;order:3}
   .stage .s-bar .countdown .cdText{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-  .stage .s-bar .spacer{display:none}
-  .stage .s-drawer{padding:12px 56px 12px 4vw;gap:10px 14px;max-height:52vh}
-  .stage .s-drawer .dg + .dg{padding-left:0;border-left:0}
-  .stage .s-drawer .dg{flex-basis:100%}
+  .stage .s-top{height:auto;min-height:clamp(64px,9vh,120px);padding:6px 0}
+  .stage .s-top .words{padding:0 120px}
+  .stage .s-hcount{display:block}
+  .stage #sCount{display:none}
+  .stage .s-drawer{right:2vw;left:2vw;width:auto}
+  .stage.view-board .s-now svg{width:min(24vh,56vw);height:min(24vh,56vw)}   /* Called board needs the room */
+  .stage.view-board .s-call{font-size:clamp(26px,7vw,72px)}
 }
 @media (orientation:portrait) and (max-width:520px){
-  .stage .s-bar .lbl{display:none}            /* icon-only Controls / Exit on phones */
-  .stage .s-bar .btn{padding:9px 12px}
-  .stage .s-top{height:64px}
+  .stage .lbl{display:none}            /* icon-only Controls / Exit on phones */
+  .stage .s-tools .btn{padding:8px 10px;min-height:40px}
+  .stage .s-top .words{padding:0 116px 0 12px;align-items:flex-start}
+  .stage .s-hcount{font-size:12px;line-height:1.3}
+  .stage .s-top .ttl{justify-content:flex-start}
+  .stage .s-top h1{font-size:24px}.stage .s-top .ttl span{font-size:16px}
 }
 @media (orientation:landscape) and (max-height:520px){   /* phone on its side: every pixel of height counts */
-  .stage .s-top{height:48px}
+  .stage .s-top{height:52px}
+  .stage .s-tools .btn{min-height:38px;padding:5px 10px}
   .stage .s-top h1{font-size:24px}.stage .s-top span{font-size:17px}
   .stage .s-main{padding:1vh 3vw;gap:2vw;grid-template-columns:minmax(0,1fr) minmax(270px,36vw)}
   .stage .s-now svg{width:min(42vh,30vw);height:min(42vh,30vw)}
@@ -392,7 +411,11 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
   .stage .s-bar .btn{min-height:40px;padding:6px 12px}
   .stage .s-bar .btn.primary{min-width:160px;padding:8px 14px;font-size:17px}
   .s-seg button{padding:5px 8px;min-height:32px;font-size:12px}
-  .stage .s-drawer{max-height:60vh;padding-top:8px;padding-bottom:8px}
+  .stage .s-drawer{padding-top:8px;padding-bottom:8px}
+  .stage .s-hcount{display:block;font-size:12px}   /* count moves up into the header */
+  .stage .s-top .words{gap:0}
+  .stage #sCount{display:none}
+  .stage .s-side{gap:6px}
 }
 /* 1. picture chips in "Called so far" */
 .history span{display:inline-flex;align-items:center;gap:5px;padding:2px 9px 2px 3px}
@@ -432,7 +455,7 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
   .mbar{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:90;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.08)}
   .mbar .btn.primary{flex:1;width:auto;padding:12px;font-size:18px}
   .mbar .btn{flex:0 0 auto}
-  .current .row:has(#next){display:none}
+  .current .callrow{display:none}
   .snack{bottom:92px}
   .board{gap:6px}.col .h{font-size:22px}
   .tile{flex-direction:column;gap:2px;padding:6px 2px 5px;text-align:center}
@@ -512,40 +535,56 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
       <div id="bigwrap"></div>
       <div class="call" id="call"></div>
       <div class="hint" id="hint"></div>
-      <div class="row"><button class="btn primary" id="next" type="button">Call next</button></div>
-      <div class="row">
-        <label><input type="checkbox" id="auto"> Auto-call every</label>
-        <input type="range" id="secs" min="3" max="15" value="6" aria-label="Seconds between calls"><span id="secsv">6s</span>
-        <button class="btn" id="pause" type="button" aria-pressed="false">{{i:pause}}Pause</button>
+      <div class="callrow">
+        <button class="btn primary" id="next" type="button">Call next</button>
+        <button class="btn iconbtn" id="pause" type="button" aria-pressed="false" aria-label="Pause auto-call" title="Pause / resume auto-call (P)" disabled>{{i:pause}}</button>
       </div>
       <div class="countdown" id="cd" hidden><div class="track"><div class="fill"></div></div><span class="cdText"></span></div>
-      <div class="row">
-        <label><input type="checkbox" id="speak" checked> Read calls aloud</label>
-        <button class="btn ghost sm" id="voiceBtn" type="button" aria-expanded="false" aria-controls="voice">{{i:sliders}}Voice</button>
+    </div>
+    <div class="panel sect">
+      <h2><button type="button" class="tog" data-sec="call" aria-expanded="true"><span class="tri"></span>Call settings</button></h2>
+      <div class="secbody" id="callBody">
+        <div class="row">
+          <label><input type="checkbox" id="auto"> Auto-call every</label>
+          <input type="range" id="secs" min="3" max="15" value="6" aria-label="Seconds between calls"><span id="secsv">6s</span>
+        </div>
+        <div class="row">
+          <label><input type="checkbox" id="speak" checked> Read calls aloud</label>
+          <button class="btn ghost sm" id="voiceBtn" type="button" aria-expanded="false" aria-controls="voice">{{i:sliders}}Voice</button>
+        </div>
+        <div class="voice" id="voice" hidden>
+          <label>Voice<select id="voiceSel"><option value="">Browser default</option></select></label>
+          <label>Speed<span class="rng"><input type="range" id="rate" min="0.6" max="1.3" step="0.05" value="0.9"><span id="rateV">0.9×</span></span></label>
+          <label>Pause between letter and picture<span class="rng"><input type="range" id="gap" min="0.2" max="1.5" step="0.1" value="0.5"><span id="gapV">0.5 s</span></span></label>
+          <div><button class="btn sm" id="voiceTest" type="button">{{i:volume}}Test voice</button></div>
+        </div>
       </div>
-      <div class="voice" id="voice" hidden>
-        <label>Voice<select id="voiceSel"><option value="">Browser default</option></select></label>
-        <label>Speed<span class="rng"><input type="range" id="rate" min="0.6" max="1.3" step="0.05" value="0.9"><span id="rateV">0.9×</span></span></label>
-        <label>Pause between letter and picture<span class="rng"><input type="range" id="gap" min="0.2" max="1.5" step="0.1" value="0.5"><span id="gapV">0.5 s</span></span></label>
-        <div><button class="btn sm" id="voiceTest" type="button">{{i:volume}}Test voice</button></div>
+    </div>
+    <div class="panel sect">
+      <h2><button type="button" class="tog" data-sec="game" aria-expanded="true"><span class="tri"></span>Game settings</button></h2>
+      <div class="secbody" id="gameBody">
+        <div class="sublbl">Win with</div>
+        <div class="wins" id="winsBox">
+          <label><input type="checkbox" id="winLine" checked> Line <small>row, column or diagonal</small></label>
+          <label><input type="checkbox" id="winCorners"> Four Corners</label>
+          <label><input type="checkbox" id="winAll"> Cover All <small>every square</small></label>
+        </div>
+        <label class="optline"><input type="checkbox" id="chime" checked> {{i:bell}} Chime and banner when a card gets bingo</label>
+        <label class="optline presenter-only"><input type="checkbox" id="sShowCount" checked> Show bingo count in presenter mode</label>
+        <div class="row">
+          <button class="btn" id="undo" type="button">{{i:undo}}Undo last call</button>
+          <button class="btn warn" id="reset" type="button">{{i:restart}}New game</button>
+        </div>
       </div>
-      <div class="row">
-        <button class="btn" id="undo" type="button">{{i:undo}}Undo last call</button>
-        <button class="btn warn" id="reset" type="button">{{i:restart}}New game</button>
-      </div>
+    </div>
+    <div class="panel sect">
       <h2><button type="button" class="tog" data-sec="history" aria-expanded="true"><span class="tri"></span>Called so far</button></h2>
       <div class="history" id="history"></div>
     </div>
-    <div class="panel checker" style="margin-top:16px">
+    <div class="panel checker">
       <h2 style="margin-top:0">Check a card</h2>
-      <fieldset class="wins" id="winsBox"><legend><button type="button" class="tog" data-sec="wins" aria-expanded="true"><span class="tri"></span>Win with</button></legend>
-        <label><input type="checkbox" id="winLine" checked> Line <small>row, column or diagonal</small></label>
-        <label><input type="checkbox" id="winCorners"> Four Corners</label>
-        <label><input type="checkbox" id="winAll"> Cover All <small>every square</small></label>
-      </fieldset>
       <div class="cg-head"><button type="button" class="tog" data-sec="cards" aria-expanded="true"><span class="tri"></span>All cards</button><span id="cgCount"></span></div>
       <div class="cardgrid" id="cardgrid" role="group" aria-label="All cards — click one to check it"></div>
-      <label class="optline"><input type="checkbox" id="chime" checked> {{i:bell}} Chime and banner when a card gets bingo</label>
       <div id="winWrap" hidden>
         <div class="cg-head"><button type="button" class="tog" data-sec="winners" aria-expanded="true"><span class="tri"></span>Winners, in order</button><span id="winCount"></span></div>
         <ol class="winlog" id="winlog"></ol>
@@ -563,7 +602,7 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="sr" id="live" aria-live="assertive"></div>
 <div class="snack" id="snack" role="status"><span id="snackText"></span><button type="button" id="snackUndo">Undo</button></div>
-<div class="mbar" id="mbar"><button class="btn primary" id="mNext" type="button">Call next</button><button class="btn" id="mUndo" type="button" aria-label="Undo last call">{{i:undo}}</button></div>
+<div class="mbar" id="mbar"><button class="btn primary" id="mNext" type="button">Call next</button><button class="btn iconbtn" id="mPause" type="button" aria-label="Pause auto-call" disabled>{{i:pause}}</button><button class="btn iconbtn" id="mUndo" type="button" aria-label="Undo last call">{{i:undo}}</button></div>
 <div class="help" id="help" hidden role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
   <div class="card">
     <button class="btn ghost round closex" id="helpX" type="button" aria-label="Close">{{i:x}}</button>
@@ -580,7 +619,18 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
   </div>
 </div>
 <div class="stage" id="stage" hidden role="dialog" aria-label="Presenter mode">
-  <div class="s-top" id="sTop"><div class="words"><h1 id="sT"></h1><span id="sSt"></span></div></div>
+  <div class="s-top" id="sTop">
+    <div class="words"><div class="ttl"><h1 id="sT"></h1><span id="sSt"></span></div><div class="s-hcount" id="sCountTop"></div></div>
+    <div class="s-tools">
+      <button class="btn" id="sCtl" type="button" aria-expanded="false" aria-controls="sDrawer">{{i:sliders}}<span class="lbl">Controls</span> <span class="chev">▾</span></button>
+      <button class="btn ghost" id="sExit" type="button" aria-label="Exit presenter">{{i:x}}<span class="lbl">Exit</span></button>
+    </div>
+  </div>
+  <div class="s-drawer" id="sDrawer" hidden>
+    <button class="btn ghost round dx" id="sDrawerX" type="button" aria-label="Close controls" title="Close controls">{{i:x}}</button>
+    <div class="dcol"><h3>Call settings</h3><div id="dCall"></div></div>
+    <div class="dcol"><h3>Game settings</h3><div id="dGame"></div></div>
+  </div>
   <div class="s-main">
     <div class="s-now" id="sNow"></div>
     <div class="s-side"><h3>Last called</h3><div id="sPrev"></div><div class="s-count" id="sCount"></div>
@@ -588,21 +638,10 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
       <div class="s-status" id="sStatus"></div>
     </div>
   </div>
-  <div class="s-drawer" id="sDrawer" hidden>
-    <button class="btn ghost round dx" id="sDrawerX" type="button" aria-label="Close controls" title="Close controls">{{i:x}}</button>
-    <div class="dg" id="dAuto"></div>
-    <div class="dg" id="dVoice"></div>
-    <div class="dg" id="dGame"><button class="btn" id="sWinBtn" type="button" aria-expanded="false">Win with ▾</button></div>
-    <div class="dg" id="dShow"><label><input type="checkbox" id="sShowCount" checked> Show bingo count</label></div>
-    <div class="full" id="dPanels"></div>
-  </div>
   <div class="s-bar">
     <button class="btn primary" id="sNext" type="button">Call next</button>
-    <button class="btn" id="sPause" type="button" hidden>{{i:pause}}Pause</button>
+    <button class="btn iconbtn" id="sPause" type="button" hidden aria-label="Pause auto-call" title="Pause / resume auto-call (P)">{{i:pause}}</button>
     <div class="countdown" id="sCd" hidden><div class="track"><div class="fill"></div></div><span class="cdText"></span></div>
-    <span class="spacer"></span>
-    <button class="btn" id="sCtl" type="button" aria-expanded="false" aria-controls="sDrawer">{{i:sliders}}<span class="lbl">Controls</span> <span class="chev">▴</span></button>
-    <button class="btn ghost" id="sExit" type="button" aria-label="Exit presenter">{{i:x}}<span class="lbl">Exit presenter</span></button>
   </div>
 </div>
 <script>
@@ -808,16 +847,17 @@ function drawCountdown() {
     el.querySelector('.fill').style.width = paused ? '100%' : (100 - left / period * 100) + '%';
     el.querySelector('.cdText').textContent = paused ? 'Auto-call paused' : 'Next call in ' + Math.ceil(left / 1000) + 's';
   });
-  $('sPause').hidden = !on;
+  $('sPause').hidden = !on; $('pause').disabled = $('mPause').disabled = !on;
   if (on && !paused && nextAt) requestAnimationFrame(drawCountdown);
 }
 function setPaused(p) {
   paused = p;
-  ['pause', 'sPause'].forEach(id => { $(id).classList.toggle('on', p); $(id).setAttribute('aria-pressed', p); $(id).innerHTML = p ? ic('play') + 'Resume' : ic('pause') + 'Pause'; });
+  ['pause', 'sPause', 'mPause'].forEach(id => { $(id).classList.toggle('on', p); $(id).setAttribute('aria-pressed', p); $(id).innerHTML = ic(p ? 'play' : 'pause');
+    $(id).setAttribute('aria-label', p ? 'Resume auto-call' : 'Pause auto-call'); });
   runTimer();
 }
 function stopAuto() { $('auto').checked = false; runTimer(); }
-$('sPause').onclick = () => setPaused(!paused);
+$('sPause').onclick = $('mPause').onclick = () => setPaused(!paused);
 $('auto').onchange = () => { if ($('auto').checked && !paused) next(); runTimer(); };
 $('pause').onclick = () => setPaused(!paused);
 $('secs').oninput = () => { $('secsv').textContent = $('secs').value + 's'; runTimer(); };
@@ -897,7 +937,7 @@ function renderStageStatus() {
   // "# called · # cards have bingo" on one line
   let n = 0;
   if (anyCond) G.cards.forEach(card => { if (evalCard(card, cs).met.length) n++; });
-  $('sCount').innerHTML = called.length + ' of ' + ALL.length + ' called' +
+  $('sCount').innerHTML = $('sCountTop').innerHTML = called.length + ' of ' + ALL.length + ' called' +
     (anyCond && $('sShowCount').checked ? ' · <span class="bingos">' + (n ? n + (n === 1 ? ' card has' : ' cards have') + ' bingo' : 'no bingos yet') + '</span>' : '');
   [['sViewCards', 'cards'], ['sViewWins', 'wins'], ['sViewBoard', 'board']].forEach(([id, v]) => $(id).setAttribute('aria-pressed', sShow && sView === v));
   $('sEye').setAttribute('aria-pressed', sShow); $('sEye').innerHTML = ic(sShow ? 'eye' : 'eye-off');
@@ -917,16 +957,26 @@ function renderStageStatus() {
         return '<div class="' + (win ? 'win' : '') + '" style="height:' + f.size + 'px;font-size:' + Math.max(11, Math.round(f.size * 0.36)) + 'px">' + (i + 1) + '</div>';
       }).join('') + '</div>' + (anyCond ? '' : '<p class="s-note">No win condition ticked</p>');
   } else if (sView === 'board') {
+    // Letters across the top (like the master sheet), or down the side when that gives bigger
+    // pictures - e.g. a phone on its side, where height is scarce.
     const k = Math.max(...G.letters.map(L => G.columns[L].length)), g2 = 4;
-    let size = Math.floor(Math.min((W - 4 * g2) / 5, (H - k * g2) / (k + 0.7), 72));
-    if (size < 18) { size = 18; box.classList.add('scroll'); }   // tiny screens: readable + scroll
+    const across = Math.floor(Math.min((W - 4 * g2) / 5, (H - k * g2) / (k + 0.7), 72));
+    const down = Math.floor(Math.min((W - k * g2) / (k + 0.7), (H - 4 * g2) / 5, 72));
+    const side = down > across;
+    let size = Math.max(across, down);
+    if (size < 16) { size = 16; box.classList.add('scroll'); }   // tiny screens: readable + scroll
     const head = Math.round(size * 0.7);
-    let html = '<div class="s-mb" style="grid-template-columns:repeat(5,' + size + 'px);grid-template-rows:' + head + 'px">';
-    html += G.letters.map(L => '<div class="h" style="background:' + G.letter_colors[L] + ';font-size:' + Math.round(head * 0.72) + 'px">' + L + '</div>').join('');
-    for (let r = 0; r < k; r++) G.letters.forEach(L => {
-      const name = G.columns[L][r];
-      html += name ? '<div class="t' + (cs.has(name) ? ' on' : '') + '" style="--c:' + G.letter_colors[L] + ';height:' + size + 'px" title="' + esc(L + ' ' + name) + '">' + (T.icons[name] || '') + '</div>' : '<div></div>';
-    });
+    const tile = (L, r) => { const name = G.columns[L][r];
+      return name ? '<div class="t' + (cs.has(name) ? ' on' : '') + '" style="--c:' + G.letter_colors[L] + ';height:' + size + 'px" title="' + esc(L + ' ' + name) + '">' + (T.icons[name] || '') + '</div>' : '<div></div>'; };
+    const hdr = L => '<div class="h" style="background:' + G.letter_colors[L] + ';font-size:' + Math.round(head * 0.72) + 'px' + (side ? ';height:' + size + 'px' : '') + '">' + L + '</div>';
+    let html;
+    if (side) {
+      html = '<div class="s-mb" style="grid-template-columns:' + head + 'px repeat(' + k + ',' + size + 'px)">';
+      G.letters.forEach(L => { html += hdr(L); for (let r = 0; r < k; r++) html += tile(L, r); });
+    } else {
+      html = '<div class="s-mb" style="grid-template-columns:repeat(5,' + size + 'px);grid-template-rows:' + head + 'px">' + G.letters.map(hdr).join('');
+      for (let r = 0; r < k; r++) G.letters.forEach(L => { html += tile(L, r); });
+    }
     box.innerHTML = html + '</div>';
   } else {
     const log = anyCond ? winLog() : [], per = {};
@@ -951,37 +1001,28 @@ if ('ResizeObserver' in window) new ResizeObserver(() => { if (fitQueued) return
 const moved = [];
 function moveIn(el, dest) { if (!el) return; const ph = document.createComment('ph'); el.parentNode.insertBefore(ph, el); dest.appendChild(el); moved.push([el, ph]); }
 function moveBack() { while (moved.length) { const [el, ph] = moved.pop(); ph.parentNode.insertBefore(el, ph); ph.remove(); } }
-function setDrawer(open) { $('sDrawer').hidden = !open; $('sCtl').setAttribute('aria-expanded', open); $('stage').classList.toggle('drawer-open', open); }
-function setWinsPanel(open) {
-  $('winsBox').hidden = !open; $('sWinBtn').setAttribute('aria-expanded', open);
-}
+function setDrawer(open) { $('sDrawer').hidden = !open; $('sCtl').setAttribute('aria-expanded', open); }
 $('sCtl').onclick = () => setDrawer($('sDrawer').hidden);
 $('sDrawerX').onclick = () => { setDrawer(false); $('sCtl').focus(); };
 // "· # cards have bingo" on the presenter count line can be turned off (remembered).
 $('sShowCount').checked = store.get('bingo-caller:stageShowCount', true);
 $('sShowCount').onchange = () => { store.set('bingo-caller:stageShowCount', $('sShowCount').checked); renderStageStatus(); };
-$('sWinBtn').onclick = () => setWinsPanel($('winsBox').hidden);
 function setStage(open) {
   $('stage').hidden = !open;
   document.body.style.overflow = open ? 'hidden' : '';
   if (open) {
-    moveIn($('auto').closest('label'), $('dAuto')); moveIn($('secs'), $('dAuto')); moveIn($('secsv'), $('dAuto'));
-    moveIn($('speak').closest('label'), $('dVoice')); moveIn($('voiceBtn'), $('dVoice'));
-    moveIn($('undo'), $('dGame')); moveIn($('reset'), $('dGame'));
-    $('dGame').appendChild($('sWinBtn'));
-    moveIn($('chime').closest('label'), $('dShow'));
-    $('dShow').appendChild($('sShowCount').closest('label'));
-    moveIn($('voice'), $('dPanels')); moveIn($('winsBox'), $('dPanels'));
-    setWinsPanel(false); setDrawer(false);
+    moveIn($('callBody'), $('dCall')); moveIn($('gameBody'), $('dGame'));
+    setDrawer(false);
     document.body.classList.add('presenting');
     renderStage(); drawCountdown();
-    requestAnimationFrame(() => document.body.style.setProperty('--sbar', document.querySelector('.s-bar').offsetHeight + 'px'));
+    requestAnimationFrame(() => { document.body.style.setProperty('--sbar', document.querySelector('.s-bar').offsetHeight + 'px');
+                                  $('stage').style.setProperty('--stop', ($('sTop').offsetHeight + 6) + 'px'); });
     try { const p = $('stage').requestFullscreen && $('stage').requestFullscreen(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
     $('sNext').focus();
   } else {
     moveBack();
     document.body.classList.remove('presenting');
-    $('winsBox').hidden = false;   // always shown in the normal view
+
     try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {}
     $('stageBtn').focus();
   }
@@ -1111,17 +1152,15 @@ $('chime').checked = store.get('bingo-caller:chime', true);
 $('chime').onchange = () => store.set('bingo-caller:chime', $('chime').checked);
 
 // Collapsible sections: the triangle hides/shows a section; state remembered.
-const SECTIONS = {history: () => [$('history')], wins: () => [], cards: () => [$('cardgrid')], winners: () => [$('winlog')]};
+const SECTIONS = {call: () => [$('callBody')], game: () => [$('gameBody')], history: () => [$('history')], cards: () => [$('cardgrid')], winners: () => [$('winlog')]};
 const collapsed = store.get('bingo-caller:collapsed', {});
 function applySection(key) {
   const shut = !!collapsed[key];
   document.querySelectorAll('.tog[data-sec="' + key + '"]').forEach(b => b.setAttribute('aria-expanded', !shut));
   SECTIONS[key]().forEach(el => { el.hidden = shut; });
-  if (key === 'wins') $('winsBox').classList.toggle('collapsed', shut);
 }
 document.querySelectorAll('.tog[data-sec]').forEach(b => b.onclick = () => {
   const k = b.dataset.sec;
-  if (k === 'wins' && $('sDrawer').contains($('winsBox'))) return;   // not collapsible inside the presenter drawer
   collapsed[k] = !collapsed[k]; store.set('bingo-caller:collapsed', collapsed); applySection(k);
 });
 Object.keys(SECTIONS).forEach(applySection);

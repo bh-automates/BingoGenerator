@@ -210,15 +210,19 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   on every call. It asks the browser for real full-screen (`requestFullscreen`)
   and quietly carries on if the browser refuses. **F** toggles it and **Esc**
   exits; leaving full-screen also closes it.
-- **Presenter controls drawer:** rather than duplicating inputs, `setStage(true)`
-  moves the real controls (auto-call, timer, read-aloud, voice, undo, new game,
-  win conditions, chime) into the drawer with `moveIn()`. It leaves a
+- **Presenter controls drawer:** the Controls button sits in the header next
+  to Exit, and the drawer drops down over the content (absolute position under
+  the header, so it never steals height from the board). Rather than
+  duplicating inputs, `setStage(true)` moves the real `#callBody` and
+  `#gameBody` (the bodies of the Call settings and Game settings cards) into
+  the drawer with `moveIn()`. It leaves a
   placeholder comment where each one was, and `moveBack()` restores them on
   exit. Settings and event listeners never get out of sync.
 - **Presenter layouts:** pure CSS media queries, with no separate mode or
   toggle:
   - `(orientation:portrait)` stacks the call over the status panel and splits
-    the bottom bar into two rows;
+    the bottom bar into two rows, and shows the count in the header
+    (`#sCountTop`);
   - `(orientation:landscape) and (max-height:520px)` tightens everything for
     a phone on its side;
   - `(orientation:portrait) and (max-width:520px)` makes Controls and Exit
@@ -227,12 +231,14 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   The browser re-applies them on rotation, and the status panel re-fits
   through its `ResizeObserver`.
 - **Collapsible sections:** the triangle buttons (`.tog[data-sec]`) toggle a
-  section and save its state in `localStorage`. "Win with" stays open inside
-  the presenter drawer.
+  section and save its state in `localStorage`. Inside the presenter drawer
+  both settings groups are always shown, even if collapsed in the normal view.
 - **Presenter side panel:** `renderStageStatus()` draws one of three tabs:
   - every card's status (`evalCard`);
   - the winners log (`winLog`);
-  - a mini master board of called pictures.
+  - a mini master board of called pictures. It works out the tile size with
+    the letters across the top and down the side, and uses whichever gives
+    bigger tiles (sideways wins on short screens).
 
   It reruns after every call, whenever the win conditions change, and (through
   a `ResizeObserver`) whenever the panel changes size. `fitCells()` tries every
@@ -266,7 +272,7 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   call, and board tiles report `aria-pressed`.
 - **Small text in letter colours:** uses `tc(L)`, the letter colour mixed
   with 22% black, so the gold N stays readable at small sizes.
-- **Phones (≤600 px):** a fixed bottom bar with Call next and Undo, and the
+- **Phones (≤600 px):** a fixed bottom bar with Call next, ⏸ / ▶ and Undo, and the
   board switches to a compact picture-over-name layout.
 
 ### Look and feel

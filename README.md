@@ -98,27 +98,32 @@ Both are rebuilt automatically when a set is saved with `--save-as`.
 
 - Open **`index.html`** (all saved sets, with a Theme → Version picker) or a set's own **`caller.html`** in any browser. Both work offline; everything is inside the file.
 - **Spacebar** calls the next picture. **Auto-call** calls on a timer: 6 seconds by default, adjustable from 3 to 15.
-- **⏸ Pause / ▶ Resume** stops auto-call without unticking it. Resuming picks up again only if Auto-call is still ticked.
+- **The left column** is grouped into cards:
+  - **Now calling:** the current picture, a big **Call next**, and an icon-only **⏸ / ▶** button that pauses or resumes auto-call without unticking it (greyed out while Auto-call is off).
+  - **Call settings:** Auto-call and its timer, Read calls aloud, and Voice.
+  - **Game settings:** **Win with** (Line, Four Corners, Cover All), Chime and banner, Undo last call and New game.
+  - **Called so far**, then **Check a card** (All cards, Winners, and the card checker).
 - **Voice** (next to Read calls aloud) opens voice settings: the voice, the speed, and the pause between the letter and the picture name. **Test voice** plays a sample, and your choices are remembered. The list is curated for clear calling:
   - **Recommended (clear):** Google US English, Samantha, Tessa and Daniel. The first one your device has is the default.
   - **Other English voices** and **Other languages** follow.
   - **Hidden:** novelty and character voices (Sandy, Rocko, Grandma, Grandpa, Flo, Eddy, Bubbles, Zarvox…).
   - To change which voices are recommended or hidden, edit the `RECOMMENDED` and `HIDDEN` lists in `engine/caller.py`.
-- **Collapsible sections:** click the small triangle next to **Called so far**, **Win with**, **All cards** or **Winners, in order** to collapse or expand it. Each one remembers its state.
+- **Collapsible sections:** click the small triangle next to **Call settings**, **Game settings**, **Called so far**, **All cards** or **Winners, in order** to collapse or expand it. Each one remembers its state.
 - **Keyboard:** **Space** or **N** calls, **U** undoes, **P** pauses or resumes auto-call, **F** opens presenter mode, **I** opens Info & print, and **?** lists them all.
 - After each call, a small banner, "Called **B** Bells · Undo", offers a quick undo for a few seconds.
-- On phones, **Call next** and Undo stay pinned to the bottom of the screen, and the board switches to a compact picture-over-name layout.
+- On phones, **Call next**, the ⏸ / ▶ button and Undo stay pinned to the bottom of the screen, and the board switches to a compact picture-over-name layout.
 - The browser tab shows the current call (e.g. "B · Bells — Christmas Picture Bingo"), and each call is announced to screen readers.
 - **Read calls aloud** says the letter's name ("bee", not "capital B"), pauses half a second, then says the picture name as normal words.
 - **Presenter** (or press **F**) opens a full-screen view for a TV or projector. It shows a giant current picture, the letter and name, the last calls, the countdown, and Call next / Pause. **Esc** exits.
-  - **Controls** (bottom right) opens a drawer with the same settings as the normal view: Auto-call and its timer, Read calls aloud, Voice, Undo, New game, **Win with ▾** for the win conditions, and **Chime and banner**. It also has a **Show bingo count** checkbox, which turns the "· 16 cards have bingo" part of the count line on or off. Close the drawer with **Controls** again or with the **×** at its top right. These are the actual controls, moved over while presenting, so both views always share one set of settings.
-  - The count line reads "21 of 40 called · 16 cards have bingo".
+  - **Controls** (top right, next to **Exit**) drops down a panel over the screen with the same two groups as the normal view, **Call settings** and **Game settings**, always expanded. Game settings also has a **Show bingo count** checkbox, which turns the "· 16 cards have bingo" part of the count line on or off. Close the drawer with **Controls** again or with the **×** at its top right. These are the actual controls, moved over while presenting, so both views always share one set of settings.
+  - The count line reads "21 of 40 called · 16 cards have bingo". In portrait, and on a phone on its side, it moves up into the header in smaller text to save height.
+  - The bottom bar holds only **Call next**, the ⏸ / ▶ button and the countdown.
   - Under it, four tabs (your choice is remembered):
     - **All cards:** every card number, with bingos lit in red with a ★. Sized to fit the panel, with no scrollbar.
     - **Winners:** each card's first bingo, in order, with ties flagged.
-    - **Called:** a mini master board with called pictures checked off. Also sized to fit.
+    - **Called:** a mini master board with called pictures checked off. Also sized to fit; when height is scarce (phones) it turns sideways, with B-I-N-G-O down the left, so the pictures stay big.
     - **Eye:** shows or hides this panel.
-  - **Portrait or landscape:** presenter mode switches layout automatically, including when you rotate a phone or tablet mid-game. In portrait, the big call sits on top with the status panel below, and the bottom bar uses two rows (a full-width Call next, then Pause, the countdown, Controls and Exit). On short landscape screens like a phone on its side, everything tightens to fit.
+  - **Portrait or landscape:** presenter mode switches layout automatically, including when you rotate a phone or tablet mid-game. In portrait, the big call sits on top with the status panel below, and the bottom bar uses two rows (Call next and ⏸ / ▶, then the countdown). On short landscape screens like a phone on its side, everything tightens to fit.
   - While a tab is showing, "Last called" shrinks to the last 3. The Called tab hides it entirely, since the board already shows every call.
 - While **Auto-call** is on, a **countdown bar** shows the seconds until the next call. It turns amber with "Auto-call paused" while paused.
 - **Winners, in order** (under Check a card) lists each card's first bingo, with the call number and how it won (Line, Four Corners, Cover All), and flags **ties** on the same call. Click an entry to check that card. It's worked out from the call order, so it stays correct after an Undo or a change of win conditions.
