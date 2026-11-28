@@ -1310,6 +1310,12 @@ function moveIn(el, dest) { if (!el) return; const ph = document.createComment('
 function moveBack() { while (moved.length) { const [el, ph] = moved.pop(); ph.parentNode.insertBefore(el, ph); ph.remove(); } }
 function setDrawer(open) { $('sDrawer').hidden = !open; $('sCtl').setAttribute('aria-expanded', open); }
 $('sCtl').onclick = () => setDrawer($('sDrawer').hidden);
+// Esc closes the Controls drawer (or a picture-name tip) first, without leaving presenter mode.
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || $('stage').hidden || !$('help').hidden || !$('clearAsk').hidden || !$('qrBig').hidden || !$('sCard').hidden) return;
+  if (!$('sDrawer').hidden) { e.stopImmediatePropagation(); e.preventDefault(); setDrawer(false); $('sCtl').focus(); }
+  else if (!$('sTip').hidden) { e.stopImmediatePropagation(); e.preventDefault(); $('sTip').hidden = true; }
+}, true);
 $('sDrawerX').onclick = () => { setDrawer(false); $('sCtl').focus(); };
 // "· # cards have bingo" on the presenter count line can be turned off (remembered).
 $('sShowCount').checked = store.get('bingo-caller:stageShowCount', true);
@@ -1350,8 +1356,23 @@ $('sNext').onclick = next;
 document.addEventListener('fullscreenchange', () => {
   if (document.fullscreenElement || $('stage').hidden) return;
   if (document.visibilityState !== 'visible' || Date.now() - lastVisChange < 2000) return;
+  // In full screen the browser takes Esc for itself. If that Esc was meant to close a pop-up,
+  // close it and stay in presenter mode (the next tap brings full screen back).
+  if (closePresenterPopups() || Date.now() - lastPopupEsc < 800) return;
   setStage(false);
 });
+let lastPopupEsc = 0;
+// window capture runs before every other key handler: note when Esc lands while a pop-up is open
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('stage').hidden && (['sCard', 'qrBig', 'clearAsk', 'help', 'sDrawer'].some(id => !$(id).hidden))) lastPopupEsc = Date.now(); }, true);
+function closePresenterPopups() {
+  const open = ['sCard', 'qrBig', 'clearAsk', 'help', 'sDrawer'].filter(id => !$(id).hidden);
+  if (!$('sCard').hidden) hideStageCard();
+  if (!$('qrBig').hidden) showQrBig(false);
+  if (!$('clearAsk').hidden) setClearAsk(false);
+  if (!$('help').hidden) setHelp(false);
+  if (!$('sDrawer').hidden) setDrawer(false);
+  return open.length > 0;
+}
 document.addEventListener('keydown', e => {
   // e.defaultPrevented: Esc already closed a pop-up (help, Clear the boards?), so stay in presenter mode
   if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || !$('help').hidden || !$('clearAsk').hidden) return;
