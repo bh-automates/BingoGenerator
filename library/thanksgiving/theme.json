@@ -1,0 +1,105 @@
+{
+  "name": "Thanksgiving",
+  "description": "Thanksgiving / fall picture bingo: the feast, harvest, fall animals, farm and Pilgrim traditions. 40 icons, 4 autumn header scenes.",
+  "drawing": {
+    "style": "Flat cartoon clip-art (house style): bold simple shapes, warm saturated autumn colors, rounded dark outline on everything, small white highlights. One subject per icon, readable at 0.6 inch.",
+    "canvas": "100x100, drawn back to front",
+    "outline_color": "#2B2B2B",
+    "outline_width": 2.5,
+    "palette": {
+      "orange": "#EE8A2A",
+      "dark_orange": "#C9621B",
+      "red": "#C8352B",
+      "cranberry": "#9E1B32",
+      "gold": "#F2B632",
+      "straw": "#EBC660",
+      "cream": "#FBF0D6",
+      "skin": "#F6CBA5",
+      "brown": "#9A5B2C",
+      "light_brown": "#D19A5E",
+      "dark_brown": "#6B3B1A",
+      "green": "#5E8B3A",
+      "dark_green": "#3F6427",
+      "blue": "#3F7FC1",
+      "gray": "#A9ABB8",
+      "ink": "#2B2B2B"
+    }
+  },
+  "text": {
+    "title": "Thanksgiving",
+    "subtitle": "Picture Bingo",
+    "free_top": "FREE",
+    "free_bottom": "Give Thanks"
+  },
+  "look": {
+    "frame_outer": "#8B4513",
+    "frame_inner": "#D2691E",
+    "title_color": "#B5361C",
+    "subtitle_color": "#6B4226",
+    "free_top_color": "#6B4226",
+    "free_bottom_color": "#B5361C",
+    "letter_colors": {
+      "B": "#B5361C",
+      "I": "#D2691E",
+      "N": "#B8860B",
+      "G": "#5E7A2E",
+      "O": "#7B3F1D"
+    },
+    "title_font": "Lora",
+    "free_bottom_font": "TeX Gyre Chorus"
+  },
+  "scenes": [
+    "harvest",
+    "orchard",
+    "farm",
+    "geese"
+  ],
+  "default_preset": "main",
+  "presets": {
+    "main": {
+      "label": "Thanksgiving feast, harvest, fall animals and traditions (40 icons)",
+      "icons": [
+        "Turkey",
+        "Pumpkin Pie",
+        "Cornucopia",
+        "Pilgrim Hat",
+        "Mayflower",
+        "Thankful",
+        "Family",
+        "Turkey Dinner",
+        "Pumpkin",
+        "Corn",
+        "Cranberry Sauce",
+        "Mashed Potatoes",
+        "Gravy Boat",
+        "Stuffing",
+        "Green Beans",
+        "Dinner Roll",
+        "Wishbone",
+        "Place Setting",
+        "Rolling Pin",
+        "Apple",
+        "Apple Cider",
+        "Butternut Squash",
+        "Football",
+        "Candle",
+        "Maple Leaf",
+        "Leaf Pile",
+        "Acorn",
+        "Sunflower",
+        "Wheat",
+        "Hay Bale",
+        "Squirrel",
+        "Owl",
+        "Fox",
+        "Deer",
+        "Goose",
+        "Barn",
+        "Scarecrow",
+        "Tractor",
+        "Rake",
+        "Scarf"
+      ]
+    }
+  }
+}
