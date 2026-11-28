@@ -1,6 +1,6 @@
 ---
 name: picture-bingo-generator
-description: Make printable picture bingo sets (cards, caller's master sheet, calling cards) for any theme using the BingoGenerator repo and its saved theme library, after a short setup interview.
+description: Make printable picture bingo sets (cards, caller's master sheet, calling cards, caller app) for any theme using the BingoGenerator repo and its saved theme library, after a short setup interview.
 ---
 
 # Picture Bingo Generator
