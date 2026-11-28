@@ -719,7 +719,7 @@ body.player{background:#f3f3f7;padding:0}
         <button class="btn" id="openBtn" type="button">{{i:upload}}Open game file…</button>
         <input type="file" id="file" accept=".json,application/json" hidden>
       </div>
-      <p class="note"><b>Tips:</b> Spacebar (or N) calls the next picture · press <b>?</b> for all keyboard shortcuts · <b>F</b> opens Presenter mode for a TV or projector (Esc exits) · click any picture on the board to mark it by hand · New game needs two taps · choose Line, Four Corners and/or Cover All under Game settings; the Winners list shows who won first.</p>
+      <p class="note"><b>Tips:</b> Spacebar (or N) calls the next picture · press <b>?</b> for all keyboard shortcuts · <b>F</b> opens Presenter mode for a TV or projector (Esc exits) · click any picture on the board to mark it by hand · New game needs two taps (or press Q twice) · choose Line, Four Corners and/or Cover All under Game settings; the Winners list shows who won first.</p>
       <button class="btn" id="infoClose" type="button" style="margin-top:6px">Done</button>
     </div>
   </div>
@@ -733,7 +733,7 @@ body.player{background:#f3f3f7;padding:0}
       <div class="callrow">
         <button class="btn primary" id="next" type="button">Call next</button>
         <button class="pausebtn btn iconbtn" id="pause" type="button" aria-pressed="false" aria-label="Pause auto-call" title="Pause / resume auto-call (P)" disabled>{{i:pause}}</button>
-        <button class="btn iconbtn" id="nUndo" type="button" aria-label="Undo last call" title="Undo last call (U)" disabled>{{i:undo}}</button>
+        <button class="btn iconbtn" id="nUndo" type="button" aria-label="Undo last call" title="Undo last call (Z)" disabled>{{i:undo}}</button>
       </div>
       <div class="countdown" id="cd" hidden><div class="track"><div class="fill"></div></div><span class="cdText"></span></div>
     </div>
@@ -817,13 +817,22 @@ body.player{background:#f3f3f7;padding:0}
     <h3>Keyboard shortcuts</h3>
     <table>
       <tr><td><kbd>Space</kbd> or <kbd>N</kbd></td><td>Call the next picture</td></tr>
-      <tr><td><kbd>U</kbd></td><td>Undo the last call</td></tr>
+      <tr><td><kbd>Z</kbd></td><td>Undo the last call</td></tr>
       <tr><td><kbd>P</kbd></td><td>Pause / resume auto-call</td></tr>
+      <tr><td><kbd>Q</kbd></td><td>New game (asks first; Q again clears)</td></tr>
       <tr><td><kbd>F</kbd></td><td>Presenter mode (TV / projector)</td></tr>
       <tr><td><kbd>I</kbd></td><td>Game setup (set, printing, info)</td></tr>
       <tr><td><kbd>?</kbd></td><td>This list</td></tr>
       <tr><td><kbd>Esc</kbd></td><td>Close presenter, panels and this list</td></tr>
     </table>
+  </div>
+</div>
+<div class="help" id="clearAsk" hidden role="alertdialog" aria-modal="true" aria-labelledby="clearAskT">
+  <div class="card">
+    <button class="btn ghost round closex" id="clearAskX" type="button" aria-label="Close">{{i:x}}</button>
+    <h3 id="clearAskT">Clear the boards?</h3>
+    <p style="margin:0 0 14px;color:var(--muted);font-size:15px">This clears every call and starts a new game. Press <kbd>Q</kbd> again, or:</p>
+    <div class="row"><button class="btn warn" id="clearAskGo" type="button" style="background:var(--outer);border-color:var(--outer);color:#fff">{{i:restart}}Clear Boards</button><button class="btn" id="clearAskNo" type="button">Cancel</button></div>
   </div>
 </div>
 <div class="stage" id="stage" hidden role="dialog" aria-label="Presenter mode">
@@ -852,7 +861,7 @@ body.player{background:#f3f3f7;padding:0}
   <div class="s-bar">
     <button class="btn primary" id="sNext" type="button">Call next</button>
     <button class="pausebtn btn iconbtn" id="sPause" type="button" hidden aria-label="Pause auto-call" title="Pause / resume auto-call (P)">{{i:pause}}</button>
-    <button class="btn iconbtn" id="sUndo" type="button" aria-label="Undo last call" title="Undo last call (U)">{{i:undo}}</button>
+    <button class="btn iconbtn" id="sUndo" type="button" aria-label="Undo last call" title="Undo last call (Z)">{{i:undo}}</button>
     <div class="countdown" id="sCd" hidden><div class="track"><div class="fill"></div></div><span class="cdText"></span></div>
   </div>
 </div>
@@ -1111,10 +1120,19 @@ $('reset').onclick = () => {      // two taps: pop-up confirm dialogs are blocke
   const arm = on => { $('reset').classList.toggle('armed', on); $('reset').setAttribute('aria-label', on ? 'Clear boards? Tap again to confirm' : 'New game'); };
   if (!armed) { arm(true); armed = setTimeout(() => { armed = null; arm(false); }, 3000); return; }
   clearTimeout(armed); armed = null; arm(false);
+  newGame();
+};
+function newGame() {
+  setClearAsk(false);
   stopAuto(); called = []; prevWinners = new Set(); $('toast').classList.remove('show');
   sceneIx = (sceneIx + 1) % Math.max(1, T.scenes.length); factRound++; save(); showScene();
   $('mini').innerHTML = ''; $('verdict').textContent = ''; $('cardno').value = ''; render(false);
-};
+}
+// Q asks first; Q again (or Clear Boards) clears. x, Cancel or Esc closes.
+function setClearAsk(open) { $('clearAsk').hidden = !open; if (open) $('clearAskGo').focus(); }
+$('clearAskGo').onclick = newGame;
+$('clearAskX').onclick = $('clearAskNo').onclick = () => setClearAsk(false);
+$('clearAsk').onclick = e => { if (e.target === $('clearAsk')) setClearAsk(false); };
 // 3. Keyboard shortcuts (ignored while typing in a field or with Ctrl/Cmd/Alt held).
 function setHelp(open) { $('help').hidden = !open; if (open) $('helpX').focus(); }
 $('helpBtn').onclick = $('sHelp').onclick = () => setHelp(true);
@@ -1125,10 +1143,12 @@ document.addEventListener('keydown', e => {
   const tag = e.target.tagName;
   if (['INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) return;
   const k = e.key;
-  if (k === 'Escape') { if (!$('help').hidden) { setHelp(false); e.preventDefault(); } return; }
+  if (k === 'Escape') { if (!$('clearAsk').hidden) { setClearAsk(false); e.preventDefault(); } else if (!$('help').hidden) { setHelp(false); e.preventDefault(); } return; }
+  if (!$('clearAsk').hidden) { if (k === 'q' || k === 'Q') { e.preventDefault(); newGame(); } return; }
   if (!$('help').hidden && k !== '?') return;
   if ((k === ' ' && tag !== 'BUTTON') || k === 'n' || k === 'N') { e.preventDefault(); next(); }
-  else if (k === 'u' || k === 'U') { e.preventDefault(); undo(); }
+  else if (k === 'z' || k === 'Z') { e.preventDefault(); undo(); }
+  else if (k === 'q' || k === 'Q') { e.preventDefault(); setClearAsk(true); }
   else if (k === 'p' || k === 'P') { if ($('auto').checked) { e.preventDefault(); setPaused(!paused); } }
   else if (k === 'i' || k === 'I') { e.preventDefault(); setInfo($('info').hidden); }
   else if (k === '?') { e.preventDefault(); setHelp($('help').hidden); }
@@ -1290,6 +1310,12 @@ function moveIn(el, dest) { if (!el) return; const ph = document.createComment('
 function moveBack() { while (moved.length) { const [el, ph] = moved.pop(); ph.parentNode.insertBefore(el, ph); ph.remove(); } }
 function setDrawer(open) { $('sDrawer').hidden = !open; $('sCtl').setAttribute('aria-expanded', open); }
 $('sCtl').onclick = () => setDrawer($('sDrawer').hidden);
+// Esc closes the Controls drawer (or a picture-name tip) first, without leaving presenter mode.
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || $('stage').hidden || !$('help').hidden || !$('clearAsk').hidden || !$('qrBig').hidden || !$('sCard').hidden) return;
+  if (!$('sDrawer').hidden) { e.stopImmediatePropagation(); e.preventDefault(); setDrawer(false); $('sCtl').focus(); }
+  else if (!$('sTip').hidden) { e.stopImmediatePropagation(); e.preventDefault(); $('sTip').hidden = true; }
+}, true);
 $('sDrawerX').onclick = () => { setDrawer(false); $('sCtl').focus(); };
 // "· # cards have bingo" on the presenter count line can be turned off (remembered).
 $('sShowCount').checked = store.get('bingo-caller:stageShowCount', true);
@@ -1301,7 +1327,7 @@ function setStage(open) {
   if (open) {
     moveIn($('callBody'), $('dCall')); moveIn($('gameBody'), $('dGame'));
     // full screen shows only the presenter element, so pop-ups move inside it while presenting
-    ['toast', 'snack', 'help', 'qrBig'].forEach(id => moveIn($(id), $('stage')));
+    ['toast', 'snack', 'help', 'clearAsk', 'qrBig'].forEach(id => moveIn($(id), $('stage')));
     setDrawer(false);
     document.body.classList.add('presenting');
     renderStage(); drawCountdown();
@@ -1330,10 +1356,26 @@ $('sNext').onclick = next;
 document.addEventListener('fullscreenchange', () => {
   if (document.fullscreenElement || $('stage').hidden) return;
   if (document.visibilityState !== 'visible' || Date.now() - lastVisChange < 2000) return;
+  // In full screen the browser takes Esc for itself. If that Esc was meant to close a pop-up,
+  // close it and stay in presenter mode (the next tap brings full screen back).
+  if (closePresenterPopups() || Date.now() - lastPopupEsc < 800) return;
   setStage(false);
 });
+let lastPopupEsc = 0;
+// window capture runs before every other key handler: note when Esc lands while a pop-up is open
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('stage').hidden && (['sCard', 'qrBig', 'clearAsk', 'help', 'sDrawer'].some(id => !$(id).hidden))) lastPopupEsc = Date.now(); }, true);
+function closePresenterPopups() {
+  const open = ['sCard', 'qrBig', 'clearAsk', 'help', 'sDrawer'].filter(id => !$(id).hidden);
+  if (!$('sCard').hidden) hideStageCard();
+  if (!$('qrBig').hidden) showQrBig(false);
+  if (!$('clearAsk').hidden) setClearAsk(false);
+  if (!$('help').hidden) setHelp(false);
+  if (!$('sDrawer').hidden) setDrawer(false);
+  return open.length > 0;
+}
 document.addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey || !$('help').hidden) return;
+  // e.defaultPrevented: Esc already closed a pop-up (help, Clear the boards?), so stay in presenter mode
+  if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || !$('help').hidden || !$('clearAsk').hidden) return;
   if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
   if (e.key === 'f' || e.key === 'F') { e.preventDefault(); setStage($('stage').hidden); }
   else if (e.key === 'Escape' && !$('stage').hidden) setStage(false);
