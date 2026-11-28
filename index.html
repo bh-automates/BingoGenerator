@@ -149,7 +149,7 @@ main > section:first-child{display:flex;flex-direction:column;gap:14px}
 .winlog .tie{margin-left:auto;font-size:11px;font-weight:700;color:#6e4b00;background:#fff4d9;border:1px solid #e8c879;border-radius:99px;padding:1px 7px}
 .optline{font-size:14px;display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--muted)}
 /* new-winner banner */
-.toast{position:fixed;left:50%;top:16px;transform:translate(-50%,calc(-100% - 40px));z-index:200;display:flex;align-items:center;gap:10px;background:var(--outer);color:#fff;font-weight:700;font-size:18px;padding:12px 18px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .35s ease,visibility 0s linear .35s;max-width:calc(100vw - 24px);visibility:hidden}
+.toast{position:fixed;left:50%;top:16px;transform:translate(-50%,calc(-100% - 40px));z-index:200;display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--outer) 62%,transparent);pointer-events:none;color:#fff;font-weight:700;font-size:18px;padding:12px 18px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .35s ease,visibility 0s linear .35s;max-width:calc(100vw - 24px);visibility:hidden}
 .toast.show{transform:translate(-50%,0);visibility:visible;transition:transform .35s ease}
 .toast .i{width:24px;height:24px}
 /* presenter mode (TV / projector) */
@@ -293,8 +293,8 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
   .stage .s-bar{grid-column:1;grid-row:3;border-top:0;background:none;justify-content:center;padding:1vh 0 2vh 3vw}
   .stage .s-bar .countdown{max-width:340px}
   body.presenting .toast,body.presenting .snack{left:12px;right:auto;bottom:auto!important;max-width:min(420px,45vw);font-size:16px;padding:8px 14px;gap:8px;border-radius:12px;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.18)}
-  body.presenting .snack{top:calc(var(--stop,70px) + 8px);transform:translateX(calc(-100% - 30px));background:rgba(43,43,43,.72)}
-  body.presenting .toast{top:calc(var(--stop,70px) + 58px);transform:translateX(calc(-100% - 30px));background:color-mix(in srgb,var(--outer) 78%,transparent)}
+  body.presenting .snack{top:calc(var(--stop,70px) + 8px);transform:translateX(calc(-100% - 30px));background:rgba(30,30,30,.55)}
+  body.presenting .toast{top:calc(var(--stop,70px) + 58px);transform:translateX(calc(-100% - 30px));background:color-mix(in srgb,var(--outer) 62%,transparent)}
   body.presenting .snack.show,body.presenting .toast.show{transform:translateX(0)}
   body.presenting .toast .i{width:18px;height:18px;flex:0 0 auto}
 }
@@ -305,18 +305,19 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
 .history span{display:inline-flex;align-items:center;gap:5px;padding:2px 9px 2px 3px}
 .history span svg{width:22px;height:22px;flex:0 0 auto}
 /* 2. undo snackbar */
-.snack{position:fixed;left:50%;bottom:20px;transform:translate(-50%,calc(100% + 40px));z-index:210;display:flex;align-items:center;gap:14px;background:#2b2b2b;color:#fff;font-size:15px;padding:10px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);visibility:hidden;pointer-events:none;transition:transform .3s ease,visibility 0s linear .3s;max-width:calc(100vw - 24px)}
+.snack{position:fixed;left:50%;bottom:20px;transform:translate(-50%,calc(100% + 40px));z-index:210;display:flex;align-items:center;gap:14px;background:rgba(30,30,30,.55);color:#fff;font-size:15px;padding:10px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);visibility:hidden;pointer-events:none;transition:transform .3s ease,visibility 0s linear .3s;max-width:calc(100vw - 24px)}
 .snack.show{transform:translate(-50%,0);visibility:visible;transition:transform .3s ease}
 .snack b{font-family:Bitter,Georgia,serif}
+.toast,.snack{text-shadow:0 1px 2px rgba(0,0,0,.45)}
 /* portrait (phones, tablets upright): the bingo banner sits top left and the "Called" note top right,
    both see-through so the screen behind stays visible; Undo lives next to Call next instead */
 @media (orientation:portrait){
   .toast{left:10px;top:10px;transform:translateY(calc(-100% - 30px));max-width:calc(50vw - 15px);font-size:15px;padding:8px 12px;gap:8px;border-radius:12px;
-    background:color-mix(in srgb,var(--outer) 78%,transparent);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+    background:color-mix(in srgb,var(--outer) 62%,transparent);box-shadow:0 6px 18px rgba(0,0,0,.18)}
   .toast.show{transform:translateY(0)}
   .toast .i{width:18px;height:18px;flex:0 0 auto}
   .snack,body.presenting .snack{left:auto;right:10px;top:10px;bottom:auto!important;transform:translateY(calc(-100% - 30px));max-width:calc(50vw - 15px);
-    font-size:14px;padding:8px 12px;background:rgba(43,43,43,.72);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+    font-size:14px;padding:8px 12px;background:rgba(30,30,30,.55);box-shadow:0 6px 18px rgba(0,0,0,.18)}
   .snack.show,body.presenting .snack.show{transform:translateY(0)}
   .toast,.snack{pointer-events:none}
   body.presenting .toast,body.presenting .snack{top:calc(var(--stop,70px) + 8px)}   /* under the presenter header, clear of Controls / Exit */
