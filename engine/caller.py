@@ -486,7 +486,7 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
 @media (prefers-reduced-motion:reduce){.pop{animation:none}}
 @media (max-width:600px){
   body{padding-bottom:84px}
-  .bar{padding:10px 14px;justify-content:flex-end}.bar .count,.bar #installBtn{display:none!important}
+  .bar{padding:10px 14px;justify-content:flex-end}.bar .count{display:none!important}
   .hcount{display:block;margin-top:4px;font-size:14px;font-weight:700;color:var(--muted);text-shadow:0 0 6px #fff,0 0 10px #fff}
   .bar .blbl,.bar #stageBtn .blbl{display:none}main{padding:14px 12px;gap:14px}
   .mbar{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:90;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.08)}
@@ -507,7 +507,6 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
 <div class="hero"><div class="banner" id="hero"><div class="words"><h1 id="t"></h1><span class="sub" id="st"></span><span class="hcount" id="heroCount"></span></div></div></div>
 <div class="bar">
   <span class="count" id="count"></span>
-  <button class="btn ghost" id="installBtn" type="button" hidden>{{i:install}}Install app</button>
   <button class="btn ghost round" id="helpBtn" type="button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">{{i:help}}</button>
   <button class="btn" id="stageBtn" type="button" title="Presenter mode (F)" aria-label="Presenter">{{i:present}}<span class="blbl">Presenter</span></button>
   <button class="btn" id="infoBtn" type="button" aria-expanded="false" aria-controls="info" aria-label="Game setup" title="Game setup (I)">{{i:gear}}<span class="blbl">Game setup</span></button>
@@ -526,6 +525,11 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
         <span class="field"><span class="lbl">Version</span><span class="val" id="setVal"></span></span>
       </span>
       <div class="note">Pick the set that matches the cards you printed. Each set keeps its own calls.</div>
+      <div id="installWrap" hidden>
+      <h2>Use as an app</h2>
+        <button class="btn" id="installBtn" type="button" hidden>{{i:install}}Install app</button>
+        <p class="note" id="installNote" style="margin:8px 0 0">In Chrome or Edge, use <b>Install app</b> or the browser menu’s <b>Install</b>; on iPhone or iPad, tap <b>Share → Add to Home Screen</b>. It then opens full-screen and works offline.</p>
+      </div>
       <h2>Print this set</h2>
       <div class="btns" id="printBtns"></div>
       <div class="note" id="noPrint" hidden>No PDFs are recorded for this set.</div>
@@ -563,8 +567,6 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
         <input type="file" id="file" accept=".json,application/json" hidden>
       </div>
       <p class="note"><b>Tips:</b> Spacebar (or N) calls the next picture · press <b>?</b> for all keyboard shortcuts · <b>F</b> opens Presenter mode for a TV or projector (Esc exits) · click any picture on the board to mark it by hand · New game needs two taps · choose Line, Four Corners and/or Cover All under Game settings; the Winners list shows who won first.</p>
-      <button class="btn" id="installBtn2" type="button" hidden>{{i:install}}Install app</button>
-      <p class="note" id="installNote" hidden><b>Install as an app:</b> in Chrome or Edge use <b>Install app</b> or the browser menu’s <b>Install</b>; on iPhone or iPad, tap <b>Share → Add to Home Screen</b>. It then opens full-screen and works offline.</p>
       <button class="btn" id="infoClose" type="button" style="margin-top:6px">Done</button>
     </div>
   </div>
@@ -1284,14 +1286,14 @@ $('file').onchange = async () => {
 
 // Installable app: register the offline worker and show "Install app" when the browser offers it.
 if (DATA.pwa) {
-  $('installNote').hidden = false;
+  $('installWrap').hidden = false;
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
     navigator.serviceWorker.register('sw.js').catch(() => {});
   let deferred = null;
-  const showInstall = on => { $('installBtn').hidden = $('installBtn2').hidden = !on; };
+  const showInstall = on => { $('installBtn').hidden = !on; };
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; showInstall(true); });
   window.addEventListener('appinstalled', () => showInstall(false));
-  $('installBtn').onclick = $('installBtn2').onclick = async () => { if (!deferred) return; deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; showInstall(false); };
+  $('installBtn').onclick = async () => { if (!deferred) return; deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; showInstall(false); };
 }
 
 if (DATA.library) {
