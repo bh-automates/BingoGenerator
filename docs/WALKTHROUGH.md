@@ -154,9 +154,16 @@ recreates the printed set. Change `card_seed` to get a fresh set.
 - **The board and the history** are drawn from the `called` list. Clicking a
   tile adds it to or removes it from that list, so hand-marking and random
   calling share one record.
-- **Read-aloud** speaks the letter as one utterance. When it ends, it waits
-  500 ms, then speaks the name (a 1.5 s fallback covers browsers that never
-  report "ended").
+- **Read-aloud** speaks the letter as one utterance, spelled the way it
+  sounds (`{B:'bee', I:'eye', N:'en', G:'gee', O:'oh'}`) so voices don't say
+  "capital B". When it ends, it waits 500 ms, then speaks the picture name in
+  lowercase, so it's read as ordinary words. A 1.5 s fallback covers browsers
+  that never report "ended".
+- **Auto-call** runs only while "Auto-call" is ticked *and* Pause is off.
+  `runTimer()` checks both every time either one changes.
+- **Source line:** `generate.py` reads the git remote (`repo_source()`) and
+  stores the repo link and today's date in the page, so anyone holding a
+  copy can tell where it came from.
 - **Header scenes** go inside a centered banner. **New game** advances
   `sceneIx`, which is saved along with the calls.
 - **The card checker** marks each square that's been called (or is FREE),

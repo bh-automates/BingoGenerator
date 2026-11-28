@@ -55,9 +55,10 @@ def _theme_block(theme, games):
     }
 
 
-def caller_html(games_by_theme, library=False):
-    """games_by_theme: list of (Theme, [game_data, ...]). library=True shows the set picker."""
-    data = {"themes": {}, "games": [], "library": library}
+def caller_html(games_by_theme, library=False, source=None):
+    """games_by_theme: list of (Theme, [game_data, ...]). library=True shows the Theme/Version picker.
+    source: {"repo": url or None, "updated": "YYYY-MM-DD"} shown in the page's Source line."""
+    data = {"themes": {}, "games": [], "library": library, "source": source or {}}
     for theme, games in games_by_theme:
         data["themes"][theme.slug] = _theme_block(theme, games)
         data["games"].extend(games)
@@ -74,6 +75,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <style>
 :root{color-scheme:light;--ink:#2b2b2b;--muted:#5f5f6a;--line:#e3e3ea;--bg:#fafafb;--outer:#C8102E;--inner:#1E7B3A;--title:#C8102E;--subtitle:#1E7B3A}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;font-family:Poppins,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
 .hero{background:#fff;border-bottom:3px solid var(--outer);padding:12px 16px}
 .banner{position:relative;max-width:820px;height:190px;margin:0 auto;border-radius:14px;overflow:hidden;border:2px solid var(--line);background:#fff}
@@ -82,7 +84,13 @@ body{margin:0;font-family:Poppins,"Segoe UI",system-ui,sans-serif;color:var(--in
 .banner h1{margin:0;font-family:Lora,Georgia,serif;font-size:42px;line-height:1;color:var(--title)}
 .banner .sub{font-family:Lora,Georgia,serif;font-size:24px;color:var(--subtitle);font-weight:700}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 22px;background:#fff;border-bottom:1px solid var(--line)}
-.bar .pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar .pick{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:3px}
+.field .lbl{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.field .val{font-size:15px;font-weight:600;min-height:44px;display:flex;align-items:center}
+.source{font-size:13px;color:var(--muted);padding:6px 22px 0}
+.source a{color:var(--inner);font-weight:600}
+.btn.on{background:var(--ink);color:#fff}
 .bar .count{margin-left:auto;font-weight:600;color:var(--muted)}
 .bar select{max-width:100%;font:inherit;font-size:15px;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:8px;padding:7px 10px;min-height:44px}
 main{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:18px;padding:18px 22px;align-items:start}
@@ -134,13 +142,18 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
 <div class="hero"><div class="banner" id="hero"><div class="words"><h1 id="t"></h1><span class="sub" id="st"></span></div></div></div>
 <div class="bar">
   <span class="pick" id="pick" hidden>
-    <select id="themeSel" aria-label="Theme"></select>
-    <select id="setSel" aria-label="Saved set"></select>
+    <label class="field"><span class="lbl">Theme</span><select id="themeSel"></select></label>
+    <label class="field"><span class="lbl">Version</span><select id="setSel"></select></label>
     <button class="btn" id="openBtn" type="button">Open game file…</button>
     <input type="file" id="file" accept=".json,application/json" hidden>
   </span>
+  <span class="pick" id="fixed" hidden>
+    <span class="field"><span class="lbl">Theme</span><span class="val" id="themeVal"></span></span>
+    <span class="field"><span class="lbl">Version</span><span class="val" id="setVal"></span></span>
+  </span>
   <span class="count" id="count"></span>
 </div>
+<div class="source" id="source"></div>
 <main>
   <section>
     <div class="panel current">
@@ -150,7 +163,8 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
       <div class="row"><button class="btn primary" id="next" type="button">Call next</button></div>
       <div class="row">
         <label><input type="checkbox" id="auto"> Auto-call every</label>
-        <input type="range" id="secs" min="3" max="30" value="10" aria-label="Seconds between calls"><span id="secsv">10s</span>
+        <input type="range" id="secs" min="3" max="15" value="6" aria-label="Seconds between calls"><span id="secsv">6s</span>
+        <button class="btn" id="pause" type="button" aria-pressed="false">⏸ Pause</button>
       </div>
       <div class="row">
         <label><input type="checkbox" id="speak" checked> Read calls aloud</label>
@@ -200,6 +214,7 @@ function load(game) {
   r.setProperty('--outer', G.colors.frame_outer); r.setProperty('--inner', G.colors.frame_inner);
   r.setProperty('--title', G.colors.title_color); r.setProperty('--subtitle', G.colors.subtitle_color);
   $('t').textContent = G.title; $('st').textContent = G.subtitle;
+  $('themeVal').textContent = T.name; $('setVal').textContent = G.label;
   letterOf = {}; G.letters.forEach(L => G.columns[L].forEach(n => letterOf[n] = L));
   ALL = Object.keys(letterOf);
   const saved = store.get(KEY(), {});
@@ -225,12 +240,16 @@ function load(game) {
   render(false);
 }
 
-// Read aloud: the letter, a half-second pause, then the picture's name.
+// Read aloud: the letter's name, a half-second pause, then the picture's name.
+// Letters are spelled the way they sound so voices don't say "capital B";
+// the picture name is lowercased so it's read as normal words.
+const SPOKEN = {B: 'bee', I: 'eye', N: 'en', G: 'gee', O: 'oh'};
 function say(L, name) {
   if (!$('speak').checked || !('speechSynthesis' in window)) return;
   try {
     speechSynthesis.cancel();
-    const a = new SpeechSynthesisUtterance(L), b = new SpeechSynthesisUtterance(name.replace(/&/g, 'and'));
+    const a = new SpeechSynthesisUtterance(SPOKEN[L] || L.toLowerCase()),
+          b = new SpeechSynthesisUtterance(name.replace(/&/g, ' and ').toLowerCase());
     a.rate = 0.85; b.rate = 0.9;
     let done = false;
     const second = () => { if (!done) { done = true; setTimeout(() => speechSynthesis.speak(b), 500); } };
@@ -265,10 +284,20 @@ function next() {
   if (!left.length) { stopAuto(); return; }
   called.push(left[rand(left.length)]); save(); render(true);
 }
-function stopAuto() { clearInterval(timer); timer = null; $('auto').checked = false; }
-function startAuto() { clearInterval(timer); timer = setInterval(next, $('secs').value * 1000); }
-$('auto').onchange = () => $('auto').checked ? (next(), startAuto()) : stopAuto();
-$('secs').oninput = () => { $('secsv').textContent = $('secs').value + 's'; if (timer) startAuto(); };
+// Auto-call runs only while "Auto-call" is ticked AND Pause is off.
+let paused = false;
+function runTimer() {
+  clearInterval(timer); timer = null;
+  if ($('auto').checked && !paused) timer = setInterval(next, $('secs').value * 1000);
+}
+function setPaused(p) {
+  paused = p; $('pause').classList.toggle('on', p); $('pause').setAttribute('aria-pressed', p);
+  $('pause').textContent = p ? '▶ Resume' : '⏸ Pause'; runTimer();
+}
+function stopAuto() { $('auto').checked = false; runTimer(); }
+$('auto').onchange = () => { if ($('auto').checked && !paused) next(); runTimer(); };
+$('pause').onclick = () => setPaused(!paused);
+$('secs').oninput = () => { $('secsv').textContent = $('secs').value + 's'; runTimer(); };
 $('next').onclick = next;
 $('undo').onclick = () => { called.pop(); save(); render(false); };
 $('reset').onclick = () => {      // two taps: pop-up confirm dialogs are blocked in some viewers
@@ -308,6 +337,14 @@ function fillSets(themeSlug, pickId) {
   const g = games.find(x => x.id === pickId) || games[0];
   $('setSel').value = g.id; load(g);
 }
+{
+  const src = DATA.source || {}, el = $('source');
+  let html = DATA.library ? 'Games built into this page' : 'This game is built into this page';
+  if (src.repo) html += ' from <a href="' + esc(src.repo) + '" target="_blank" rel="noopener">' + esc(src.repo.replace(/^https?:\/\//, '')) + '</a>';
+  if (src.updated) html += ' · library updated ' + esc(src.updated);
+  html += DATA.library ? ' · more sets: Open game file… (a game.json)' : '';
+  el.innerHTML = html;
+}
 if (DATA.library) {
   $('pick').hidden = false;
   const slugs = Object.keys(DATA.themes).filter(s => DATA.games.some(g => g.theme === s));
@@ -333,6 +370,7 @@ if (DATA.library) {
   const start = DATA.games.find(g => g.id === lastId) || DATA.games[0];
   $('themeSel').value = start.theme; fillSets(start.theme, start.id);
 } else {
+  $('fixed').hidden = false;
   load(DATA.games[0]);
 }
 }

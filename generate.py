@@ -115,7 +115,7 @@ def build(cfg, sample=False, save_as=None, out=None, html_only=False):
     with open(os.path.join(folder, f"game{tag}.json"), "w") as f:
         json.dump(data, f, indent=1)
     with open(os.path.join(folder, f"caller{tag}.html"), "w") as f:
-        f.write(caller_html([(theme, [data])]))
+        f.write(caller_html([(theme, [data])], source=repo_source()))
     files["caller"] = os.path.join(folder, f"caller{tag}.html")
 
     record = {k: cfg[k] for k in DEFAULTS}
@@ -165,6 +165,20 @@ def cmd_build(args):
     build(cfg, sample=args.sample, save_as=args.save_as, out=args.out, html_only=args.html_only)
 
 
+def repo_source():
+    """Where the games come from, shown in the caller's Source line: the git remote (as a web link) + today."""
+    import subprocess
+    repo = None
+    try:
+        url = subprocess.run(["git", "-C", ROOT, "remote", "get-url", "origin"], capture_output=True, text=True).stdout.strip()
+        m = re.search(r"github\.com[:/]+([^/]+)/([^/.\s]+)", url)
+        if m:
+            repo = f"https://github.com/{m.group(1)}/{m.group(2)}"
+    except Exception:
+        pass
+    return {"repo": repo, "updated": datetime.date.today().isoformat()}
+
+
 def game_from_settings(settings_path, write=True):
     """Rebuild a saved set's game data from its settings.json (deterministic: same seeds -> same cards).
     Writes game.json + caller.html next to it. Returns (theme, data)."""
@@ -181,7 +195,7 @@ def game_from_settings(settings_path, write=True):
         with open(os.path.join(folder, "game.json"), "w") as f:
             json.dump(data, f, indent=1)
         with open(os.path.join(folder, "caller.html"), "w") as f:
-            f.write(caller_html([(theme, [data])]))
+            f.write(caller_html([(theme, [data])], source=repo_source()))
     return theme, data
 
 
@@ -238,7 +252,7 @@ def write_index():
     print("index  -> library/index.json")
     if library_games:   # the library caller: every saved set, with a Theme -> Saved set picker
         with open(os.path.join(ROOT, "index.html"), "w") as f:
-            f.write(caller_html(library_games, library=True))
+            f.write(caller_html(library_games, library=True, source=repo_source()))
         print("library caller -> index.html")
 
 
