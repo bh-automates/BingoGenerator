@@ -111,7 +111,13 @@ Both are rebuilt automatically when a set is saved with `--save-as`.
 - **Read calls aloud** says the letter's name ("bee", not "capital B"), pauses half a second, then says the picture name as normal words.
 - **Presenter** (or press **F**) opens a full-screen view for a TV or projector. It shows a giant current picture, the letter and name, the last calls, the countdown, and Call next / Pause. **Esc** exits.
   - **Controls** (bottom right) opens a drawer with the same settings as the normal view: Auto-call and its timer, Read calls aloud, Voice, Undo, New game, and **Win with ▾** for the win conditions and chime. These are the actual controls, moved over while presenting, so both views always share one set of settings.
-  - Under the called count, choose **All cards** (every card number, with bingos lit in red with a ★) or **Winners** (each card's first bingo, in order, with ties flagged). Your choice is remembered.
+  - The count line reads "21 of 40 called · 16 cards have bingo".
+  - Under it, four tabs (your choice is remembered):
+    - **All cards:** every card number, with bingos lit in red with a ★. Sized to fit the panel, with no scrollbar.
+    - **Winners:** each card's first bingo, in order, with ties flagged.
+    - **Called:** a mini master board with called pictures checked off. Also sized to fit.
+    - **Eye:** shows or hides this panel.
+  - While a tab is showing, "Last called" shrinks to the last 3. The Called tab hides it entirely, since the board already shows every call.
 - While **Auto-call** is on, a **countdown bar** shows the seconds until the next call. It turns amber with "Auto-call paused" while paused.
 - **Winners, in order** (under Check a card) lists each card's first bingo, with the call number and how it won (Line, Four Corners, Cover All), and flags **ties** on the same call. Click an entry to check that card. It's worked out from the call order, so it stays correct after an Undo or a change of win conditions.
 - **Chime and banner:** when a call gives a card a new bingo, a short chime plays and a banner shows "BINGO! Card 12 — Line". You can turn this off.

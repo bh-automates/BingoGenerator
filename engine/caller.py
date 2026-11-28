@@ -42,6 +42,8 @@ UI_ICONS = {
     "sliders": '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
     "volume": '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
     "help": '<circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.5"/><path d="M12 17h.01"/>',
+    "eye": '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    "eye-off": '<path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17.5 17.5 0 0 1-2.6 3.6M6.6 6.6A17.4 17.4 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="m3 3 18 18"/>',
     "bell": '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/>',
 }
 
@@ -280,7 +282,7 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
 .stage .s-call{font-weight:700;font-size:clamp(34px,5.6vw,92px);text-wrap:balance;line-height:1.05;margin-top:1vh}
 .stage .s-call b{font-family:Bitter,Georgia,serif;font-weight:900;margin-right:.25em}
 .stage .s-wait{font-size:clamp(28px,4vw,60px);color:var(--muted);font-weight:600}
-.stage .s-side{display:flex;flex-direction:column;gap:1.2vh;min-height:0;overflow:auto}
+.stage .s-side{display:flex;flex-direction:column;gap:1.2vh;min-height:0;overflow:hidden}
 .stage.drawer-open .s-side h3,.stage.drawer-open #sPrev{display:none}   /* room for the status squares while controls are open */
 .stage .s-side h3{margin:0;font-size:clamp(14px,1.4vw,20px);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .stage .s-prev{display:flex;align-items:center;gap:12px;background:#f6f6f9;border-radius:12px;padding:8px 12px;font-size:clamp(16px,1.6vw,26px);font-weight:600}
@@ -309,12 +311,34 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
 .s-seg button{font:inherit;font-size:clamp(13px,1.1vw,16px);font-weight:600;color:var(--muted);background:#fff;border:0;padding:7px 14px;cursor:pointer;min-height:38px}
 .s-seg button + button{border-left:1.5px solid #c6c6d0}
 .s-seg button[aria-pressed=true]{background:var(--ink);color:#fff}
-.s-status{flex:1;min-height:0;overflow:auto}
-.s-cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(34px,3vw,48px),1fr));gap:5px}
-.s-cg div{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:clamp(13px,1.1vw,17px);border:1.5px solid #d4d4dc;border-radius:7px;min-height:clamp(32px,3vw,44px);color:var(--ink);background:#fff}
+.s-status{flex:1 1 0;min-height:0;overflow:hidden}
+.s-status.scroll{overflow:auto}
+.s-seg button.eye{padding:7px 10px;display:inline-flex;align-items:center}
+.s-seg button.eye .i{width:18px;height:18px}
+.s-seg button.eye[aria-pressed=true]{background:#fff;color:var(--ink)}
+.s-seg button.eye[aria-pressed=false]{background:#f1f1f5;color:var(--muted)}
+/* All cards: sized by script to fill the panel exactly (no scrollbar) */
+.s-cg{display:grid;gap:5px;align-content:start}
+.s-cg div{display:flex;align-items:center;justify-content:center;font-weight:700;border:1.5px solid #d4d4dc;border-radius:7px;color:var(--ink);background:#fff;line-height:1}
+/* Called: a mini master board, also sized to fit */
+.s-mb{display:grid;gap:4px;align-content:start}
+.s-mb .h{color:#fff;font-family:Bitter,Georgia,serif;font-weight:900;text-align:center;border-radius:6px;display:flex;align-items:center;justify-content:center}
+.s-mb .t{position:relative;border-radius:7px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #e6e6ec}
+.s-mb .t svg{width:82%;height:82%}
+.s-mb .t.on{background:color-mix(in srgb,var(--c) 18%,white);border-color:color-mix(in srgb,var(--c) 45%,white)}
+.s-mb .t.on::before{content:"";position:absolute;right:2px;bottom:2px;width:36%;height:36%;max-width:20px;max-height:20px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1.5px #fff}
+.s-mb .t.on::after{content:"";position:absolute;right:calc(2px + min(36%,20px) * .2);bottom:calc(2px + min(36%,20px) * .2);width:calc(min(36%,20px) * .6);height:calc(min(36%,20px) * .6);background:#fff;-webkit-mask:var(--ck) center/contain no-repeat;mask:var(--ck) center/contain no-repeat}
+.s-mb .t:not(.on) svg{opacity:.45;filter:grayscale(.5)}
 .s-cg div.win{background:var(--outer);border-color:var(--outer);color:#fff}
 .s-cg div.win::after{content:"";display:inline-block;width:9px;height:9px;margin-left:2px;background:currentColor;-webkit-mask:var(--star) center/contain no-repeat;mask:var(--star) center/contain no-repeat}
 .s-note{font-size:clamp(13px,1.1vw,16px);color:var(--muted);margin:6px 0 0;font-weight:600}
+.s-count .bingos{color:var(--outer);white-space:nowrap}
+/* while the status panel is showing, "Last called" is compact (3 items) to give it room */
+.stage.status-on .s-prev{padding:5px 10px;font-size:clamp(14px,1.3vw,21px);gap:10px}
+.stage.status-on .s-prev svg{width:clamp(28px,2.6vw,44px);height:clamp(28px,2.6vw,44px)}
+.stage.status-on #sPrev .s-prev:nth-child(n+4){display:none}
+#sPrev{display:flex;flex-direction:column;gap:6px}
+.stage.view-board .s-side h3,.stage.view-board #sPrev{display:none}   /* the Called board already shows every call */
 .s-wl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
 .s-wl li{display:flex;align-items:center;gap:10px;background:#f6f6f9;border-radius:10px;padding:7px 10px;font-size:clamp(14px,1.3vw,20px)}
 .s-wl .callno{font-weight:700;color:var(--muted);font-size:.8em;min-width:4.6em}
@@ -511,7 +535,7 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
   <div class="s-main">
     <div class="s-now" id="sNow"></div>
     <div class="s-side"><h3>Last called</h3><div id="sPrev"></div><div class="s-count" id="sCount"></div>
-      <div class="s-seg" role="group" aria-label="Show"><button type="button" id="sViewCards" aria-pressed="true">All cards</button><button type="button" id="sViewWins" aria-pressed="false">Winners</button></div>
+      <div class="s-seg" role="group" aria-label="Show"><button type="button" id="sViewCards" aria-pressed="true">All cards</button><button type="button" id="sViewWins" aria-pressed="false">Winners</button><button type="button" id="sViewBoard" aria-pressed="false">Called</button><button type="button" class="eye" id="sEye" aria-pressed="true" aria-label="Hide this panel" title="Show / hide this panel">{{i:eye}}</button></div>
       <div class="s-status" id="sStatus"></div>
     </div>
   </div>
@@ -795,33 +819,81 @@ function renderStage() {
   }
   $('sPrev').innerHTML = called.slice(-5, -1).reverse().map(n => '<div class="s-prev">' + (T.icons[n] || '') +
     '<span><b style="color:' + tc(letterOf[n]) + '">' + letterOf[n] + '</b> ' + esc(n) + '</span></div>').join('');
-  $('sCount').textContent = called.length + ' of ' + ALL.length + ' called';
   $('sNext').disabled = called.length === ALL.length;
   renderStageStatus();
 }
-// Side panel: every card's status squares, or the winners in order (choice remembered).
+// Side panel tabs (choices remembered):
+//   All cards - every card number; bingos in red with a star. Sized to fit, no scrollbar.
+//   Winners   - each card's first bingo, in order, ties flagged.
+//   Called    - a mini master board, called pictures checked off. Sized to fit.
+//   Eye       - show / hide the panel.
 let sView = store.get('bingo-caller:stageView', 'cards');
+let sShow = store.get('bingo-caller:stageShow', true);
+// Biggest square cells that fit n items in a W x H box.
+function fitCells(n, W, H, gap) {
+  let best = {cols: 1, size: 0};
+  for (let cols = 1; cols <= n; cols++) {
+    const rows = Math.ceil(n / cols);
+    const size = Math.min((W - (cols - 1) * gap) / cols, (H - (rows - 1) * gap) / rows);
+    if (size > best.size) best = {cols, size};
+  }
+  best.size = Math.floor(Math.min(best.size, 72));
+  return best;
+}
 function renderStageStatus() {
   if ($('stage').hidden || !G) return;
-  $('sViewCards').setAttribute('aria-pressed', sView === 'cards'); $('sViewWins').setAttribute('aria-pressed', sView === 'wins');
-  const anyCond = WIN_IDS.some(id => $(id).checked);
+  const anyCond = WIN_IDS.some(id => $(id).checked), cs = new Set(called);
+  // "# called · # cards have bingo" on one line
+  let n = 0;
+  if (anyCond) G.cards.forEach(card => { if (evalCard(card, cs).met.length) n++; });
+  $('sCount').innerHTML = called.length + ' of ' + ALL.length + ' called' +
+    (anyCond ? ' · <span class="bingos">' + (n ? n + (n === 1 ? ' card has' : ' cards have') + ' bingo' : 'no bingos yet') + '</span>' : '');
+  [['sViewCards', 'cards'], ['sViewWins', 'wins'], ['sViewBoard', 'board']].forEach(([id, v]) => $(id).setAttribute('aria-pressed', sShow && sView === v));
+  $('sEye').setAttribute('aria-pressed', sShow); $('sEye').innerHTML = ic(sShow ? 'eye' : 'eye-off');
+  $('sEye').setAttribute('aria-label', sShow ? 'Hide this panel' : 'Show this panel');
+  const box = $('sStatus');
+  $('stage').classList.toggle('status-on', sShow);
+  $('stage').classList.toggle('view-board', sShow && sView === 'board');
+  box.hidden = !sShow; if (!sShow) return;
+  box.classList.toggle('scroll', sView === 'wins');
+  const W = box.clientWidth, H = box.clientHeight, gap = 5;
   if (sView === 'cards') {
-    const cs = new Set(called); let n = 0;
-    const cells = G.cards.map((card, i) => { const win = anyCond && evalCard(card, cs).met.length > 0; if (win) n++;
-      return '<div class="' + (win ? 'win' : '') + '">' + (i + 1) + '</div>'; }).join('');
-    $('sStatus').innerHTML = '<div class="s-cg">' + cells + '</div><p class="s-note">' +
-      (!anyCond ? 'No win condition ticked' : n ? n + (n === 1 ? ' card has' : ' cards have') + ' bingo' : 'No bingos yet') + '</p>';
+    const f = fitCells(G.cards.length, W, H, gap);
+    if (f.size < 22) { f.size = 22; f.cols = Math.max(1, Math.floor((W + gap) / (22 + gap))); box.classList.add('scroll'); }   // tiny screens: readable + scroll
+    box.innerHTML = '<div class="s-cg" style="grid-template-columns:repeat(' + f.cols + ',' + f.size + 'px)">' +
+      G.cards.map((card, i) => {
+        const win = anyCond && evalCard(card, cs).met.length > 0;
+        return '<div class="' + (win ? 'win' : '') + '" style="height:' + f.size + 'px;font-size:' + Math.max(11, Math.round(f.size * 0.36)) + 'px">' + (i + 1) + '</div>';
+      }).join('') + '</div>' + (anyCond ? '' : '<p class="s-note">No win condition ticked</p>');
+  } else if (sView === 'board') {
+    const k = Math.max(...G.letters.map(L => G.columns[L].length)), g2 = 4;
+    let size = Math.floor(Math.min((W - 4 * g2) / 5, (H - k * g2) / (k + 0.7), 72));
+    if (size < 18) { size = 18; box.classList.add('scroll'); }   // tiny screens: readable + scroll
+    const head = Math.round(size * 0.7);
+    let html = '<div class="s-mb" style="grid-template-columns:repeat(5,' + size + 'px);grid-template-rows:' + head + 'px">';
+    html += G.letters.map(L => '<div class="h" style="background:' + G.letter_colors[L] + ';font-size:' + Math.round(head * 0.72) + 'px">' + L + '</div>').join('');
+    for (let r = 0; r < k; r++) G.letters.forEach(L => {
+      const name = G.columns[L][r];
+      html += name ? '<div class="t' + (cs.has(name) ? ' on' : '') + '" style="--c:' + G.letter_colors[L] + ';height:' + size + 'px" title="' + esc(L + ' ' + name) + '">' + (T.icons[name] || '') + '</div>' : '<div></div>';
+    });
+    box.innerHTML = html + '</div>';
   } else {
     const log = anyCond ? winLog() : [], per = {};
     log.forEach(w => per[w.call] = (per[w.call] || 0) + 1);
-    $('sStatus').innerHTML = log.length
+    box.innerHTML = log.length
       ? '<ol class="s-wl">' + log.map(w => '<li><span class="callno">Call #' + w.call + '</span><span class="card">Card ' + w.no + '</span><span>' +
           esc(w.met.join(' + ')) + '</span>' + (per[w.call] > 1 ? '<span class="tie">tie</span>' : '') + '</li>').join('') + '</ol>'
       : '<p class="s-note">' + (anyCond ? 'No winners yet' : 'No win condition ticked') + '</p>';
   }
 }
-$('sViewCards').onclick = () => { sView = 'cards'; store.set('bingo-caller:stageView', sView); renderStageStatus(); };
-$('sViewWins').onclick = () => { sView = 'wins'; store.set('bingo-caller:stageView', sView); renderStageStatus(); };
+const pickView = v => { sView = v; sShow = true; store.set('bingo-caller:stageView', v); store.set('bingo-caller:stageShow', true); renderStageStatus(); };
+$('sViewCards').onclick = () => pickView('cards');
+$('sViewWins').onclick = () => pickView('wins');
+$('sViewBoard').onclick = () => pickView('board');
+$('sEye').onclick = () => { sShow = !sShow; store.set('bingo-caller:stageShow', sShow); renderStageStatus(); };
+// Re-fit when the window or panel changes size (e.g. the Controls drawer opens).
+let fitQueued = false;
+if ('ResizeObserver' in window) new ResizeObserver(() => { if (fitQueued) return; fitQueued = true; requestAnimationFrame(() => { fitQueued = false; renderStageStatus(); }); }).observe($('sStatus'));
 
 // Controls drawer: while presenting, the REAL controls are moved into the drawer (and moved
 // back on exit), so both views always share one set of settings and listeners.
