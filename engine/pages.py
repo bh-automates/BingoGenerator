@@ -156,9 +156,10 @@ def cards_html(cfg, theme, cards):
 def legend_html(cfg, theme, groups):
     k, finish = cfg["per_letter"], cfg["finish"]
     lc = theme.look()["letter_colors"]
-    row_in = min(0.98, 8.55 / k)                 # rows shrink to fit 7-12 per letter on one page
-    ico_in = round(row_in * 0.57, 3)
-    rt = 10 if k <= 9 else 9
+    row_in = min(0.98, 8.55 / k)                 # rows shrink so 5-15 per letter fit on one page
+    ico_in = round(row_in * (0.57 if k <= 12 else 0.68), 3)   # full bingo: icon takes more of the short row
+    rt = 10 if k <= 9 else 9 if k <= 12 else 8.5
+    lb_master, lb_call = (13, 17) if k <= 12 else (11, 13)   # letter size on master sheet / calling cards
     css = BASE_CSS + f"""
 @page{{size:8.5in 11in;margin:0}}
 .page{{width:8.5in;height:11in}}
@@ -168,16 +169,16 @@ h1{{font-family:'__TITLE_FONT__',serif;color:__SUBTITLE_COLOR__;font-size:24pt;m
 .master{{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}}
 .col{{border:2px solid var(--c);border-radius:8px;overflow:hidden}}
 .col .h{{background:var(--c);color:#fff;{LETTER_FONT};font-size:26pt;text-align:center;line-height:1.35}}
-.row{{position:relative;display:flex;align-items:center;gap:4px;padding:3px 4px;border-top:1px solid #ddd;height:{row_in}in;box-sizing:border-box}}
+.row{{position:relative;display:flex;align-items:center;gap:4px;padding:2px 4px;border-top:1px solid #ddd;height:{row_in}in;box-sizing:border-box}}
 .row .ico{{width:{ico_in}in;height:{ico_in}in;flex:0 0 auto}}
 .row .t{{flex:1;min-width:0;font-family:'Fira Sans',sans-serif;font-size:{rt}pt;font-weight:500;line-height:1.15}}
-.row .t b{{color:var(--c);{LETTER_FONT};font-size:13pt;display:block;line-height:1.1}}
+.row .t b{{color:var(--c);{LETTER_FONT};font-size:{lb_master}pt;display:block;line-height:1.1}}
 .box{{position:absolute;top:5px;right:5px;width:0.16in;height:0.16in;border:1.5px solid #2b2b2b;border-radius:3px;background:#fff}}
 .master.cut{{gap:0;border-left:1.2px dashed #999}}
 .ccol{{border-right:1.2px dashed #999}}
 .ccol .h{{color:var(--c);{LETTER_FONT};font-size:26pt;text-align:center;line-height:1.35;border-bottom:1.2px dashed #999;border-top:1.2px dashed #999}}
 .ccard{{border-top:none;border-bottom:1.2px dashed #999;background:color-mix(in srgb, var(--c) 11%, white)}}
-.ccard .t b{{font-size:17pt;line-height:1.05}}
+.ccard .t b{{font-size:{lb_call}pt;line-height:1.05}}
 .chk svg{{display:block;width:100%;height:100%;overflow:visible}}
 """
     check = ('<svg viewBox="0 0 20 20"><path d="M3.5 10.5 L8 15 L16.5 4.5" fill="none" stroke="#1E7B3A" '

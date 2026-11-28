@@ -46,7 +46,12 @@ Ask with AskUserQuestion, in short rounds. Recommend defaults, but the user deci
   - soft flat colors with no outline
 
   Photo-realistic is not possible. A hand-drawn look is available later as the `sketch` finish.
-- **Difficulty:** pictures per letter, 7-12 (default 8). The number of pictures needed is **5 × that number**. Draw exactly that many; no extras "just in case".
+- **Difficulty:** pictures per letter. Always offer all three levels, including Full bingo:
+  - **Quick (7–8 per letter, 35–40 pictures):** shorter games, good for kids. Default 8.
+  - **Standard picture bingo (9–12 per letter, 45–60 pictures).**
+  - **Full bingo (13–15 per letter, up to 75 pictures):** 15 per letter matches standard 75-ball American bingo (B 1–15 … O 61–75). The longest games, and the most pictures to draw. British 80/90-ball bingo uses differently shaped cards without B-I-N-G-O columns, so it isn't supported.
+
+  The number of pictures needed is **5 × that number**. Draw exactly that many; no extras "just in case". If a saved theme has fewer pictures than the chosen level needs (e.g. Christmas has 60, Full bingo needs 75), offer to draw the missing ones in the theme's style and add them to a preset.
 - **Picture list.** Brainstorm before drawing:
   - Group candidates into categories.
   - Give each a note on what the picture shows. Abstract words need a concrete symbol (Peace = dove).

@@ -43,7 +43,7 @@ DEFAULTS = {
     "icons": None,              # explicit icon list (priority order) - overrides the preset
     "orientation": "landscape", # landscape (tall cards, square cells) | portrait (wide cards)
     "finish": "color",          # color | pastel | grayscale | coloring | sketch
-    "per_letter": 8,            # difficulty: pictures per letter, 5-12 (7-12 recommended)
+    "per_letter": 8,            # difficulty: pictures per letter, 5-15 (7-12 picture bingo; 15 = full 75-ball bingo)
     "cards": 30,
     "header": True,             # title text on each card
     "header_picture": True,     # scene behind the title (if the theme has scenes)
@@ -84,8 +84,8 @@ def resolve(cfg):
         raise SystemExit(f"Unknown scenes {bad}; theme has: {list(theme.scenes)}")
     if cfg["finish"] not in FINISHES:
         raise SystemExit(f"finish must be one of {FINISHES}")
-    if not 5 <= cfg["per_letter"] <= 12:
-        raise SystemExit("per_letter must be between 5 and 12")
+    if not 5 <= cfg["per_letter"] <= 15:
+        raise SystemExit("per_letter must be between 5 and 15 (15 = full 75-ball bingo)")
     return cfg, theme
 
 
