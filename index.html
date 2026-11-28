@@ -443,18 +443,40 @@ function showPrint() {
 // the picture name is lowercased so it's read as normal words.
 const SPOKEN = {B: 'bee', I: 'eye', N: 'en', G: 'gee', O: 'oh'};
 // 4. Voice settings (remembered): which voice, speed, and the pause after the letter.
-const vs = Object.assign({voice: '', rate: 0.9, gap: 0.5}, store.get('bingo-caller:voice', {}));
+// Bingo needs a crisp, clear voice, so the list is curated:
+//   * RECOMMENDED voices come first (first one available is the default),
+//   * novelty / character / sound-effect voices are hidden,
+//   * other English voices and other languages are kept below.
+const RECOMMENDED = ['Google US English', 'Samantha', 'Tessa', 'Daniel'];
+const HIDDEN = ['Albert', 'Bad News', 'Bahh', 'Bells', 'Boing', 'Bubbles', 'Cellos', 'Deranged', 'Eddy', 'Flo', 'Fred',
+  'Good News', 'Grandma', 'Grandpa', 'Hysterical', 'Jester', 'Junior', 'Kathy', 'Organ', 'Pipe Organ', 'Ralph', 'Reed',
+  'Rocko', 'Sandy', 'Shelley', 'Superstar', 'Trinoids', 'Whisper', 'Wobble', 'Zarvox'];
+const baseName = v => v.name.replace(/\s*\(.*$/, '').trim();          // "Flo (English (US))" -> "Flo"
+const recRank = v => { const i = RECOMMENDED.findIndex(r => baseName(v).toLowerCase() === r.toLowerCase()); return i < 0 ? 99 : i; };
+const isHidden = v => HIDDEN.some(h => baseName(v).toLowerCase() === h.toLowerCase());
+// Saved under a new key so earlier "Browser default" picks give way to the recommended voices
+// (speed and pause carry over).
+const oldVs = store.get('bingo-caller:voice', {});
+const vs = Object.assign({rate: oldVs.rate || 0.9, gap: oldVs.gap || 0.5}, store.get('bingo-caller:voice2', {}));   // vs.voice unset = best recommended
 let voices = [];
 function fillVoices() {
   if (!('speechSynthesis' in window)) { $('voiceBtn').hidden = true; return; }
-  voices = speechSynthesis.getVoices();
-  const lang = (navigator.language || 'en').slice(0, 2);
-  const sorted = voices.slice().sort((a, b) => (b.lang.startsWith(lang) - a.lang.startsWith(lang)) || a.name.localeCompare(b.name));
-  $('voiceSel').innerHTML = '<option value="">Browser default</option>' +
-    sorted.map(v => '<option value="' + esc(v.voiceURI) + '">' + esc(v.name) + ' (' + esc(v.lang) + ')</option>').join('');
-  $('voiceSel').value = voices.some(v => v.voiceURI === vs.voice) ? vs.voice : '';
+  voices = speechSynthesis.getVoices().filter(v => !isHidden(v));
+  const opt = v => '<option value="' + esc(v.voiceURI) + '">' + esc(baseName(v)) + (v.lang ? ' (' + esc(v.lang) + ')' : '') + '</option>';
+  const byName = (a, b) => a.name.localeCompare(b.name);
+  const rec = voices.filter(v => recRank(v) < 99).sort((a, b) => recRank(a) - recRank(b));
+  const en = voices.filter(v => recRank(v) === 99 && /^en/i.test(v.lang)).sort(byName);
+  const other = voices.filter(v => recRank(v) === 99 && !/^en/i.test(v.lang)).sort((a, b) => a.lang.localeCompare(b.lang) || byName(a, b));
+  $('voiceSel').innerHTML =
+    (rec.length ? '<optgroup label="Recommended (clear)">' + rec.map(opt).join('') + '</optgroup>' : '') +
+    (en.length ? '<optgroup label="Other English voices">' + en.map(opt).join('') + '</optgroup>' : '') +
+    (other.length ? '<optgroup label="Other languages">' + other.map(opt).join('') + '</optgroup>' : '') +
+    '<option value="">Browser default</option>';
+  const chosen = voices.find(v => v.voiceURI === vs.voice);
+  $('voiceSel').value = chosen ? vs.voice : (vs.voice === undefined && rec.length ? rec[0].voiceURI : '');
 }
-function saveVoice() { store.set('bingo-caller:voice', vs); }
+function currentVoice() { return voices.find(v => v.voiceURI === $('voiceSel').value); }
+function saveVoice() { store.set('bingo-caller:voice2', vs); }
 $('rate').value = vs.rate; $('rateV').textContent = (+vs.rate).toFixed(2).replace(/0$/, '') + '×';
 $('gap').value = vs.gap; $('gapV').textContent = (+vs.gap).toFixed(1) + ' s';
 $('rate').oninput = () => { vs.rate = +$('rate').value; $('rateV').textContent = vs.rate.toFixed(2).replace(/0$/, '') + '×'; saveVoice(); };
@@ -470,7 +492,7 @@ function say(L, name) {
     speechSynthesis.cancel();
     const a = new SpeechSynthesisUtterance(SPOKEN[L] || L.toLowerCase()),
           b = new SpeechSynthesisUtterance(name.replace(/&/g, ' and ').toLowerCase());
-    const v = voices.find(x => x.voiceURI === vs.voice);
+    const v = currentVoice();
     if (v) { a.voice = b.voice = v; a.lang = b.lang = v.lang; }
     a.rate = vs.rate * 0.95; b.rate = vs.rate;
     let done = false;

@@ -224,8 +224,10 @@ recreates the printed set. Change `card_seed` to get a fresh set.
 
 ### Voice, shortcuts and small touches
 
-- **Voice settings:** `speechSynthesis.getVoices()` fills the list, with voices
-  in your own language first. The list refreshes when the browser reports
+- **Voice settings:** `speechSynthesis.getVoices()` fills the list, which is
+  curated for clear calling. `RECOMMENDED` voices come first, and the first
+  available one is the default. `HIDDEN` drops novelty and character voices.
+  The remaining voices are grouped as other English voices and other languages. The list refreshes when the browser reports
   `voiceschanged`, because some browsers load voices late. The chosen voice,
   speed and pause length are saved in `localStorage` and used by `say()`.
 - **Keyboard:** one `keydown` handler. It ignores keys while you're typing in
