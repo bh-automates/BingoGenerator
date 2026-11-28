@@ -37,6 +37,9 @@ UI_ICONS = {
     "external": '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v5.5a2.5 2.5 0 0 1-2.5 2.5h-10A2.5 2.5 0 0 1 3 18.5v-10A2.5 2.5 0 0 1 5.5 6H11"/>',
     "install": '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>',
     "search": '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    "present": '<rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8 20.5h8M12 16.5v4"/>',
+    "trophy": '<path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5.5h3V7a3 3 0 0 1-3 3M7 5.5H4V7a3 3 0 0 0 3 3"/>',
+    "bell": '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/>',
 }
 
 
@@ -244,6 +247,47 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
 @keyframes flash{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 .cardgrid button.new{animation:flash .5s ease-in-out 3}
 @media (prefers-reduced-motion:reduce){.cardgrid button.new{animation:none}}
+/* auto-call countdown */
+.countdown{margin-top:10px;font-size:13px;font-weight:600;color:var(--muted);text-align:left}
+.countdown .track{height:6px;border-radius:99px;background:#ececf1;overflow:hidden;margin-bottom:4px}
+.countdown .fill{height:100%;width:0;background:var(--inner);border-radius:99px}
+.countdown.paused .fill{background:#c9a24a}
+/* winners log */
+.winlog{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:220px;overflow:auto}
+.winlog li{display:flex;align-items:center;gap:8px;font-size:14px;padding:6px 8px;border-radius:8px;background:#f6f6f9;cursor:pointer}
+.winlog li:hover{background:#ececf1}
+.winlog .callno{font-weight:700;color:var(--muted);font-size:12px;min-width:58px}
+.winlog .card{font-weight:700;color:var(--outer)}
+.winlog .tie{margin-left:auto;font-size:11px;font-weight:700;color:#6e4b00;background:#fff4d9;border:1px solid #e8c879;border-radius:99px;padding:1px 7px}
+.optline{font-size:14px;display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--muted)}
+/* new-winner banner */
+.toast{position:fixed;left:50%;top:16px;transform:translate(-50%,calc(-100% - 40px));z-index:200;display:flex;align-items:center;gap:10px;background:var(--outer);color:#fff;font-weight:700;font-size:18px;padding:12px 18px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .35s ease,visibility 0s linear .35s;max-width:calc(100vw - 24px);visibility:hidden}
+.toast.show{transform:translate(-50%,0);visibility:visible;transition:transform .35s ease}
+.toast .i{width:24px;height:24px}
+/* presenter mode (TV / projector) */
+.stage{position:fixed;inset:0;z-index:100;background:#fff;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+.stage .s-top{position:relative;height:clamp(72px,12vh,130px);overflow:hidden;border-bottom:3px solid var(--outer);background:linear-gradient(180deg,color-mix(in srgb,var(--inner) 9%,white),#fff)}
+.stage .s-top .scene{position:absolute;inset:0;width:100%;height:100%}
+.stage .s-top .words{position:relative;height:100%;display:flex;align-items:center;justify-content:center;gap:16px;text-shadow:0 0 6px #fff,0 0 12px #fff}
+.stage .s-top h1{margin:0;font-family:Lora,Georgia,serif;font-size:clamp(26px,4vw,52px);color:var(--title)}
+.stage .s-top span{font-family:Lora,Georgia,serif;font-weight:700;font-size:clamp(18px,2.6vw,34px);color:var(--subtitle)}
+.stage .s-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,26vw);gap:2vw;padding:2vh 3vw;min-height:0}
+.stage .s-now{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;text-align:center}
+.stage .s-now svg{width:min(48vh,40vw);height:min(48vh,40vw)}
+.stage .s-call{font-weight:700;font-size:clamp(34px,5.6vw,92px);text-wrap:balance;line-height:1.05;margin-top:1vh}
+.stage .s-call b{font-family:Bitter,Georgia,serif;font-weight:900;margin-right:.25em}
+.stage .s-wait{font-size:clamp(28px,4vw,60px);color:var(--muted);font-weight:600}
+.stage .s-side{display:flex;flex-direction:column;gap:1.2vh;min-height:0;overflow:hidden}
+.stage .s-side h3{margin:0;font-size:clamp(14px,1.4vw,20px);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.stage .s-prev{display:flex;align-items:center;gap:12px;background:#f6f6f9;border-radius:12px;padding:8px 12px;font-size:clamp(16px,1.6vw,26px);font-weight:600}
+.stage .s-prev svg{width:clamp(36px,4vw,64px);height:clamp(36px,4vw,64px);flex:0 0 auto}
+.stage .s-prev b{font-family:Bitter,Georgia,serif;font-weight:900}
+.stage .s-count{font-size:clamp(16px,1.6vw,24px);font-weight:700;color:var(--muted)}
+.stage .s-bar{display:flex;align-items:center;gap:12px;padding:12px 3vw;border-top:1px solid var(--line);background:#fafafb}
+.stage .s-bar .btn.primary{width:auto;min-width:220px}
+.stage .s-bar .countdown{flex:1;margin:0;max-width:420px}
+.stage .s-bar .spacer{flex:1}
+@media (max-width:700px){.stage .s-main{grid-template-columns:minmax(0,1fr)}.stage .s-side{display:none}}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 .pop{animation:pop .35s ease-out}
 @media (prefers-reduced-motion:reduce){.pop{animation:none}}
@@ -262,6 +306,7 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
   </span>
   <span class="count" id="count"></span>
   <button class="btn ghost" id="installBtn" type="button" hidden>{{i:install}}Install app</button>
+  <button class="btn" id="stageBtn" type="button" title="Presenter mode (F)">{{i:present}}Presenter</button>
   <button class="btn" id="infoBtn" type="button" aria-expanded="false" aria-controls="info">{{i:info}}Info &amp; print</button>
 </div>
 <section class="info" id="info" hidden aria-label="Info and print">
@@ -304,7 +349,7 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
         <button class="btn" id="openBtn" type="button">{{i:upload}}Open game file…</button>
         <input type="file" id="file" accept=".json,application/json" hidden>
       </div>
-      <p class="note"><b>Tips:</b> Spacebar calls the next picture · click any picture on the board to mark it by hand · New game needs two taps · choose Line, Four Corners and/or Cover All under Check a card.</p>
+      <p class="note"><b>Tips:</b> Spacebar calls the next picture · <b>F</b> opens Presenter mode for a TV or projector (Esc exits) · click any picture on the board to mark it by hand · New game needs two taps · choose Line, Four Corners and/or Cover All under Check a card; the Winners list shows who won first.</p>
       <p class="note" id="installNote" hidden><b>Install as an app:</b> in Chrome or Edge use <b>Install app</b> (top bar) or the browser menu’s <b>Install</b>; on iPhone or iPad, tap <b>Share → Add to Home Screen</b>. It then opens full-screen and works offline.</p>
       <button class="btn" id="infoClose" type="button" style="margin-top:6px">Done</button>
     </div>
@@ -322,6 +367,7 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
         <input type="range" id="secs" min="3" max="15" value="6" aria-label="Seconds between calls"><span id="secsv">6s</span>
         <button class="btn" id="pause" type="button" aria-pressed="false">{{i:pause}}Pause</button>
       </div>
+      <div class="countdown" id="cd" hidden><div class="track"><div class="fill"></div></div><span class="cdText"></span></div>
       <div class="row">
         <label><input type="checkbox" id="speak" checked> Read calls aloud</label>
       </div>
@@ -341,6 +387,11 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
       </fieldset>
       <div class="cg-head"><span>All cards</span><span id="cgCount"></span></div>
       <div class="cardgrid" id="cardgrid" role="group" aria-label="All cards — click one to check it"></div>
+      <label class="optline"><input type="checkbox" id="chime" checked> {{i:bell}} Chime and banner when a card gets bingo</label>
+      <div id="winWrap" hidden>
+        <div class="cg-head"><span>Winners, in order</span><span id="winCount"></span></div>
+        <ol class="winlog" id="winlog"></ol>
+      </div>
       <div class="row" style="margin-top:8px"><label for="cardno">Card #</label><input id="cardno" type="number" min="1"><button class="btn" id="check" type="button">Check card</button></div>
       <div id="mini"></div><div class="verdict" id="verdict"></div>
     </div>
@@ -351,6 +402,21 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
     <div class="board" id="board"></div>
   </section>
 </main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="stage" id="stage" hidden role="dialog" aria-label="Presenter mode">
+  <div class="s-top" id="sTop"><div class="words"><h1 id="sT"></h1><span id="sSt"></span></div></div>
+  <div class="s-main">
+    <div class="s-now" id="sNow"></div>
+    <div class="s-side"><h3>Last called</h3><div id="sPrev"></div><div class="s-count" id="sCount"></div></div>
+  </div>
+  <div class="s-bar">
+    <button class="btn primary" id="sNext" type="button">Call next</button>
+    <button class="btn" id="sPause" type="button" hidden>{{i:pause}}Pause</button>
+    <div class="countdown" id="sCd" hidden><div class="track"><div class="fill"></div></div><span class="cdText"></span></div>
+    <span class="spacer"></span>
+    <button class="btn ghost" id="sExit" type="button">{{i:x}}Exit presenter</button>
+  </div>
+</div>
 <script>
 {
 const DATA = __DATA__;
@@ -471,6 +537,7 @@ function render(announce) {
   $('next').disabled = called.length === ALL.length; $('undo').disabled = !called.length;
   if ($('cardno').value) check();
   renderCardGrid(announce);
+  renderStage();
 }
 
 function next() {
@@ -479,16 +546,35 @@ function next() {
   called.push(left[rand(left.length)]); save(); render(true);
 }
 // Auto-call runs only while "Auto-call" is ticked AND Pause is off.
-let paused = false;
+// Each call schedules the next, so the countdown knows exactly when it's due.
+let paused = false, nextAt = 0, period = 0;
 function runTimer() {
-  clearInterval(timer); timer = null;
-  if ($('auto').checked && !paused) timer = setInterval(next, $('secs').value * 1000);
+  clearTimeout(timer); timer = null; nextAt = 0;
+  if ($('auto').checked && !paused) {
+    period = $('secs').value * 1000; nextAt = Date.now() + period;
+    timer = setTimeout(() => { next(); if (called.length < ALL.length) runTimer(); else stopAuto(); }, period);
+  }
+  drawCountdown();
+}
+function drawCountdown() {
+  const on = $('auto').checked;
+  ['cd', 'sCd'].forEach(id => {
+    const el = $(id); el.hidden = !on; if (!on) return;
+    el.classList.toggle('paused', paused);
+    const left = nextAt ? Math.max(0, nextAt - Date.now()) : 0;
+    el.querySelector('.fill').style.width = paused ? '100%' : (100 - left / period * 100) + '%';
+    el.querySelector('.cdText').textContent = paused ? 'Auto-call paused' : 'Next call in ' + Math.ceil(left / 1000) + 's';
+  });
+  $('sPause').hidden = !on;
+  if (on && !paused && nextAt) requestAnimationFrame(drawCountdown);
 }
 function setPaused(p) {
-  paused = p; $('pause').classList.toggle('on', p); $('pause').setAttribute('aria-pressed', p);
-  $('pause').innerHTML = p ? ic('play') + 'Resume' : ic('pause') + 'Pause'; runTimer();
+  paused = p;
+  ['pause', 'sPause'].forEach(id => { $(id).classList.toggle('on', p); $(id).setAttribute('aria-pressed', p); $(id).innerHTML = p ? ic('play') + 'Resume' : ic('pause') + 'Pause'; });
+  runTimer();
 }
 function stopAuto() { $('auto').checked = false; runTimer(); }
+$('sPause').onclick = () => setPaused(!paused);
 $('auto').onchange = () => { if ($('auto').checked && !paused) next(); runTimer(); };
 $('pause').onclick = () => setPaused(!paused);
 $('secs').oninput = () => { $('secsv').textContent = $('secs').value + 's'; runTimer(); };
@@ -498,10 +584,50 @@ $('reset').onclick = () => {      // two taps: pop-up confirm dialogs are blocke
   const label = () => ic('restart') + 'New game';
   if (!armed) { $('reset').innerHTML = ic('restart') + 'Tap again to clear'; armed = setTimeout(() => { armed = null; $('reset').innerHTML = label(); }, 3000); return; }
   clearTimeout(armed); armed = null; $('reset').innerHTML = label();
-  stopAuto(); called = []; sceneIx = (sceneIx + 1) % Math.max(1, T.scenes.length); save(); showScene();
+  stopAuto(); called = []; prevWinners = new Set(); $('toast').classList.remove('show');
+  sceneIx = (sceneIx + 1) % Math.max(1, T.scenes.length); save(); showScene();
   $('mini').innerHTML = ''; $('verdict').textContent = ''; $('cardno').value = ''; render(false);
 };
 document.addEventListener('keydown', e => { if (e.code === 'Space' && !['INPUT', 'SELECT', 'BUTTON', 'TEXTAREA'].includes(e.target.tagName)) { e.preventDefault(); next(); } });
+
+// Presenter mode: a full-screen view for a TV or projector (F toggles, Esc exits).
+function renderStage() {
+  if ($('stage').hidden) return;
+  const last = called[called.length - 1];
+  $('sT').textContent = G.title; $('sSt').textContent = G.subtitle;
+  if (last) {
+    const L = letterOf[last];
+    $('sNow').innerHTML = (T.icons[last] || '').replace('class="ico"', 'class="pop"') +
+      '<div class="s-call"><b style="color:' + G.letter_colors[L] + '">' + L + '</b>' + esc(last) + '</div>';
+  } else {
+    $('sNow').innerHTML = '<div class="s-wait">Get ready…</div>';
+  }
+  $('sPrev').innerHTML = called.slice(-6, -1).reverse().map(n => '<div class="s-prev">' + (T.icons[n] || '') +
+    '<span><b style="color:' + G.letter_colors[letterOf[n]] + '">' + letterOf[n] + '</b> ' + esc(n) + '</span></div>').join('');
+  $('sCount').textContent = called.length + ' of ' + ALL.length + ' called';
+  $('sNext').disabled = called.length === ALL.length;
+}
+function setStage(open) {
+  $('stage').hidden = !open;
+  document.body.style.overflow = open ? 'hidden' : '';
+  if (open) {
+    renderStage(); drawCountdown();
+    try { const p = $('stage').requestFullscreen && $('stage').requestFullscreen(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+    $('sNext').focus();
+  } else {
+    try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {}
+    $('stageBtn').focus();
+  }
+}
+$('stageBtn').onclick = () => setStage(true);
+$('sExit').onclick = () => setStage(false);
+$('sNext').onclick = next;
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && !$('stage').hidden) setStage(false); });
+document.addEventListener('keydown', e => {
+  if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  if (e.key === 'f' || e.key === 'F') { e.preventDefault(); setStage($('stage').hidden); }
+  else if (e.key === 'Escape' && !$('stage').hidden) setStage(false);
+});
 
 // Info & print panel (kept off the calling screen)
 function setInfo(open) { $('info').hidden = !open; $('infoBtn').setAttribute('aria-expanded', open); if (open) $('info').scrollIntoView({block: 'nearest'}); }
@@ -522,8 +648,9 @@ const WIN_IDS = ['winLine', 'winCorners', 'winAll'];
 const savedWins = store.get('bingo-caller:wins', {winLine: true});
 WIN_IDS.forEach(id => { $(id).checked = !!savedWins[id]; $(id).onchange = () => { store.set('bingo-caller:wins', Object.fromEntries(WIN_IDS.map(k => [k, $(k).checked]))); $('cardno').value ? check() : renderCardGrid(false); }; });
 // Does a card win under the ticked conditions? Returns what it met and which squares.
-function evalCard(card) {
-  const hit = card.map(n => n === null || called.includes(n));
+function evalCard(card, calledSet) {
+  const cs = calledSet || new Set(called);
+  const hit = card.map(n => n === null || cs.has(n));
   const full = cells => cells.every(i => hit[i]);
   const met = [], winCells = new Set();
   if ($('winLine').checked) {
@@ -539,17 +666,81 @@ function evalCard(card) {
 let prevWinners = new Set();
 function renderCardGrid(flashNew) {
   if (!G) return;
-  const sel = parseInt($('cardno').value, 10), winners = new Set();
+  const sel = parseInt($('cardno').value, 10), winners = new Set(), cs = new Set(called);
   $('cardgrid').innerHTML = G.cards.map((card, i) => {
-    const no = i + 1, win = evalCard(card).met.length > 0;
+    const no = i + 1, win = evalCard(card, cs).met.length > 0;
     if (win) winners.add(no);
     const cls = (win ? 'win' : '') + (no === sel ? ' sel' : '') + (win && flashNew && !prevWinners.has(no) ? ' new' : '');
     return '<button type="button" class="' + cls + '" data-no="' + no + '" aria-label="Card ' + no + (win ? ', has bingo' : '') + '">' + no + '</button>';
   }).join('');
+  const fresh = [...winners].filter(no => !prevWinners.has(no));
   prevWinners = winners;
+  renderWinLog();
+  if (flashNew && fresh.length) announceWinners(fresh);
   const n = winners.size;
   $('cgCount').innerHTML = !WIN_IDS.some(id => $(id).checked) ? '' : n ? n + (n === 1 ? ' card has' : ' cards have') + ' bingo <span class="star"></span>' : 'no bingos yet';
 }
+// Winners log: for each card, the call number on which it FIRST won (under the ticked
+// conditions). Worked out from the call order, so it stays right after undo or changes.
+function winLog() {
+  const at = {}; called.forEach((n, i) => at[n] = i + 1);          // picture -> call number
+  const pats = [];
+  if ($('winLine').checked) LINES.forEach(l => pats.push(['Line', l]));
+  if ($('winCorners').checked) pats.push(['Four Corners', CORNERS]);
+  if ($('winAll').checked) pats.push(['Cover All', ALL25]);
+  const out = [];
+  G.cards.forEach((card, i) => {
+    const when = cells => Math.max(0, ...cells.map(c => card[c] === null ? 0 : (at[card[c]] || Infinity)));
+    let best = Infinity, names = [];
+    pats.forEach(([name, cells]) => {
+      const w = when(cells);
+      if (w < best) { best = w; names = [name]; } else if (w === best && w !== Infinity && !names.includes(name)) names.push(name);
+    });
+    if (best !== Infinity) out.push({no: i + 1, call: best, met: names});
+  });
+  return out.sort((a, b) => a.call - b.call || a.no - b.no);
+}
+function renderWinLog() {
+  const log = winLog(), perCall = {};
+  log.forEach(w => perCall[w.call] = (perCall[w.call] || 0) + 1);
+  $('winWrap').hidden = !log.length;
+  $('winCount').textContent = log.length ? log.length + (log.length === 1 ? ' winner' : ' winners') : '';
+  $('winlog').innerHTML = log.map(w => '<li data-no="' + w.no + '"><span class="callno">Call #' + w.call + '</span>' +
+    '<span class="card">Card ' + w.no + '</span><span>' + esc(w.met.join(' + ')) + '</span>' +
+    (perCall[w.call] > 1 ? '<span class="tie">tie</span>' : '') + '</li>').join('');
+}
+$('winlog').onclick = e => { const li = e.target.closest('li[data-no]'); if (li) { $('cardno').value = li.dataset.no; check(); } };
+
+// New winner: a short two-note chime and a banner (optional).
+let actx = null;
+function chime() {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    [[784, 0], [1047, 0.16]].forEach(([f, t]) => {
+      const o = actx.createOscillator(), g = actx.createGain(), at = actx.currentTime + t;
+      o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(actx.destination);
+      g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.18, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.45);
+      o.start(at); o.stop(at + 0.5);
+    });
+  } catch (e) {}
+}
+let toastTimer = null;
+function toast(html) {
+  $('toast').innerHTML = html; $('toast').classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('show'), 6000);
+}
+function announceWinners(nos) {
+  if (!$('chime').checked) return;
+  const log = winLog(), info = no => (log.find(w => w.no === no) || {met: []}).met.join(' + ');
+  const txt = nos.length === 1 ? 'BINGO! Card ' + nos[0] + ' — ' + esc(info(nos[0]))
+                               : 'BINGO! Cards ' + nos.join(', ') + ' (tie)';
+  toast(ic('trophy') + '<span>' + txt + '</span>');
+  chime();
+}
+$('chime').checked = store.get('bingo-caller:chime', true);
+$('chime').onchange = () => store.set('bingo-caller:chime', $('chime').checked);
+
 $('cardgrid').onclick = e => {
   const b = e.target.closest('button[data-no]'); if (!b) return;
   $('cardno').value = b.dataset.no; check();
