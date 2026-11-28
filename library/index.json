@@ -630,6 +630,329 @@
      ]
     }
    ]
+  },
+  {
+   "slug": "thanksgiving",
+   "name": "Thanksgiving",
+   "description": "Thanksgiving / fall picture bingo: the feast, harvest, fall animals, farm and Pilgrim traditions. 40 icons, 4 autumn header scenes.",
+   "drawing_style": "Flat cartoon clip-art (house style): bold simple shapes, warm saturated autumn colors, rounded dark outline on everything, small white highlights. One subject per icon, readable at 0.6 inch.",
+   "scenes": [
+    "harvest",
+    "orchard",
+    "farm",
+    "geese"
+   ],
+   "words": [
+    {
+     "word": "Acorn",
+     "letter_if_fixed": null,
+     "svg": "library/thanksgiving/svg/acorn.svg"
+    },
+    {
+     "word": "Apple",
+     "letter_if_fixed": null,
+     "svg": "library/thanksgiving/svg/apple.svg"
+    },
+    {
+     "word": "Apple Cider",
+     "letter_if_fixed": null,
+     "svg": "library/thanksgiving/svg/apple-cider.svg"
+    },
+    {
+     "word": "Barn",
+     "letter_if_fixed": "B",
+     "svg": "library/thanksgiving/svg/barn.svg"
+    },
+    {
+     "word": "Butternut Squash",
+     "letter_if_fixed": "B",
+     "svg": "library/thanksgiving/svg/butternut-squash.svg"
+    },
+    {
+     "word": "Candle",
+     "letter_if_fixed": null,
+     "svg": "library/thanksgiving/svg/candle.svg"
+    },
+    {
+     "word": "Corn",
+     "letter_if_fixed": null,
+     "svg": "library/thanksgiving/svg/corn.svg"
+    },
+    {
+     "word": "Cornucopia",
+     "letter_if_fixed": null,
+     "svg": "library/thanksgiving/svg/cornucopia.svg"
+    },
+    {
+     "word": "Cranberry Sauce",
+     "letter_if_fixed": null,
+     "svg": "library/thanksgiving/svg/cranberry-sauce.svg"
+    },
+    {
+     "word": "Deer",
+     "letter_if_fixed": null,
+     "svg": "library/thanksgiving/svg/deer.svg"
+    },
+    {
+     "word": "Dinner Roll",
+     "letter_if_fixed": null,
+     "svg": "library/thanksgiving/svg/dinner-roll.svg"
+    },
+    {
+     "word": "Family",
+     "letter_if_fixed": null,
+     "svg": "library/thanksgiving/svg/family.svg"
+    },
+    {
+     "word": "Football",
+     "letter_if_fixed": null,
+     "svg": "library/thanksgiving/svg/football.svg"
+    },
+    {
+     "word": "Fox",
+     "letter_if_fixed": null,
+     "svg": "library/thanksgiving/svg/fox.svg"
+    },
+    {
+     "word": "Goose",
+     "letter_if_fixed": "G",
+     "svg": "library/thanksgiving/svg/goose.svg"
+    },
+    {
+     "word": "Gravy Boat",
+     "letter_if_fixed": "G",
+     "svg": "library/thanksgiving/svg/gravy-boat.svg"
+    },
+    {
+     "word": "Green Beans",
+     "letter_if_fixed": "G",
+     "svg": "library/thanksgiving/svg/green-beans.svg"
+    },
+    {
+     "word": "Hay Bale",
+     "letter_if_fixed": null,
+     "svg": "library/thanksgiving/svg/hay-bale.svg"
+    },
+    {
+     "word": "Leaf Pile",
+     "letter_if_fixed": null,
+     "svg": "library/thanksgiving/svg/leaf-pile.svg"
+    },
+    {
+     "word": "Maple Leaf",
+     "letter_if_fixed": null,
+     "svg": "library/thanksgiving/svg/maple-leaf.svg"
+    },
+    {
+     "word": "Mashed Potatoes",
+     "letter_if_fixed": null,
+     "svg": "library/thanksgiving/svg/mashed-potatoes.svg"
+    },
+    {
+     "word": "Mayflower",
+     "letter_if_fixed": null,
+     "svg": "library/thanksgiving/svg/mayflower.svg"
+    },
+    {
+     "word": "Owl",
+     "letter_if_fixed": "O",
+     "svg": "library/thanksgiving/svg/owl.svg"
+    },
+    {
+     "word": "Pilgrim Hat",
+     "letter_if_fixed": null,
+     "svg": "library/thanksgiving/svg/pilgrim-hat.svg"
+    },
+    {
+     "word": "Place Setting",
+     "letter_if_fixed": null,
+     "svg": "library/thanksgiving/svg/place-setting.svg"
+    },
+    {
+     "word": "Pumpkin",
+     "letter_if_fixed": null,
+     "svg": "library/thanksgiving/svg/pumpkin.svg"
+    },
+    {
+     "word": "Pumpkin Pie",
+     "letter_if_fixed": null,
+     "svg": "library/thanksgiving/svg/pumpkin-pie.svg"
+    },
+    {
+     "word": "Rake",
+     "letter_if_fixed": null,
+     "svg": "library/thanksgiving/svg/rake.svg"
+    },
+    {
+     "word": "Rolling Pin",
+     "letter_if_fixed": null,
+     "svg": "library/thanksgiving/svg/rolling-pin.svg"
+    },
+    {
+     "word": "Scarecrow",
+     "letter_if_fixed": null,
+     "svg": "library/thanksgiving/svg/scarecrow.svg"
+    },
+    {
+     "word": "Scarf",
+     "letter_if_fixed": null,
+     "svg": "library/thanksgiving/svg/scarf.svg"
+    },
+    {
+     "word": "Squirrel",
+     "letter_if_fixed": null,
+     "svg": "library/thanksgiving/svg/squirrel.svg"
+    },
+    {
+     "word": "Stuffing",
+     "letter_if_fixed": null,
+     "svg": "library/thanksgiving/svg/stuffing.svg"
+    },
+    {
+     "word": "Sunflower",
+     "letter_if_fixed": null,
+     "svg": "library/thanksgiving/svg/sunflower.svg"
+    },
+    {
+     "word": "Thankful",
+     "letter_if_fixed": null,
+     "svg": "library/thanksgiving/svg/thankful.svg"
+    },
+    {
+     "word": "Tractor",
+     "letter_if_fixed": null,
+     "svg": "library/thanksgiving/svg/tractor.svg"
+    },
+    {
+     "word": "Turkey",
+     "letter_if_fixed": null,
+     "svg": "library/thanksgiving/svg/turkey.svg"
+    },
+    {
+     "word": "Turkey Dinner",
+     "letter_if_fixed": null,
+     "svg": "library/thanksgiving/svg/turkey-dinner.svg"
+    },
+    {
+     "word": "Wheat",
+     "letter_if_fixed": null,
+     "svg": "library/thanksgiving/svg/wheat.svg"
+    },
+    {
+     "word": "Wishbone",
+     "letter_if_fixed": null,
+     "svg": "library/thanksgiving/svg/wishbone.svg"
+    }
+   ],
+   "presets": {
+    "main": [
+     "Turkey",
+     "Pumpkin Pie",
+     "Cornucopia",
+     "Pilgrim Hat",
+     "Mayflower",
+     "Thankful",
+     "Family",
+     "Turkey Dinner",
+     "Pumpkin",
+     "Corn",
+     "Cranberry Sauce",
+     "Mashed Potatoes",
+     "Gravy Boat",
+     "Stuffing",
+     "Green Beans",
+     "Dinner Roll",
+     "Wishbone",
+     "Place Setting",
+     "Rolling Pin",
+     "Apple",
+     "Apple Cider",
+     "Butternut Squash",
+     "Football",
+     "Candle",
+     "Maple Leaf",
+     "Leaf Pile",
+     "Acorn",
+     "Sunflower",
+     "Wheat",
+     "Hay Bale",
+     "Squirrel",
+     "Owl",
+     "Fox",
+     "Deer",
+     "Goose",
+     "Barn",
+     "Scarecrow",
+     "Tractor",
+     "Rake",
+     "Scarf"
+    ]
+   },
+   "generations": [
+    {
+     "name": "2026-11-28-thanksgiving-30-cards",
+     "preset": "main",
+     "cards": 30,
+     "per_letter": 8,
+     "columns": {
+      "B": [
+       "Acorn",
+       "Apple",
+       "Apple Cider",
+       "Barn",
+       "Butternut Squash",
+       "Candle",
+       "Corn",
+       "Cornucopia"
+      ],
+      "I": [
+       "Cranberry Sauce",
+       "Deer",
+       "Dinner Roll",
+       "Family",
+       "Football",
+       "Fox",
+       "Hay Bale",
+       "Leaf Pile"
+      ],
+      "N": [
+       "Maple Leaf",
+       "Mashed Potatoes",
+       "Mayflower",
+       "Pilgrim Hat",
+       "Place Setting",
+       "Pumpkin",
+       "Pumpkin Pie",
+       "Rake"
+      ],
+      "G": [
+       "Goose",
+       "Gravy Boat",
+       "Green Beans",
+       "Rolling Pin",
+       "Scarecrow",
+       "Scarf",
+       "Squirrel",
+       "Stuffing"
+      ],
+      "O": [
+       "Owl",
+       "Sunflower",
+       "Thankful",
+       "Tractor",
+       "Turkey",
+       "Turkey Dinner",
+       "Wheat",
+       "Wishbone"
+      ]
+     },
+     "caller": "library/thanksgiving/generations/2026-11-28-thanksgiving-30-cards/caller.html",
+     "pdfs": [
+      "library/thanksgiving/generations/2026-11-28-thanksgiving-30-cards/cards.pdf",
+      "library/thanksgiving/generations/2026-11-28-thanksgiving-30-cards/caller_legend.pdf"
+     ]
+    }
+   ]
   }
  ]
 }
