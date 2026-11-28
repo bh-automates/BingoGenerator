@@ -188,7 +188,7 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
     <div class="panel make">
       <h2 style="margin-top:0">Make your own set</h2>
       <p>Every set is a <b>game.json</b> file (all the cards, the column plan and the pictures) plus printable PDFs. Load any game.json here with <b>Open game file…</b>.</p>
-      <details open><summary><b>Easiest: ask Claude</b> (any theme, no coding)</summary>
+      <details><summary><b>Easiest: ask Claude</b> (any theme, no coding)</summary>
         <p>In Claude, just ask — for example <i>“Use the picture bingo generator to make an Easter set for 25 kids.”</i></p>
         <p class="note">Claude asks a few setup questions (theme, drawing style, difficulty, layout), brainstorms the picture list with you, shows a sample, then makes the PDFs, the game.json and a caller page.</p>
         <p><b>First time?</b> Add the skill to Claude once:</p>
