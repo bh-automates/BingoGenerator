@@ -1,0 +1,16 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><g stroke="#2B2B2B" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+<rect x="36" y="78" width="12" height="16" fill="#3F7FC1"/><rect x="52" y="78" width="12" height="16" fill="#3F7FC1"/>
+<rect x="33" y="90" width="16" height="6" rx="2" fill="#2B2B2B"/><rect x="51" y="90" width="16" height="6" rx="2" fill="#2B2B2B"/>
+<rect x="24" y="52" width="9" height="24" rx="4" fill="#D42A3A"/><rect x="67" y="52" width="9" height="24" rx="4" fill="#D42A3A"/>
+<rect x="32" y="50" width="36" height="30" fill="#D42A3A"/>
+<rect x="32" y="70" width="36" height="5" fill="#2B2B2B"/>
+<circle cx="50" cy="57" r="2" fill="#F2B632"/><circle cx="50" cy="64" r="2" fill="#F2B632"/>
+<rect x="36" y="28" width="28" height="22" fill="#F6CBA5"/>
+<path d="M36 40 Q50 36 64 40 L64 50 L36 50 Z" fill="#FFFFFF"/>
+<path d="M40 41 L60 41" stroke-width="2.5"/>
+<rect x="34" y="4" width="32" height="26" fill="#2B2B2B"/>
+<rect x="34" y="22" width="32" height="5" fill="#F2B632" stroke="none"/>
+<polygon points="50.0,8.0 51.3,11.2 54.8,11.5 52.1,13.7 52.9,17.0 50.0,15.2 47.1,17.0 47.9,13.7 45.2,11.5 48.7,11.2" fill="#F2B632" stroke="none"/>
+<circle cx="44" cy="34" r="2" fill="#2B2B2B" stroke="none"/><circle cx="56" cy="34" r="2" fill="#2B2B2B" stroke="none"/>
+<circle cx="40" cy="38" r="2.5" fill="#F4A3B4" stroke="none"/><circle cx="60" cy="38" r="2.5" fill="#F4A3B4" stroke="none"/>
+</g></svg>

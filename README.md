@@ -5,6 +5,9 @@ Printable **picture bingo** for any theme. One command makes:
 - **Bingo cards:** 2 per letter-size sheet with a cut line. Every card is different.
 - **Caller's master sheet:** every picture grouped by B‑I‑N‑G‑O, with checkboxes.
 - **Calling cards:** cut apart and draw from a hat. They line up over the master sheet, are tinted by letter, and come with pre-checked boxes.
+- **Caller app:** a web page that runs the game. It has random calls (button, spacebar or auto-timer), calls read aloud ("B" … pause … "Bells"), the theme's header scenes (the next one each new game), the master board with every call marked (or click to mark by hand), history, undo, and a card checker. There are two versions:
+  - **`index.html`** (repo home page): the **library caller**, with every saved set built in. Pick a theme, then a saved set, or use **Open game file…** to load any set's `game.json`.
+  - **`caller.html`** inside each saved set: just that one game.
 
 Themes live in a **library**, so a set made once (pictures, scenes, settings
 and finished PDFs) is kept and can be reprinted or remixed without redrawing
@@ -21,6 +24,8 @@ python3 generate.py build --theme christmas --cards 40    # full set -> output/c
 python3 generate.py build --config library/christmas/generations/2026-11-27-christ-centered-30-cards/settings.json
                                                           # rebuild a saved set exactly
 python3 generate.py export --theme christmas              # shareable zip -> dist/
+python3 generate.py caller --config library/christmas/generations/<set>/settings.json  # (re)make a set's caller app
+python3 generate.py index                                 # rebuild library/index.json, svg/ files, every caller.html, index.html
 python3 generate.py new-theme easter --name "Easter"      # start a new theme pack
 ```
 
@@ -59,7 +64,9 @@ library/
     theme.json         name, text, colors, drawing-style notes, scenes, presets
     icons.py           the pictures (SVG code)
     scenes.py          header landscapes
-    generations/       saved sets: settings.json + cards.pdf + caller_legend.pdf
+    svg/               every picture as its own .svg file (made by `index`)
+    generations/       saved sets: settings.json, game.json, cards.pdf, caller_legend.pdf, caller.html
+  index.json           the database: every theme's words (+ letter, svg path), presets, saved sets
 skill/picture-bingo-generator/SKILL.md   the Claude skill that drives all this
 docs/WALKTHROUGH.md    how the code works, step by step
 ```
@@ -72,6 +79,27 @@ docs/WALKTHROUGH.md    how the code works, step by step
 
 To add a theme, either ask Claude (with the skill) to make one or run `new-theme`
 and draw the icons yourself. See `docs/WALKTHROUGH.md`.
+
+## The database
+
+- **`library/index.json`:** lists every theme with its words, which letter each word anchors (if any), the path to each picture's `.svg` file, its presets, and every saved set with its column plan and file paths.
+- **`game.json`** in each saved set: the full game, meaning the column plan plus all 25 squares of every card (`null` = FREE). Any other app can read it.
+
+Both are rebuilt automatically when a set is saved with `--save-as`.
+
+## Using the caller app
+
+- Open **`index.html`** (all saved sets, with a Theme → Saved set picker) or a set's own **`caller.html`** in any browser. Both work offline; everything is inside the file.
+- **Spacebar** calls the next picture. **Auto-call** calls on a timer: 6 seconds by default, adjustable from 3 to 15.
+- **⏸ Pause / ▶ Resume** stops auto-call without unticking it. Resuming picks up again only if Auto-call is still ticked.
+- **Read calls aloud** says the letter's name ("bee", not "capital B"), pauses half a second, then says the picture name as normal words.
+- **Theme** and **Version** at the top show which set is loaded. In the library caller they're dropdowns. The **Source** line links to this repo and shows when the built-in library was last updated.
+- **The header** shows the theme's scenes and moves to the next one with each **New game**.
+- **Click any picture** on the board to mark or unmark it by hand.
+- **New game** needs two taps, so it isn't cleared by accident.
+- **Check a card:** type the number printed on the card (e.g. Card #7). It shows that card with its marks and says BINGO if a row, column or diagonal is complete (FREE counts).
+- The game survives a page refresh in the same browser.
+- **Optional:** turn on **GitHub Pages** (repo Settings → Pages → Deploy from branch `main`). The library caller is then at `https://bhessler6787.github.io/BingoGenerator/`, and each set's own caller at `.../library/<theme>/generations/<set>/caller.html`. This only works if the repo is public or your plan allows Pages for private repos.
 
 ## Sharing
 

@@ -139,7 +139,49 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   not solid fills, and the only solid color areas are on the master sheet's
   column headers.
 
-## 6. Options
+## 6. The caller app and database (`engine/caller.py`, `generate.py index`)
+
+- **`game_data()`** turns a saved set into plain data: the column plan, the
+  theme's colors, the scene names, and every card as a list of 25 squares
+  (`null` = FREE). It's saved as `game.json`.
+- **`caller_html(games_by_theme, library)`** builds one HTML file with the
+  data embedded as JSON. Pictures and scenes are stored once per theme
+  (`themes[slug].icons / .scenes`), and the games just list picture names, so
+  a library of many sets stays small. With `library=True` the page shows a
+  Theme → Saved set picker.
+- **Random calls** use `crypto.getRandomValues` to pick from the pictures not
+  yet called, so nothing repeats.
+- **The board and the history** are drawn from the `called` list. Clicking a
+  tile adds it to or removes it from that list, so hand-marking and random
+  calling share one record.
+- **Read-aloud** speaks the letter as one utterance, spelled the way it
+  sounds (`{B:'bee', I:'eye', N:'en', G:'gee', O:'oh'}`) so voices don't say
+  "capital B". When it ends, it waits 500 ms, then speaks the picture name in
+  lowercase, so it's read as ordinary words. A 1.5 s fallback covers browsers
+  that never report "ended".
+- **Auto-call** runs only while "Auto-call" is ticked *and* Pause is off.
+  `runTimer()` checks both every time either one changes.
+- **Source line:** `generate.py` reads the git remote (`repo_source()`) and
+  stores the repo link and today's date in the page, so anyone holding a
+  copy can tell where it came from.
+- **Header scenes** go inside a centered banner. **New game** advances
+  `sceneIx`, which is saved along with the calls.
+- **The card checker** marks each square that's been called (or is FREE),
+  then tests the 12 possible lines (5 rows, 5 columns, 2 diagonals).
+- **State** is saved per game in `localStorage` (in `try/catch`, since some
+  viewers block it). That includes which set was open last.
+- **Pop-up dialogs** (`confirm`) are blocked in some viewers, so New game uses
+  a two-tap confirm instead. The page also forces a light color scheme and
+  sets button text colors explicitly; buttons don't inherit text color, so in
+  dark mode they could otherwise turn white on white.
+- **`generate.py index`** walks every theme pack. It:
+  - writes each picture to `library/<theme>/svg/<word>.svg`;
+  - rebuilds every saved set's `game.json` and `caller.html` from its
+    `settings.json` (the same seeds give the same cards);
+  - writes `library/index.json`;
+  - writes the library caller to `index.html`.
+
+## 7. Options
 
 See the table in the main README (or run `python3 generate.py build --help`).
 
@@ -152,7 +194,7 @@ that a given card doesn't have, so games last longer.
 | 8 | ~60% |
 | 12 | ~40% |
 
-## 7. Extending it
+## 8. Extending it
 
 - **New theme:** run `python3 generate.py new-theme easter --name "Easter"`.
   This creates a pack with templates. Then:
@@ -168,7 +210,7 @@ that a given card doesn't have, so games last longer.
 - **Save a set:** add `--save-as YYYY-MM-DD-description` to `build`, then commit
   the new `generations/` folder so the set lives in the library.
 
-## 8. Requirements
+## 9. Requirements
 
 - **Python 3.9+.** No extra packages are needed.
 - **Google Chrome or Chromium,** to make the PDFs (`engine/pdf.py` also tries

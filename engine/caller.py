@@ -1,0 +1,379 @@
+"""Caller app: self-contained HTML that runs a bingo game.
+
+Two flavors, one template:
+  * per-set   library/<theme>/generations/<set>/caller.html  - one game built in
+  * library   index.html (repo root) - every saved set built in, with a
+              Theme -> Saved set picker, plus "Open game file..." to load any game.json
+
+Everything is embedded as JSON, so it works offline, from a USB stick, as a
+Claude artifact, or on GitHub Pages. Data shape:
+  {"themes": {slug: {name, icons:{name: svg}, scenes:[svg], scene_names:[...]}},
+   "games":  [{id, label, theme, title, subtitle, free_space, free_top, columns, cards, ...}],
+   "library": true/false}
+
+Features: random calls (button / SPACE / auto-timer), read-aloud with a pause
+between the letter and the name, themed header that moves to the next scene
+each new game, master board you can click to mark by hand, history, undo,
+two-tap new game, card checker with bingo detection, state kept per game.
+"""
+import json
+
+from .planner import LETTERS, card_rows
+
+
+def game_data(cfg, theme, groups, cards, set_name=None):
+    """The 'database' record for one saved set (also written as game.json)."""
+    look = theme.look()
+    return {
+        "id": f"{theme.slug}/{set_name or 'unsaved'}",
+        "label": set_name or "Unsaved set",
+        "theme": theme.slug, "theme_name": theme.meta.get("name", theme.slug),
+        "title": cfg["title"], "subtitle": cfg["subtitle"],
+        "free_space": cfg["free_space"], "free_top": cfg["free_top"], "free_bottom": cfg["free_bottom"],
+        "finish": cfg["finish"], "scenes": list(cfg["scenes"]) if cfg["header_picture"] else [],
+        "letters": list(LETTERS), "letter_colors": look["letter_colors"],
+        "colors": {k: look[k] for k in ("frame_outer", "frame_inner", "title_color", "subtitle_color")},
+        "columns": groups,
+        "cards": [[cell for row in card_rows(c, cfg["free_space"]) for cell in row] for c in cards],
+    }
+
+
+def _theme_block(theme, games):
+    """Pictures and header scenes for one theme, shared by all its games."""
+    names = sorted({n for g in games for L in g["letters"] for n in g["columns"][L]})
+    finish = games[0].get("finish", "color")
+    scene_names = []
+    for g in games:
+        for s in g.get("scenes", []):
+            if s in theme.scenes and s not in scene_names:
+                scene_names.append(s)
+    return {
+        "name": theme.meta.get("name", theme.slug),
+        "icons": {n: theme.icon_svg(n, finish) for n in names},
+        "scenes": [theme.scene_svg(s, f"{theme.slug}_{i}", finish) for i, s in enumerate(scene_names)],
+        "scene_names": scene_names,
+    }
+
+
+def caller_html(games_by_theme, library=False, source=None):
+    """games_by_theme: list of (Theme, [game_data, ...]). library=True shows the Theme/Version picker.
+    source: {"repo": url or None, "updated": "YYYY-MM-DD"} shown in the page's Source line."""
+    data = {"themes": {}, "games": [], "library": library, "source": source or {}}
+    for theme, games in games_by_theme:
+        data["themes"][theme.slug] = _theme_block(theme, games)
+        data["games"].extend(games)
+    payload = json.dumps(data).replace("</", "<\\/")
+    g0 = data["games"][0]
+    title = "Picture Bingo — Caller" if library else f'{g0["title"]} {g0["subtitle"]} — Caller'
+    return TEMPLATE.replace("__DATA__", payload).replace("__TITLE__", title)
+
+
+TEMPLATE = r"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>__TITLE__</title>
+<style>
+:root{color-scheme:light;--ink:#2b2b2b;--muted:#5f5f6a;--line:#e3e3ea;--bg:#fafafb;--outer:#C8102E;--inner:#1E7B3A;--title:#C8102E;--subtitle:#1E7B3A}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;font-family:Poppins,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+.hero{background:#fff;border-bottom:3px solid var(--outer);padding:12px 16px}
+.banner{position:relative;max-width:820px;height:190px;margin:0 auto;border-radius:14px;overflow:hidden;border:2px solid var(--line);background:#fff}
+.banner .scene{position:absolute;inset:0;width:100%;height:100%}
+.banner .words{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-shadow:0 0 6px #fff,0 0 12px #fff,0 0 3px #fff}
+.banner h1{margin:0;font-family:Lora,Georgia,serif;font-size:42px;line-height:1;color:var(--title)}
+.banner .sub{font-family:Lora,Georgia,serif;font-size:24px;color:var(--subtitle);font-weight:700}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 22px;background:#fff;border-bottom:1px solid var(--line)}
+.bar .pick{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:3px}
+.field .lbl{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.field .val{font-size:15px;font-weight:600;min-height:44px;display:flex;align-items:center}
+.source{font-size:13px;color:var(--muted);padding:6px 22px 0}
+.source a{color:var(--inner);font-weight:600}
+.btn.on{background:var(--ink);color:#fff}
+.bar .count{margin-left:auto;font-weight:600;color:var(--muted)}
+.bar select{max-width:100%;font:inherit;font-size:15px;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:8px;padding:7px 10px;min-height:44px}
+main{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:18px;padding:18px 22px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.current{text-align:center}
+.current .big{width:220px;height:220px;margin:4px auto 0;display:block}
+.current .call{font-size:30px;font-weight:700;margin-top:4px;min-height:44px}
+.current .call b{font-family:Bitter,Georgia,serif;font-weight:900;font-size:40px;margin-right:8px}
+.current .hint{color:var(--muted);font-size:14px;min-height:20px}
+.btn{font:inherit;font-size:16px;font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:10px;padding:10px 16px;cursor:pointer;min-height:44px}
+.btn:hover{background:#f1f1f5}
+.btn.primary{background:var(--inner);border-color:var(--inner);color:#fff;font-size:19px;width:100%;padding:14px}
+.btn.primary:hover{filter:brightness(1.08);background:var(--inner)}
+.btn.warn{border-color:var(--outer);color:var(--outer)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,select:focus-visible,input:focus-visible,.tile:focus-visible{outline:3px solid var(--inner);outline-offset:2px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.row label{font-size:15px;display:flex;align-items:center;gap:6px}
+input[type=range]{width:110px;accent-color:var(--inner)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--inner)}
+.history{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:150px;overflow:auto}
+.history span{font-size:13px;border-radius:999px;padding:3px 9px;background:#f1f1f5}
+.history span b{font-family:Bitter,Georgia,serif}
+h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.col{border:2px solid var(--c);border-radius:12px;overflow:hidden;background:#fff}
+.col .h{background:var(--c);color:#fff;font-family:Bitter,Georgia,serif;font-weight:900;font-size:30px;text-align:center;line-height:1.3}
+.tile{display:flex;align-items:center;gap:8px;padding:6px 30px 6px 8px;border-top:1px solid var(--line);cursor:pointer;position:relative;user-select:none}
+.tile svg{width:46px;height:46px;flex:0 0 auto}
+.tile .n{font-size:14px;font-weight:500;line-height:1.15}
+.tile.on{background:color-mix(in srgb,var(--c) 16%,white)}
+.tile.on::after{content:"✓";position:absolute;right:8px;top:50%;transform:translateY(-50%);font-weight:800;color:var(--c);font-size:20px}
+.tile.last{outline:3px solid var(--c);outline-offset:-3px}
+.checker input{font:inherit;color:var(--ink);background:#fff;width:90px;padding:8px;border:2px solid var(--ink);border-radius:8px;min-height:44px}
+.mini{display:grid;grid-template-columns:repeat(5,1fr);margin-top:10px;border:2px solid var(--ink);max-width:340px}
+.mini div{aspect-ratio:1;border:1px solid #bbb;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9px;text-align:center;padding:2px}
+.mini div svg{width:62%;height:62%}
+.mini .lh{aspect-ratio:auto;font-family:Bitter,Georgia,serif;font-weight:900;font-size:18px;color:#fff;border:none;padding:2px 0}
+.mini .hit{background:color-mix(in srgb,var(--inner) 22%,white)}
+.mini .win{background:color-mix(in srgb,var(--outer) 30%,white)}
+.mini .free{font-weight:800;color:var(--inner);font-size:12px}
+.verdict{font-weight:700;margin-top:8px;min-height:22px}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.pop{animation:pop .35s ease-out}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}}
+@media (max-width:900px){main{grid-template-columns:minmax(0,1fr)}.tile .n{font-size:11px}.tile svg{width:32px;height:32px}.tile{padding-right:20px}.banner{height:150px}.banner h1{font-size:32px}}
+</style></head>
+<body>
+<div class="hero"><div class="banner" id="hero"><div class="words"><h1 id="t"></h1><span class="sub" id="st"></span></div></div></div>
+<div class="bar">
+  <span class="pick" id="pick" hidden>
+    <label class="field"><span class="lbl">Theme</span><select id="themeSel"></select></label>
+    <label class="field"><span class="lbl">Version</span><select id="setSel"></select></label>
+    <button class="btn" id="openBtn" type="button">Open game file…</button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+  </span>
+  <span class="pick" id="fixed" hidden>
+    <span class="field"><span class="lbl">Theme</span><span class="val" id="themeVal"></span></span>
+    <span class="field"><span class="lbl">Version</span><span class="val" id="setVal"></span></span>
+  </span>
+  <span class="count" id="count"></span>
+</div>
+<div class="source" id="source"></div>
+<main>
+  <section>
+    <div class="panel current">
+      <div id="bigwrap"></div>
+      <div class="call" id="call"></div>
+      <div class="hint" id="hint"></div>
+      <div class="row"><button class="btn primary" id="next" type="button">Call next</button></div>
+      <div class="row">
+        <label><input type="checkbox" id="auto"> Auto-call every</label>
+        <input type="range" id="secs" min="3" max="15" value="6" aria-label="Seconds between calls"><span id="secsv">6s</span>
+        <button class="btn" id="pause" type="button" aria-pressed="false">⏸ Pause</button>
+      </div>
+      <div class="row">
+        <label><input type="checkbox" id="speak" checked> Read calls aloud</label>
+      </div>
+      <div class="row">
+        <button class="btn" id="undo" type="button">↶ Undo last call</button>
+        <button class="btn warn" id="reset" type="button">New game</button>
+      </div>
+      <h2>Called so far</h2>
+      <div class="history" id="history"></div>
+    </div>
+    <div class="panel checker" style="margin-top:16px">
+      <h2 style="margin-top:0">Check a card</h2>
+      <div class="row" style="margin-top:4px"><label for="cardno">Card #</label><input id="cardno" type="number" min="1"><button class="btn" id="check" type="button">Check card</button></div>
+      <div id="mini"></div><div class="verdict" id="verdict"></div>
+    </div>
+  </section>
+  <section class="panel">
+    <h2 style="margin-top:0">Master board <span style="text-transform:none;letter-spacing:0;font-weight:400">— click a picture to mark or unmark it by hand</span></h2>
+    <div class="board" id="board"></div>
+  </section>
+</main>
+<script>
+{
+const DATA = __DATA__;
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let G = null, T = null, letterOf = {}, ALL = [], called = [], sceneIx = 0, tiles = {}, timer = null, armed = null;
+const KEY = () => 'bingo-caller:' + G.id + ':' + ALL.length + ':' + G.cards.length;
+const save = () => store.set(KEY(), {called, scene: sceneIx});
+function rand(n) { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
+
+function showScene() {
+  const hero = $('hero'), old = hero.querySelector('.scene'); if (old) old.remove();
+  if (T.scenes && T.scenes.length) hero.insertAdjacentHTML('afterbegin', T.scenes[sceneIx % T.scenes.length]);
+}
+
+function load(game) {
+  stopAuto();
+  G = game; T = DATA.themes[G.theme];
+  const r = document.documentElement.style;
+  r.setProperty('--outer', G.colors.frame_outer); r.setProperty('--inner', G.colors.frame_inner);
+  r.setProperty('--title', G.colors.title_color); r.setProperty('--subtitle', G.colors.subtitle_color);
+  $('t').textContent = G.title; $('st').textContent = G.subtitle;
+  $('themeVal').textContent = T.name; $('setVal').textContent = G.label;
+  letterOf = {}; G.letters.forEach(L => G.columns[L].forEach(n => letterOf[n] = L));
+  ALL = Object.keys(letterOf);
+  const saved = store.get(KEY(), {});
+  called = (Array.isArray(saved) ? saved : (saved.called || [])).filter(n => letterOf[n]);
+  sceneIx = saved.scene || 0;
+  showScene();
+  tiles = {}; $('board').innerHTML = '';
+  G.letters.forEach(L => {
+    const col = document.createElement('div'); col.className = 'col'; col.style.setProperty('--c', G.letter_colors[L]);
+    col.innerHTML = '<div class="h">' + L + '</div>';
+    G.columns[L].forEach(n => {
+      const t = document.createElement('div'); t.className = 'tile'; t.style.setProperty('--c', G.letter_colors[L]);
+      t.tabIndex = 0; t.setAttribute('role', 'button');
+      t.innerHTML = (T.icons[n] || '') + '<span class="n">' + esc(n) + '</span>';
+      const toggle = () => { called.includes(n) ? called.splice(called.indexOf(n), 1) : called.push(n); save(); render(false); };
+      t.onclick = toggle; t.onkeydown = e => { if (e.key === 'Enter') toggle(); };
+      tiles[n] = t; col.appendChild(t);
+    });
+    $('board').appendChild(col);
+  });
+  $('cardno').value = ''; $('cardno').max = G.cards.length; $('mini').innerHTML = ''; $('verdict').textContent = '';
+  store.set('bingo-caller:last', G.id);
+  render(false);
+}
+
+// Read aloud: the letter's name, a half-second pause, then the picture's name.
+// Letters are spelled the way they sound so voices don't say "capital B";
+// the picture name is lowercased so it's read as normal words.
+const SPOKEN = {B: 'bee', I: 'eye', N: 'en', G: 'gee', O: 'oh'};
+function say(L, name) {
+  if (!$('speak').checked || !('speechSynthesis' in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const a = new SpeechSynthesisUtterance(SPOKEN[L] || L.toLowerCase()),
+          b = new SpeechSynthesisUtterance(name.replace(/&/g, ' and ').toLowerCase());
+    a.rate = 0.85; b.rate = 0.9;
+    let done = false;
+    const second = () => { if (!done) { done = true; setTimeout(() => speechSynthesis.speak(b), 500); } };
+    a.onend = second; a.onerror = second;
+    setTimeout(second, 1500);          // fallback if a browser never fires onend
+    speechSynthesis.speak(a);
+  } catch (e) {}
+}
+
+function render(announce) {
+  const last = called[called.length - 1];
+  ALL.forEach(n => { tiles[n].classList.toggle('on', called.includes(n)); tiles[n].classList.toggle('last', n === last); });
+  $('count').textContent = called.length + ' of ' + ALL.length + ' called';
+  if (last) {
+    const L = letterOf[last];
+    $('bigwrap').innerHTML = (T.icons[last] || '').replace('class="ico"', 'class="big pop"');
+    $('call').innerHTML = '<b style="color:' + G.letter_colors[L] + '">' + L + '</b>' + esc(last);
+    $('hint').textContent = called.length === ALL.length ? 'Every picture has been called!' : '';
+    if (announce) say(L, last);
+  } else {
+    $('bigwrap').innerHTML = '';
+    $('call').innerHTML = 'Press <b style="font-size:26px;color:var(--inner)">Call next</b> to start';
+    $('hint').textContent = 'The spacebar also calls the next picture';
+  }
+  $('history').innerHTML = called.map(n => '<span><b style="color:' + G.letter_colors[letterOf[n]] + '">' + letterOf[n] + '</b> ' + esc(n) + '</span>').reverse().join('');
+  $('next').disabled = called.length === ALL.length; $('undo').disabled = !called.length;
+  if ($('cardno').value) check();
+}
+
+function next() {
+  const left = ALL.filter(n => !called.includes(n));
+  if (!left.length) { stopAuto(); return; }
+  called.push(left[rand(left.length)]); save(); render(true);
+}
+// Auto-call runs only while "Auto-call" is ticked AND Pause is off.
+let paused = false;
+function runTimer() {
+  clearInterval(timer); timer = null;
+  if ($('auto').checked && !paused) timer = setInterval(next, $('secs').value * 1000);
+}
+function setPaused(p) {
+  paused = p; $('pause').classList.toggle('on', p); $('pause').setAttribute('aria-pressed', p);
+  $('pause').textContent = p ? '▶ Resume' : '⏸ Pause'; runTimer();
+}
+function stopAuto() { $('auto').checked = false; runTimer(); }
+$('auto').onchange = () => { if ($('auto').checked && !paused) next(); runTimer(); };
+$('pause').onclick = () => setPaused(!paused);
+$('secs').oninput = () => { $('secsv').textContent = $('secs').value + 's'; runTimer(); };
+$('next').onclick = next;
+$('undo').onclick = () => { called.pop(); save(); render(false); };
+$('reset').onclick = () => {      // two taps: pop-up confirm dialogs are blocked in some viewers
+  if (!armed) { $('reset').textContent = 'Tap again to clear'; armed = setTimeout(() => { armed = null; $('reset').textContent = 'New game'; }, 3000); return; }
+  clearTimeout(armed); armed = null; $('reset').textContent = 'New game';
+  stopAuto(); called = []; sceneIx = (sceneIx + 1) % Math.max(1, T.scenes.length); save(); showScene();
+  $('mini').innerHTML = ''; $('verdict').textContent = ''; $('cardno').value = ''; render(false);
+};
+document.addEventListener('keydown', e => { if (e.code === 'Space' && !['INPUT', 'SELECT', 'BUTTON', 'TEXTAREA'].includes(e.target.tagName)) { e.preventDefault(); next(); } });
+
+// card checker: 5 rows, 5 columns, 2 diagonals; FREE (null) counts as marked
+const LINES = [];
+for (let i = 0; i < 5; i++) { LINES.push([0,1,2,3,4].map(c => i * 5 + c)); LINES.push([0,1,2,3,4].map(r => r * 5 + i)); }
+LINES.push([0,6,12,18,24]); LINES.push([4,8,12,16,20]);
+function check() {
+  const no = parseInt($('cardno').value, 10), card = G.cards[no - 1];
+  if (!card) { $('mini').innerHTML = ''; $('verdict').style.color = ''; $('verdict').textContent = 'Card #' + ($('cardno').value || '?') + " isn't in this set (1–" + G.cards.length + ').'; return; }
+  const hit = card.map(n => n === null || called.includes(n));
+  const wins = LINES.filter(l => l.every(i => hit[i])); const winCells = new Set(wins.flat());
+  let html = '<div class="mini">' + G.letters.map(L => '<div class="lh" style="background:' + G.letter_colors[L] + '">' + L + '</div>').join('');
+  card.forEach((n, i) => {
+    const cls = (winCells.has(i) ? 'win' : hit[i] ? 'hit' : '') + (n === null ? ' free' : '');
+    html += '<div class="' + cls + '">' + (n === null ? esc(G.free_top) : (T.icons[n] || '') + esc(n)) + '</div>';
+  });
+  $('mini').innerHTML = html + '</div>';
+  $('verdict').textContent = wins.length ? '✅ BINGO! Card #' + no + ' has ' + wins.length + ' winning line' + (wins.length > 1 ? 's' : '') + '.'
+                                         : 'No bingo yet — ' + hit.filter(Boolean).length + ' of 25 squares marked.';
+  $('verdict').style.color = wins.length ? G.colors.frame_outer : '';
+}
+$('check').onclick = check;
+$('cardno').addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+
+// library picker: Theme -> Saved set, plus loading any game.json
+function fillSets(themeSlug, pickId) {
+  const games = DATA.games.filter(g => g.theme === themeSlug);
+  $('setSel').innerHTML = games.map(g => '<option value="' + esc(g.id) + '">' + esc(g.label) + ' · ' + g.cards.length + ' cards</option>').join('');
+  const g = games.find(x => x.id === pickId) || games[0];
+  $('setSel').value = g.id; load(g);
+}
+{
+  const src = DATA.source || {}, el = $('source');
+  let html = DATA.library ? 'Games built into this page' : 'This game is built into this page';
+  if (src.repo) html += ' from <a href="' + esc(src.repo) + '" target="_blank" rel="noopener">' + esc(src.repo.replace(/^https?:\/\//, '')) + '</a>';
+  if (src.updated) html += ' · library updated ' + esc(src.updated);
+  html += DATA.library ? ' · more sets: Open game file… (a game.json)' : '';
+  el.innerHTML = html;
+}
+if (DATA.library) {
+  $('pick').hidden = false;
+  const slugs = Object.keys(DATA.themes).filter(s => DATA.games.some(g => g.theme === s));
+  $('themeSel').innerHTML = slugs.map(s => '<option value="' + esc(s) + '">' + esc(DATA.themes[s].name) + '</option>').join('');
+  $('themeSel').onchange = () => fillSets($('themeSel').value);
+  $('setSel').onchange = () => load(DATA.games.find(g => g.id === $('setSel').value));
+  $('openBtn').onclick = () => $('file').click();
+  $('file').onchange = async () => {
+    const f = $('file').files[0]; if (!f) return;
+    try {
+      const g = JSON.parse(await f.text());
+      if (!g.columns || !g.cards || !g.letters) throw new Error('not a game.json');
+      const th = DATA.themes[g.theme];
+      if (!th || g.letters.some(L => (g.columns[L] || []).some(n => !th.icons[n]))) {
+        $('hint').textContent = 'That game uses pictures this page doesn’t have — open its own caller.html instead.'; return;
+      }
+      g.id = g.id || (g.theme + '/' + f.name); g.label = (g.label || f.name) + ' (opened)';
+      DATA.games.push(g); $('themeSel').value = g.theme; fillSets(g.theme, g.id);
+    } catch (e) { $('hint').textContent = 'Couldn’t read that file — choose a game.json from a saved set.'; }
+    $('file').value = '';
+  };
+  const lastId = store.get('bingo-caller:last', null);
+  const start = DATA.games.find(g => g.id === lastId) || DATA.games[0];
+  $('themeSel').value = start.theme; fillSets(start.theme, start.id);
+} else {
+  $('fixed').hidden = false;
+  load(DATA.games[0]);
+}
+}
+</script>
+</body></html>
+"""
