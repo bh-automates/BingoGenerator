@@ -94,7 +94,7 @@ Both are rebuilt automatically when a set is saved with `--save-as`.
 
 ## Using the caller app
 
-**Install it as an app:** on the online caller (GitHub Pages), Chrome and Edge show an **Install app** button in the top bar, or use the browser menu's **Install**. On iPhone or iPad, tap **Share → Add to Home Screen**. It then opens full-screen from its own icon and works offline. Sets and PDFs you've opened stay available without internet.
+**Install it as an app:** on the online caller (GitHub Pages), Chrome and Edge show an **Install app** button in **⚙ Game setup**, or use the browser menu's **Install**. On iPhone or iPad, tap **Share → Add to Home Screen**. It then opens full-screen from its own icon and works offline. Sets and PDFs you've opened stay available without internet.
 
 - Open **`index.html`** (all saved sets; pick one under ⚙ Game setup) or a set's own **`caller.html`** in any browser. Both work offline; everything is inside the file.
 - **Spacebar** calls the next picture. **Auto-call** calls on a timer: 6 seconds by default, adjustable from 3 to 15.
@@ -111,7 +111,7 @@ Both are rebuilt automatically when a set is saved with `--save-as`.
 - **Collapsible sections:** click the small triangle next to **Call settings**, **Game settings**, **Called so far**, **Check a card**, **All cards**, **Winners, in order** or **Master board** to collapse or expand it. Each one remembers its state.
 - **Keyboard:** **Space** or **N** calls, **U** undoes, **P** pauses or resumes auto-call, **F** opens presenter mode, **I** opens Game setup, and **?** lists them all.
 - **↶ Undo** sits next to Call next and ⏸ / ▶ in every view. After each call a small see-through note, "Called **B** Bells", shows for a few seconds; in portrait it sits top right and the BINGO banner top left, and in landscape presenter mode both sit top left.
-- On phones, the call count sits under the title, the top row is just **?**, Presenter and the gear (Install app moves into Game setup), and **Call next**, the ⏸ / ▶ button and Undo stay pinned to the bottom of the screen, and the board switches to a compact picture-over-name layout.
+- On phones, the call count sits under the title, the top row is just **?**, Presenter and the gear, and **Call next**, the ⏸ / ▶ button and Undo stay pinned to the bottom of the screen, and the board switches to a compact picture-over-name layout.
 - The browser tab shows the current call (e.g. "B · Bells — Christmas Picture Bingo"), and each call is announced to screen readers.
 - **Read calls aloud** says the letter's name ("bee", not "capital B"), pauses half a second, then says the picture name as normal words.
 - **Presenter** (or press **F**) opens a full-screen view for a TV or projector. It shows a giant current picture, the letter and name, the last calls, the countdown, and Call next / Pause. **Esc** exits.
