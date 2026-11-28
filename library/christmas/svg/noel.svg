@@ -1,0 +1,12 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><g stroke="#2B2B2B" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M60 30 Q78 26 92 10 L92 56 Q78 40 60 38 Z" fill="#F2B632"/>
+<rect x="12" y="30" width="50" height="8" rx="2" fill="#F2B632"/>
+<rect x="6" y="29" width="8" height="10" rx="2" fill="#F2B632"/>
+<rect x="30" y="22" width="5" height="9" fill="#F2B632" stroke-width="1.8"/><rect x="40" y="22" width="5" height="9" fill="#F2B632" stroke-width="1.8"/>
+<path d="M14 40 L60 40 L58 52 L62 64 L14 64 L18 52 Z" fill="#FFFFFF"/>
+<path d="M18 40 L10 46 L18 52" fill="#D42A3A"/>
+<text x="38" y="58" text-anchor="middle" font-family="Lora, serif" font-weight="700" font-size="15" fill="#D42A3A" stroke="none">Noel</text>
+<path d="M70 66 L70 84 M70 66 L80 63 L80 80" fill="none" stroke-width="2.5"/>
+<ellipse cx="67" cy="85" rx="4" ry="3" fill="#2B2B2B"/><ellipse cx="77" cy="81" rx="4" ry="3" fill="#2B2B2B"/>
+<path d="M30 74 L30 90 Q36 86 38 80" fill="none" stroke-width="2.5"/><ellipse cx="27" cy="90" rx="4" ry="3" fill="#2B2B2B"/>
+</g></svg>

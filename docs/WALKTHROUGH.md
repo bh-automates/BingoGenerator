@@ -139,7 +139,29 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   not solid fills, and the only solid color areas are on the master sheet's
   column headers.
 
-## 6. Options
+## 6. The caller app and database (`engine/caller.py`, `generate.py index`)
+
+- **`game_data()`** turns a set into plain data: the column plan, the
+  theme's colors, and every card as a list of 25 squares (`null` = FREE).
+  It's saved as `game.json`.
+- **`caller_html()`** embeds that data, plus each picture's SVG, into one HTML
+  file as JSON (`const D = {...}`). No server or internet is needed.
+- **Random calls** use `crypto.getRandomValues` to pick from the pictures not
+  yet called, so nothing repeats.
+- **The board and the history** are drawn from the `called` list. Clicking a
+  tile adds it to or removes it from that list, so hand-marking and random
+  calling share one record.
+- **The card checker** marks each square that's been called (or is FREE),
+  then tests the 12 possible lines (5 rows, 5 columns, 2 diagonals).
+- **State** is saved in `localStorage` (wrapped in `try/catch`, since some
+  viewers block it), keyed by theme, title and size, so different sets don't
+  mix.
+- **Read-aloud** uses the browser's built-in `speechSynthesis`.
+- **`generate.py index`** walks every theme pack. It writes each picture to
+  `library/<theme>/svg/<word>.svg` and collects words, presets and saved sets
+  into `library/index.json`.
+
+## 7. Options
 
 See the table in the main README (or run `python3 generate.py build --help`).
 
@@ -152,7 +174,7 @@ that a given card doesn't have, so games last longer.
 | 8 | ~60% |
 | 12 | ~40% |
 
-## 7. Extending it
+## 8. Extending it
 
 - **New theme:** run `python3 generate.py new-theme easter --name "Easter"`.
   This creates a pack with templates. Then:
@@ -168,7 +190,7 @@ that a given card doesn't have, so games last longer.
 - **Save a set:** add `--save-as YYYY-MM-DD-description` to `build`, then commit
   the new `generations/` folder so the set lives in the library.
 
-## 8. Requirements
+## 9. Requirements
 
 - **Python 3.9+.** No extra packages are needed.
 - **Google Chrome or Chromium,** to make the PDFs (`engine/pdf.py` also tries

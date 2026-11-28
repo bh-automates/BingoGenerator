@@ -1,0 +1,572 @@
+{
+ "themes": [
+  {
+   "slug": "christmas",
+   "name": "Christmas",
+   "description": "Christmas picture bingo: classic winter favorites plus Christ-centered pictures. 60 icons, 5 winter header scenes.",
+   "drawing_style": "Flat cartoon clip-art: bold simple shapes, saturated festive colors, rounded dark outline on everything, small white highlights. Readable at 0.6 inch.",
+   "scenes": [
+    "hills",
+    "forest",
+    "village",
+    "bethlehem",
+    "pond"
+   ],
+   "words": [
+    {
+     "word": "Advent Wreath",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/advent-wreath.svg"
+    },
+    {
+     "word": "Angel",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/angel.svg"
+    },
+    {
+     "word": "Bells",
+     "letter_if_fixed": "B",
+     "svg": "library/christmas/svg/bells.svg"
+    },
+    {
+     "word": "Bow",
+     "letter_if_fixed": "B",
+     "svg": "library/christmas/svg/bow.svg"
+    },
+    {
+     "word": "Candle",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/candle.svg"
+    },
+    {
+     "word": "Candy Cane",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/candy-cane.svg"
+    },
+    {
+     "word": "Cardinal",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/cardinal.svg"
+    },
+    {
+     "word": "Carolers",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/carolers.svg"
+    },
+    {
+     "word": "Christmas Lights",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/christmas-lights.svg"
+    },
+    {
+     "word": "Christmas Tree",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/christmas-tree.svg"
+    },
+    {
+     "word": "Church",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/church.svg"
+    },
+    {
+     "word": "Donkey",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/donkey.svg"
+    },
+    {
+     "word": "Drum",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/drum.svg"
+    },
+    {
+     "word": "Elf",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/elf.svg"
+    },
+    {
+     "word": "Faith",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/faith.svg"
+    },
+    {
+     "word": "Fireplace",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/fireplace.svg"
+    },
+    {
+     "word": "Gifts",
+     "letter_if_fixed": "G",
+     "svg": "library/christmas/svg/gifts.svg"
+    },
+    {
+     "word": "Gingerbread House",
+     "letter_if_fixed": "G",
+     "svg": "library/christmas/svg/gingerbread-house.svg"
+    },
+    {
+     "word": "Gingerbread Man",
+     "letter_if_fixed": "G",
+     "svg": "library/christmas/svg/gingerbread-man.svg"
+    },
+    {
+     "word": "Gratitude",
+     "letter_if_fixed": "G",
+     "svg": "library/christmas/svg/gratitude.svg"
+    },
+    {
+     "word": "Holly",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/holly.svg"
+    },
+    {
+     "word": "Hot Cocoa",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/hot-cocoa.svg"
+    },
+    {
+     "word": "Ice Skate",
+     "letter_if_fixed": "I",
+     "svg": "library/christmas/svg/ice-skate.svg"
+    },
+    {
+     "word": "Immanuel",
+     "letter_if_fixed": "I",
+     "svg": "library/christmas/svg/immanuel.svg"
+    },
+    {
+     "word": "Joy",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/joy.svg"
+    },
+    {
+     "word": "Lamb",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/lamb.svg"
+    },
+    {
+     "word": "Lantern",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/lantern.svg"
+    },
+    {
+     "word": "Love",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/love.svg"
+    },
+    {
+     "word": "Milk & Cookies",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/milk-cookies.svg"
+    },
+    {
+     "word": "Mistletoe",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/mistletoe.svg"
+    },
+    {
+     "word": "Mitten",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/mitten.svg"
+    },
+    {
+     "word": "Mouse",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/mouse.svg"
+    },
+    {
+     "word": "Nativity",
+     "letter_if_fixed": "N",
+     "svg": "library/christmas/svg/nativity.svg"
+    },
+    {
+     "word": "Noel",
+     "letter_if_fixed": "N",
+     "svg": "library/christmas/svg/noel.svg"
+    },
+    {
+     "word": "North Pole",
+     "letter_if_fixed": "N",
+     "svg": "library/christmas/svg/north-pole.svg"
+    },
+    {
+     "word": "Nutcracker",
+     "letter_if_fixed": "N",
+     "svg": "library/christmas/svg/nutcracker.svg"
+    },
+    {
+     "word": "Ornament",
+     "letter_if_fixed": "O",
+     "svg": "library/christmas/svg/ornament.svg"
+    },
+    {
+     "word": "Owl",
+     "letter_if_fixed": "O",
+     "svg": "library/christmas/svg/owl.svg"
+    },
+    {
+     "word": "Peace",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/peace.svg"
+    },
+    {
+     "word": "Penguin",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/penguin.svg"
+    },
+    {
+     "word": "Peppermint",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/peppermint.svg"
+    },
+    {
+     "word": "Pinecone",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/pinecone.svg"
+    },
+    {
+     "word": "Poinsettia",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/poinsettia.svg"
+    },
+    {
+     "word": "Reindeer",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/reindeer.svg"
+    },
+    {
+     "word": "Rocking Horse",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/rocking-horse.svg"
+    },
+    {
+     "word": "Santa",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/santa.svg"
+    },
+    {
+     "word": "Santa Hat",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/santa-hat.svg"
+    },
+    {
+     "word": "Scarf",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/scarf.svg"
+    },
+    {
+     "word": "Shepherd",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/shepherd.svg"
+    },
+    {
+     "word": "Sled",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/sled.svg"
+    },
+    {
+     "word": "Sleigh",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/sleigh.svg"
+    },
+    {
+     "word": "Snow Globe",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/snow-globe.svg"
+    },
+    {
+     "word": "Snowflake",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/snowflake.svg"
+    },
+    {
+     "word": "Snowman",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/snowman.svg"
+    },
+    {
+     "word": "Star",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/star.svg"
+    },
+    {
+     "word": "Star of Bethlehem",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/star-of-bethlehem.svg"
+    },
+    {
+     "word": "Stocking",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/stocking.svg"
+    },
+    {
+     "word": "Teddy Bear",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/teddy-bear.svg"
+    },
+    {
+     "word": "Wise Men",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/wise-men.svg"
+    },
+    {
+     "word": "Wreath",
+     "letter_if_fixed": null,
+     "svg": "library/christmas/svg/wreath.svg"
+    }
+   ],
+   "presets": {
+    "christ-centered": [
+     "Santa",
+     "Cardinal",
+     "Immanuel",
+     "Gifts",
+     "Bells",
+     "Wreath",
+     "Joy",
+     "Christmas Tree",
+     "Snowflake",
+     "Carolers",
+     "Gratitude",
+     "Sleigh",
+     "Snowman",
+     "Reindeer",
+     "Candy Cane",
+     "Stocking",
+     "Star of Bethlehem",
+     "Ornament",
+     "Candle",
+     "Mitten",
+     "Hot Cocoa",
+     "Holly",
+     "Wise Men",
+     "Nutcracker",
+     "Noel",
+     "Gingerbread House",
+     "Angel",
+     "Teddy Bear",
+     "Drum",
+     "Milk & Cookies",
+     "Fireplace",
+     "Mistletoe",
+     "Poinsettia",
+     "Faith",
+     "Lantern",
+     "Scarf",
+     "Nativity",
+     "Peace",
+     "Christmas Lights",
+     "Shepherd",
+     "Lamb",
+     "Donkey",
+     "Church",
+     "Advent Wreath",
+     "Love",
+     "Santa Hat",
+     "Owl",
+     "Pinecone",
+     "Sled",
+     "Bow",
+     "Snow Globe",
+     "Mouse",
+     "Rocking Horse",
+     "Gingerbread Man",
+     "Star",
+     "Elf",
+     "Penguin",
+     "Ice Skate",
+     "North Pole",
+     "Peppermint"
+    ],
+    "classic": [
+     "Santa",
+     "Snow Globe",
+     "Cardinal",
+     "Mouse",
+     "Gifts",
+     "Bells",
+     "Wreath",
+     "Rocking Horse",
+     "Christmas Tree",
+     "Snowflake",
+     "Carolers",
+     "Gingerbread Man",
+     "Sleigh",
+     "Snowman",
+     "Reindeer",
+     "Candy Cane",
+     "Stocking",
+     "Star",
+     "Ornament",
+     "Candle",
+     "Mitten",
+     "Hot Cocoa",
+     "Holly",
+     "Elf",
+     "Nutcracker",
+     "Penguin",
+     "Gingerbread House",
+     "Angel",
+     "Teddy Bear",
+     "Drum",
+     "Milk & Cookies",
+     "Fireplace",
+     "Mistletoe",
+     "Poinsettia",
+     "Ice Skate",
+     "Lantern",
+     "Scarf",
+     "North Pole",
+     "Peppermint",
+     "Christmas Lights",
+     "Santa Hat",
+     "Owl",
+     "Pinecone",
+     "Sled",
+     "Bow",
+     "Immanuel",
+     "Joy",
+     "Gratitude",
+     "Star of Bethlehem",
+     "Wise Men",
+     "Noel",
+     "Faith",
+     "Nativity",
+     "Peace",
+     "Shepherd",
+     "Lamb",
+     "Donkey",
+     "Church",
+     "Advent Wreath",
+     "Love"
+    ],
+    "nativity": [
+     "Nativity",
+     "Immanuel",
+     "Star of Bethlehem",
+     "Angel",
+     "Wise Men",
+     "Shepherd",
+     "Lamb",
+     "Donkey",
+     "Church",
+     "Advent Wreath",
+     "Peace",
+     "Joy",
+     "Faith",
+     "Love",
+     "Gratitude",
+     "Noel",
+     "Candle",
+     "Bells",
+     "Star",
+     "Christmas Tree",
+     "Wreath",
+     "Gifts",
+     "Carolers",
+     "Holly",
+     "Ornament",
+     "Poinsettia",
+     "Cardinal",
+     "Stocking",
+     "Snowflake",
+     "Snowman",
+     "Fireplace",
+     "Christmas Lights",
+     "Candy Cane",
+     "Mistletoe",
+     "Hot Cocoa",
+     "Santa",
+     "Sleigh",
+     "Reindeer",
+     "Mitten",
+     "Nutcracker",
+     "Gingerbread House",
+     "Teddy Bear",
+     "Drum",
+     "Milk & Cookies",
+     "Lantern",
+     "Scarf",
+     "Santa Hat",
+     "Owl",
+     "Pinecone",
+     "Sled",
+     "Bow",
+     "Snow Globe",
+     "Mouse",
+     "Rocking Horse",
+     "Gingerbread Man",
+     "Elf",
+     "Penguin",
+     "Ice Skate",
+     "North Pole",
+     "Peppermint"
+    ]
+   },
+   "generations": [
+    {
+     "name": "2026-11-27-christ-centered-30-cards",
+     "preset": "christ-centered",
+     "cards": 30,
+     "per_letter": 8,
+     "columns": {
+      "B": [
+       "Angel",
+       "Bells",
+       "Candle",
+       "Candy Cane",
+       "Cardinal",
+       "Carolers",
+       "Christmas Lights",
+       "Christmas Tree"
+      ],
+      "I": [
+       "Drum",
+       "Faith",
+       "Fireplace",
+       "Holly",
+       "Hot Cocoa",
+       "Immanuel",
+       "Joy",
+       "Lantern"
+      ],
+      "N": [
+       "Milk & Cookies",
+       "Mistletoe",
+       "Mitten",
+       "Nativity",
+       "Noel",
+       "Nutcracker",
+       "Peace",
+       "Poinsettia"
+      ],
+      "G": [
+       "Gifts",
+       "Gingerbread House",
+       "Gratitude",
+       "Reindeer",
+       "Santa",
+       "Scarf",
+       "Shepherd",
+       "Sleigh"
+      ],
+      "O": [
+       "Ornament",
+       "Snowflake",
+       "Snowman",
+       "Star of Bethlehem",
+       "Stocking",
+       "Teddy Bear",
+       "Wise Men",
+       "Wreath"
+      ]
+     },
+     "caller": "library/christmas/generations/2026-11-27-christ-centered-30-cards/caller.html",
+     "pdfs": [
+      "library/christmas/generations/2026-11-27-christ-centered-30-cards/cards.pdf",
+      "library/christmas/generations/2026-11-27-christ-centered-30-cards/caller_legend.pdf"
+     ]
+    }
+   ]
+  }
+ ]
+}
