@@ -145,7 +145,7 @@ Both are rebuilt automatically when a set is saved with `--save-as`.
 
 Players can play on their own phones instead of (or alongside) paper cards.
 
-- **Caller:** open **⚙ Game setup → Player cards**. Players scan the QR code, or you send them the link (**Copy link**, or **Share** on phones). **Show big** fills the screen with the QR code; in presenter mode, the QR button in the header does the same, so the room can scan it from the TV.
+- **Caller:** open **⚙ Game setup → Player cards**. Players scan the QR code, or you send them the link (**Copy link**, or **Share** on phones). **Show big** fills the screen with the QR code; in presenter mode, **Controls → Player cards QR code** does the same, so the room can scan it from the TV.
 - **Player:** the link opens just their card, with no caller controls. They pick their card number (the number on a printed card, or one the caller hands out) or tap **Random card**. Card #7 on a phone is exactly printed card #7: same pictures, same squares, same header scene and colors, in the set's art style.
 - They tap pictures as you call them (tap again to unmark). When the marks make a bingo under your **Win with** choices (sent in the link), the phone shows **BINGO! Show card #7 to the caller** and buzzes. You confirm it with **Check a card** as usual.
 - Marks are saved on the player's phone, so a refresh doesn't lose them. **Clear marks** (two taps) starts a new game. The screen stays awake while the card is open.
