@@ -17,6 +17,7 @@ each new game, master board you can click to mark by hand, history, undo,
 two-tap new game, card checker with bingo detection, state kept per game.
 """
 import json
+import os
 import urllib.parse
 
 from .planner import LETTERS, card_rows
@@ -24,6 +25,10 @@ from .planner import LETTERS, card_rows
 # UI icons: 24x24 line icons (stroke = currentColor), so they match the text
 # colour and look the same on every device (emoji/symbol glyphs don't).
 UI_ICONS = {
+    "qr": '<rect x="3.5" y="3.5" width="6" height="6" rx="1"/><rect x="14.5" y="3.5" width="6" height="6" rx="1"/><rect x="3.5" y="14.5" width="6" height="6" rx="1"/><path d="M14.5 14.5h2.5v2.5M20.5 14.5v.01M14.5 20.5h.01M17.5 20.5h3v-3"/>',
+    "copy": '<rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.5V5.5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/>',
+    "share": '<path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
+    "shuffle": '<path d="M3 7h4c4 0 6 10 10 10h4M18 14l3 3-3 3"/><path d="M3 17h4c1.6 0 2.8-1.6 3.9-3.6M13.1 9.6C14.2 7.6 15.4 7 17 7h4M18 4l3 3-3 3"/>',
     "play": '<path d="M7 4.5v15l12-7.5z"/>',
     "pause": '<path d="M8 5v14M16 5v14"/>',
     "undo": '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
@@ -94,7 +99,10 @@ def game_data(cfg, theme, groups, cards, set_name=None, files=None):
         "free_space": cfg["free_space"], "free_top": cfg["free_top"], "free_bottom": cfg["free_bottom"],
         "finish": cfg["finish"], "scenes": list(cfg["scenes"]) if cfg["header_picture"] else [],
         "letters": list(LETTERS), "letter_colors": look["letter_colors"],
-        "colors": {k: look[k] for k in ("frame_outer", "frame_inner", "title_color", "subtitle_color")},
+        "colors": {k: look[k] for k in ("frame_outer", "frame_inner", "title_color", "subtitle_color",
+                                        "free_top_color", "free_bottom_color")},
+        "fonts": {"title": look["title_font"], "free_bottom": look["free_bottom_font"]},
+        "header": cfg["header"], "labels": cfg["labels"],
         "columns": groups,
         "cards": [[cell for row in card_rows(c, cfg["free_space"]) for cell in row] for c in cards],
     }
@@ -117,6 +125,9 @@ def _theme_block(theme, games):
     return {"name": theme.meta.get("name", theme.slug), "art": art}
 
 
+QR_JS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "qr.js"), encoding="utf-8").read().split("if (typeof module")[0]
+
+
 def caller_html(games_by_theme, library=False, source=None, page_dir="", pwa=False):
     """games_by_theme: list of (Theme, [game_data, ...]). library=True shows the Theme/Version picker.
     source: {"repo": url or None, "updated": "YYYY-MM-DD"} shown in the page's Source line."""
@@ -134,7 +145,7 @@ def caller_html(games_by_theme, library=False, source=None, page_dir="", pwa=Fal
     for name in UI_ICONS:
         html = html.replace("{{i:" + name + "}}", icon(name))
     return (html.replace("__HEAD__", head).replace("__CK__", _mask(UI_ICONS["check"])).replace("__STAR__", STAR_MASK)
-                .replace("__ICONS__", json.dumps(UI_ICONS)).replace("__DATA__", payload).replace("__TITLE__", title))
+                .replace("__ICONS__", json.dumps(UI_ICONS)).replace("__QR__", QR_JS).replace("__DATA__", payload).replace("__TITLE__", title))
 
 
 FAVICON = '<link rel="icon" href="__FAV__">\n'
@@ -148,7 +159,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <meta name="color-scheme" content="light">
 <title>__TITLE__</title>
 __HEAD__<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@900&family=Lora:wght@700&family=Poppins:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bitter:wght@900&family=Fira+Sans:wght@500&family=Lora:ital,wght@0,700;1,400&family=Poppins:wght@400;500;600;700&display=swap">
 <style>
 :root{--ck:__CK__;--star:__STAR__;color-scheme:light;--ink:#2b2b2b;--muted:#5f5f6a;--line:#e3e3ea;--bg:#fafafb;--outer:#C8102E;--inner:#1E7B3A;--title:#C8102E;--subtitle:#1E7B3A}
 *{box-sizing:border-box;min-width:0}
@@ -209,7 +220,7 @@ main{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:18
 .btn.ghost:hover{background:#ececf1;color:var(--ink)}
 .btn.warn{color:var(--outer);border-color:color-mix(in srgb,var(--outer) 40%,white)}
 .rl{display:inline-grid}.rl > span{grid-area:1/1;text-align:center}
-#reset .rb,#reset.armed .ra{visibility:hidden}#reset.armed .rb{visibility:visible}
+#reset .rb,#reset.armed .ra,#pClear .rb,#pClear.armed .ra{visibility:hidden}#reset.armed .rb,#pClear.armed .rb{visibility:visible}
 #reset.armed{background:var(--outer);border-color:var(--outer);color:#fff}
 /* Pause button: hover shows what a click will do - red to pause, green to resume */
 @media (hover:hover){
@@ -536,8 +547,78 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
   .tile.on::after{left:calc(50% + 9px)!important;top:31px!important;width:10px!important;height:10px!important}
 }
 @media (max-width:900px){main{grid-template-columns:minmax(0,1fr)}.tile .n{font-size:11px}.tile svg{width:32px;height:32px}.tile.on::before{left:28px;top:calc(50% + 1px);width:16px;height:16px}.tile.on::after{left:31px;top:calc(50% + 4px);width:10px;height:10px}.banner{height:150px}.banner h1{font-size:32px}}
+/* ---------- Player cards: a player's own card on their phone (?play=<set id>) ---------- */
+body.player .hero,body.player .bar,body.player main,body.player .mbar,body.player #info,body.player .snack{display:none!important}
+body.player{background:#f3f3f7;padding:0}
+.player{max-width:560px;margin:0 auto;padding:10px 10px calc(16px + env(safe-area-inset-bottom))}
+.p-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.p-top .p-win{flex:1;font-size:13px;color:var(--muted);font-weight:600;text-align:center}
+#pClear.armed{background:var(--outer);border-color:var(--outer);color:#fff}
+.p-card{container-type:inline-size}
+.pc{position:relative;background:#fff;border:3px solid var(--fo);border-radius:14px;outline:2px solid var(--fi);outline-offset:-8px;padding:3.2cqw 3.6cqw 2.4cqw;overflow:hidden;display:flex;flex-direction:column;align-items:center}
+.pc > svg.scene{position:absolute;top:6px;left:6px;width:calc(100% - 12px);height:34cqw;z-index:0;border-radius:8px 8px 0 0}
+.pc-top{position:relative;z-index:1;text-align:center;min-height:16cqw;display:flex;flex-direction:column;justify-content:center;text-shadow:0 0 6px #fff,0 0 12px #fff}
+.pc.scened .pc-top{min-height:24cqw}
+.pc-ttl{font-weight:700;font-size:9cqw;line-height:1}.pc-ttl2{font-weight:700;font-size:6cqw;line-height:1.15}
+.pc-letters{position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,1fr);gap:1.2cqw;width:100%;margin:2cqw 0 1.6cqw}
+.pc-lt{background:#fff;border:0.8cqw solid;border-radius:1.6cqw;font-family:Bitter,Georgia,serif;font-weight:900;font-size:9cqw;line-height:1.25;text-align:center}
+.pc-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,1fr);width:100%;border:2px solid #2b2b2b;background:#fff}
+.pc-cell{position:relative;aspect-ratio:1;border:1px solid #2b2b2b;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0.6cqw;overflow:hidden;font:inherit;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.pc-cell svg{width:68%;height:68%;flex:0 0 auto}
+.pc.nolabels .pc-cell svg{width:84%;height:84%}
+.pc-nm{font-family:'Fira Sans',Poppins,sans-serif;font-weight:500;font-size:2.35cqw;line-height:1.02;text-align:center;width:100%;overflow-wrap:anywhere}
+.pc-free{cursor:default}
+.pc-free .fr{font-family:'Archivo Black',Poppins,sans-serif;font-weight:900;font-size:4.6cqw;line-height:1}
+.pc-free .fs{font-size:3.2cqw;line-height:1;text-align:center;margin-top:0.4cqw}
+.pc-cell.on{background:color-mix(in srgb,var(--c) 20%,white)}
+.pc-cell.on::before{content:"";position:absolute;right:4%;top:4%;width:26%;height:26%;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #fff}
+.pc-cell.on::after{content:"";position:absolute;right:calc(4% + 5%);top:calc(4% + 5%);width:16%;height:16%;background:#fff;-webkit-mask:var(--ck) center/contain no-repeat;mask:var(--ck) center/contain no-repeat}
+.pc-cell.win{background:color-mix(in srgb,var(--fo) 32%,white);box-shadow:inset 0 0 0 3px var(--fo)}
+.pc-foot{position:relative;z-index:1;align-self:flex-end;font-size:3cqw;color:#777;margin-top:1.4cqw}
+.p-bingo{margin-top:10px;background:var(--outer);color:#fff;border-radius:12px;padding:12px 14px;text-align:center;font-weight:700;font-size:20px;line-height:1.25;animation:pop .35s ease-out}
+.p-bingo small{display:block;font-size:14px;font-weight:600;opacity:.9;margin-top:2px}
+.p-note{font-size:13px;color:var(--muted);text-align:center;margin:10px 4px 0}
+.p-pick{position:fixed;inset:0;z-index:230;background:rgba(20,20,28,.45);display:flex;align-items:center;justify-content:center;padding:14px}
+.p-pick-in{background:#fff;border-radius:16px;padding:18px;max-width:440px;width:100%;max-height:100%;overflow:auto;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.p-pick-in h2{margin:0 0 4px;color:var(--ink);text-transform:none;letter-spacing:0;font-size:20px}
+.p-pick-in p{margin:0 0 12px;font-size:14px;color:var(--muted)}
+.p-nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;margin-bottom:12px}
+.p-nums button{font:inherit;font-weight:700;font-size:17px;min-height:46px;border:1.5px solid #c6c6d0;border-radius:9px;background:#fff;color:var(--ink);cursor:pointer}
+.p-nums button.sel{background:var(--ink);border-color:var(--ink);color:#fff}
+.p-pick-btns{display:flex;gap:8px;flex-wrap:wrap}
+.p-msg{background:#fff;border-radius:14px;padding:22px;text-align:center;margin-top:20px}
+/* caller side: Player cards section and the big QR */
+.pl-row{display:flex;gap:12px;align-items:flex-start}
+.pl-qr{flex:0 0 112px;width:112px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;cursor:zoom-in}
+.pl-qr svg{display:block;width:100%;height:auto}
+.pl-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pl-btns .btn{padding:6px 10px;min-height:36px;font-size:14px}
+.qrbig{position:fixed;inset:0;z-index:240;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;padding:3vh 3vw;text-align:center}
+.qrbig .qr{width:min(70vh,86vw);height:auto}
+.qrbig h2{margin:0;font-family:Lora,Georgia,serif;font-size:clamp(24px,4vw,48px);color:var(--title);text-transform:none;letter-spacing:0}
+.qrbig p{margin:0;font-size:clamp(15px,1.8vw,24px);color:var(--muted);font-weight:600}
+.qrbig .closex{position:absolute;top:14px;right:14px}
+@media (orientation:landscape) and (max-height:600px){.qrbig{flex-direction:row;gap:4vw}.qrbig .qr{width:min(84vh,50vw)}.qrbig .words{max-width:40vw}}
 </style></head>
 <body>
+<section class="player" id="player" hidden aria-label="Your bingo card">
+  <div class="p-top">
+    <button class="btn" id="pCardBtn" type="button" aria-haspopup="dialog">Card #</button>
+    <span class="p-win" id="pWin"></span>
+    <button class="btn warn" id="pClear" type="button"><span class="rl"><span class="ra">Clear marks</span><span class="rb">Clear all?</span></span></button>
+  </div>
+  <div class="p-card" id="pCard"></div>
+  <div class="p-bingo" id="pBingo" hidden role="status" aria-live="assertive"></div>
+  <p class="p-note" id="pNote">Tap a picture when the caller calls it. Tap again to unmark it.</p>
+  <div class="p-pick" id="pPick" hidden role="dialog" aria-modal="true" aria-labelledby="pPickT">
+    <div class="p-pick-in">
+      <h2 id="pPickT">Choose your card</h2>
+      <p>Use the number on your printed card or the one the caller gave you, or pick one at random.</p>
+      <div class="p-nums" id="pNums"></div>
+      <div class="p-pick-btns"><button class="btn primary" id="pRandom" type="button" style="width:auto">{{i:shuffle}}Random card</button><button class="btn" id="pPickX" type="button">Cancel</button></div>
+    </div>
+  </div>
+</section>
 <div class="hero"><div class="banner" id="hero"><div class="words"><h1 id="t"></h1><span class="sub" id="st"></span><span class="hcount" id="heroCount"></span></div></div></div>
 <div class="bar">
   <span class="count" id="count"></span>
@@ -559,6 +640,14 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
         <span class="field"><span class="lbl">Version</span><span class="val" id="setVal"></span></span>
       </span>
       <div class="note">Pick the set that matches the cards you printed. Each set keeps its own calls.</div>
+      <h2>Player cards</h2>
+      <div class="pl-row">
+        <div class="pl-qr" id="plQr" role="button" tabindex="0" title="Show this QR code big" aria-label="Show the player QR code big"></div>
+        <div>
+          <div class="note" id="plNote" style="margin:0">Players scan this to open a card from this set on their phone. They tap pictures as you call them, and their phone shows BINGO when they win, using your Win with choices.</div>
+          <div class="pl-btns"><button class="btn" id="plBig" type="button">{{i:qr}}Show big</button><button class="btn" id="plCopy" type="button">{{i:copy}}Copy link</button><button class="btn" id="plShare" type="button" hidden>{{i:share}}Share</button></div>
+        </div>
+      </div>
       <div id="installWrap" hidden>
       <h2>Use as an app</h2>
         <button class="btn" id="installBtn" type="button" hidden>{{i:install}}Install app</button>
@@ -680,6 +769,11 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="sr" id="live" aria-live="assertive"></div>
+<div class="qrbig" id="qrBig" hidden role="dialog" aria-modal="true" aria-labelledby="qrBigT">
+  <button class="btn ghost round closex" id="qrBigX" type="button" aria-label="Close">{{i:x}}</button>
+  <div id="qrBigCode"></div>
+  <div class="words"><h2 id="qrBigT"></h2><p>Scan to get a bingo card on your phone</p><p id="qrBigSub" style="font-weight:500;font-size:clamp(13px,1.4vw,18px)"></p></div>
+</div>
 <div class="snack" id="snack" role="status"><span id="snackText"></span></div>
 <div class="mbar" id="mbar"><button class="btn primary" id="mNext" type="button">Call next</button><button class="pausebtn btn iconbtn" id="mPause" type="button" aria-label="Pause auto-call" disabled>{{i:pause}}</button><button class="btn iconbtn" id="mUndo" type="button" aria-label="Undo last call">{{i:undo}}</button></div>
 <div class="help" id="help" hidden role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
@@ -701,6 +795,7 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
   <div class="s-top" id="sTop">
     <div class="words"><div class="ttl"><h1 id="sT"></h1><span id="sSt"></span></div><div class="s-hcount" id="sCountTop"></div></div>
     <div class="s-tools">
+      <button class="btn ghost round" id="sQr" type="button" aria-label="Show the player QR code" title="Player QR code">{{i:qr}}</button>
       <button class="btn ghost round" id="sHelp" type="button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">{{i:help}}</button>
       <button class="btn" id="sCtl" type="button" aria-expanded="false" aria-controls="sDrawer">{{i:sliders}}<span class="lbl">Controls</span> <span class="chev">▾</span></button>
       <button class="btn ghost" id="sExit" type="button" aria-label="Exit presenter">{{i:x}}<span class="lbl">Exit</span></button>
@@ -729,6 +824,7 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
 </div>
 <script>
 {
+__QR__
 const DATA = __DATA__;
 const IC = __ICONS__;
 const ic = n => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + IC[n] + '</svg>';
@@ -772,6 +868,7 @@ function load(game) {
   called = (Array.isArray(saved) ? saved : (saved.called || [])).filter(n => letterOf[n]);
   sceneIx = saved.scene || 0;
   showScene();
+  if (typeof renderPlayerQr === 'function') renderPlayerQr();
   tiles = {}; $('board').innerHTML = '';
   G.letters.forEach(L => {
     const col = document.createElement('div'); col.className = 'col'; col.style.setProperty('--c', G.letter_colors[L]);
@@ -948,7 +1045,7 @@ function setPaused(p) {
 // screen goes dark, so calls can't continue with the screen off.
 let wakeLock = null;
 async function updateWakeLock() {
-  const want = !$('stage').hidden || ($('auto').checked && !paused);
+  const want = !$('stage').hidden || ($('auto').checked && !paused) || document.body.classList.contains('player');
   try {
     if (want && !wakeLock && document.visibilityState === 'visible' && navigator.wakeLock) {
       wakeLock = await navigator.wakeLock.request('screen');
@@ -988,7 +1085,7 @@ $('helpBtn').onclick = $('sHelp').onclick = () => setHelp(true);
 $('helpX').onclick = () => setHelp(false);
 $('help').onclick = e => { if (e.target === $('help')) setHelp(false); };
 document.addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || document.body.classList.contains('player')) return;   // no caller shortcuts on a player's card
   const tag = e.target.tagName;
   if (['INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) return;
   const k = e.key;
@@ -1214,7 +1311,7 @@ LINES.push([0,6,12,18,24]); LINES.push([4,8,12,16,20]);
 const CORNERS = [0, 4, 20, 24], ALL25 = [...Array(25).keys()];
 const WIN_IDS = ['winLine', 'winCorners', 'winAll'];
 const savedWins = store.get('bingo-caller:wins', {winLine: true});
-WIN_IDS.forEach(id => { $(id).checked = !!savedWins[id]; $(id).onchange = () => { store.set('bingo-caller:wins', Object.fromEntries(WIN_IDS.map(k => [k, $(k).checked]))); $('cardno').value ? check() : renderCardGrid(false); }; });
+WIN_IDS.forEach(id => { $(id).checked = !!savedWins[id]; $(id).onchange = () => { store.set('bingo-caller:wins', Object.fromEntries(WIN_IDS.map(k => [k, $(k).checked]))); $('cardno').value ? check() : renderCardGrid(false); renderPlayerQr(); }; });
 // Does a card win under the ticked conditions? Returns what it met and which squares.
 function evalCard(card, calledSet) {
   const cs = calledSet || new Set(called);
@@ -1412,6 +1509,125 @@ $('file').onchange = async () => {
 
 
 // Installable app: register the offline worker and show "Install app" when the browser offers it.
+// ---------- Player cards ----------
+// A player link is this page + ?play=<set id>&win=line,corners,cover. The player picks a card
+// number (the same cards as the printed ones), taps pictures as they're called, and sees BINGO.
+const WIN_KEYS = {winLine: 'line', winCorners: 'corners', winAll: 'cover'};
+function playerBase() {
+  if (/^https?:$/.test(location.protocol)) return location.origin + location.pathname;
+  const m = /github\.com\/([^/]+)\/([^/?#]+)/.exec((DATA.source || {}).repo || '');   // opened from a file: use GitHub Pages
+  return m ? 'https://' + m[1].toLowerCase() + '.github.io/' + m[2] + '/' : '';
+}
+function playerLink() {
+  const base = playerBase(); if (!base || !G) return '';
+  const win = WIN_IDS.filter(id => $(id).checked).map(id => WIN_KEYS[id]).join(',') || 'line';
+  return base + '?play=' + encodeURIComponent(G.id) + '&win=' + win;
+}
+function renderPlayerQr() {
+  const link = playerLink(), builtIn = G && !/\(opened\)$/.test(G.label || '');
+  $('plQr').innerHTML = link && builtIn ? QR.svg(link) : '';
+  $('plQr').hidden = !(link && builtIn);
+  ['plBig', 'plCopy', 'plShare'].forEach(id => { $(id).disabled = !(link && builtIn); });
+  $('plShare').hidden = !navigator.share;
+  if (!builtIn) $('plNote').textContent = 'Player links only work for sets built into this page, not ones opened from a file.';
+  else if (!link) $('plNote').textContent = 'Player links need the online caller (GitHub Pages).';
+}
+function showQrBig(open) {
+  $('qrBig').hidden = !open; if (!open) return;
+  $('qrBigCode').innerHTML = QR.svg(playerLink());
+  $('qrBigT').textContent = G.title + ' ' + G.subtitle;
+  $('qrBigSub').textContent = 'Cards 1–' + G.cards.length + ' · use your printed card number, or pick one at random';
+  $('qrBigX').focus();
+}
+$('plBig').onclick = $('sQr').onclick = () => showQrBig(true);
+$('plQr').onclick = () => showQrBig(true);
+$('plQr').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showQrBig(true); } };
+$('qrBigX').onclick = () => showQrBig(false);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('qrBig').hidden) { e.stopImmediatePropagation(); showQrBig(false); } }, true);
+$('plCopy').onclick = async () => {
+  const link = playerLink();
+  try { await navigator.clipboard.writeText(link); }
+  catch (e) { const t = document.createElement('textarea'); t.value = link; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (x) {} t.remove(); }
+  $('plCopy').innerHTML = ic('check') + 'Copied'; setTimeout(() => { $('plCopy').innerHTML = ic('copy') + 'Copy link'; }, 1800);
+};
+$('plShare').onclick = () => { try { navigator.share({title: G.title + ' ' + G.subtitle, text: 'Join the bingo game', url: playerLink()}).catch(() => {}); } catch (e) {} };
+
+// The player's own screen
+let PL = null;   // {no, marks:Set, wins:[...], won:bool}
+const pKey = no => 'bingo-player:' + G.id + ':' + no;
+function playerEval(card, marks, wins) {
+  const hit = card.map((n, i) => n === null || marks.has(i)), full = cells => cells.every(i => hit[i]);
+  const met = [], winCells = new Set();
+  if (wins.includes('line')) { const ls = LINES.filter(full); if (ls.length) { met.push(ls.length > 1 ? ls.length + ' lines' : 'a line'); ls.flat().forEach(i => winCells.add(i)); } }
+  if (wins.includes('corners') && full(CORNERS)) { met.push('Four Corners'); CORNERS.forEach(i => winCells.add(i)); }
+  if (wins.includes('cover') && full(ALL25)) { met.push('Cover All'); ALL25.forEach(i => winCells.add(i)); }
+  return {met, winCells};
+}
+function renderPlayer(fresh) {
+  if (!PL.no) { $('pCard').innerHTML = ''; $('pBingo').hidden = true; $('pCardBtn').textContent = 'Choose a card'; return; }
+  const no = PL.no, card = G.cards[no - 1], k = G.letters.length;
+  const sc = T.scenes.length ? T.scenes[(no - 1) % T.scenes.length] : '';
+  const c = G.colors, f = G.fonts || {}, ev = playerEval(card, PL.marks, PL.wins);
+  let h = '<div class="pc' + (sc ? ' scened' : '') + (G.labels === false ? ' nolabels' : '') + '" style="--fo:' + c.frame_outer + ';--fi:' + c.frame_inner + '">' +
+    (sc ? sc.replace('<svg', '<svg class="scene" preserveAspectRatio="xMidYMid slice"') : '');
+  if (G.header !== false) h += '<div class="pc-top" style="font-family:\'' + esc(f.title || 'Lora') + '\',Lora,Georgia,serif"><div class="pc-ttl" style="color:' + c.title_color + '">' + esc(G.title) + '</div><div class="pc-ttl2" style="color:' + c.subtitle_color + '">' + esc(G.subtitle) + '</div></div>';
+  else if (sc) h += '<div class="pc-top"></div>';
+  h += '<div class="pc-letters">' + G.letters.map(L => '<div class="pc-lt" style="color:' + G.letter_colors[L] + ';border-color:' + G.letter_colors[L] + '">' + L + '</div>').join('') + '</div><div class="pc-grid">';
+  card.forEach((n, i) => {
+    const L = G.letters[i % k], win = ev.winCells.has(i) ? ' win' : '';
+    if (n === null) h += '<div class="pc-cell pc-free' + win + '"><div class="fr" style="color:' + (c.free_top_color || c.frame_inner) + '">' + esc(G.free_top) + '</div>' +
+      '<div class="fs" style="color:' + (c.free_bottom_color || c.frame_outer) + ';font-family:\'' + esc(f.free_bottom || 'Lora') + '\',\'Lora\',cursive;font-style:italic">' + esc(G.free_bottom) + '</div></div>';
+    else h += '<button type="button" class="pc-cell' + (PL.marks.has(i) ? ' on' : '') + win + '" data-i="' + i + '" style="--c:' + G.letter_colors[L] + '" aria-pressed="' + PL.marks.has(i) + '" aria-label="' + esc(L + ' ' + n) + '">' +
+      (T.icons[n] || '') + (G.labels === false ? '' : '<span class="pc-nm">' + esc(n) + '</span>') + '</button>';
+  });
+  h += '</div><div class="pc-foot">Card #' + no + '</div></div>';
+  $('pCard').innerHTML = h;
+  $('pCardBtn').textContent = 'Card #' + no + ' ▾';
+  const won = ev.met.length > 0;
+  $('pBingo').hidden = !won;
+  if (won) $('pBingo').innerHTML = 'BINGO! You have ' + esc(ev.met.join(' + ')) + '<small>Show card #' + no + ' to the caller</small>';
+  if (won && fresh && !PL.won) { try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch (e) {} }
+  PL.won = won;
+}
+function savePlayer() { store.set(pKey(PL.no), [...PL.marks]); store.set('bingo-player:card:' + G.id, PL.no); }
+function pickCard(no) {
+  PL.no = no; PL.marks = new Set(store.get(pKey(no), [])); PL.won = false;
+  store.set('bingo-player:card:' + G.id, no); $('pPick').hidden = true; renderPlayer(false);
+}
+function openPicker() {
+  $('pNums').innerHTML = G.cards.map((_, i) => '<button type="button" data-no="' + (i + 1) + '"' + (PL.no === i + 1 ? ' class="sel"' : '') + '>' + (i + 1) + '</button>').join('');
+  $('pPickX').hidden = !PL.no; $('pPick').hidden = false;
+}
+function startPlayer(id, params) {
+  const game = DATA.games.find(g => g.id === id) || (DATA.games.length === 1 ? DATA.games[0] : null);
+  document.body.classList.add('player'); $('player').hidden = false;
+  if (!game) { $('player').innerHTML = '<div class="p-msg"><h2>That game isn’t here</h2><p>Ask the caller for a new link or QR code.</p></div>'; return; }
+  load(game); stopAuto();
+  document.title = 'Card — ' + G.title + ' ' + G.subtitle;
+  const wins = (params.get('win') || 'line').split(',').filter(w => ['line', 'corners', 'cover'].includes(w));
+  PL = {no: 0, marks: new Set(), wins: wins.length ? wins : ['line'], won: false};
+  const names = {line: 'a line', corners: 'Four Corners', cover: 'Cover All'};
+  $('pWin').textContent = 'Win with ' + PL.wins.map(w => names[w]).join(' or ');
+  const want = parseInt(params.get('card'), 10), saved = store.get('bingo-player:card:' + G.id, 0);
+  const start = want >= 1 && want <= G.cards.length ? want : saved >= 1 && saved <= G.cards.length ? saved : 0;
+  if (start) pickCard(start); else { renderPlayer(false); openPicker(); }
+  $('pCard').onclick = e => {
+    const b = e.target.closest('button[data-i]'); if (!b) return;
+    const i = +b.dataset.i; PL.marks.has(i) ? PL.marks.delete(i) : PL.marks.add(i); savePlayer(); renderPlayer(true);
+  };
+  $('pCardBtn').onclick = openPicker;
+  $('pPickX').onclick = () => { $('pPick').hidden = true; };
+  $('pNums').onclick = e => { const b = e.target.closest('button[data-no]'); if (b) pickCard(+b.dataset.no); };
+  $('pRandom').onclick = () => pickCard(1 + Math.floor(Math.random() * G.cards.length));
+  let armedClear = null;
+  $('pClear').onclick = () => {
+    if (!armedClear) { $('pClear').classList.add('armed'); armedClear = setTimeout(() => { armedClear = null; $('pClear').classList.remove('armed'); }, 3000); return; }
+    clearTimeout(armedClear); armedClear = null; $('pClear').classList.remove('armed');
+    PL.marks = new Set(); PL.won = false; savePlayer(); renderPlayer(false);
+  };
+  updateWakeLock();
+}
+
 if (DATA.pwa) {
   $('installWrap').hidden = false;
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
@@ -1423,6 +1639,9 @@ if (DATA.pwa) {
   $('installBtn').onclick = async () => { if (!deferred) return; deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; showInstall(false); };
 }
 
+const PARAMS = new URLSearchParams(location.search);
+if (PARAMS.has('play')) startPlayer(PARAMS.get('play'), PARAMS);
+else {
 if (DATA.library) {
   $('pick').hidden = false;
   const slugs = Object.keys(DATA.themes).filter(s => DATA.games.some(g => g.theme === s));
@@ -1438,6 +1657,7 @@ if (DATA.library) {
   load(DATA.games[0]);
 }
 try { if (sessionStorage.getItem('bingo-caller:presenting') === '1') setStage(true); } catch (e) {}
+}
 }
 </script>
 </body></html>

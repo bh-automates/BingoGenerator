@@ -104,7 +104,7 @@ Ask with AskUserQuestion, in short rounds. Recommend defaults, but the user deci
 3. `python3 generate.py build ... --save-as <name>` writes `library/<slug>/generations/<name>/` with `settings.json`, `game.json`, `cards.pdf`, `caller_legend.pdf` and `caller.html`, and refreshes `library/index.json`, the `svg/` files and `index.html`. Check a middle page and both legend pages.
 4. **Deliver four files** from the generation folder (send them with SendUserFile), and list the final columns in the reply:
    - `cards.pdf` and `caller_legend.pdf`, for printing.
-   - `game.json`, the complete game with its pictures built in. Tell the user they can play it right away, with no waiting for the repo to update: open the online caller at **https://bh-automates.github.io/BingoGenerator/**, click **⚙ Game setup → Open game file…**, and choose this `game.json`. It also works in any copy of the caller.
+   - `game.json`, the complete game with its pictures built in. Tell the user they can play it right away, with no waiting for the repo to update: open the online caller at **https://bh-automates.github.io/BingoGenerator/**, click **⚙ Game setup → Open game file…**, and choose this `game.json`. It also works in any copy of the caller. Once the set is in the repo's library, players can also play on their phones: **⚙ Game setup → Player cards** shows a QR code and link that open a digital copy of any card in the set.
    - `caller.html`, this set's own caller page. It works offline; just double-click it.
 
    Printing tips:

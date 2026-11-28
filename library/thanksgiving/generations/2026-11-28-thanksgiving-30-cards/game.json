@@ -95,8 +95,16 @@
   "frame_outer": "#8B4513",
   "frame_inner": "#D2691E",
   "title_color": "#B5361C",
-  "subtitle_color": "#6B4226"
+  "subtitle_color": "#6B4226",
+  "free_top_color": "#6B4226",
+  "free_bottom_color": "#B5361C"
  },
+ "fonts": {
+  "title": "Lora",
+  "free_bottom": "TeX Gyre Chorus"
+ },
+ "header": true,
+ "labels": true,
  "columns": {
   "B": [
    "Acorn",
