@@ -335,9 +335,19 @@ recreates the printed set. Change `card_seed` to get a fresh set.
 - **Voice settings:** `speechSynthesis.getVoices()` fills the list, which is
   curated for clear calling. `RECOMMENDED` voices come first, and the first
   available one is the default. `HIDDEN` drops novelty and character voices.
-  The remaining voices are grouped as other English voices and other languages. The list refreshes when the browser reports
-  `voiceschanged`, because some browsers load voices late. The chosen voice,
-  speed and pause length are saved in `localStorage` and used by `say()`.
+  The remaining voices are grouped as other English voices and other languages.
+  If none of the `RECOMMENDED` voices is on the device (Android names its voices
+  "English United States" and so on), `fallbackRec()` recommends the device's
+  default English voice instead. Phones hand the list over late and a bit at a
+  time, and iPhones often never fire `voiceschanged`, so `fillVoices()` runs on
+  `voiceschanged`, every 250 ms for the first 10 s, on the first tap, when the
+  Voice panel opens and on Test Voice; a refill never shrinks a list that
+  already loaded. `#voiceNote` shows how many voices were found ("Loading
+  voices…" until then). `currentVoice()` takes the voice from a fresh
+  `getVoices()` list each time (some browsers ignore a voice object from an
+  older list and speak with the last one used), and "Browser default" names the
+  device's default voice outright, so Test Voice plays what the list shows. The
+  chosen voice, speed and pause length are saved in `localStorage` and used by `say()`.
 - **Keyboard:** one `keydown` handler. It ignores keys while you're typing in
   a field or holding Ctrl, Cmd or Alt, so browser shortcuts still work.
   Letter keys are matched case-free (`lk`) and all sit under the left hand.
@@ -380,6 +390,16 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   the same `holdStart()`: keydown starts it (`e.repeat` ignored, so a held key
   never repeat-undoes), keyup undoes unless the hold finished, and a window
   `blur` cancels it without undoing.
+- **Hold Call Next for Auto-Call:** `#sNext` works the same way with its own
+  `nextHoldStart()` / `nextHoldEnd()` and the same touch handling: a tap calls,
+  a 3-second hold flips the `#auto` switch (dispatching `change`, so turning it
+  on calls straight away and un-pauses), and `flash()` says "Hold for
+  Auto-Call…" then "Auto-Call On · Every 6s" / "Auto-Call Off". The second line
+  (`.nsub`, "Hold for Auto" / "Hold to Stop", switched by `.autoon` in
+  `drawCountdown()`) stacks both texts in one grid cell, and both are shorter
+  than "Call Next", so the button is no wider than without it (a phone on its
+  side has no room to spare). Space and N ignore key repeat, so holding Space
+  calls once.
 - **Pop-ups:** the BINGO banner (`.toast`) is see-through and ignores taps; it
   sits top left under the top bar (`--stop`, set on `body`). There is no
   "Called" note any more (the recent-calls column shows what was called).
