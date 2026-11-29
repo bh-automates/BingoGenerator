@@ -899,6 +899,25 @@ body.player{background:var(--bg)}
 /* tablet portrait: title left-aligned so it never runs under the header buttons */
 @media (orientation:portrait) and (min-width:521px){.stage .s-top .words{padding:0 290px 0 3vw;align-items:flex-start}.stage .s-top .ttl{justify-content:flex-start}.stage .s-hcount{justify-content:flex-start}}
 @media (orientation:portrait) and (min-width:601px){.stage .s-recent{--pv:min(72px,8vw,6vh);gap:10px}.s-pv b{font-size:14px;height:20px;line-height:20px;min-width:20px}}
+
+/* Landscape: recent calls in a column between the big picture and the side panel */
+@media (orientation:landscape){
+  .stage .s-recent{display:flex;flex-direction:column;justify-content:center;gap:8px;grid-column:1;grid-row:2;justify-self:end;align-self:start;
+    z-index:1;margin-right:1vw;--pv:min(72px,calc((min(52vh,42vw) - 32px) / 5))}
+  .stage .s-recent:empty,.stage.view-board .s-recent{display:none}
+  .stage .s-side h3,.stage #sPrev{display:none!important}
+  .s-pv{position:relative;width:var(--pv);height:var(--pv);border-radius:12px;background:color-mix(in srgb,var(--c) 18%,var(--sface));
+    border:1.5px solid color-mix(in srgb,var(--c) 45%,transparent);display:flex;align-items:center;justify-content:center}
+  .s-pv svg{width:74%;height:74%}
+  .s-pv b{position:absolute;left:-6px;top:-6px;min-width:20px;height:20px;padding:0 4px;border-radius:6px;background:var(--c);color:#fff;
+    font:900 14px/20px Bitter,Georgia,serif;text-align:center;box-shadow:0 0 0 1.5px var(--sface)}
+  .stage.dark .s-pv{background:color-mix(in srgb,var(--c) 30%,var(--sface))}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .stage .s-recent{gap:4px;--pv:calc((min(46vh,30vw) - 16px) / 5)}
+  .s-pv{border-radius:8px}
+  .s-pv b{left:-4px;top:-4px;min-width:14px;height:14px;font-size:10px;line-height:14px;padding:0 2px;border-radius:4px}
+}
 </style></head>
 <body>
 <section class="player" id="player" hidden aria-label="Your bingo card">
@@ -1606,7 +1625,16 @@ function fitFact() {
   let fs = parseFloat(getComputedStyle(sp).fontSize);
   while (sp.offsetHeight > box.clientHeight + 1 && fs > 9) { fs -= 0.5; sp.style.fontSize = fs + 'px'; }
 }
-window.addEventListener('resize', () => { if (!$('stage').hidden) fitFact(); });
+// Landscape: the recent-calls column is centred on the big picture's circle (the picture sits above
+// the name and fact, so it isn't the middle of its row).
+function placeRecent() {
+  const r = $('sRecent'), halo = $('sNow').querySelector('.s-halo');
+  r.style.marginTop = '';
+  if (!halo || !r.offsetHeight || !matchMedia('(orientation:landscape)').matches) return;
+  const h = halo.getBoundingClientRect(), b = r.getBoundingClientRect();
+  r.style.marginTop = Math.max(0, h.top + h.height / 2 - b.top - b.height / 2) + 'px';
+}
+window.addEventListener('resize', () => { if (!$('stage').hidden) { fitFact(); placeRecent(); } });
 function renderStage() {
   if ($('stage').hidden) return;
   const last = called[called.length - 1];
@@ -1628,6 +1656,7 @@ function renderStage() {
   }
   $('sNextL').textContent = called.length ? 'Call Next' : 'Call First Picture';
   fitFact();
+  placeRecent();
   // portrait: up to 5 earlier calls as picture chips beside the big picture, tinted with the letter
   // colour and with the letter in the corner
   $('sRecent').innerHTML = called.slice(-6, -1).reverse().map(n => '<div class="s-pv" style="--c:' + G.letter_colors[letterOf[n]] + '" title="' + letterOf[n] + ' ' + esc(n) + '">' +

@@ -1,6 +1,6 @@
 // sizes: 390x844 360x740 844x390 820x1180 1600x900
 // Phone presenter polish: title on one line, no scenes on phones, the last 5 calls as lettered picture
-// chips down the right of the big picture in portrait, Controls as a full-height left half on a phone on its side, New Game stays in presenter mode
+// chips down the right of the big picture (left of the tabs panel in landscape), Controls as a full-height left half on a phone on its side, New Game stays in presenter mode
 // and closes Controls, the header × closes Controls before exiting.
 async function test(t) {
   await setup(); $('chime').checked = false;
@@ -14,6 +14,18 @@ async function test(t) {
   t.ok('top bar title on one line', $('t').closest('h1').getBoundingClientRect().height < 34);
   const sc = $('sTop').querySelector('.scene');
   t.ok(phone ? 'no header scene on phones' : 'header scene on big screens', phone ? !sc || !visible(sc) : !!sc && visible(sc));
+  {
+    const rc = [...$('sRecent').children], halo = $('sNow').querySelector('.s-halo').getBoundingClientRect(), side = document.querySelector('.s-side').getBoundingClientRect();
+    t.ok('5 recent calls beside the picture', rc.length === 5 && rc.every(visible) && rc.every(inView), rc.length);
+    t.ok('recent calls clear of the picture', rc.every(c => c.getBoundingClientRect().left >= halo.right - 2));
+    if (innerWidth > innerHeight) {
+      t.ok('recent calls left of the tabs panel', rc.every(c => c.getBoundingClientRect().right <= side.left + 1), Math.round(rc[0].getBoundingClientRect().right) + ' / ' + Math.round(side.left));
+      const mid = (rc[0].getBoundingClientRect().top + rc[4].getBoundingClientRect().bottom) / 2;
+      // (headless windows lose ~130px of height to browser UI; when the picture overflows its row there, skip)
+      if (halo.top >= $('sNow').getBoundingClientRect().top) t.ok('recent calls centred on the picture', Math.abs(mid - (halo.top + halo.height / 2)) < 12, Math.round(mid) + ' / ' + Math.round(halo.top + halo.height / 2));
+      t.ok('no Last Called list in the panel', !visible($('sPrev')));
+    }
+  }
   if (innerWidth <= 600 && innerHeight > innerWidth) {
     const rc = [...$('sRecent').children], halo = $('sNow').querySelector('.s-halo').getBoundingClientRect();
     t.ok('up to 5 recent calls beside the picture', rc.length === 5 && rc.every(visible), rc.length);
