@@ -2303,16 +2303,21 @@ function renderStageStatus() {
     //   across - B I N G O over the columns (like the master sheet)
     //   down   - letters down the left side (short, wide screens)
     //   halves - two "across" boards side by side, rows split between them (many pictures per letter)
-    const across = Math.floor(Math.min((W - 4 * g2) / 5, (H - k * g2) / (k + 0.7), 72));
-    const down = Math.floor(Math.min((W - k * g2) / (k + 0.7), (H - 4 * g2) / 5, 72));
-    const halves = k >= 8 ? Math.floor(Math.min((W - 8 * g2 - split) / 10, (H - half * g2) / (half + 0.7), 72)) : 0;
-    let size = Math.max(across, down, halves);
-    const mode = size === halves ? 'halves' : size === across ? 'across' : 'down';
+    // `m` keeps a few px spare: real phones lose some to rounding, safe areas and borders.
+    const m = 4;
+    const across = Math.floor(Math.min((W - 4 * g2 - m) / 5, (H - k * g2 - m) / (k + 0.7), 72));
+    const down = Math.floor(Math.min((W - k * g2 - m) / (k + 0.7), (H - 4 * g2 - m) / 5, 72));
+    const halves = k >= 8 ? Math.floor(Math.min((W - 8 * g2 - split - m) / 10, (H - half * g2 - m) / (half + 0.7), 72)) : 0;
+    // Near ties go to halves (two compact boards): a long sideways row only wins when its pictures
+    // are clearly bigger, so a pixel either way doesn't flip the layout between window sizes.
+    const best = Math.max(across, down);
+    let size = halves && halves >= best - 2 ? halves : best;
+    let mode = size === halves && halves >= best - 2 ? 'halves' : size === across ? 'across' : 'down';
     // Small pictures on a landscape screen: give the board half the width and draw again at
     // the new size. Window resizes start the choice over.
     if (size < 34 && !$('stage').classList.contains('wide-board') && matchMedia('(orientation:landscape)').matches) { $('stage').classList.add('wide-board'); return renderStageStatus(); }
     if (size < 16) { size = 16; box.classList.add('scroll'); }   // tiny screens: readable + scroll
-    const head = Math.round(size * 0.7);
+    let head = Math.round(size * 0.7);
     const tile = (L, r) => { const name = G.columns[L][r];
       return name ? '<div class="t' + (cs.has(name) ? ' on' : '') + '" style="--c:' + G.letter_colors[L] + ';height:' + size + 'px" title="' + esc(L + ' ' + name) + '" data-l="' + L + '" data-name="' + esc(name) + '">' + (T.icons[name] || '') + '</div>' : '<div style="height:' + size + 'px"></div>'; };
     const hdr = L => '<div class="h" style="background:' + G.letter_colors[L] + ';font-size:' + Math.round(head * 0.72) + 'px' + (mode === 'down' ? ';height:' + size + 'px' : '') + '">' + L + '</div>';
@@ -2321,6 +2326,8 @@ function renderStageStatus() {
       for (let r = r0; r < r1; r++) G.letters.forEach(L => { h += tile(L, r); });
       return h + '</div>';
     };
+    const draw = () => {
+    head = Math.round(size * 0.7);
     let html;
     if (mode === 'down') {
       html = '<div class="s-mb" style="grid-template-columns:' + head + 'px repeat(' + k + ',' + size + 'px)">';
@@ -2330,6 +2337,19 @@ function renderStageStatus() {
       html = '<div class="s-mb2" style="gap:' + split + 'px">' + acrossBoard(0, half) + acrossBoard(half, k) + '</div>';
     } else html = acrossBoard(0, k);
     box.innerHTML = html;
+    };
+    draw();
+    // Safety net: if the board still spills over on a real device, redraw before it's painted -
+    // as halves when the sideways row didn't fit, otherwise a size smaller.
+    // (the last tile's edge is checked too: a grid's fixed tracks can stick out of its own box)
+    const spills = () => { const b = box.getBoundingClientRect(), ts = box.querySelectorAll('.t'), l = ts.length ? ts[ts.length - 1].getBoundingClientRect() : b;
+      return box.scrollWidth > box.clientWidth || box.scrollHeight > box.clientHeight || l.right > b.right + 0.5 || l.bottom > b.bottom + 0.5; };
+    for (let tries = 0; tries < 6 && !box.classList.contains('scroll') && spills(); tries++) {
+      if (mode === 'down' && halves >= 16) { mode = 'halves'; size = halves; }
+      else if (size > 16) size--;
+      else break;
+      draw();
+    }
   } else {
     const log = anyCond ? winLog() : [], per = {};
     log.forEach(w => per[w.call] = (per[w.call] || 0) + 1);

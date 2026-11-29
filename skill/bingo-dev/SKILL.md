@@ -175,7 +175,9 @@ run the bingo-reviewer and fix its findings before reporting.
   countdown, Call Next and the header at 568–932 px, and the laptop header at 577–1080 px tall.
 - Every screen shape: portrait, landscape, and short landscape (`max-height:520px`, phones on their
   side). The tabs panel is sized by script to fit with no scrollbar (`fitCells`, the Master board's
-  named grid or three picture layouts). Anything added under the current call (like fun facts) takes height from the panel:
+  named grid or three picture layouts). Each layout keeps a few px spare (`m`), near ties go to
+  halves, and after drawing `spills()` checks the last tile's real edge and redraws smaller or as halves
+  (a grid's fixed tracks can stick out of its box without a scrollbar). `board_fit` checks this. Anything added under the current call (like fun facts) takes height from the panel:
   re-run `layout` and `board_sizes`.
 - The call area (picture, name, fun fact) must fit above Call Next at every real height, including a
   phone on its side with the browser bar showing (~300–360 px page). `fitHalo()` shrinks the
