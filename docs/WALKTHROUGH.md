@@ -390,6 +390,11 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   "Use as an app" (online caller only), printing, make-your-own and about.
   It opens by itself when no set has been picked before
   (`bingo-caller:last` is empty).
+  All three panels share one type scale (the "Game Setup: one type scale" CSS):
+  panel title 17px, section header (`h2`, and a fold's `summary .st`) 15px,
+  subheader (`h3`) 13px bold, body (`.note`) 13px muted with bold words in ink.
+  Folds use `details` with the arrow on the right, like Controls. The terminal
+  command (`#cmdEx`) is built as one `span` per word so it wraps only between words.
 - **Screen readers:** a visually hidden `aria-live` region announces each
   call, and board tiles report `aria-pressed`.
 - **Small text in letter colours:** uses `tc(L)`, the letter colour mixed

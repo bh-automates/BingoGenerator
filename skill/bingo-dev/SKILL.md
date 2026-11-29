@@ -125,6 +125,10 @@ These came from many rounds of revisions. Apply them to new features without bei
 - **The letter's color carries meaning:** called items use their letter's tint the same way
   everywhere (Master, Called, recent calls, player cards, card maps), with the faint check.
 - **One primary button per screen.**
+- **One type scale per page:** in Game Setup every panel uses panel title 17px, section header 15px
+  bold ink, subheader 13px bold ink, body 13px muted (bold words in ink), folds with the arrow on
+  the right. New text uses these classes (`h2`, `h3`, `.note`, `details > summary .st/.sub`), never
+  its own sizes; `setup_type` checks it.
 
 ## Check before showing
 
