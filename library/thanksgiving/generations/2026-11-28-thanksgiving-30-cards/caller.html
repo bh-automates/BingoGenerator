@@ -27,15 +27,11 @@ body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--ink)
 .info{position:relative;background:#f3f3f7;border-bottom:1px solid var(--line);padding:16px 64px 16px 22px}
 .info .closex{position:absolute;top:12px;right:14px}
 .info-in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;max-width:1240px;align-items:start}
-.about .src{margin:0 0 10px;font-size:15px}
-.make p,.make li{font-size:15px;line-height:1.45}
 .make ol{margin:6px 0 8px;padding-left:22px}
 .make details{border-top:1px solid var(--line);padding:8px 0}
-.make summary{cursor:pointer;font-size:15px;min-height:28px}
 .make a{color:var(--inner);font-weight:600}
 .make code{font-size:13px;background:#f1f1f5;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
 .about .src a{color:var(--inner);font-weight:600}
-.about p{margin:0 0 10px}
 #infoBtn[aria-expanded=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .btn.on{background:#fff4d9;border-color:#b07800;color:#6e4b00}
 .print .btns{display:flex;flex-direction:column;gap:8px;margin-top:6px}
@@ -944,6 +940,38 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
 .stage.dark .s-drawer .dsetup{background:#1B1C21}
 /* Game Setup opens over the screen, below the top bar */
 .stage #info{position:absolute;left:0;right:0;top:var(--stop,80px);bottom:0;z-index:7;overflow:auto;border-bottom:0;margin:0}
+/* Game Setup: one type scale for all three panels (the Game Setup column set the standard)
+   panel title 17px · section header (h2, a fold's title) 15px · subheader (h3) 13px · body 13px muted */
+#info .panel > h2:first-child{font-size:17px;margin:0 0 12px}
+#info h2{font-size:15px;font-weight:700;color:var(--ink);margin:20px 0 8px;line-height:1.3}
+#info h3{font-size:13px;font-weight:700;color:var(--ink);margin:14px 0 4px}
+#info .note,#info .note li,#info .src{font-size:13px;line-height:1.5;color:var(--muted);margin:0 0 8px}
+#info .note b,#info .note i{color:var(--ink)}
+#info .note b{font-weight:600}
+#info ol.note,#info ul.note{padding-left:20px}
+#info .note li{margin:0 0 4px}
+#info a:not(.btn){color:var(--inner);font-weight:600}
+#info .print .folder{margin:12px 0 6px}
+#info code{font-size:12px;background:var(--chip);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+#info code.cmd{display:block;margin:6px 0 2px;padding:8px 10px;border-radius:8px;white-space:normal;overflow-wrap:normal;color:var(--ink);line-height:1.6}
+#info code.cmd span{white-space:nowrap}   /* wraps only between words, never inside --card-seed */
+/* folds: a section header with the fold arrow on the right, like Controls */
+#info details{border-top:1px solid var(--line2);padding:4px 0}
+#info details:last-child{border-bottom:1px solid var(--line2)}
+#info details[open]{padding-bottom:12px}
+#info summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px}
+#info summary::-webkit-details-marker{display:none}
+#info summary::after{content:'';flex:0 0 auto;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:0 4px 4px 0;transition:transform .2s}
+#info details[open] > summary::after{transform:rotate(225deg);margin:4px 4px 0 0}
+#info summary .st{display:flex;flex-direction:column;font-size:15px;font-weight:700;color:var(--ink);line-height:1.3}
+#info summary .sub{font-size:13px;font-weight:400;color:var(--muted)}
+#info .tips{margin-bottom:16px}
+#info #openBtn{margin-top:2px}
+#info #infoClose{width:100%;justify-content:center}
+.stage.dark #info h2,.stage.dark #info h3,.stage.dark #info summary .st,.stage.dark #info .note b,.stage.dark #info .note i,.stage.dark #info code.cmd{color:var(--sink)}
+.stage.dark #info .note,.stage.dark #info .note li,.stage.dark #info .src,.stage.dark #info summary .sub{color:var(--smuted)}
+.stage.dark #info code{background:#24252B}
+.stage.dark #info details{border-color:#2C2D34}
 /* recent calls: always 4 slots, empty ones dashed, so nothing shifts as the game starts */
 .s-pv.empty{background:transparent!important;border:1.5px dashed var(--sline)!important}
 @media (orientation:portrait){
@@ -1089,36 +1117,46 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
     </div>
     <div class="panel make">
       <h2 style="margin-top:0">Make Your Own Set</h2>
-      <p>Every set is a <b>game.json</b> file (all the cards, the column plan and the pictures) plus printable PDFs. Load any game.json here with <b>Open game file…</b>.</p>
-      <details><summary><b>Easiest: ask Claude</b> (any theme, no coding)</summary>
-        <p>In Claude, just ask — for example <i>“Use the picture bingo generator to make an Easter set for 25 kids.”</i></p>
+      <p class="note">Every set is a <b>game.json</b> file (all the cards, the column plan and the pictures) plus printable PDFs. Load any game.json here with <b>Open Game File…</b></p>
+      <details><summary><span class="st">Easiest: Ask Claude<span class="sub">Any theme, no coding</span></span></summary>
+        <p class="note">In Claude, just ask, for example <i>“Use the picture bingo generator to make an Easter set for 25 kids.”</i></p>
         <p class="note">Claude asks a few setup questions (theme, drawing style, difficulty, layout), brainstorms the picture list with you, shows a sample, then makes the PDFs, the game.json and a caller page.</p>
-        <p><b>First time?</b> Add the skill to Claude once:</p>
-        <ol>
+        <h3>First Time? Add the Skill Once</h3>
+        <ol class="note">
           <li>Download the <a id="skillZip" target="_blank" rel="noopener">Picture Bingo skill (.zip)</a>.</li>
           <li>Make sure <b>Settings → Capabilities → Code execution and file creation</b> is on.</li>
           <li>Go to <b>Customize → Skills</b>, click <b>+</b> → <b>Create skill</b> → <b>Upload a skill</b>, and choose the zip.</li>
         </ol>
       </details>
-      <details><summary><b>On your own computer</b> (no Claude needed)</summary>
-        <ol>
+      <details><summary><span class="st">On Your Own Computer<span class="sub">No Claude needed</span></span></summary>
+        <ol class="note">
           <li>Download the <a id="repoZip" target="_blank" rel="noopener">BingoGenerator project</a> (Code → Download ZIP) and unzip it.</li>
           <li>Install Python 3.9+ and Google Chrome.</li>
-          <li>In a terminal in that folder, run:<br><code id="cmdEx">python3 generate.py build --theme christmas --cards 40 --card-seed 7 --save-as my-set</code></li>
+          <li>In a terminal in that folder, run:<code class="cmd" id="cmdEx"></code></li>
         </ol>
-        <p class="note">Your files appear in <code id="pathEx">library/christmas/generations/my-set/</code>: cards.pdf, caller_legend.pdf, caller.html and game.json. Change <code>--card-seed</code> for a new set of cards; run <code>python3 generate.py build --help</code> for every option. New themes need new pictures drawn in code, which is where the Claude route is much faster.</p>
+        <h3>Where Your Files Go</h3>
+        <p class="note">Into <code id="pathEx">library/christmas/generations/my-set/</code>: cards.pdf, caller_legend.pdf, caller.html and game.json. Change <code>--card-seed</code> for a new set of cards; run <code>python3 generate.py build --help</code> for every option.</p>
+        <p class="note">New themes need new pictures drawn in code, which is where the Claude route is much faster.</p>
       </details>
     </div>
     <div class="panel about">
       <h2 style="margin-top:0">About These Games</h2>
-      <p class="src" id="source"></p>
+      <p class="note src" id="source"></p>
       <div id="openWrap" hidden>
-        <p class="note">Have a set that isn’t listed? Load its <b>game.json</b> — yours, or one someone shared.</p>
+        <h2>Load Another Set</h2>
+        <p class="note">Have a set that isn’t listed? Load its <b>game.json</b>: yours, or one someone shared.</p>
         <button class="btn" id="openBtn" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v3.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5V15"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>Open Game File…</button>
         <input type="file" id="file" accept=".json,application/json" hidden>
       </div>
-      <p class="note"><b>Tips:</b> Spacebar (or N) calls the next picture · press <b>?</b> for all keyboard shortcuts · <b>F</b> or the Full Screen button fills the screen for a TV or projector (Esc leaves it) · on the Master tab, click a picture (or tap it, then Mark) to mark it by hand · New Game needs two taps (or press Q twice) · choose one or more patterns under Controls → Game Settings → Win With; the Winners tab shows who won first.</p>
-      <button class="btn" id="infoClose" type="button" style="margin-top:6px">Done</button>
+      <h2>Tips</h2>
+      <ul class="note tips">
+        <li><b>Space</b> (or <b>N</b>) calls the next picture. Press <b>?</b> for every keyboard shortcut.</li>
+        <li><b>F</b> or the Full Screen button fills the screen for a TV or projector; <b>Esc</b> leaves it.</li>
+        <li>On the Master tab, click a picture (or tap it, then <b>Mark</b>) to mark it by hand.</li>
+        <li><b>New Game</b> needs two taps, or press <b>Q</b> twice. On a phone, hold <b>Undo</b> for 3 seconds.</li>
+        <li>Pick one or more patterns under <b>Controls → Game Settings → Win With</b>. The Winners tab shows who won first.</li>
+      </ul>
+      <button class="btn" id="infoClose" type="button">Done</button>
     </div>
   </div>
 </section>
@@ -1471,7 +1509,7 @@ function load(game) {
   r.setProperty('--title', G.colors.title_color); r.setProperty('--subtitle', G.colors.subtitle_color);
   $('t').textContent = G.title; $('st').textContent = G.subtitle;
   $('themeVal').textContent = T.name; $('setVal').textContent = G.label;
-  $('cmdEx').textContent = 'python3 generate.py build --theme ' + G.theme + ' --cards 40 --card-seed 7 --save-as my-set';
+  $('cmdEx').innerHTML = ('python3 generate.py build --theme ' + G.theme + ' --cards 40 --card-seed 7 --save-as my-set').split(' ').map(w => '<span>' + esc(w) + '</span>').join(' ');
   $('pathEx').textContent = 'library/' + G.theme + '/generations/my-set/';
   letterOf = {}; G.letters.forEach(L => G.columns[L].forEach(n => letterOf[n] = L));
   ALL = Object.keys(letterOf);
