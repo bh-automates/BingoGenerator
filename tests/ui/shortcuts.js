@@ -31,7 +31,12 @@ async function test(t) {
   t.ok('D turns it off again', !$('stage').classList.contains('dark'));
   key('w'); t.ok('W opens Controls', !$('sDrawer').hidden); key('w'); t.ok('W closes Controls', $('sDrawer').hidden);
   key('e'); t.ok('E opens Game Setup', !$('info').hidden);
-  key('a'); key('d'); key('s'); t.ok('toggles wait behind Game Setup', !$('auto').checked && !$('stage').classList.contains('dark') && $('showFacts').checked);
+  const n1 = count(); key(' '); key('n'); key('z'); key('a'); key('q'); key('1');
+  t.ok('calling keys, Auto-Call, New Game and tabs wait behind Game Setup', count() === n1 && !$('auto').checked && $('clearAsk').hidden && !$('info').hidden);
+  key('d'); t.ok('D (Dark Mode) works on Game Setup', $('stage').classList.contains('dark')); key('d');
+  key('s'); t.ok('S (Fun Facts) works on Game Setup', !$('showFacts').checked); key('s');
+  key('r'); t.ok('R shows the big QR code over Game Setup', !$('qrBig').hidden); key('r');
+  t.ok('R again closes it, Game Setup still open', $('qrBig').hidden && !$('info').hidden);
   key('e'); t.ok('E closes Game Setup', $('info').hidden);
   key('i'); key('g'); t.ok('I and G no longer open Game Setup', $('info').hidden);
   key('r'); t.ok('R shows the big QR code', !$('qrBig').hidden && !!$('qrBigCode').querySelector('svg')); key('r'); t.ok('R again closes it', $('qrBig').hidden);

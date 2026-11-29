@@ -1719,7 +1719,9 @@ document.addEventListener('keydown', e => {
   if (['INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) return;
   const k = e.key;
   if (e.defaultPrevented && k !== 'Escape') return;   // a button or tile already used this key
-  if (!$('info').hidden && !['Escape', '?', '/', 'e', 'E'].includes(k)) return;   // nothing changes behind Game Setup
+  // Behind Game Setup nothing is called or undone (you couldn't see it happen): calling keys, Auto-Call
+  // (it calls straight away), New Game and the tabs wait. Settings and menus still work.
+  if (!$('info').hidden && !['Escape', '?', '/'].includes(k) && !'ewrsdfvbcp'.includes(k.toLowerCase())) return;
   if (k === 'Escape') { if (!$('clearAsk').hidden) { setClearAsk(false); e.preventDefault(); } else if (!$('help').hidden) { setHelp(false); e.preventDefault(); } return; }
   if (!$('clearAsk').hidden) { if (k === 'q' || k === 'Q') { e.preventDefault(); newGame(); } return; }
   if (!$('help').hidden && k !== '?' && k !== '/') return;
