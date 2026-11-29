@@ -203,8 +203,10 @@ run the bingo-reviewer and fix its findings before reporting.
 - Read-aloud says only the letter's name and the picture name. Fun facts are never spoken.
 - Voices load late and piecemeal on phones (iPhones often fire no `voiceschanged`): keep re-reading
   `getVoices()` (poll, first tap, opening Voice), never let a refill shrink the list, and speak with a
-  voice from a fresh `getVoices()` list, or the browser quietly uses the last voice. Android has none
-  of the `RECOMMENDED` names, so `fallbackRec()` recommends the device default. The `voices` test
+  voice from a fresh `getVoices()` list, or the browser quietly uses the last voice. Device Default
+  (the device's own voice) stays first and the default, so the game works if no voice loads.
+  Streamed voices (`localService === false`, Chrome's "Google …") can silently fall back to the
+  device voice and no check can detect it: keep them last and labelled, never the default. The `voices` test
   fakes `getVoices`, `speak` and `SpeechSynthesisUtterance` and first clears the list with
   `__dbg.resetVoices()`: headful Chrome on a Mac or PC has real voices, CI has none, and a test must
   pass on both. Only real phones confirm the list.

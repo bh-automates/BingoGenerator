@@ -1665,9 +1665,10 @@ function showPrint() {
 const SPOKEN = {B: 'bee', I: 'eye', N: 'en', G: 'gee', O: 'oh'};
 // 4. Voice settings (remembered): which voice, speed, and the pause after the letter.
 // Bingo needs a crisp, clear voice, so the list is curated:
-//   * RECOMMENDED voices come first (first one available is the default),
+//   * Device Default (the device's own voice) is first and the default: it always plays,
+//   * RECOMMENDED voices come next, when they're on the device,
 //   * novelty / character / sound-effect voices are hidden,
-//   * other English voices and other languages are kept below.
+//   * other English voices and other languages are kept below, and streamed voices come last.
 const RECOMMENDED = ['Google US English', 'Samantha', 'Tessa', 'Daniel'];
 const HIDDEN = ['Albert', 'Bad News', 'Bahh', 'Bells', 'Boing', 'Bubbles', 'Cellos', 'Deranged', 'Eddy', 'Flo', 'Fred',
   'Good News', 'Grandma', 'Grandpa', 'Hysterical', 'Jester', 'Junior', 'Kathy', 'Organ', 'Pipe Organ', 'Ralph', 'Reed',
@@ -1675,17 +1676,14 @@ const HIDDEN = ['Albert', 'Bad News', 'Bahh', 'Bells', 'Boing', 'Bubbles', 'Cell
 const baseName = v => v.name.replace(/\s*\(.*$/, '').trim();          // "Flo (English (US))" -> "Flo"
 const recRank = v => { const i = RECOMMENDED.findIndex(r => baseName(v).toLowerCase() === r.toLowerCase()); return i < 0 ? 99 : i; };
 const isHidden = v => HIDDEN.some(h => baseName(v).toLowerCase() === h.toLowerCase());
-// Saved under a new key so earlier "Browser default" picks give way to the recommended voices
-// (speed and pause carry over).
-const oldVs = store.get('bingo-caller:voice', {});
-const vs = Object.assign({rate: oldVs.rate || 0.9, gap: oldVs.gap || 0.5}, store.get('bingo-caller:voice2', {}));   // vs.voice unset = best recommended
+// Saved under a new key so everyone starts on Device Default again (speed and pause carry over).
+const oldVs = Object.assign({}, store.get('bingo-caller:voice', {}), store.get('bingo-caller:voice2', {}));
+const vs = Object.assign({voice: '', rate: oldVs.rate || 0.9, gap: oldVs.gap || 0.5}, store.get('bingo-caller:voice3', {}));   // '' = Device Default
 let voices = [];
-// When no recommended voice is on the device (Android names its voices "English United States"
-// and the like), the device's own default English voice is recommended instead.
-function fallbackRec(list) {
-  const en = list.filter(v => /^en/i.test(v.lang));
-  return en.find(v => v.default) || en.find(v => /^en[-_]us/i.test(v.lang) && v.localService) || en.find(v => /^en[-_]us/i.test(v.lang)) || en[0];
-}
+// The list: Device Default first (the device's own voice: always plays, offline too), then the
+// voices on this device, then streamed voices (Chrome's "Google …" voices come from Google's
+// servers; when that fails the browser quietly plays its own voice instead, and the page can't tell).
+const streamed = v => v.localService === false;
 function fillVoices() {
   if (!('speechSynthesis' in window)) { $('voiceBtn').hidden = true; return; }
   const seen = new Set();
@@ -1699,30 +1697,28 @@ function fillVoices() {
   fillVoices.ids = ids;
   voices = got;
   const opt = v => '<option value="' + esc(v.voiceURI) + '">' + esc(baseName(v)) + (v.lang ? ' (' + esc(v.lang) + ')' : '') + '</option>';
-  const byName = (a, b) => a.name.localeCompare(b.name);
-  const rec = voices.filter(v => recRank(v) < 99).sort((a, b) => recRank(a) - recRank(b));
-  if (!rec.length && fallbackRec(voices)) rec.push(fallbackRec(voices));
-  const en = voices.filter(v => !rec.includes(v) && /^en/i.test(v.lang)).sort(byName);
-  const other = voices.filter(v => !rec.includes(v) && !/^en/i.test(v.lang)).sort((a, b) => a.lang.localeCompare(b.lang) || byName(a, b));
-  $('voiceSel').innerHTML =
-    (rec.length ? '<optgroup label="Recommended (clear)">' + rec.map(opt).join('') + '</optgroup>' : '') +
-    (en.length ? '<optgroup label="Other English voices">' + en.map(opt).join('') + '</optgroup>' : '') +
-    (other.length ? '<optgroup label="Other languages">' + other.map(opt).join('') + '</optgroup>' : '') +
-    '<option value="">Browser default</option>';
-  const chosen = voices.find(v => v.voiceURI === vs.voice);
-  $('voiceSel').value = chosen ? vs.voice : (vs.voice === undefined && rec.length ? rec[0].voiceURI : '');
-  $('voiceNote').textContent = voices.length ? voices.length + (voices.length === 1 ? ' voice' : ' voices') + ' on this device' : 'Loading voices…';
+  const byName = (a, b) => a.name.localeCompare(b.name), byLang = (a, b) => a.lang.localeCompare(b.lang) || byName(a, b);
+  const local = voices.filter(v => !streamed(v)), remote = voices.filter(streamed).sort(byLang);
+  const rec = local.filter(v => recRank(v) < 99).sort((a, b) => recRank(a) - recRank(b));
+  const en = local.filter(v => !rec.includes(v) && /^en/i.test(v.lang)).sort(byName);
+  const other = local.filter(v => !rec.includes(v) && !/^en/i.test(v.lang)).sort(byLang);
+  const remoteLabel = (remote.every(v => /^Google/i.test(v.name)) ? 'Google Streamed Voices' : 'Streamed Voices') + ' (not always available)';
+  const group = (label, list) => list.length ? '<optgroup label="' + label + '">' + list.map(opt).join('') + '</optgroup>' : '';
+  $('voiceSel').innerHTML = '<option value="">Device Default (always works)</option>' +
+    group('Recommended (clear)', rec) + group('Other English voices', en) + group('Other languages', other) + group(remoteLabel, remote);
+  $('voiceSel').value = voices.some(v => v.voiceURI === vs.voice) ? vs.voice : '';
+  $('voiceNote').textContent = !voices.length ? 'Using the device\'s own voice' :
+    local.length + ' on this device' + (remote.length ? ' · ' + remote.length + ' streamed' : '');
 }
-// The voice to speak with, always taken from a fresh list: some browsers ignore a voice object from
-// an older list and quietly speak with the last one used. "Browser default" means the device's
-// default voice, named outright, so Test Voice plays what the list shows.
+// The voice to speak with, taken from a fresh list (some browsers ignore a voice object from an older
+// list). A voice that's gone falls back to Device Default. Device Default is the device's own default
+// voice when the browser names one, otherwise no voice at all, so the browser uses its own.
 function currentVoice() {
   const val = $('voiceSel').value, all = speechSynthesis.getVoices();
-  if (val) return all.find(v => v.voiceURI === val) || voices.find(v => v.voiceURI === val);
-  const d = all.find(v => v.default);
-  return d && /^en/i.test(d.lang) ? d : fallbackRec(all);   // a German system voice won't read English names
+  const v = val && all.find(x => x.voiceURI === val);
+  return v || all.find(x => x.default && !streamed(x)) || null;
 }
-function saveVoice() { store.set('bingo-caller:voice2', vs); }
+function saveVoice() { store.set('bingo-caller:voice3', vs); }
 $('rate').value = vs.rate; $('rateV').textContent = (+vs.rate).toFixed(2).replace(/0$/, '') + '×';
 $('gap').value = vs.gap; $('gapV').textContent = (+vs.gap).toFixed(1) + ' s';
 $('rate').oninput = () => { vs.rate = +$('rate').value; $('rateV').textContent = vs.rate.toFixed(2).replace(/0$/, '') + '×'; saveVoice(); };

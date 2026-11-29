@@ -115,9 +115,11 @@ Both are rebuilt automatically when a set is saved with `--save-as`.
   - **Call Settings:** Auto-Call and its timing, Read Calls Aloud and **Voice**, **Fun Facts** and **Chime on Bingo**.
   - **Game Settings:** **Win With** as six picture tiles (pick one or more; on by default: Line), **Show Bingo Count** (the bingos pill), **Bingo Pop-Up**, **Dark Mode**, **Player Cards QR Code**, **Undo Last Call** and **New Game**.
 - **Voice** (next to Read Calls Aloud) opens voice settings: the voice, the speed, and the pause between the letter and the picture name. **Test Voice** plays a sample, and your choices are remembered. The list is curated for clear calling:
-  - **Recommended (clear):** Google US English, Samantha, Tessa and Daniel. The first one your device has is the default. A device with none of them (most Android phones) gets its own default English voice recommended instead.
-  - **Other English voices** and **Other languages** follow.
-  - Phones load their voices late, so the list keeps checking for a few seconds (and again when you open Voice); a line under it says how many voices were found. **Test Voice** always plays the voice shown, and **Browser default** plays the device's default voice.
+  - **Device Default (always works)** is at the top and is the default: the phone's or computer's own voice, which plays every time, offline too.
+  - **Recommended (clear):** Samantha, Tessa and Daniel (and Google US English where it's on the device), when the device has them.
+  - **Other English voices** and **Other languages** on the device follow.
+  - **Google Streamed Voices (not always available)** come last. Chrome streams these from Google, and when that fails (offline, or a hiccup) the browser quietly plays its own voice instead, so you may hear Samantha. Pick one only if it plays when you press **Test Voice**.
+  - Phones load their voices late, so the list keeps checking for a few seconds (and again when you open Voice); a line under it says how many voices are on the device and how many are streamed. A chosen voice that later disappears falls back to Device Default.
   - **Hidden:** novelty and character voices (Sandy, Rocko, Grandma, Grandpa, Flo, Eddy, Bubbles, Zarvox…).
   - To change which voices are recommended or hidden, edit the `RECOMMENDED` and `HIDDEN` lists in `engine/caller.py`.
 - **Read Calls Aloud** says the letter's name ("bee", not "capital B"), pauses half a second, then says the picture name as normal words. Fun facts are never read aloud.
