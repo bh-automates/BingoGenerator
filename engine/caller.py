@@ -997,6 +997,38 @@ body.player{background:var(--bg)}
 .s-drawer .gbtns .kh{display:none}
 .s-drawer .gbtns .btn{white-space:nowrap}
 @media (max-height:520px){.s-card.bingo .s-bigb{font-size:40px}.s-card.bingo #sCardT{font-size:16px;margin:4px 0}}
+
+/* ===================== Phone polish ===================== */
+/* titles never wrap: they shrink to fit instead */
+.stage .s-top .ttl{flex-wrap:nowrap;white-space:nowrap;min-width:0;max-width:100%}
+.stage .s-top h1,.stage .s-top .ttl span{white-space:nowrap}
+.tb-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-words{min-width:0}
+@media (orientation:portrait) and (max-width:520px){
+  .stage .s-top h1{font-size:min(24px,5.6vw)}.stage .s-top .ttl span{font-size:min(16px,3.8vw)}
+  .stage .s-hcount{flex-wrap:nowrap}.stage .s-hcount .pill{font-size:min(12px,3.1vw);padding:0 8px}
+  .stage .s-top .ttl{gap:6px}
+}
+@media (max-width:600px){.tb-title{font-size:min(18px,4.8vw)}}
+/* scenes add nothing on a phone's cramped header: drop them */
+@media (max-width:600px),(max-height:520px){
+  .stage .s-top .scene{display:none}
+  .stage .s-top::after{content:none}
+  .tb-scene{display:none}
+}
+/* phone portrait presenter: "Last Called" as picture chips only, so the tabs keep their room */
+@media (orientation:portrait) and (max-width:600px){
+  .stage #sPrev{flex-wrap:nowrap;gap:6px}
+  .stage .s-prev,.stage.status-on .s-prev{flex:0 0 auto;padding:4px;gap:0;border-radius:10px}
+  .stage .s-prev span{display:none}
+  .stage .s-prev svg,.stage.status-on .s-prev svg{width:40px;height:40px}
+  .stage.status-on #sPrev .s-prev:nth-child(n+3){display:flex}
+}
+/* phone on its side: Controls fill the left half, full height */
+@media (orientation:landscape) and (max-height:520px){
+  .stage .s-drawer{left:0;right:auto;top:var(--stop,60px);bottom:0;width:50vw;max-height:none;border-radius:0 16px 0 0;
+    grid-template-columns:minmax(0,1fr);padding:10px 48px 12px 14px;gap:4px}
+}
 </style></head>
 <body>
 <section class="player" id="player" hidden aria-label="Your bingo card">
@@ -1530,7 +1562,9 @@ function newGame() {
   stopAuto(); called = []; prevWinners = new Set(); $('toast').classList.remove('show');
   sceneIx = (sceneIx + 1) % Math.max(1, T.scenes.length); factRound++; save(); showScene();
   $('mini').innerHTML = ''; $('verdict').textContent = ''; $('cardno').value = ''; render(false);
+  if (!$('stage').hidden) { lastNewGame = Date.now(); renderStage(); if (!document.fullscreenElement) goFullscreen(); $('sNext').focus(); }
 }
+let lastNewGame = 0;   // some phones drop full screen while the boards clear: stay in presenter mode
 // Q asks first; Q again (or Clear Boards) clears. x, Cancel or Esc closes.
 function setClearAsk(open) { $('clearAsk').hidden = !open; if (open) $('clearAskGo').focus(); }
 $('clearAskGo').onclick = newGame;
@@ -1791,7 +1825,7 @@ document.addEventListener('fullscreenchange', () => {
   if (document.visibilityState !== 'visible' || Date.now() - lastVisChange < 2000) return;
   // In full screen the browser takes Esc for itself. If that Esc was meant to close a pop-up,
   // close it and stay in presenter mode (the next tap brings full screen back).
-  if (closePresenterPopups() || Date.now() - lastPopupEsc < 800) return;
+  if (closePresenterPopups() || Date.now() - lastPopupEsc < 800 || Date.now() - lastNewGame < 2000) return;
   setStage(false);
 });
 let lastPopupEsc = 0;
