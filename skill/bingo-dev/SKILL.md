@@ -77,13 +77,22 @@ changing it safely. Follow every step; most bugs in this project came from skipp
 - Changing text or layout in one view can break another: the normal view, the presenter, the drawer,
   phones' bottom bar (`.mbar`), and the player card all share code.
 
+**Look (the design system)**
+- New UI uses the tokens and kinds in the "Premium UI" CSS at the end of the stylesheet: `--bg`,
+  `--surface`, `--line`, `--ink`, `--muted`, `--chip`; buttons `primary` (one per screen), default,
+  `warn`, icon. On/off settings are `input.switch` rows (`.srow`). Labels are Title Case.
+- The presenter has its own tokens (`--sface`, `--sline`, `--sink`, `--smuted`, `--schip`) so
+  `.stage.dark` works; use them inside `#stage`, never hard-coded white or black.
+- Called squares everywhere use the faint check (letter tint + `--ck` mask at .22), not badges.
+- Key hints (`.kh`) and `#hint` are hidden on touch and at ≤600px.
+
 **Touch, keyboard and sound**
 - Nothing may depend on hover. Hover styles go inside `@media (hover:hover)` (tapped items otherwise
   stay "hovered" on phones). Keyboard-only help (`?`) is hidden on touch devices.
 - Keyboard shortcuts ignore typing in fields and modifier keys, do nothing while a confirm pop-up is
   open, and never run in player mode.
 - Read-aloud says only the letter's name and the picture name. Fun facts are never spoken.
-- Two-step confirms (New game, Clear marks) instead of `confirm()`, which some viewers block.
+- Two-step confirms (New Game, Clear Marks) instead of `confirm()`, which some viewers block.
 
 **Data and printed cards**
 - Printed cards must never change: `tests/check_library.py` compares rebuilt cards to each saved
@@ -112,6 +121,10 @@ Helpers from `tests/ui/harness.js`: `$`, `wait`, `key`, `setup()`, `present()`, 
 `callFirst(n)`, `callNames([...])`, `count()`, `visible`, `inView`, `overlaps([...ids])`, `fits(el)`.
 `window.__dbg.G` / `.T` give the loaded game and pictures; `window.__dbg.rss()` redraws the presenter panel.
 Each run uses a fresh browser profile. Write the check so it would have failed before your fix.
+Screenshots (`--shots`) come from a second run of the same test in the same profile, so saved
+state (calls, settings) can be doubled in the picture; CSS transitions may not finish under headless
+virtual time (a button can look un-toggled); and a page scrolled by the test can render blank. To
+photograph something low on the page, hide the sections above it in the test instead of scrolling.
 
 ## Limits — say these, don't hide them
 

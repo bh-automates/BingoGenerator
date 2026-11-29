@@ -6,7 +6,7 @@ changes here until it has been reviewed.
 
 > **Just want to play your own set?** You don't need to contribute anything.
 > Open the online caller at **https://bh-automates.github.io/BingoGenerator/**,
-> click **⚙ Game setup → Open game file…** and choose your set's `game.json`.
+> click **⚙ Game Setup → Open Game File…** and choose your set's `game.json`.
 
 ## What makes a good contribution
 

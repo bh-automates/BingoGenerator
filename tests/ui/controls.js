@@ -4,10 +4,10 @@ async function test(t) {
   await setup();
   t.ok('pause is disabled while Auto-call is off', $('pause').disabled);
   $('auto').click(); t.ok('pause enables with Auto-call', !$('pause').disabled);
-  $('pause').click(); t.ok('pause switches to Resume', $('pause').getAttribute('aria-label') === 'Resume auto-call');
+  $('pause').click(); t.ok('pause switches to Resume', $('pause').getAttribute('aria-label') === 'Resume Auto-Call');
   $('pause').click(); $('auto').click();
   const groups = [...document.querySelectorAll('.tog')].map(b => b.textContent.trim());
-  t.ok('sections in order', JSON.stringify(groups) === JSON.stringify(['Call settings', 'Game settings', 'Called so far', 'Check a card', 'All cards', 'Winners, in order', 'Master board']), groups.join(' | '));
+  t.ok('sections in order', JSON.stringify(groups) === JSON.stringify(['Call Settings', 'Game Settings', 'Called So Far', 'Check a Card', 'All Cards', 'Winners, in Order', 'Master Board']), groups.join(' | '));
   document.querySelector('.tog[data-sec=game]').click();
   t.ok('Game settings collapses', $('gameBody').hidden);
   await present(); $('sCtl').click();
