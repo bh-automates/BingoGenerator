@@ -287,7 +287,33 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   fitting whenever the panel is shown or hidden.
 - **Countdown:** auto-call schedules one call at a time with `setTimeout` and
   records when the next is due (`nextAt`). `drawCountdown()` animates the bar
-  with `requestAnimationFrame` until then.
+  with `requestAnimationFrame` until then. On a phone on its side
+  (`SHORT_LAND`, the `max-height:520px` landscape query) it writes the short
+  words ("Next in 6s", "Paused"); the CSS there stacks the words under the bar,
+  lets the countdown shrink to a minimum (84 px, 60 px at 700 px wide or less)
+  instead of overflowing into the panel, and hides the key hints in the bar.
+  At 700 px wide or less the bar's buttons tighten; at 600 px or less
+  (`TINY_LAND`) Call Next's text is 15px and the words are just the seconds
+  ("6s", only while the panel shows), so the smallest phones (568 px) still fit.
+- **Top bar, phone on its side:** `fitTop()` sets `--toolsw` to the buttons'
+  width (the title row stops just before them) and, when the title, subtitle
+  and pills still don't reach no further than 8 px before the buttons, shrinks
+  the title and subtitle together (down to 14 px). It measures with the widest
+  pills the game can show ("40 / 40 called" and a bingo pill for every card),
+  put in for the measurement and taken out again, so the title never changes
+  size as the game goes on. Title,
+  subtitle and pills are centred on the buttons' line (`align-items:center`,
+  not baseline), and `text-box:trim-both cap alphabetic` trims each text box to
+  cap height and baseline, so they centre by their letters whatever the font's
+  line metrics (browsers without `text-box` keep the line-box centring).
+- **Top bar, laptops and TVs:** the height is a minimum
+  (`clamp(72px,12vh,130px)`) with 10 px padding, not a fixed height, so a short
+  laptop screen grows it just enough to keep the pills clear of the red line.
+  The title and subtitle keep their sizes (`2.6vw` up to 44 px, `1.75vw` up to
+  30 px) but are also capped by the screen's height (`5.2vh`, `3.5vh`), so a
+  short laptop screen doesn't need the extra height in the first place.
+- **Tabs on short landscape screens** (640 px tall or less) size to their names
+  with less padding, so "Winners" isn't clipped.
 - **Winners log (`winLog()`):** for each card, it notes the call number on
   which each square was called. Each pattern finishes on the latest call
   among its squares, and the card's first win is the earliest of those across
