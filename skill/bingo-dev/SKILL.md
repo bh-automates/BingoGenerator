@@ -197,8 +197,14 @@ run the bingo-reviewer and fix its findings before reporting.
 - Keyboard shortcuts ignore typing in fields and modifier keys, do nothing while a confirm pop-up is
   open, and never run in player mode.
 - Read-aloud says only the letter's name and the picture name. Fun facts are never spoken.
+- Voices load late and piecemeal on phones (iPhones often fire no `voiceschanged`): keep re-reading
+  `getVoices()` (poll, first tap, opening Voice), never let a refill shrink the list, and speak with a
+  voice from a fresh `getVoices()` list, or the browser quietly uses the last voice. Android has none
+  of the `RECOMMENDED` names, so `fallbackRec()` recommends the device default. The `voices` test
+  fakes `getVoices`, `speak` and `SpeechSynthesisUtterance`; only real phones confirm the list.
+- Key repeat: calling keys ignore `e.repeat`, so a held Space calls once.
 - Two-step confirms (New Game, Clear Marks) instead of `confirm()`, which some viewers block.
-- Long-press gestures (hold Undo for New Game): CSS alone (`touch-action:none`, no user-select,
+- Long-press gestures (hold Undo for New Game, hold Call Next for Auto-Call): CSS alone (`touch-action:none`, no user-select,
   no `contextmenu`) is **not enough on phones**: they start a text selection and cancel the
   pointer. Take the touch with a non-passive `touchstart` + `preventDefault()`, do the short-tap
   action on `touchend` (also prevented, so no ghost tap lands on whatever opened), cancel on
