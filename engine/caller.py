@@ -1192,6 +1192,12 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
 .help td{padding:6px 0}
 .help td:first-child{white-space:nowrap;padding-right:14px}
 .stage.dark .help .kgrp th{color:var(--smuted)}
+
+/* Game Setup button looks "on" while Game Setup is open, like Controls */
+.stage .s-tools #sSetup[aria-expanded=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.stage .s-tools #sSetup[aria-expanded=true] .lbl{color:#fff}
+/* Dark Mode: the open button stands out with a white outline */
+.stage.dark .s-tools #sSetup[aria-expanded=true],.stage.dark .s-tools #sCtl[aria-expanded=true]{background:#000;border:2px solid #fff;color:#fff}
 </style></head>
 <body>
 <section class="player" id="player" hidden aria-label="Your bingo card">
@@ -1392,6 +1398,12 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
     <h3>Keyboard Shortcuts</h3>
     <table>
       <tr><td><kbd>Space</kbd> or <kbd>N</kbd></td><td>Call the next picture</td></tr>
+      <tr class="kgrp"><th colspan="2">Tabs</th></tr>
+      <tr><td><kbd>1</kbd></td><td>Master</td></tr>
+      <tr><td><kbd>2</kbd></td><td>Called</td></tr>
+      <tr><td><kbd>3</kbd></td><td>Cards</td></tr>
+      <tr><td><kbd>4</kbd></td><td>Winners</td></tr>
+      <tr><td><kbd>5</kbd></td><td>Show / hide the tabs panel</td></tr>
       <tr class="kgrp"><th colspan="2">Screen</th></tr>
       <tr><td><kbd>A</kbd></td><td>Auto-Call on / off</td></tr>
       <tr><td><kbd>S</kbd></td><td>Fun Facts on / off</td></tr>
@@ -1764,7 +1776,9 @@ document.addEventListener('keydown', e => {
   if (['INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) return;
   const k = e.key;
   if (e.defaultPrevented && k !== 'Escape') return;   // a button or tile already used this key
-  if (!$('info').hidden && !['Escape', '?', '/', 'e', 'E'].includes(k)) return;   // nothing changes behind Game Setup
+  // Behind Game Setup nothing is called or undone (you couldn't see it happen): calling keys, Auto-Call
+  // (it calls straight away), New Game and the tabs wait. Settings and menus still work.
+  if (!$('info').hidden && !['Escape', '?', '/'].includes(k) && !'ewrsdfvbcp'.includes(k.toLowerCase())) return;
   if (k === 'Escape') { if (!$('clearAsk').hidden) { setClearAsk(false); e.preventDefault(); } else if (!$('help').hidden) { setHelp(false); e.preventDefault(); } return; }
   if (!$('clearAsk').hidden) { if (k === 'q' || k === 'Q') { e.preventDefault(); newGame(); } return; }
   if (!$('help').hidden && k !== '?' && k !== '/') return;
@@ -1775,6 +1789,8 @@ document.addEventListener('keydown', e => {
   else if (k === 'q' || k === 'Q') { e.preventDefault(); setClearAsk(true); }
   else if (lk === 'x') { if ($('auto').checked) { e.preventDefault(); setPaused(!paused); flash(paused ? 'Auto-Call Paused' : 'Auto-Call Resumed'); } }
   else if (lk === 'e') { e.preventDefault(); setInfo($('info').hidden); }
+  else if ('1234'.includes(k) && k.length === 1) { e.preventDefault(); pickView(['board', 'called', 'cards', 'wins'][+k - 1]); }
+  else if (k === '5') { e.preventDefault(); $('sEye').click(); }
   else if (lk === 'r') { if (playerLink()) { e.preventDefault(); showQrBig($('qrBig').hidden); } }
   else if (lk === 's') { e.preventDefault(); flipSwitch('showFacts', 'Fun Facts'); }
   else if (lk === 'a') { e.preventDefault(); flipSwitch('auto', 'Auto-Call'); }
