@@ -297,9 +297,15 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   full screen again if it was dropped, and sets `lastNewGame`; the
   `fullscreenchange` handler ignores a full-screen exit within 2 s of it, so
   clearing the boards never closes presenter mode.
+- **Recent calls:** `#sRecent` sits in the same grid cell as
+  `#sNow` (`justify-self:end`) with a fixed height equal to the picture's
+  circle, so its 5 chips (`.s-pv`, letter-tinted with the letter in a
+  corner) never change the row's height. In landscape it sits at the right
+  end of the picture's column, left of the panel, and `placeRecent()` sets
+  its top margin so it's centred on the picture's circle. `#sPrev` ("Last
+  Called" in the panel) is hidden in both.
 - **Phones:** below 600 px wide or 520 px tall the header scenes are hidden;
-  titles are `nowrap` and shrink with `vw`; in portrait "Last Called" shows
-  picture chips only; on a phone on its side the Controls drawer is a
+  titles are `nowrap` and shrink with `vw` (tablet portrait left-aligns them); on a phone on its side the Controls drawer is a
   full-height left half.
 - **Dark Presenter:** `#sDark` (saved as `bingo-caller:stageDark`) toggles
   `.stage.dark`, which swaps the presenter's own tokens (`--sface`, `--sline`,
