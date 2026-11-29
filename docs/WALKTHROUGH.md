@@ -273,6 +273,22 @@ recreates the printed set. Change `card_seed` to get a fresh set.
 - **Chime:** two short sine notes made with the Web Audio API, so there's no
   sound file to load. It plays with the banner only when a call creates a new
   winner.
+- **Presenter header and start screen:** `showScene()` puts the theme scene in
+  the normal top bar's thumbnail and twice in the presenter header (`.sl`, and
+  a mirrored `.sr` whose SVG ids get a `-r` suffix so its gradients don't
+  clash), under a white wash so the title reads. `renderStageStatus()` writes
+  the called / bingos pills into `#sCountTop`. With no calls, `renderStage()`
+  draws the start screen: the player QR (`QR.svg(playerLink())`), the card
+  range and the ticked patterns, and `#sNextL` reads "Call First Picture".
+- **Bingo moment:** `announceWinners()` calls `showBingoMoment(no)` while
+  presenting (the toast otherwise). It reuses the `#sCard` pop-up with a
+  `.bingo` class (confetti, big BINGO!, "Card #N · pattern", Back to Calling),
+  so Esc and full-screen handling are the same as the card map. If auto-call
+  was running it pauses (`bingoPaused`) and `hideStageCard()` resumes it.
+  Keyboard shortcuts are ignored while it's open.
+- **Dark Presenter:** `#sDark` (saved as `bingo-caller:stageDark`) toggles
+  `.stage.dark`, which swaps the presenter's own tokens (`--sface`, `--sline`,
+  `--sink`, `--smuted`, `--schip`) and dims the header scene with a wash.
 
 ### Voice, shortcuts and small touches
 
@@ -290,9 +306,11 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   banner sits top left and the note top right; in landscape presenter mode
   both stack top left under the header (`--stop`, set on `body`).
 - **Card bingo map:** `cardView(no)` builds one card's map and verdict. Check a
-  card shows it in `#checkOut` (closed by its × or by tapping the same number
+  Card shows it in `#checkOut` (closed by its × or by tapping the same number
   again, `clearCheck()`); in presenter mode `showStageCard()` shows it in the
-  `#sCard` pop-up and refreshes it on every call while it's open.
+  `#sCard` pop-up and refreshes it on every call while it's open. For a
+  winning card, **Show on Presenter** (`#showOnStage`) opens presenter mode and
+  the same pop-up.
 - **Screen wake lock:** `updateWakeLock()` holds `navigator.wakeLock` while
   presenting or while auto-call is running, and re-acquires it when the page
   becomes visible again (the browser drops it when the screen goes dark).
@@ -314,7 +332,7 @@ recreates the printed set. Change `card_seed` to get a fresh set.
 - **Pictures per art style:** each theme's pictures are stored per finish
   (`themes[slug].art[finish]`) and `themeArt(g)` picks the game's own, so two
   sets of one theme in different styles each look like their PDFs.
-- **Game setup panel** (`#info`, the gear button): Theme/Version pickers,
+- **Game Setup panel** (`#info`, the gear button): Theme/Version pickers,
   "Use as an app" (online caller only), printing, make-your-own and about.
   It opens by itself when no set has been picked before
   (`bingo-caller:last` is empty).
@@ -322,22 +340,41 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   call, and board tiles report `aria-pressed`.
 - **Small text in letter colours:** uses `tc(L)`, the letter colour mixed
   with 22% black, so the gold N stays readable at small sizes.
-- **Phones (≤600 px):** a fixed bottom bar with Call next, ⏸ / ▶ and Undo, and the
-  board switches to a compact picture-over-name layout.
+- **Phones (≤600 px):** a fixed bottom bar with Call Next, ⏸ / ▶ and Undo, and the
+  board switches to a compact picture-over-name layout. The top bar drops the
+  scene and set name and shows the pills on their own row.
 
 ### Look and feel
 
-- **Fonts:** Poppins, Lora and Bitter load from Google Fonts, so the
-  slab-serif B‑I‑N‑G‑O and the titles look the same on every device.
+The look is one small design system, written as a "premium layer" of CSS at
+the end of the stylesheet (after the older rules, so it wins). Changing a
+token or a button kind changes every screen.
+
+- **Tokens** (`:root`): ground `--bg` #F6F5F2, cards `--surface` white,
+  lines `--line` / `--line2`, text `--ink` and `--muted`, chips `--chip`, and
+  the theme's own colors (`--inner` green, `--outer` red, letter colors).
+- **Fonts:** Inter for everything you read or tap, Lora for titles and
+  Bitter for B‑I‑N‑G‑O letters, all from Google Fonts so they look the same on
+  every device. Labels are in Title Case everywhere.
+- **Buttons come in four kinds**, all weight 600 with the same focus ring
+  (`0 0 0 3px #fff, 0 0 0 5px #2E6DA4`):
+  - `primary`: solid green, one per screen (Call Next, Back to Calling).
+  - default: white with a 1px line.
+  - `warn`: outlined red (New Game, Clear Marks), solid red to confirm.
+  - icon (`round`, `iconbtn`): bordered squares.
+  Key hints (`.kh`: Space, Z, Q) only show with a keyboard.
+- **Switches:** on/off settings are `input.switch` checkboxes (still real
+  checkboxes, so labels, keyboard and saved state work as before) inside
+  `.srow` rows with a name and a hint.
+- **Pattern tiles** (`.ptile`): the Win With checkboxes drawn as tiles; the
+  selected look uses `:has(input:checked)`.
+- **Faint checks:** called squares (master board, Called board, card maps,
+  player cards) get their letter's tint plus a large check at 22% opacity
+  behind the picture, a CSS mask (`--ck`) in the letter's color. The card
+  grid's star is a mask too (`--star`).
 - **Icons:** buttons use small line icons (`UI_ICONS` in `engine/caller.py`)
   drawn as inline SVG in the text colour, instead of emoji. Emoji draw
   differently on every device, and some show them as empty boxes.
-- **Badges:** the board's "called" badge and the card grid's star are CSS
-  masks (`--ck`, `--star`), so they take each letter's colour.
-- **Buttons come in three kinds:**
-  - `primary`: filled (Call next).
-  - default: outlined.
-  - `ghost`: quiet (the × close, Install app).
 
 ### Installable app (`generate.py write_app_files`)
 
@@ -403,7 +440,7 @@ that a given card doesn't have, so games last longer.
   Playwright). If you don't have it, run
   `--html-only` and use Print → Save as PDF in Chrome, turning on
   "Background graphics".
-- **Fonts used:** Lora, Bitter, Fira Sans, Poppins and Archivo Black (all free
+- **Fonts used:** Inter, Lora, Bitter, Fira Sans, Poppins and Archivo Black (all free
   from Google Fonts), plus TeX Gyre Chorus for "Merry Christmas". If a font is
   missing, the browser substitutes a similar one. Install them for the exact
   look.
