@@ -286,6 +286,10 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   so Esc and full-screen handling are the same as the card map. Ties name the other cards in the title (`bingoTie`). If auto-call
   was running it pauses (`bingoPaused`) and `hideStageCard()` resumes it.
   Keyboard shortcuts (including F) are ignored while it's open; Esc closes it.
+- **Fun fact box:** `.s-fact` is a fixed box `2.6 × --ffs` tall whenever facts
+  are on (even for a picture with no fact). `fitFact()` shrinks the inner
+  span half a pixel at a time until it fits; a one-line fact is centered by
+  flexbox. It reruns on resize.
 - **Bingo Pop-Up switch:** `#sBingoPop` (saved as `bingo-caller:bingoPop`, off by default);
   when off, `announceWinners()` shows the toast in presenter mode too.
 - **Exit with the drawer open:** `#sExit` closes the Controls drawer first.

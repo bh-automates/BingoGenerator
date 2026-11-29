@@ -31,7 +31,7 @@ async function test(t) {
     const card = $('sCard').querySelector('.s-card-in');
     t.ok('BINGO! and × are in view', inView($('sCardX')) && card.scrollTop === 0);
     $('sDark').checked = true; $('sDark').dispatchEvent(new Event('change'));
-    t.ok('card text readable in Dark Presenter', getComputedStyle($('sCardT')).color === 'rgb(30, 30, 34)', getComputedStyle($('sCardT')).color);
+    t.ok('card dark and readable in Dark Presenter', getComputedStyle($('sCardT')).color === 'rgb(242, 241, 238)' && getComputedStyle(card).backgroundColor === 'rgb(27, 28, 33)', getComputedStyle($('sCardT')).color);
     $('sDark').checked = false; $('sDark').dispatchEvent(new Event('change'));
     key('Escape'); await wait(50);
     t.ok('Esc closes it, stays presenting and resumes', $('sCard').hidden && !$('stage').hidden && $('sPause').getAttribute('aria-pressed') === 'false');
@@ -49,7 +49,7 @@ async function test(t) {
   t.ok('dark presenter', $('stage').classList.contains('dark') && getComputedStyle($('stage')).backgroundColor === 'rgb(17, 18, 22)');
   t.ok('dark is remembered', localStorage.getItem('bingo-caller:stageDark') === 'true');
   key('?'); await wait(50);
-  t.ok('help readable in Dark Presenter', getComputedStyle($('help').querySelector('h3')).color === 'rgb(30, 30, 34)');
+  t.ok('help dark and readable in Dark Presenter', getComputedStyle($('help').querySelector('h3')).color === 'rgb(242, 241, 238)' && getComputedStyle($('help').querySelector('.card')).backgroundColor === 'rgb(27, 28, 33)');
   key('Escape'); await wait(50);
   $('sDark').checked = false; $('sDark').dispatchEvent(new Event('change'));
   // Show on Presenter from Check a Card
