@@ -2666,6 +2666,7 @@ function fillSets(themeSlug, pickId) {
   let html = DATA.library ? 'Games built into this page' : 'This game is built into this page';
   if (src.repo) html += ' from <a href="' + esc(src.repo) + '" target="_blank" rel="noopener">' + esc(src.repo.replace(/^https?:\/\//, '')) + '</a>';
   if (src.updated) html += ' · library updated <span style="white-space:nowrap">' + esc(src.updated) + '</span>';
+  if (src.app) html += ' · app version <b id="appVer" style="white-space:nowrap">' + esc(src.app) + '</b>';
   el.innerHTML = html + '.';
   const repo = src.repo || 'https://github.com/bh-automates/BingoGenerator';
   $('skillZip').href = repo + '/raw/main/skill/picture-bingo-generator.zip';
@@ -2829,7 +2830,7 @@ function startPlayer(id, params) {
 if (DATA.pwa) {
   $('installWrap').hidden = false;
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => {});   // notice a new sw.js at once
   let deferred = null;
   const showInstall = on => { $('installBtn').hidden = !on; };
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; showInstall(true); });
