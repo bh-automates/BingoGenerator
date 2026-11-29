@@ -1029,6 +1029,32 @@ body.player{background:var(--bg)}
   .stage .s-drawer{left:0;right:auto;top:var(--stop,60px);bottom:0;width:50vw;max-height:none;border-radius:0 16px 0 0;
     grid-template-columns:minmax(0,1fr);padding:10px 48px 12px 14px;gap:4px}
 }
+
+/* ===================== Layout fixes ===================== */
+/* Master Board's chevron on the right, like every other section */
+.panel > h2:has(> .tog[data-sec=board]){display:flex;align-items:center;flex-wrap:wrap}
+.tog[data-sec=board]{flex:1 1 auto;min-width:0;min-height:40px;flex-direction:row-reverse;justify-content:space-between}
+/* fun fact: a fixed box two lines tall (--ffs = its font size), text centered and shrunk to fit */
+.stage .s-fact{--ffs:clamp(15px,1.7vw,28px);font-size:var(--ffs);height:calc(var(--ffs) * 2.6);flex:0 0 auto;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  -webkit-line-clamp:unset;line-height:1.3;margin:1.2vh auto 0;width:min(900px,92%);max-width:none}
+.stage .s-fact span{display:block;line-height:1.3}
+@media (orientation:landscape) and (max-height:520px){.stage .s-fact{--ffs:13px;margin-top:2px}}
+@media (orientation:portrait){.stage.status-on .s-fact{--ffs:13px;margin-top:4px;display:flex}}
+/* Dark Presenter: card map / bingo card and the small pop-ups go dark too */
+.stage.dark .s-card-in,.stage.dark .help .card{background:#1B1C21;color:var(--sink);box-shadow:0 18px 50px rgba(0,0,0,.6);border:1px solid #2C2D34}
+.stage.dark .s-card-in h3,.stage.dark .help h3,.stage.dark #sCardT{color:var(--sink)}
+.stage.dark .s-card .mini div{background:#24252B;border-color:#2C2D34;color:var(--sink)}
+.stage.dark .s-card .mini .lh{color:#fff}
+.stage.dark .s-card .mini .hit,.stage.dark .s-card .mini .win{background:color-mix(in srgb,var(--c) 30%,#1B1C21);border-color:transparent}
+.stage.dark .s-card .mini .hit::after,.stage.dark .s-card .mini .win::after{opacity:.35}
+.stage.dark .s-card .mini .free{color:color-mix(in srgb,var(--inner) 55%,white)}
+.stage.dark .s-card .verdict{background:#24252B;color:var(--sink)}
+.stage.dark .s-card .verdict.won{background:#4A1620}
+.stage.dark .help td{border-top-color:#2C2D34}
+.stage.dark .help kbd{background:#24252B;border-color:#3A3B42;color:var(--sink)}
+.stage.dark .s-card-in .btn:not(.primary),.stage.dark .help .btn:not(.primary):not(.danger){background:#24252B;border-color:#3A3B42;color:var(--sink)}
+.stage.dark .help .btn.warn{color:#FF9BAC;border-color:#6A2A36}
+.stage.dark .s-prev b,.stage.dark .s-wl .card{filter:brightness(1.9) saturate(1.1)}   /* dark letter colours on dark chips */
 </style></head>
 <body>
 <section class="player" id="player" hidden aria-label="Your bingo card">
@@ -1600,6 +1626,15 @@ function factFor(name) {
   const list = Array.isArray(f) ? f : [f];
   return list[factRound % list.length];
 }
+// Fun fact: a fixed two-line box under the name, so the picture never changes size. A long fact
+// shrinks until it fits two lines; a short one sits centered in the box.
+function fitFact() {
+  const box = $('sNow').querySelector('.s-fact'), sp = box && box.firstChild; if (!sp) return;
+  sp.style.fontSize = '';
+  let fs = parseFloat(getComputedStyle(sp).fontSize);
+  while (sp.offsetHeight > box.clientHeight + 1 && fs > 9) { fs -= 0.5; sp.style.fontSize = fs + 'px'; }
+}
+window.addEventListener('resize', () => { if (!$('stage').hidden) fitFact(); });
 function renderStage() {
   if ($('stage').hidden) return;
   const last = called[called.length - 1];
@@ -1608,7 +1643,7 @@ function renderStage() {
     const L = letterOf[last];
     $('sNow').innerHTML = '<div class="s-halo" style="--c:' + G.letter_colors[L] + '">' + (T.icons[last] || '').replace('class="ico"', 'class="pop"') + '</div>' +
       '<div class="s-call"><b class="lb" style="background:' + G.letter_colors[L] + '">' + L + '</b><span>' + esc(last) + '</span></div>' +
-      (factFor(last) && $('showFacts').checked ? '<div class="s-fact">' + esc(factFor(last)) + '</div>' : '');
+      ($('showFacts').checked ? '<div class="s-fact"><span>' + esc(factFor(last) || '') + '</span></div>' : '');
   } else {
     // Start screen: how to join on a phone, which cards are in play, how to win
     const link = playerLink(), builtIn = !/\(opened\)$/.test(G.label || '');
@@ -1620,6 +1655,7 @@ function renderStage() {
       (wins.length ? '<div class="s-startp">Win with <b>' + esc(wins.join(' · ')) + '</b></div>' : '') + '</div></div>';
   }
   $('sNextL').textContent = called.length ? 'Call Next' : 'Call First Picture';
+  fitFact();
   $('sPrev').innerHTML = called.slice(-5, -1).reverse().map(n => '<div class="s-prev">' + (T.icons[n] || '') +
     '<span><b style="color:' + tc(letterOf[n]) + '">' + letterOf[n] + '</b> ' + esc(n) + '</span></div>').join('');
   $('sNext').disabled = called.length === ALL.length;
