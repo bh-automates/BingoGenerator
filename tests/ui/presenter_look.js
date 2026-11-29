@@ -35,6 +35,13 @@ async function test(t) {
     t.ok('Esc closes it, stays presenting and resumes', $('sCard').hidden && !$('stage').hidden && $('sPause').getAttribute('aria-pressed') === 'false');
   }
   $('auto').checked = false; $('auto').dispatchEvent(new Event('change'));
+  // Bingo Pop-Up off: a small banner instead of the full-screen moment
+  $('sBingoPop').checked = false; $('sBingoPop').dispatchEvent(new Event('change'));
+  key('q'); await wait(30); key('q'); await wait(50);
+  for (let i = 0; i < 60 && !$('toast').classList.contains('show'); i++) { $('sNext').click(); await wait(10); }
+  t.ok('Bingo Pop-Up off shows the banner, not the pop-up', $('toast').classList.contains('show') && $('sCard').hidden);
+  t.ok('Bingo Pop-Up choice is remembered', localStorage.getItem('bingo-caller:bingoPop') === 'false');
+  $('sBingoPop').checked = true; $('sBingoPop').dispatchEvent(new Event('change'));
   // dark presenter, remembered
   $('sDark').checked = true; $('sDark').dispatchEvent(new Event('change'));
   t.ok('dark presenter', $('stage').classList.contains('dark') && getComputedStyle($('stage')).backgroundColor === 'rgb(17, 18, 22)');

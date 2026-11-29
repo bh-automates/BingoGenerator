@@ -1,6 +1,7 @@
 // sizes: 390x844 360x740 844x390 1600x900
 // Phone presenter polish: title on one line, no scenes on phones, "Last Called" as picture chips in
-// portrait, Controls as a full-height left half on a phone on its side, New Game stays in presenter mode.
+// portrait, Controls as a full-height left half on a phone on its side, New Game stays in presenter mode
+// and closes Controls, the header × closes Controls before exiting.
 async function test(t) {
   await setup(); $('chime').checked = false;
   await present();
@@ -27,6 +28,9 @@ async function test(t) {
   // New Game from the drawer (two taps) keeps presenter mode
   $('reset').click(); $('reset').click(); await wait(100);
   t.ok('New Game stays in presenter mode', !$('stage').hidden && count() === 0);
+  t.ok('New Game closes Controls, back to the calling screen', $('sDrawer').hidden);
+  $('sCtl').click(); await wait(50); $('sExit').click(); await wait(50);
+  t.ok('header × closes Controls first', $('sDrawer').hidden && !$('stage').hidden);
   $('sDrawerX').click(); $('sNext').click(); key('q'); await wait(50); $('clearAskGo').click(); await wait(100);
   t.ok('Clear Boards stays in presenter mode', !$('stage').hidden && count() === 0);
 }

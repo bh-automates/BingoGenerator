@@ -1181,6 +1181,7 @@ body.player{background:var(--bg)}
           <label class="ptile" title="Every square"><input type="checkbox" id="winAll">{{p:cover}}<span>Cover All</span></label>
         </div>
         <label class="srow presenter-only"><span class="stext"><span class="sname">Show Bingo Count</span><span class="shint">In the presenter header</span></span><input type="checkbox" class="switch" id="sShowCount" checked></label>
+        <label class="srow presenter-only"><span class="stext"><span class="sname">Bingo Pop-Up</span><span class="shint">Confetti and the winning card fill the screen; off shows a small banner</span></span><input type="checkbox" class="switch" id="sBingoPop" checked></label>
         <label class="srow presenter-only"><span class="stext"><span class="sname">Dark Presenter</span><span class="shint">Easier on the eyes on a TV in a dim room</span></span><input type="checkbox" class="switch" id="sDark"></label>
         <div class="presenter-only d-players"><button class="btn" id="dQr" type="button">{{i:qr}}Player Cards QR Code</button></div>
         <div class="row gbtns">
@@ -1562,7 +1563,7 @@ function newGame() {
   stopAuto(); called = []; prevWinners = new Set(); $('toast').classList.remove('show');
   sceneIx = (sceneIx + 1) % Math.max(1, T.scenes.length); factRound++; save(); showScene();
   $('mini').innerHTML = ''; $('verdict').textContent = ''; $('cardno').value = ''; render(false);
-  if (!$('stage').hidden) { lastNewGame = Date.now(); renderStage(); if (!document.fullscreenElement) goFullscreen(); $('sNext').focus(); }
+  if (!$('stage').hidden) { lastNewGame = Date.now(); setDrawer(false); renderStage(); if (!document.fullscreenElement) goFullscreen(); $('sNext').focus(); }
 }
 let lastNewGame = 0;   // some phones drop full screen while the boards clear: stay in presenter mode
 // Q asks first; Q again (or Clear Boards) clears. x, Cancel or Esc closes.
@@ -1781,6 +1782,8 @@ document.addEventListener('keydown', e => {
 }, true);
 $('sDrawerX').onclick = () => { setDrawer(false); $('sCtl').focus(); };
 // "· # cards have bingo" on the presenter count line can be turned off (remembered).
+$('sBingoPop').checked = store.get('bingo-caller:bingoPop', true);
+$('sBingoPop').onchange = () => store.set('bingo-caller:bingoPop', $('sBingoPop').checked);
 $('sDark').checked = store.get('bingo-caller:stageDark', false);
 const applyDark = () => $('stage').classList.toggle('dark', $('sDark').checked);
 $('sDark').onchange = () => { store.set('bingo-caller:stageDark', $('sDark').checked); applyDark(); };
@@ -1816,7 +1819,8 @@ function goFullscreen() { try { const p = $('stage').requestFullscreen && $('sta
 // Back from a dark screen: full screen was dropped, so the next tap on the presenter restores it.
 $('stage').addEventListener('pointerdown', () => { if (!document.fullscreenElement && document.fullscreenEnabled) goFullscreen(); });
 $('stageBtn').onclick = () => setStage(true);
-$('sExit').onclick = () => setStage(false);
+// With the Controls drawer open, the header × closes the drawer first (like Esc); a second tap exits.
+$('sExit').onclick = () => { if (!$('sDrawer').hidden) { setDrawer(false); $('sCtl').focus(); return; } setStage(false); };
 $('sNext').onclick = next;
 // Leaving full screen (e.g. Esc) closes presenter mode - but not when the screen just went
 // dark or the app was switched away, which also drops full screen on phones.
@@ -1962,7 +1966,7 @@ function announceWinners(nos) {
   const log = winLog(), info = no => (log.find(w => w.no === no) || {met: []}).met.join(' + ');
   const txt = nos.length === 1 ? 'BINGO! Card ' + nos[0] + ' — ' + esc(info(nos[0]))
                                : 'BINGO! Cards ' + nos.join(', ') + ' (tie)';
-  if (!$('stage').hidden) showBingoMoment(nos);   // presenter: the big bingo moment
+  if (!$('stage').hidden && $('sBingoPop').checked) showBingoMoment(nos);   // presenter: the big bingo moment (can be turned off)
   else toast(ic('trophy') + '<span>' + txt + '</span>');
   chime();
 }

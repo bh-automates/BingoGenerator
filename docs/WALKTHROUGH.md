@@ -286,7 +286,10 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   so Esc and full-screen handling are the same as the card map. Ties name the other cards in the title (`bingoTie`). If auto-call
   was running it pauses (`bingoPaused`) and `hideStageCard()` resumes it.
   Keyboard shortcuts (including F) are ignored while it's open; Esc closes it.
-- **New Game while presenting:** `newGame()` redraws the presenter, asks for
+- **Bingo Pop-Up switch:** `#sBingoPop` (saved as `bingo-caller:bingoPop`);
+  when off, `announceWinners()` shows the toast in presenter mode too.
+- **Exit with the drawer open:** `#sExit` closes the Controls drawer first.
+- **New Game while presenting:** `newGame()` closes the Controls drawer, redraws the presenter, asks for
   full screen again if it was dropped, and sets `lastNewGame`; the
   `fullscreenchange` handler ignores a full-screen exit within 2 s of it, so
   clearing the boards never closes presenter mode.

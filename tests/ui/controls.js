@@ -15,6 +15,8 @@ async function test(t) {
   t.ok('collapsed settings still show in the drawer', getComputedStyle($('gameBody')).display !== 'none');
   t.ok('"Show bingo count" shows in the drawer', getComputedStyle($('sShowCount').closest('label')).display !== 'none');
   $('sExit').click();
+  t.ok('Exit closes the open drawer first', $('sDrawer').hidden && !$('stage').hidden);
+  $('sExit').click();
   t.ok('settings move back on exit', !$('sDrawer').contains($('callBody')));
   t.ok('"Show bingo count" hidden in the normal view', getComputedStyle($('sShowCount').closest('label')).display === 'none');
 }
