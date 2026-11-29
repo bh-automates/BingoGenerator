@@ -49,4 +49,14 @@ async function test(t) {
   t.ok('Bingo Pop-Up is in the Calling group', ci > 0 && pi > ci);
   const rows = [...$('help').querySelectorAll('kbd')].map(k => k.textContent).join(' ');
   t.ok('the ? list shows the new keys', ['V', 'X', 'W', 'E', 'R', 'A', 'B', 'C', 'P', 'S', 'D'].every(k => rows.split(' ').includes(k)), rows);
+  // Closing Controls or Game Setup leaves focus on its button: Space must still call, not reopen it.
+  // (Returning false means the key was taken, so the browser won't also press the focused button.)
+  for (const [btn, menu] of [['sCtl', 'sDrawer'], ['sSetup', 'info'], ['sViewCalled', 'sDrawer']]) {
+    $(btn).click(); if (btn !== 'sViewCalled') $(btn).click(); $(btn).focus();
+    const before = count(), taken = !key(' ', $(btn));
+    t.ok('Space on the focused ' + btn + ' calls and leaves its menu shut', taken && count() === before + 1 && $(menu).hidden, [taken, before, count(), $(menu).hidden].join());
+  }
+  key('w'); $('sDrawerX').focus();
+  t.ok('Space on a button inside Controls is left to that button', key(' ', $('sDrawerX')) && !$('sDrawer').hidden);
+  key('Escape');
 }

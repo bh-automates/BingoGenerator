@@ -372,8 +372,7 @@ main > section:first-child{display:flex;flex-direction:column;gap:14px}
 .stage .s-bar .countdown{flex:1;margin:0;max-width:420px}
 .stage .s-bar .btn.iconbtn{width:56px}
 #sCtl[aria-expanded=true]{background:var(--ink);border-color:var(--ink);color:#fff}
-#sCtl[aria-expanded=true] .lbl,#sCtl[aria-expanded=true] .chev{color:#fff}
-#sCtl .chev{transition:transform .2s}#sCtl[aria-expanded=true] .chev{transform:rotate(180deg)}
+#sCtl[aria-expanded=true] .lbl{color:#fff}
 .stage .s-top{z-index:6}
 /* while presenting, the "Called ... Undo" banner sits above the presenter's button bar */
 body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
@@ -1101,7 +1100,7 @@ body.player{background:var(--bg)}
    checker stay in the page, hidden, as the source of truth for marks and wins) */
 body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{display:none!important}
 .stage .s-top .s-tools{gap:8px}
-@media (max-width:1100px),(max-height:520px){.stage .s-tools .lbl,.stage .s-tools .chev{display:none}.stage .s-tools .btn{width:44px;padding:0;justify-content:center}}
+@media (max-width:1100px),(max-height:520px){.stage .s-tools .lbl{display:none}.stage .s-tools .btn{width:44px;padding:0;justify-content:center}}
 /* wider tabs panel so the tab names always fit */
 @media (orientation:landscape){.stage{--sidew:minmax(360px,42vw)}}
 @media (orientation:landscape) and (max-height:520px){.stage{--sidew:minmax(300px,50vw)}}
@@ -1439,7 +1438,7 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
     <div class="words"><div class="ttl"><h1 id="sT"></h1><span id="sSt"></span></div><div class="s-hcount" id="sCountTop"></div></div>
     <div class="s-tools">
       <button class="btn ghost round" id="sHelp" type="button" aria-label="Keyboard Shortcuts" title="Keyboard Shortcuts (? or /)">{{i:keyboard}}</button>
-      <button class="btn" id="sCtl" type="button" aria-expanded="false" aria-controls="sDrawer">{{i:sliders}}<span class="lbl">Controls</span> <span class="chev">▾</span></button>
+      <button class="btn" id="sCtl" type="button" aria-expanded="false" aria-controls="sDrawer">{{i:sliders}}<span class="lbl">Controls</span></button>
       <button class="btn" id="sSetup" type="button" aria-expanded="false" aria-controls="info" aria-label="Game Setup" title="Game Setup (E)">{{i:gear}}<span class="lbl">Game Setup</span></button>
       <button class="btn" id="sFull" type="button" aria-label="Full Screen" title="Full Screen (F)">{{i:full}}<span class="lbl">Full Screen</span></button>
     </div>
@@ -1784,7 +1783,11 @@ document.addEventListener('keydown', e => {
   if (!$('help').hidden && k !== '?' && k !== '/') return;
   if (!$('sCard').hidden && $('sCard').classList.contains('bingo')) return;   // the bingo moment: Back to Calling first
   const lk = k.length === 1 ? k.toLowerCase() : k;   // shortcuts sit under the left hand
-  if ((k === ' ' && tag !== 'BUTTON') || lk === 'n') { e.preventDefault(); next(); }
+  // Space always calls, even when a top-bar or tab button still has focus (closing Controls or Game
+  // Setup hands focus back to its button, and Space would press it again). Only a button inside an
+  // open menu or pop-up keeps Space, so keyboard users can still press those.
+  const inMenu = tag === 'BUTTON' && e.target.closest('#sDrawer, #info, #help, #sCard, #qrBig, #clearAsk');
+  if ((k === ' ' && !inMenu) || lk === 'n') { e.preventDefault(); next(); }
   else if (k === 'z' || k === 'Z') { e.preventDefault(); undo(); }
   else if (k === 'q' || k === 'Q') { e.preventDefault(); setClearAsk(true); }
   else if (lk === 'x') { if ($('auto').checked) { e.preventDefault(); setPaused(!paused); flash(paused ? 'Auto-Call Paused' : 'Auto-Call Resumed'); } }

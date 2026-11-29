@@ -106,6 +106,13 @@ These came from many rounds of revisions. Apply them to new features without bei
 - **Menus and pop-ups:** while one is open, anything that calls or changes the game (Space, N, Z, X,
   A, Q, tab keys) waits, but view and settings keys still work. Every pop-up joins the `moveIn`,
   Esc and full-screen lists, and has a Dark Mode look.
+- **Menus share behavior, not placement.** Each opens where its content fits: Controls drops
+  down under its button (quick settings you glance back from), Game Setup covers the screen (a
+  whole setup page), the ? list sits centered (a reference card). What must match is behavior:
+  a key opens and closes it, Esc closes it, its top-bar button turns black while it's open
+  (the ? list is a pop-up over everything, so its ⌨ button needs no open state),
+  focus goes back to that button on close, and **Space still calls** afterwards. No dropdown
+  arrows on top-bar buttons; the black open state says it.
 - **Dark Mode covers every surface,** new ones included. Check it in the screenshots.
 - **Open state:** a top-bar button whose menu is open turns black, with a white outline in Dark Mode.
 - **Destructive actions take two taps.** No key skips the confirm.

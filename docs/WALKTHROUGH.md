@@ -330,7 +330,11 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   Letter keys are matched case-free (`lk`) and all sit under the left hand.
   The switch keys go through `flipSwitch(id, name)`, which flips the real
   checkbox and fires its `change` event (so it saves like a click) and shows
-  a short note with `flash()` in the `.snack` element.
+  a short note with `flash()` in the `.snack` element. Space calls even when
+  a top-bar or tab button has focus (closing Controls or Game Setup hands
+  focus back to its button); only a button inside an open menu or pop-up
+  (`#sDrawer`, `#info`, `#help`, `#sCard`, `#qrBig`, `#clearAsk`) keeps Space
+  for itself.
 - **Pop-ups:** the BINGO banner (`.toast`) is see-through and ignores taps; it
   sits top left under the top bar (`--stop`, set on `body`). There is no
   "Called" note any more (the recent-calls column shows what was called).
