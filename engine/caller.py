@@ -1427,7 +1427,7 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
       <tr><td><kbd>?</kbd> or <kbd>/</kbd></td><td>This list</td></tr>
       <tr><td><kbd>Esc</kbd></td><td>Close a pop-up, Controls or Game Setup; leave Full Screen</td></tr>
       <tr class="kgrp"><th colspan="2">Calling</th></tr>
-      <tr><td><kbd>Z</kbd></td><td>Undo the last call (hold the Undo button 3 seconds for New Game)</td></tr>
+      <tr><td><kbd>Z</kbd></td><td>Undo the last call (hold 3 s, or hold the Undo button, to clear all)</td></tr>
       <tr><td><kbd>X</kbd></td><td>Pause / Resume Auto-Call</td></tr>
       <tr><td><kbd>C</kbd></td><td>Chime on Bingo on / off</td></tr>
       <tr><td><kbd>V</kbd></td><td>Read Calls Aloud on / off</td></tr>
@@ -1472,7 +1472,7 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
   <div class="s-bar">
     <button class="btn primary" id="sNext" type="button"><span id="sNextL">Call Next</span> <span class="kh">Space</span></button>
     <button class="pausebtn btn iconbtn" id="sPause" type="button" hidden aria-label="Pause Auto-Call" title="Pause / Resume Auto-Call (X)">{{i:pause}}</button>
-    <button class="btn iconbtn" id="sUndo" type="button" aria-label="Undo Last Call (hold for New Game)" title="Undo Last Call (Z) · hold 3 seconds for New Game">{{i:undo}}</button>
+    <button class="btn iconbtn" id="sUndo" type="button" aria-label="Undo Last Call (hold for New Game)" title="Undo Last Call (Z) · hold 3 s to clear all">{{i:undo}}</button>
     <div class="countdown" id="sCd" hidden><div class="track"><div class="fill"></div></div><span class="cdText"></span></div>
   </div>
 </div>
@@ -1753,7 +1753,7 @@ $('undo').onclick = $('mUndo').onclick = $('sUndo').onclick = $('nUndo').onclick
 const HOLD_MS = 3000;
 let holdT = 0, holdHintT = 0, held = false;
 function holdStart(e) {
-  if ($('sUndo').disabled || e.button > 0) return;
+  if ($('sUndo').disabled || e.button > 0) return false;
   held = false; clearTimeout(holdT); clearTimeout(holdHintT);
   $('sUndo').classList.add('holding');
   holdHintT = setTimeout(() => flash('Hold for New Game…'), 500);
@@ -1761,12 +1761,22 @@ function holdStart(e) {
     held = true; holdEnd(); hideSnack(); setClearAsk(true);
     try { if (navigator.vibrate) navigator.vibrate(30); } catch (err) {}
   }, HOLD_MS);
+  return true;
 }
 function holdEnd() { clearTimeout(holdT); clearTimeout(holdHintT); $('sUndo').classList.remove('holding'); }
 $('sUndo').addEventListener('pointerdown', holdStart);
 ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $('sUndo').addEventListener(ev, holdEnd));
 $('sUndo').addEventListener('contextmenu', e => e.preventDefault());   // no long-press menu on phones
 $('sUndo').onclick = () => { if (held) { held = false; return; } undo(); };
+// Z works the same way: a press undoes when you let go; holding Z 3 seconds opens the prompt.
+// Key repeat is ignored, so holding Z never undoes call after call.
+let zDown = false;
+function zRelease(cancel) {
+  if (!zDown) return; zDown = false; holdEnd();
+  if (held) held = false; else if (!cancel) undo();
+}
+document.addEventListener('keyup', e => { if (e.key === 'z' || e.key === 'Z') zRelease(false); });
+window.addEventListener('blur', () => zRelease(true));   // switched away mid-hold: no undo
 // 2. "Called B Bells" note for a few seconds after each call (Undo is a button next to Pause)
 let snackTimer = null;
 function snack(html) { $('snackText').innerHTML = html; $('snack').classList.add('show'); clearTimeout(snackTimer); snackTimer = setTimeout(hideSnack, 4500); }
@@ -1820,7 +1830,7 @@ document.addEventListener('keydown', e => {
   // open menu or pop-up keeps Space, so keyboard users can still press those.
   const inMenu = tag === 'BUTTON' && e.target.closest('#sDrawer, #info, #help, #sCard, #qrBig, #clearAsk');
   if ((k === ' ' && !inMenu) || lk === 'n') { e.preventDefault(); next(); }
-  else if (k === 'z' || k === 'Z') { e.preventDefault(); undo(); }
+  else if (k === 'z' || k === 'Z') { e.preventDefault(); if (!e.repeat && !zDown) zDown = holdStart({}); }
   else if (k === 'q' || k === 'Q') { e.preventDefault(); setClearAsk(true); }
   else if (lk === 'x') { if ($('auto').checked) { e.preventDefault(); setPaused(!paused); flash(paused ? 'Auto-Call Paused' : 'Auto-Call Resumed'); } }
   else if (lk === 'e') { e.preventDefault(); setInfo($('info').hidden); }

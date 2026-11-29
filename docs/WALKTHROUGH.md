@@ -345,7 +345,10 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   across the button) and `flash()` says "Hold for New Game…" after 0.5 s.
   `pointerup` / `pointerleave` / `pointercancel` cancel it; a finished hold
   sets `held`, so the click that follows doesn't also undo. The button has
-  `touch-action:none`, no text selection and no long-press menu.
+  `touch-action:none`, no text selection and no long-press menu. **Z** uses
+  the same `holdStart()`: keydown starts it (`e.repeat` ignored, so a held key
+  never repeat-undoes), keyup undoes unless the hold finished, and a window
+  `blur` cancels it without undoing.
 - **Pop-ups:** the BINGO banner (`.toast`) is see-through and ignores taps; it
   sits top left under the top bar (`--stop`, set on `body`). There is no
   "Called" note any more (the recent-calls column shows what was called).
