@@ -15,6 +15,11 @@ async function test(t) {
   for (let i = 0; i < 4; i++) $('sNext').click(); await wait(50);
   t.ok('recent slots never move', s0 === slot() && s2 === slot(), s0 + ' / ' + s2 + ' / ' + slot());
   t.ok('no "Called" note pops up', !$('snack').classList.contains('show'));
+  $('sSetup').style.transition = 'none';   // headless time doesn't finish CSS transitions
+  $('sSetup').click(); await wait(30);
+  t.ok('Game Setup button turns black while open', getComputedStyle($('sSetup')).backgroundColor === 'rgb(30, 30, 34)' && $('sSetup').getAttribute('aria-expanded') === 'true');
+  $('infoX').click(); await wait(30);
+  t.ok('and back to white when closed', getComputedStyle($('sSetup')).backgroundColor !== 'rgb(30, 30, 34)');
   t.ok('Full Screen and Game Setup buttons', visible($('sFull')) && visible($('sSetup')) && $('sFull').getAttribute('aria-label') === 'Full Screen');
   // Master
   $('sViewBoard').click(); await wait(80);
@@ -80,6 +85,7 @@ async function test(t) {
   $('sCtl').click(); await wait(30);
   t.ok('Controls dark in Dark Mode', getComputedStyle($('sDrawer')).backgroundColor === 'rgb(27, 28, 33)');
   $('sSetup').click(); await wait(30);
+  t.ok('open Game Setup button has a white outline in Dark Mode', getComputedStyle($('sSetup')).borderTopColor === 'rgb(255, 255, 255)');
   t.ok('Game Setup dark in Dark Mode', getComputedStyle($('info')).backgroundColor === 'rgb(17, 18, 22)');
   $('infoX').click(); $('sDark').checked = false; $('sDark').dispatchEvent(new Event('change'));
 }
