@@ -1112,6 +1112,14 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
 .s-drawer h3{margin:0}
 .s-drawer h3 .tog{width:100%;min-height:44px;flex-direction:row-reverse;justify-content:space-between;font-size:16px;font-weight:700;color:var(--ink)}
 .s-drawer .dcol{border-bottom:1px solid var(--line2);padding-bottom:6px}
+/* Game Setup: a full-width button at the bottom of Controls, pinned to the bottom edge when
+   Controls scrolls (phones), so it's always in sight. It opens the full Game Setup page. */
+.stage .s-drawer{padding-bottom:0}   /* the strip below carries the bottom spacing, so nothing shows under it */
+.s-drawer .dsetup{grid-column:1/-1;position:sticky;bottom:0;z-index:1;background:var(--surface);padding:8px 0 14px}
+.s-drawer .dsetup .btn{width:100%;min-height:44px;justify-content:flex-start;gap:10px;font-size:16px;font-weight:700}
+.s-drawer .dsetup .dsl{flex:1;text-align:left}
+.s-drawer .dsetup .go{font-size:22px;line-height:1;color:var(--muted)}
+.stage.dark .s-drawer .dsetup{background:#1B1C21}
 /* Game Setup opens over the screen, below the top bar */
 .stage #info{position:absolute;left:0;right:0;top:var(--stop,80px);bottom:0;z-index:7;overflow:auto;border-bottom:0;margin:0}
 /* recent calls: always 4 slots, empty ones dashed, so nothing shifts as the game starts */
@@ -1193,10 +1201,8 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
 .stage.dark .help .kgrp th{color:var(--smuted)}
 
 /* Game Setup button looks "on" while Game Setup is open, like Controls */
-.stage .s-tools #sSetup[aria-expanded=true]{background:var(--ink);border-color:var(--ink);color:#fff}
-.stage .s-tools #sSetup[aria-expanded=true] .lbl{color:#fff}
 /* Dark Mode: the open button stands out with a white outline */
-.stage.dark .s-tools #sSetup[aria-expanded=true],.stage.dark .s-tools #sCtl[aria-expanded=true]{background:#000;border:2px solid #fff;color:#fff}
+.stage.dark .s-tools #sCtl[aria-expanded=true]{background:#000;border:2px solid #fff;color:#fff}
 </style></head>
 <body>
 <section class="player" id="player" hidden aria-label="Your bingo card">
@@ -1439,7 +1445,6 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
     <div class="s-tools">
       <button class="btn ghost round" id="sHelp" type="button" aria-label="Keyboard Shortcuts" title="Keyboard Shortcuts (? or /)">{{i:keyboard}}</button>
       <button class="btn" id="sCtl" type="button" aria-expanded="false" aria-controls="sDrawer">{{i:sliders}}<span class="lbl">Controls</span></button>
-      <button class="btn" id="sSetup" type="button" aria-expanded="false" aria-controls="info" aria-label="Game Setup" title="Game Setup (E)">{{i:gear}}<span class="lbl">Game Setup</span></button>
       <button class="btn" id="sFull" type="button" aria-label="Full Screen" title="Full Screen (F)">{{i:full}}<span class="lbl">Full Screen</span></button>
     </div>
   </div>
@@ -1447,6 +1452,7 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
     <button class="btn ghost round dx" id="sDrawerX" type="button" aria-label="Close Controls" title="Close Controls">{{i:x}}</button>
     <div class="dcol"><h3><button type="button" class="tog" data-sec="call" aria-expanded="true"><span class="tri"></span>Call Settings</button></h3><div id="dCall"></div></div>
     <div class="dcol"><h3><button type="button" class="tog" data-sec="game" aria-expanded="true"><span class="tri"></span>Game Settings</button></h3><div id="dGame"></div></div>
+    <div class="dsetup"><button class="btn" id="sSetup" type="button" aria-expanded="false" aria-controls="info" title="Game Setup (E)">{{i:gear}}<span class="dsl">Game Setup</span><span class="go" aria-hidden="true">›</span></button></div>
   </div>
   <div class="s-main">
     <div class="s-now" id="sNow"></div>
@@ -2142,10 +2148,11 @@ document.addEventListener('keydown', e => {
 // Game setup panel: which set is loaded, printing and info (kept off the calling screen)
 function setInfo(open, quiet) { $('info').hidden = !open; $('infoBtn').setAttribute('aria-expanded', open); $('sSetup').setAttribute('aria-expanded', open); if (open) setDrawer(false); if (open && !quiet) $('infoX').focus(); }
 $('infoBtn').onclick = () => setInfo($('info').hidden);
-$('infoClose').onclick = $('infoX').onclick = () => { setInfo(false); $('sSetup').focus(); };
+// Closing Game Setup returns to the calling screen with focus on Controls (where its button lives).
+$('infoClose').onclick = $('infoX').onclick = () => { setInfo(false); $('sCtl').focus(); };
 document.addEventListener('keydown', e => {   // Esc closes Game Setup when it's the top layer
   if (e.key !== 'Escape' || $('info').hidden || e.defaultPrevented || ['help', 'clearAsk', 'qrBig', 'sCard'].some(id => !$(id).hidden)) return;
-  e.preventDefault(); setInfo(false); $('sSetup').focus();
+  e.preventDefault(); setInfo(false); $('sCtl').focus();
 });
 
 // card checker. Win conditions (any combination):

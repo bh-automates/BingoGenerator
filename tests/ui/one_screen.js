@@ -15,12 +15,14 @@ async function test(t) {
   for (let i = 0; i < 4; i++) $('sNext').click(); await wait(50);
   t.ok('recent slots never move', s0 === slot() && s2 === slot(), s0 + ' / ' + s2 + ' / ' + slot());
   t.ok('no "Called" note pops up', !$('snack').classList.contains('show'));
-  $('sSetup').style.transition = 'none';   // headless time doesn't finish CSS transitions
+  t.ok('top bar: no Game Setup button, Full Screen stays', !document.querySelector('.s-tools #sSetup') && visible($('sFull')) && $('sFull').getAttribute('aria-label') === 'Full Screen');
+  $('sCtl').click(); await wait(30);
+  const gs = $('sSetup').getBoundingClientRect(), dr = $('sDrawer').getBoundingClientRect();
+  t.ok('Game Setup is the last thing in Controls, in sight', $('sDrawer').lastElementChild.contains($('sSetup')) && gs.top >= dr.top && gs.bottom <= dr.bottom + 1 && gs.width > dr.width / 2 && inView($('sSetup')), [gs.top, gs.bottom, dr.top, dr.bottom].map(Math.round).join());
   $('sSetup').click(); await wait(30);
-  t.ok('Game Setup button turns black while open', getComputedStyle($('sSetup')).backgroundColor === 'rgb(30, 30, 34)' && $('sSetup').getAttribute('aria-expanded') === 'true');
+  t.ok('it opens Game Setup and closes Controls', !$('info').hidden && $('sDrawer').hidden);
   $('infoX').click(); await wait(30);
-  t.ok('and back to white when closed', getComputedStyle($('sSetup')).backgroundColor !== 'rgb(30, 30, 34)');
-  t.ok('Full Screen and Game Setup buttons', visible($('sFull')) && visible($('sSetup')) && $('sFull').getAttribute('aria-label') === 'Full Screen');
+  t.ok('closing Game Setup puts focus on Controls', $('info').hidden && document.activeElement === $('sCtl'));
   // Master
   $('sViewBoard').click(); await wait(80);
   const named = !!$('sStatus').querySelector('.named');
@@ -58,7 +60,7 @@ async function test(t) {
   key('?'); await wait(30); key('Escape'); await wait(30);
   t.ok('Esc closes the shortcuts list but not Game Setup', $('help').hidden && !$('info').hidden);
   key('Escape'); await wait(30);
-  t.ok('Esc closes Game Setup and returns focus to the gear', $('info').hidden && document.activeElement === $('sSetup'), $('info').hidden + ' ' + (document.activeElement.id || document.activeElement.tagName));
+  t.ok('Esc closes Game Setup and returns focus to Controls', $('info').hidden && document.activeElement === $('sCtl'), $('info').hidden + ' ' + (document.activeElement.id || document.activeElement.tagName));
   $('sCtl').click(); document.dispatchEvent(new Event('fullscreenchange')); await wait(30);
   t.ok('leaving full screen closes an open pop-up', $('sDrawer').hidden);
   // New Game never asks for full screen by itself
@@ -84,8 +86,8 @@ async function test(t) {
   $('sDark').checked = true; $('sDark').dispatchEvent(new Event('change'));
   $('sCtl').click(); await wait(30);
   t.ok('Controls dark in Dark Mode', getComputedStyle($('sDrawer')).backgroundColor === 'rgb(27, 28, 33)');
+  t.ok('the Game Setup strip in Controls is dark too', getComputedStyle($('sSetup').parentNode).backgroundColor === 'rgb(27, 28, 33)');
   $('sSetup').click(); await wait(30);
-  t.ok('open Game Setup button has a white outline in Dark Mode', getComputedStyle($('sSetup')).borderTopColor === 'rgb(255, 255, 255)');
   t.ok('Game Setup dark in Dark Mode', getComputedStyle($('info')).backgroundColor === 'rgb(17, 18, 22)');
   $('infoX').click(); $('sDark').checked = false; $('sDark').dispatchEvent(new Event('change'));
 }

@@ -236,10 +236,14 @@ recreates the printed set. Change `card_seed` to get a fresh set.
 - **Controls drawer** (`#sDrawer`, **W**): drops down over the content (absolute, under
   the top bar, so it never steals height from the panel). Its two headings are
   `.tog[data-sec]` buttons, so Call Settings and Game Settings fold up like any
-  collapsible section (state in `bingo-caller:collapsed`). Opening Game Setup
-  closes it and vice versa; New Game closes it.
-- **Game Setup** (`#sSetup`, **E**, `setInfo()`): `#info` sits absolutely over
-  the screen below the top bar and scrolls on its own.
+  collapsible section (state in `bingo-caller:collapsed`). Its last child,
+  `.dsetup`, holds the Game Setup button (`#sSetup`); it's `position:sticky;
+  bottom:0`, so it stays in sight when Controls scrolls on a phone (the drawer
+  has no bottom padding; the strip carries it). Opening Game Setup closes
+  Controls and vice versa; New Game closes it.
+- **Game Setup** (`#sSetup` in Controls, **E**, `setInfo()`): `#info` sits
+  absolutely over the screen below the top bar and scrolls on its own. Closing
+  it puts focus on the Controls button.
 - **Layouts:** pure CSS media queries:
   - `(orientation:portrait)` stacks the call over the tabs panel, with the call
     buttons pinned along the bottom;
@@ -332,7 +336,7 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   checkbox and fires its `change` event (so it saves like a click) and shows
   a short note with `flash()` in the `.snack` element. Space calls even when
   a top-bar or tab button has focus (closing Controls or Game Setup hands
-  focus back to its button); only a button inside an open menu or pop-up
+  focus back to the Controls button); only a button inside an open menu or pop-up
   (`#sDrawer`, `#info`, `#help`, `#sCard`, `#qrBig`, `#clearAsk`) keeps Space
   for itself.
 - **Pop-ups:** the BINGO banner (`.toast`) is see-through and ignores taps; it
@@ -358,7 +362,7 @@ recreates the printed set. Change `card_seed` to get a fresh set.
 - **Pictures per art style:** each theme's pictures are stored per finish
   (`themes[slug].art[finish]`) and `themeArt(g)` picks the game's own, so two
   sets of one theme in different styles each look like their PDFs.
-- **Game Setup panel** (`#info`, the gear button): Theme/Version pickers,
+- **Game Setup panel** (`#info`, the gear button at the bottom of Controls): Theme/Version pickers,
   "Use as an app" (online caller only), printing, make-your-own and about.
   It opens by itself when no set has been picked before
   (`bingo-caller:last` is empty).
