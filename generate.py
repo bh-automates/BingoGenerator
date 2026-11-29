@@ -194,7 +194,7 @@ def repo_source():
         with open(cfg_path) as f:
             repo = json.load(f).get("repo")
         if repo:
-            return {"repo": repo.rstrip("/"), "updated": datetime.date.today().isoformat()}
+            return {"repo": repo.rstrip("/"), "updated": datetime.date.today().isoformat(), "app": app_version()}
     try:
         url = subprocess.run(["git", "-C", ROOT, "remote", "get-url", "origin"], capture_output=True, text=True).stdout.strip()
         m = re.search(r"github\.com[:/]+([^/]+)/([^/.\s]+)", url)
@@ -202,7 +202,17 @@ def repo_source():
             repo = f"https://github.com/{m.group(1)}/{m.group(2)}"
     except Exception:
         pass
-    return {"repo": repo, "updated": datetime.date.today().isoformat()}
+    return {"repo": repo, "updated": datetime.date.today().isoformat(), "app": app_version()}
+
+
+def app_version():
+    """A short id for the caller app's code (engine/caller.py and engine/qr.js): it changes only when
+    the app changes, so the Source line shows which version a page is running."""
+    h = hashlib.sha1()
+    for name in ("caller.py", "qr.js"):
+        with open(os.path.join(ROOT, "engine", name), "rb") as f:
+            h.update(f.read())
+    return h.hexdigest()[:7]
 
 
 def game_from_settings(settings_path, write=True):
@@ -329,14 +339,30 @@ self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
+// Pages: always ask GitHub for the newest copy. GitHub Pages tells browsers a page stays fresh for
+// 10 minutes (max-age=600), so a plain fetch could hand back the old version right after a merge;
+// "no-cache" makes the browser check with GitHub every time (an unchanged page is a tiny 304 reply).
+// Offline, or a network slower than 4 seconds, gets the last saved copy, so a party never waits.
+const PAGE_WAIT = 4000;
+function freshPage(req) {
+  const net = fetch(req.url, {cache: 'no-cache', credentials: 'same-origin'}).then(res => {
+    if (res.redirected) return fetch(req);              // e.g. /BingoGenerator -> /BingoGenerator/
+    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+    return res;
+  });
+  return caches.match(req).then(saved => {
+    if (!saved) return net.catch(() => caches.match('./index.html'));
+    const slow = new Promise(r => setTimeout(() => r(saved), PAGE_WAIT));
+    return Promise.race([net.catch(() => saved), slow]);
+  });
+}
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   const isPage = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
   if (isPage && url.origin === location.origin) {          // network first, offline fallback
-    e.respondWith(fetch(req).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res; })
-      .catch(() => caches.match(req).then(r => r || caches.match('./index.html'))));
+    e.respondWith(freshPage(req));
     return;
   }
   const fonts = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';

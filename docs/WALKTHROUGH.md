@@ -510,12 +510,25 @@ The library caller (`index.html`) works as an installable web app:
   offer **Install** and phones offer **Add to Home Screen**.
 - **`sw.js`, a service worker:**
   - caches the page and its icons;
-  - fetches the page fresh when online (so new sets show up), falling back to
-    the cached copy offline;
+  - fetches every page fresh when online with `cache: 'no-cache'`
+    (`freshPage()`): GitHub Pages marks every file fresh for 10 minutes
+    (`max-age=600`, which can't be changed), so a plain fetch could hand back
+    the old version right after a merge. With `no-cache` the browser checks
+    with GitHub each time; an unchanged page is a small 304 reply. Offline, or
+    when the network takes longer than 4 s (`PAGE_WAIT`), it serves the last
+    saved copy, so a party never waits; a page never opened before falls back
+    to `index.html`. It is registered with `updateViaCache: 'none'`, so a new
+    `sw.js` is noticed at once;
   - caches PDFs, game files and fonts the first time they're opened.
 
   Its cache name includes a hash of `index.html`, so every rebuild replaces
-  the old cache.
+  the old cache. `tests/sw_check.js` runs it in Node with a fake network and
+  cache (fresh pages, offline, a stalled network, redirects).
+- **App version:** `app_version()` in `generate.py` hashes `engine/caller.py`
+  and `engine/qr.js` into a 7-character id, shown in Game Setup's Source line
+  ("app version ada1da4"). It changes only when the app's code changes, so you
+  can tell whether a refresh brought a new version. Settings and the game in
+  progress live in `localStorage`, which updates never touch.
 - **`app/`:** the app icon (a bingo ball with a slab-serif B) as SVG, plus
   PNGs at 192, 512 and 180 px (Apple), and a full-bleed "maskable" version
   that phones crop to circles or rounded squares.

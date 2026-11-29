@@ -232,6 +232,10 @@ run the bingo-reviewer and fix its findings before reporting.
 **Code**
 - Python must run on 3.9+: no nested same-quote f-strings (3.12-only) or other new syntax.
 - The page must work offline from a single file: no new network dependencies beyond Google Fonts.
+- `sw.js` (made by `generate.py`'s `SERVICE_WORKER`) must fetch pages with `cache: 'no-cache'`:
+  GitHub Pages serves everything with `max-age=600`, so otherwise a refresh shows the old version for
+  10 minutes after a merge. Keep the offline and slow-network fallback; `tests/sw_check.js` covers it.
+  Tell the owner the new **app version** (Game Setup → Source) so they can confirm a refresh got it.
 - QR codes: verify by decoding (the `qr` test uses three decoders; any one must read every code).
 
 **Content**

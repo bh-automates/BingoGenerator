@@ -96,6 +96,8 @@ Both are rebuilt automatically when a set is saved with `--save-as`.
 
 **Install it as an app:** on the online caller (GitHub Pages), Chrome and Edge show an **Install App** button in **⚙ Game Setup**, or use the browser menu's **Install**. On iPhone or iPad, tap **Share → Add to Home Screen**. It then opens full-screen from its own icon and works offline. Sets and PDFs you've opened stay available without internet.
 
+**Updates:** after a change is merged, GitHub Pages publishes it in a minute or two; then a refresh (or reopening the app) loads the new version. **⚙ Game Setup → Source** shows the **app version** (for example `app version ada1da4`), so you can see which one is running. Refreshing never loses anything: your settings (Dark Mode, voice, Auto-Call timing, win patterns, open panels) and the game in progress (the calls so far) are kept on the device and carry over to new versions. Offline, or on very slow internet (more than 4 seconds), the last saved version opens instead.
+
 - Open **`index.html`** (all saved sets; pick one under ⚙ Game Setup) or a set's own **`caller.html`** in any browser. Both work offline; everything is inside the file.
 - **One screen for every device.** There's no separate presenter mode: the same screen works on a phone, a laptop and a TV, and **⛶ Full Screen** just hides the browser around it (press **F**, or Esc to leave). Only the layout changes with the screen's shape:
   - **Phone, upright:** the call on top, the tabs panel below, and **Call Next**, ⏸ / ▶ and **↶ Undo** pinned to the bottom.
@@ -179,6 +181,7 @@ Changing the app or engine? Read **`skill/bingo-dev/SKILL.md`** first: the routi
 python3 tests/run_ui.py               # rebuild, then run every browser test
 python3 tests/run_ui.py layout esc    # only some tests
 python3 tests/run_ui.py --shots       # also save screenshots to tests/ui/shots/
+python3 tests/run_ui.py sw            # only the offline worker (sw.js), in Node
 ```
 
 Tests live in `tests/ui/*.js` (one file per area); add one for every feature or bug fix. They need Google Chrome or Chromium and Node; the QR check also uses `pip install opencv-python-headless`.

@@ -137,6 +137,15 @@ def main():
                 print(f"{'PASS' if not bad else 'FAIL'}  {'qr':<18} {'node':<10} {len(res) - len(bad)}/{len(res)}")
                 for r in bad:
                     print(f"        x {r['name']}: {r['detail']}")
+        if not args or any(a == "sw" for a in args):     # the offline worker, in Node with a fake network
+            res = json.loads(subprocess.run(["node", os.path.join(ROOT, "tests", "sw_check.js")],
+                                            capture_output=True, text=True, check=True, timeout=60).stdout)
+            bad = [r for r in res if not r["ok"]]
+            total += len(res)
+            failed += len(bad)
+            print(f"{'PASS' if not bad else 'FAIL'}  {'sw':<18} {'node':<10} {len(res) - len(bad)}/{len(res)}")
+            for r in bad:
+                print(f"        x {r['name']}: {r['detail']}")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print(f"\n{total - failed}/{total} checks passed" + (f", {failed} FAILED" if failed else ""))
