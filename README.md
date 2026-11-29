@@ -128,10 +128,10 @@ Both are rebuilt automatically when a set is saved with `--save-as`.
 - **Keyboard** (the **⌨** button and the key hints on buttons, like **Space**, show with a keyboard; they're hidden on phones and tablets). Every shortcut sits under the left hand:
   - **Space** or **N** calls the next picture, **Z** undoes the last call, **X** pauses or resumes auto-call.
   - **Q** starts a new game (it asks first: press **Q** again or click **Clear Boards**; × or Esc cancels).
-  - **F** toggles Full Screen, **S** opens or closes Controls, **G** or **I** opens Game Setup, **?** lists every shortcut.
-  - Switches, each with a short note on screen ("Dark Mode On"): **A** Auto-Call, **V** Read Calls Aloud (off also stops a call mid-sentence), **B** Show Bingo Count, **C** Chime on Bingo, **P** Bingo Pop-Up, **D** Fun Facts, **E** Dark Mode. Your choices are remembered as if you'd flipped them in Controls.
+  - **F** toggles Full Screen, **W** opens or closes Controls, **E** opens Game Setup, **?** lists every shortcut.
+  - Switches, each with a short note on screen ("Dark Mode On"): **A** Auto-Call, **V** Read Calls Aloud (off also stops a call mid-sentence), **B** Show Bingo Count, **C** Chime on Bingo, **P** Bingo Pop-Up, **S** Fun Facts, **D** Dark Mode. Your choices are remembered as if you'd flipped them in Controls.
   - **Esc** closes the top pop-up (card map, bingo, QR code, Clear the Boards, shortcuts, Controls, Game Setup) and leaves Full Screen (which also closes any pop-up).
-  - Nothing changes behind Game Setup: only Esc, **?**, **G** and **I** work while it's open.
+  - Nothing changes behind Game Setup: only Esc, **?** and **E** work while it's open.
 - **New Game** needs two taps, so it isn't cleared by accident: the first turns it into a red **Clear Boards?** (same size, so nothing moves), and a second tap within 3 seconds clears and closes Controls, so you're straight back to calling.
 - **Pause button colors:** yellow while paused. With a mouse, hovering shows what a click will do: red to pause, green to resume.
 - **Screen stays awake** in Full Screen and while auto-call is running, where the browser supports it (Chrome, Edge, Safari 16.4+). Browsers pause a page when the screen goes dark, so this is what keeps auto-call going.
