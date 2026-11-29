@@ -8,6 +8,14 @@ async function test(t) {
   const V = (name, lang, extra) => Object.assign({name, lang, voiceURI: 'v:' + name + ':' + lang, default: false, localService: true}, extra);
   let list = [];
   speechSynthesis.getVoices = () => list;
+  // Start from an empty list: a browser with real voices (Chrome on a Mac or PC) has already filled
+  // it, and a refill never shrinks a list, so the fake lists below would otherwise be ignored.
+  // (Recreated here: 19 "real" voices load first, as in Chrome on a Mac.)
+  list = Array.from({length: 19}, (_, i) => V('Google Voice ' + i, i < 3 ? 'en-GB' : 'de-DE'));
+  speechSynthesis.dispatchEvent(new Event('voiceschanged')); await wait(50);
+  t.ok('(setup) the browser\'s own voices had filled the list', $('voiceSel').options.length === 20, $('voiceSel').options.length);
+  list = [];
+  window.__dbg.resetVoices();
   const spoken = [];
   window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
   speechSynthesis.speak = u => spoken.push(u);

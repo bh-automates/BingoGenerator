@@ -205,7 +205,9 @@ run the bingo-reviewer and fix its findings before reporting.
   `getVoices()` (poll, first tap, opening Voice), never let a refill shrink the list, and speak with a
   voice from a fresh `getVoices()` list, or the browser quietly uses the last voice. Android has none
   of the `RECOMMENDED` names, so `fallbackRec()` recommends the device default. The `voices` test
-  fakes `getVoices`, `speak` and `SpeechSynthesisUtterance`; only real phones confirm the list.
+  fakes `getVoices`, `speak` and `SpeechSynthesisUtterance` and first clears the list with
+  `__dbg.resetVoices()`: headful Chrome on a Mac or PC has real voices, CI has none, and a test must
+  pass on both. Only real phones confirm the list.
 - Key repeat: calling keys ignore `e.repeat`, so a held Space calls once.
 - Two-step confirms (New Game, Clear Marks) instead of `confirm()`, which some viewers block.
 - Long-press gestures (hold Undo for New Game, hold Call Next for Auto-Call): CSS alone (`touch-action:none`, no user-select,
