@@ -327,6 +327,10 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   speed and pause length are saved in `localStorage` and used by `say()`.
 - **Keyboard:** one `keydown` handler. It ignores keys while you're typing in
   a field or holding Ctrl, Cmd or Alt, so browser shortcuts still work.
+  Letter keys are matched case-free (`lk`) and all sit under the left hand.
+  The switch keys go through `flipSwitch(id, name)`, which flips the real
+  checkbox and fires its `change` event (so it saves like a click) and shows
+  a short note with `flash()` in the `.snack` element.
 - **Pop-ups:** the BINGO banner (`.toast`) is see-through and ignores taps; it
   sits top left under the top bar (`--stop`, set on `body`). There is no
   "Called" note any more (the recent-calls column shows what was called).

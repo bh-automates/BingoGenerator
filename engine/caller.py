@@ -1291,7 +1291,7 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
       <div class="hint" id="hint"></div>
       <div class="callrow">
         <button class="btn primary" id="next" type="button">Call Next <span class="kh">Space</span></button>
-        <button class="pausebtn btn iconbtn" id="pause" type="button" aria-pressed="false" aria-label="Pause auto-call" title="Pause / Resume Auto-Call (P)" disabled>{{i:pause}}</button>
+        <button class="pausebtn btn iconbtn" id="pause" type="button" aria-pressed="false" aria-label="Pause auto-call" title="Pause / Resume Auto-Call (X)" disabled>{{i:pause}}</button>
         <button class="btn iconbtn" id="nUndo" type="button" aria-label="Undo Last Call" title="Undo Last Call (Z)" disabled>{{i:undo}}</button>
       </div>
       <div class="countdown" id="cd" hidden><div class="track"><div class="fill"></div></div><span class="cdText"></span></div>
@@ -1386,10 +1386,17 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
     <table>
       <tr><td><kbd>Space</kbd> or <kbd>N</kbd></td><td>Call the next picture</td></tr>
       <tr><td><kbd>Z</kbd></td><td>Undo the last call</td></tr>
-      <tr><td><kbd>P</kbd></td><td>Pause / Resume Auto-Call</td></tr>
+      <tr><td><kbd>X</kbd></td><td>Pause / Resume Auto-Call</td></tr>
       <tr><td><kbd>Q</kbd></td><td>New Game (asks first; Q again clears)</td></tr>
       <tr><td><kbd>F</kbd></td><td>Full Screen (TV / projector)</td></tr>
-      <tr><td><kbd>I</kbd></td><td>Game Setup (set, printing, info)</td></tr>
+      <tr><td><kbd>G</kbd> or <kbd>I</kbd></td><td>Game Setup (set, printing, info)</td></tr>
+      <tr><td><kbd>A</kbd></td><td>Auto-Call on / off</td></tr>
+      <tr><td><kbd>V</kbd></td><td>Read Calls Aloud on / off</td></tr>
+      <tr><td><kbd>B</kbd></td><td>Show Bingo Count on / off</td></tr>
+      <tr><td><kbd>C</kbd></td><td>Chime on Bingo on / off</td></tr>
+      <tr><td><kbd>P</kbd></td><td>Bingo Pop-Up on / off</td></tr>
+      <tr><td><kbd>D</kbd></td><td>Fun Facts on / off</td></tr>
+      <tr><td><kbd>S</kbd></td><td>Dark Mode on / off</td></tr>
       <tr><td><kbd>?</kbd></td><td>This list</td></tr>
       <tr><td><kbd>Esc</kbd></td><td>Close a pop-up, Controls or Game Setup; leave Full Screen</td></tr>
     </table>
@@ -1430,7 +1437,7 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
   <div class="s-card" id="sCard" hidden role="dialog" aria-modal="true" aria-labelledby="sCardT"><div class="confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="s-card-in"><button class="btn ghost round closex" id="sCardX" type="button" aria-label="Close This Card">{{i:x}}</button><div class="s-bigb" aria-hidden="true">BINGO!</div><h3 id="sCardT"></h3><div id="sCardMini"></div><div class="verdict" id="sCardV"></div><button class="btn primary" id="sCardBack" type="button">Back to Calling</button></div></div>
   <div class="s-bar">
     <button class="btn primary" id="sNext" type="button"><span id="sNextL">Call Next</span> <span class="kh">Space</span></button>
-    <button class="pausebtn btn iconbtn" id="sPause" type="button" hidden aria-label="Pause Auto-Call" title="Pause / Resume Auto-Call (P)">{{i:pause}}</button>
+    <button class="pausebtn btn iconbtn" id="sPause" type="button" hidden aria-label="Pause Auto-Call" title="Pause / Resume Auto-Call (X)">{{i:pause}}</button>
     <button class="btn iconbtn" id="sUndo" type="button" aria-label="Undo Last Call" title="Undo Last Call (Z)">{{i:undo}}</button>
     <div class="countdown" id="sCd" hidden><div class="track"><div class="fill"></div></div><span class="cdText"></span></div>
   </div>
@@ -1585,6 +1592,7 @@ $('rate').oninput = () => { vs.rate = +$('rate').value; $('rateV').textContent =
 $('gap').oninput = () => { vs.gap = +$('gap').value; $('gapV').textContent = vs.gap.toFixed(1) + ' s'; saveVoice(); };
 $('voiceSel').onchange = () => { vs.voice = $('voiceSel').value; saveVoice(); };
 $('voiceBtn').onclick = () => { const open = $('voice').hidden; $('voice').hidden = !open; $('voiceBtn').setAttribute('aria-expanded', open); };
+$('speak').addEventListener('change', () => { if (!$('speak').checked) { try { speechSynthesis.cancel(); } catch (e) {} } });   // off stops a call mid-sentence
 $('voiceTest').onclick = () => { const was = $('speak').checked; $('speak').checked = true; say('B', 'Bells'); $('speak').checked = was; };
 if ('speechSynthesis' in window) { fillVoices(); speechSynthesis.onvoiceschanged = fillVoices; } else { $('voiceBtn').hidden = true; }
 
@@ -1728,6 +1736,12 @@ $('clearAskGo').onclick = newGame;
 $('clearAskX').onclick = $('clearAskNo').onclick = () => setClearAsk(false);
 $('clearAsk').onclick = e => { if (e.target === $('clearAsk')) setClearAsk(false); };
 // 3. Keyboard shortcuts (ignored while typing in a field or with Ctrl/Cmd/Alt held).
+function flipSwitch(id, name) {
+  const el = $(id); el.checked = !el.checked; el.dispatchEvent(new Event('change'));
+  flash(name + (el.checked ? ' On' : ' Off'));
+}
+// A short see-through note for keyboard toggles ("Dark Mode On"), so a key press never goes unseen.
+function flash(text) { $('snackText').textContent = text; $('snack').classList.add('show'); clearTimeout(snackTimer); snackTimer = setTimeout(hideSnack, 1800); }
 function setHelp(open) { $('help').hidden = !open; if (open) $('helpX').focus(); }
 $('helpBtn').onclick = $('sHelp').onclick = () => setHelp(true);
 $('helpX').onclick = () => setHelp(false);
@@ -1738,16 +1752,24 @@ document.addEventListener('keydown', e => {
   if (['INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) return;
   const k = e.key;
   if (e.defaultPrevented && k !== 'Escape') return;   // a button or tile already used this key
-  if (!$('info').hidden && !['Escape', '?', 'i', 'I'].includes(k)) return;   // nothing is called behind Game Setup
+  if (!$('info').hidden && !['Escape', '?', 'i', 'I', 'g', 'G'].includes(k)) return;   // nothing changes behind Game Setup
   if (k === 'Escape') { if (!$('clearAsk').hidden) { setClearAsk(false); e.preventDefault(); } else if (!$('help').hidden) { setHelp(false); e.preventDefault(); } return; }
   if (!$('clearAsk').hidden) { if (k === 'q' || k === 'Q') { e.preventDefault(); newGame(); } return; }
   if (!$('help').hidden && k !== '?') return;
   if (!$('sCard').hidden && $('sCard').classList.contains('bingo')) return;   // the bingo moment: Back to Calling first
-  if ((k === ' ' && tag !== 'BUTTON') || k === 'n' || k === 'N') { e.preventDefault(); next(); }
+  const lk = k.length === 1 ? k.toLowerCase() : k;   // shortcuts sit under the left hand
+  if ((k === ' ' && tag !== 'BUTTON') || lk === 'n') { e.preventDefault(); next(); }
   else if (k === 'z' || k === 'Z') { e.preventDefault(); undo(); }
   else if (k === 'q' || k === 'Q') { e.preventDefault(); setClearAsk(true); }
-  else if (k === 'p' || k === 'P') { if ($('auto').checked) { e.preventDefault(); setPaused(!paused); } }
-  else if (k === 'i' || k === 'I') { e.preventDefault(); setInfo($('info').hidden); }
+  else if (lk === 'x') { if ($('auto').checked) { e.preventDefault(); setPaused(!paused); flash(paused ? 'Auto-Call Paused' : 'Auto-Call Resumed'); } }
+  else if (lk === 'i' || lk === 'g') { e.preventDefault(); setInfo($('info').hidden); }
+  else if (lk === 'd') { e.preventDefault(); flipSwitch('showFacts', 'Fun Facts'); }
+  else if (lk === 'a') { e.preventDefault(); flipSwitch('auto', 'Auto-Call'); }
+  else if (lk === 'v') { e.preventDefault(); flipSwitch('speak', 'Read Calls Aloud'); }
+  else if (lk === 'b') { e.preventDefault(); flipSwitch('sShowCount', 'Show Bingo Count'); }
+  else if (lk === 'c') { e.preventDefault(); flipSwitch('chime', 'Chime on Bingo'); }
+  else if (lk === 'p') { e.preventDefault(); flipSwitch('sBingoPop', 'Bingo Pop-Up'); }
+  else if (lk === 's') { e.preventDefault(); flipSwitch('sDark', 'Dark Mode'); }
   else if (k === '?') { e.preventDefault(); setHelp($('help').hidden); }
 });
 
@@ -1763,7 +1785,8 @@ function factFor(name) {
 // The picture name stays on one line: a long name ("Star of Bethlehem" on a phone) shrinks to fit.
 function fitName() {
   const el = $('sNow').querySelector('.s-call'); if (!el) return;
-  el.style.fontSize = '';
+  el.style.fontSize = ''; el.style.height = '';
+  el.style.height = el.offsetHeight + 'px';   // keep the full-size line height when the text shrinks
   let fs = parseFloat(getComputedStyle(el).fontSize);
   while (el.scrollWidth > el.clientWidth + 1 && fs > 16) { fs -= 1; el.style.fontSize = fs + 'px'; }
 }
