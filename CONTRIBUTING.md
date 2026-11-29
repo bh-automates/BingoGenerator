@@ -63,7 +63,7 @@ request**). `docs/WALKTHROUGH.md` explains how icons, scenes and settings work.
   `theme.json`, as a list (`"Reindeer": ["Both male and female reindeer grow antlers.", …]`).
   The caller shows the next one each round.
   Keep each under about 90 characters. Faith pictures can use a Bible
-  reference. Facts show in presenter mode only and are never read aloud.
+  reference. Facts show under the picture on the caller screen and are never read aloud.
 
 **Text**
 - The card title is the theme's name + "Picture Bingo".

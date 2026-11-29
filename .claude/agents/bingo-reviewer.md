@@ -15,7 +15,7 @@ not seen the conversation that produced it. Your job is to find real problems, n
    python3 tests/run_ui.py
    ```
 4. Read every changed line. For each changed area, check the rules that apply, especially:
-   - pop-ups added without joining the presenter `moveIn` list and the Esc / full-screen lists;
+   - pop-ups added without joining the `moveIn` list in `setStage(true)` and the Esc / full-screen lists;
    - hover-only behavior, or hover styles outside `@media (hover:hover)`;
    - layout changes not covered at phone portrait, phone landscape and laptop sizes;
    - anything that could change printed cards, saved sets or old saved browser data;

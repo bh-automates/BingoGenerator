@@ -212,56 +212,63 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   - zips `skill/picture-bingo-generator/` into `skill/picture-bingo-generator.zip`,
     ready to upload to Claude.
 
-### Presenter mode, countdown, winners log
+### The caller screen, countdown, winners log
 
-- **Presenter mode:** a full-screen layer (`#stage`) redrawn by `renderStage()`
-  on every call. It asks the browser for real full-screen (`requestFullscreen`)
-  and quietly carries on if the browser refuses. **F** toggles it and **Esc**
-  exits; leaving full-screen also closes it.
-- **Presenter controls drawer:** the Controls button sits in the header next
-  to Exit, and the drawer drops down over the content (absolute position under
-  the header, so it never steals height from the board). Rather than
-  duplicating inputs, `setStage(true)` moves the real `#callBody` and
-  `#gameBody` (the bodies of the Call settings and Game settings cards) into
-  the drawer with `moveIn()`. It leaves a
-  placeholder comment where each one was, and `moveBack()` restores them on
-  exit. Settings and event listeners never get out of sync.
-  Pop-ups (the BINGO banner, the "Called" note, keyboard help and the big
-  QR code) are moved inside `#stage` too while presenting, because a
-  full-screen element only shows its own descendants.
-- **Presenter layouts:** pure CSS media queries, with no separate mode or
-  toggle:
-  - `(orientation:portrait)` stacks the call over the status panel and splits
-    the bottom bar into two rows, and shows the count in the header
-    (`#sCountTop`);
+- **One screen:** the caller is the `#stage` element, opened once at start-up
+  (`setStage(true)`, the last line of the script; player mode never opens
+  it). There is no separate normal view or presenter mode any more. The old
+  page markup (`header.topbar`, `main`, `.mbar`) is still in the page but
+  hidden with `body.presenting`: its master board tiles (`tiles[name]`), card
+  grid and checker are the source of truth for marks and wins, so a hand mark
+  anywhere goes through `tiles[name].click()`.
+- **Full Screen** (`#sFull`, **F**): `toggleFull()` asks for real full screen on
+  `#stage` (`requestFullscreen`) or leaves it; `showFullBtn()` swaps the icon and
+  label on `fullscreenchange`, and hides the button where pages can't go full
+  screen (iPhone Safari). Everything that must show in full screen lives
+  inside `#stage`: `setStage(true)` moves the settings bodies into the Controls
+  drawer and the pop-ups (BINGO banner, keyboard help, Clear the Boards?, big
+  QR code) and Game Setup (`#info`) into `#stage` with `moveIn()`. In full
+  screen the browser takes Esc itself: if a pop-up was open (`lastPopupEsc`),
+  `closePresenterPopups()` closes it too. Esc never closes the caller screen.
+- **Controls drawer** (`#sDrawer`): drops down over the content (absolute, under
+  the top bar, so it never steals height from the panel). Its two headings are
+  `.tog[data-sec]` buttons, so Call Settings and Game Settings fold up like any
+  collapsible section (state in `bingo-caller:collapsed`). Opening Game Setup
+  closes it and vice versa; New Game closes it.
+- **Game Setup** (`#sSetup`, **I**, `setInfo()`): `#info` sits absolutely over
+  the screen below the top bar and scrolls on its own.
+- **Layouts:** pure CSS media queries:
+  - `(orientation:portrait)` stacks the call over the tabs panel, with the call
+    buttons pinned along the bottom;
   - `(orientation:landscape)` turns `.s-main` into `display:contents` so the
-    status panel spans the full height on the right and the call controls
-    (`.s-bar`) sit under the picture on the left;
+    panel (`--sidew`, about 42vw) spans the full height on the right and the
+    call buttons (`.s-bar`) sit under the picture on the left;
   - `(orientation:landscape) and (max-height:520px)` tightens everything for
-    a phone on its side;
-  - `(orientation:portrait) and (max-width:520px)` makes Controls and Exit
-    icon-only.
+    a phone on its side (panel half the width);
+  - at 1100 px and narrower, or on short screens, the top bar buttons are
+    icons only; below 600 px wide or 520 px tall the scene is hidden.
 
-  The browser re-applies them on rotation, and the status panel re-fits
-  through its `ResizeObserver`.
-- **Collapsible sections:** the triangle buttons (`.tog[data-sec]`) toggle a
-  section and save its state in `localStorage`. Inside the presenter drawer
-  both settings groups are always shown, even if collapsed in the normal view.
-- **Presenter side panel:** `renderStageStatus()` draws one of three tabs:
-  - every card's status (`evalCard`);
-  - the winners log (`winLog`);
-  - a mini master board of called pictures. It works out the tile size for
-    three layouts (letters across, letters down the side, or two half-boards
-    side by side) and uses whichever gives the biggest tiles. In landscape,
-    tiles under 34 px add `.wide-board` to the stage, which gives the panel
-    48vw and redraws; a window resize starts that choice over. Tapping a tile
-    shows its letter and name in `#sTip` for about two seconds.
+  The browser re-applies them on rotation, and the panel re-fits through its
+  `ResizeObserver`; `renderStage()` runs again after fonts load and on
+  `load`, so a remembered tab is sized right after a reload.
+- **Tabs panel:** `renderStageStatus()` draws one of four tabs (`sView`, saved
+  as `bingo-caller:stageView`):
+  - **Master** (`board`): when a column is at least 88 px wide and a tile at
+    least 58 px tall, a `.s-mb.named` grid of pictures with names (click or
+    Enter marks by hand). Otherwise a pictures-only mini board: it works out
+    the tile size for three layouts (letters across, letters down the side, or
+    two half-boards side by side) and uses whichever gives the biggest tiles;
+    in landscape, tiles under 34 px add `.wide-board` (panel 48vw). A tap
+    shows `#sTip` with the letter, name and a **Mark / Unmark** button.
+  - **Called** (`called`): every call, newest first, with its call number.
+  - **Cards** (`cards`): a count line, then every card's status
+    (`evalCard`), sized by `fitCells()` (every column count is tried and the
+    biggest squares that fit win; tiny screens stop at a readable size and
+    scroll).
+  - **Winners** (`wins`): the winners log (`winLog`).
 
-  It reruns after every call, whenever the win conditions change, and (through
-  a `ResizeObserver`) whenever the panel changes size. `fitCells()` tries every
-  column count and keeps the one that gives the biggest squares that fit the
-  panel, so there's no scrollbar. On very small screens it stops shrinking at
-  a readable size and scrolls instead. The eye tab hides the panel.
+  It reruns after every call, whenever the win conditions change, and whenever
+  the panel changes size. The eye hides the panel.
 - **Countdown:** auto-call schedules one call at a time with `setTimeout` and
   records when the next is due (`nextAt`). `drawCountdown()` animates the bar
   with `requestAnimationFrame` until then.
@@ -273,43 +280,39 @@ recreates the printed set. Change `card_seed` to get a fresh set.
 - **Chime:** two short sine notes made with the Web Audio API, so there's no
   sound file to load. It plays with the banner only when a call creates a new
   winner.
-- **Presenter header and start screen:** `showScene()` puts the theme scene in
-  the normal top bar's thumbnail and at the left of the presenter header
-  (`.sl`; its SVG ids get a `-p` suffix so they don't clash with the
-  thumbnail's), under a white wash so the title reads. `renderStageStatus()` writes
-  the called / bingos pills into `#sCountTop`. With no calls, `renderStage()`
-  draws the start screen (redrawn when Win With changes): the player QR (`QR.svg(playerLink())`), the card
-  range and the ticked patterns, and `#sNextL` reads "Call First Picture".
-- **Bingo moment:** `announceWinners()` calls `showBingoMoment(no)` while
-  presenting (the toast otherwise). It reuses the `#sCard` pop-up with a
-  `.bingo` class (confetti, big BINGO!, "Card #N · pattern", Back to Calling),
-  so Esc and full-screen handling are the same as the card map. Ties name the other cards in the title (`bingoTie`). If auto-call
-  was running it pauses (`bingoPaused`) and `hideStageCard()` resumes it.
-  Keyboard shortcuts (including F) are ignored while it's open; Esc closes it.
-- **Fun fact box:** `.s-fact` is a fixed box `2.6 × --ffs` tall whenever facts
-  are on (even for a picture with no fact). `fitFact()` shrinks the inner
-  span half a pixel at a time until it fits; a one-line fact is centered by
-  flexbox. It reruns on resize.
-- **Bingo Pop-Up switch:** `#sBingoPop` (saved as `bingo-caller:bingoPop`, off by default);
-  when off, `announceWinners()` shows the toast in presenter mode too.
-- **Exit with the drawer open:** `#sExit` closes the Controls drawer first.
-- **New Game while presenting:** `newGame()` closes the Controls drawer, redraws the presenter, asks for
-  full screen again if it was dropped, and sets `lastNewGame`; the
-  `fullscreenchange` handler ignores a full-screen exit within 2 s of it, so
-  clearing the boards never closes presenter mode.
-- **Recent calls:** `#sRecent` sits in the same grid cell as
-  `#sNow` (`justify-self:end`) with a fixed height equal to the picture's
-  circle, so its 5 chips (`.s-pv`, letter-tinted with the letter in a
-  corner) never change the row's height. In landscape it sits at the right
-  end of the picture's column, left of the panel, and `placeRecent()` sets
-  its top margin so it's centred on the picture's circle. `#sPrev` ("Last
-  Called" in the panel) is hidden in both.
-- **Phones:** below 600 px wide or 520 px tall the header scenes are hidden;
-  titles are `nowrap` and shrink with `vw` (tablet portrait left-aligns them); on a phone on its side the Controls drawer is a
-  full-height left half.
-- **Dark Presenter:** `#sDark` (saved as `bingo-caller:stageDark`) toggles
-  `.stage.dark`, which swaps the presenter's own tokens (`--sface`, `--sline`,
-  `--sink`, `--smuted`, `--schip`) and dims the header scene with a wash.
+- **Top bar and start screen:** `showScene()` puts the theme scene at the left
+  of the top bar (`.sl`; its SVG ids get a `-p` suffix so they don't clash with
+  the hidden old top bar's copy), under a white wash so the title reads.
+  `renderStageStatus()` writes the called / bingos pills into `#sCountTop`.
+  With no calls, `renderStage()` draws the start screen (redrawn when Win With
+  changes): the player QR (`QR.svg(playerLink())`), the card range and the
+  ticked patterns, and `#sNextL` reads "Call First Picture".
+- **The call:** `fitName()` shrinks a long picture name until it fits one line;
+  the fun fact is a fixed box `2.6 × --ffs` tall whenever facts are on (even
+  for a picture with no fact), and `fitFact()` shrinks its text until it fits
+  two lines (a one-line fact is centered). Both rerun on resize.
+- **Recent calls:** `#sRecent` always holds 4 slots (`.s-pv`, letter-tinted
+  with the letter in a corner; `.s-pv.empty` dashed), hidden on the start
+  screen. In portrait it shares the picture's grid cell (`justify-self:end`)
+  with a fixed height equal to the picture's circle, so it never changes the
+  row's height. In landscape it sits at the right end of the picture's
+  column, left of the panel, and `placeRecent()` (run at the end of
+  `renderStage()` and again in the next frame) sets its top margin so it's
+  centred on the picture's circle.
+- **Bingo moment:** with **Bingo Pop-Up** on (`#sBingoPop`, saved as
+  `bingo-caller:bingoPop`, off by default), `announceWinners()` calls
+  `showBingoMoment(nos)`; otherwise it shows the toast. It reuses the `#sCard`
+  pop-up with a `.bingo` class (confetti, big BINGO!, "Card #N · pattern",
+  Back to Calling), so Esc and full-screen handling are the same as the card
+  map. Ties name the other cards in the title (`bingoTie`). If auto-call was
+  running it pauses (`bingoPaused`) and `hideStageCard()` resumes it. Keyboard
+  shortcuts (including F) are ignored while it's open; Esc closes it.
+- **New Game:** `newGame()` closes the Controls drawer, redraws the screen, asks
+  for full screen again if it was dropped, and sets `lastNewGame`.
+- **Dark Mode:** `#sDark` (saved as `bingo-caller:stageDark`) toggles
+  `.stage.dark`, which swaps the screen's own tokens (`--sface`, `--sline`,
+  `--sink`, `--smuted`, `--schip`), dims the scene with a wash, and darkens
+  the Controls drawer, Game Setup and every pop-up.
 
 ### Voice, shortcuts and small touches
 
@@ -321,24 +324,15 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   speed and pause length are saved in `localStorage` and used by `say()`.
 - **Keyboard:** one `keydown` handler. It ignores keys while you're typing in
   a field or holding Ctrl, Cmd or Alt, so browser shortcuts still work.
-- **Pop-ups:** the "Called B Bells" note (`.snack`, 4.5 s after each call)
-  and the BINGO banner (`.toast`) are see-through and ignore taps. Undo is a
-  button next to Pause in every view, not part of the note. In portrait the
-  banner sits top left and the note top right; in landscape presenter mode
-  both stack top left under the header (`--stop`, set on `body`).
-- **Card bingo map:** `cardView(no)` builds one card's map and verdict. Check a
-  Card shows it in `#checkOut` (closed by its × or by tapping the same number
-  again, `clearCheck()`); in presenter mode `showStageCard()` shows it in the
-  `#sCard` pop-up and refreshes it on every call while it's open. For a
-  winning card, **Show on Presenter** (`#showOnStage`) opens presenter mode and
-  the same pop-up.
-- **Screen wake lock:** `updateWakeLock()` holds `navigator.wakeLock` while
-  presenting or while auto-call is running, and re-acquires it when the page
-  becomes visible again (the browser drops it when the screen goes dark).
-  Leaving full screen closes presenter mode only if the page didn't just
-  change visibility, so a phone screen turning off doesn't exit it; the next
-  tap restores full screen. `sessionStorage` reopens presenter mode after a
-  reload in the same tab.
+- **Pop-ups:** the BINGO banner (`.toast`) is see-through and ignores taps; it
+  sits top left under the top bar (`--stop`, set on `body`). There is no
+  "Called" note any more (the recent-calls column shows what was called).
+- **Card bingo map:** `cardView(no)` builds one card's map and verdict;
+  `showStageCard()` shows it in the `#sCard` pop-up (from the Cards or Winners
+  tab) and refreshes it on every call while it's open.
+- **Screen wake lock:** `updateWakeLock()` holds `navigator.wakeLock` while the
+  caller screen is open (or on a player card), and re-acquires it when the
+  page becomes visible again (the browser drops it when the screen goes dark).
 - **Player cards:** `?play=<set id>&win=…&card=…` switches the page into
   player mode (`startPlayer()`, `body.player` hides the caller). The card is
   drawn from the same game data and pictures as the PDFs (`G.cards`, the

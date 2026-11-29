@@ -1,11 +1,9 @@
 // sizes: 390x844 844x390 1600x900
 // The picture never changes size between calls: the fun fact sits in a fixed two-line box
-// (long facts shrink to fit, short ones are centered). Also: Master Board's chevron is on the
-// right, and the card pop-up is dark in Dark Presenter.
+// (long facts shrink to fit, short ones are centered). Also: the tab order, and the card pop-up is dark in Dark Presenter.
 async function test(t) {
   await setup(); $('chime').checked = false;
-  const tog = document.querySelector('.tog[data-sec=board]'), tri = tog.querySelector('.tri');
-  t.ok('Master Board chevron on the right', tri.getBoundingClientRect().left > tog.getBoundingClientRect().left + tog.getBoundingClientRect().width / 2);
+  t.ok('tabs in order: Master, Called, Cards, Winners', JSON.stringify([...document.querySelectorAll('.s-seg button')].map(b => b.textContent)) === JSON.stringify(['Master', 'Called', 'Cards', 'Winners']));
   await present();
   const sizes = new Set(), boxes = new Set(); let fitsAll = true, shrunk = false;
   for (let i = 0; i < 12; i++) {

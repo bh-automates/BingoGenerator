@@ -6,7 +6,7 @@ description: Develop, fix or review the BingoGenerator caller app and engine (bh
 # Developing BingoGenerator
 
 The repo makes printable picture-bingo sets and a caller web app (one self-contained HTML page with
-presenter mode, card checking and player cards on phones). This skill is the working routine for
+one caller screen for every device with a Full Screen button, card checking and player cards on phones). This skill is the working routine for
 changing it safely. Follow every step; most bugs in this project came from skipping one.
 
 ## Map
@@ -46,7 +46,7 @@ changing it safely. Follow every step; most bugs in this project came from skipp
    saying why), never loosen a check to make it pass.
 6. **Look at it**: `python3 tests/run_ui.py --shots <test>` saves screenshots to `tests/ui/shots/`.
    For any visual change, view at least phone portrait (390x844), phone landscape (844x390) and a
-   laptop (1600x900), normal view and presenter mode. Read the screenshots; don't assume.
+   laptop (1600x900), and each tab (Master, Called, Cards, Winners). Read the screenshots; don't assume.
 7. **Update the docs** that describe what changed (README user-facing text, WALKTHROUGH internals,
    CONTRIBUTING / the set-making skill if theme authors are affected). Rebuild so the skill zip updates.
 8. **Commit** with a short subject and a body listing user-visible changes. **Push the branch** and
@@ -57,31 +57,33 @@ changing it safely. Follow every step; most bugs in this project came from skipp
 
 ## Rules learned the hard way
 
-**Presenter mode and full screen**
-- Full screen shows only the `#stage` element. Any pop-up that must appear while presenting has to be
-  inside `#stage` then: add its id to the `moveIn(...)` list in `setStage(true)` (it moves back on exit).
-- Esc closes the top pop-up first and only exits presenter mode when nothing is open. Capture-phase
-  handlers close pop-ups and call `stopImmediatePropagation()` / `preventDefault()`; the exit handler
-  ignores `e.defaultPrevented`. In real full screen the browser takes Esc itself:
-  `closePresenterPopups()` in the `fullscreenchange` handler keeps presenter mode if a pop-up was open.
-  A new pop-up must be added to both lists.
-- A dark phone screen or app switch also drops full screen: presenter mode must stay (visibility check).
+**One screen and full screen**
+- The caller is one screen (`#stage`, opened at start-up) for every device; there is no separate
+  presenter or normal view. Full Screen is just `requestFullscreen` on `#stage`, which shows only
+  `#stage`, so every pop-up and panel lives inside it: add a new one's id to the `moveIn(...)` list in
+  `setStage(true)`.
+- The old page markup (top bar, `main`, `.mbar`) is hidden but still holds the master board tiles,
+  card grid and checker the logic runs on: hand marks go through `tiles[name].click()`.
+- Esc closes the top pop-up; it never closes the caller screen. Capture-phase handlers close pop-ups
+  and call `stopImmediatePropagation()` / `preventDefault()`. In real full screen the browser takes Esc
+  itself and leaves full screen: `closePresenterPopups()` in the `fullscreenchange` handler closes the
+  pop-up too. A new pop-up must be added to both lists.
 
 **Layout**
 - Every screen shape: portrait, landscape, and short landscape (`max-height:520px`, phones on their
-  side). Presenter panels are sized by script to fit with no scrollbar (`fitCells`, the Called board's
-  three layouts). Anything added under the current call (like fun facts) takes height from the panel:
+  side). The tabs panel is sized by script to fit with no scrollbar (`fitCells`, the Master board's
+  named grid or three picture layouts). Anything added under the current call (like fun facts) takes height from the panel:
   re-run `layout` and `board_sizes`.
 - Buttons whose label changes keep their width: stack both labels in one grid cell (see `#reset .rl`).
 - `[hidden]` must win over component `display` rules; `presenter-only` uses `!important` for this reason.
-- Changing text or layout in one view can break another: the normal view, the presenter, the drawer,
-  phones' bottom bar (`.mbar`), and the player card all share code.
+- Changing text or layout for one screen shape can break another: phone portrait, phone landscape,
+  laptop and TV, the Controls drawer, Game Setup, and the player card all share code.
 
 **Look (the design system)**
 - New UI uses the tokens and kinds in the "Premium UI" CSS at the end of the stylesheet: `--bg`,
   `--surface`, `--line`, `--ink`, `--muted`, `--chip`; buttons `primary` (one per screen), default,
   `warn`, icon. On/off settings are `input.switch` rows (`.srow`). Labels are Title Case.
-- The presenter has its own tokens (`--sface`, `--sline`, `--sink`, `--smuted`, `--schip`) so
+- The caller screen has its own tokens (`--sface`, `--sline`, `--sink`, `--smuted`, `--schip`) so
   `.stage.dark` works; use them inside `#stage`, never hard-coded white or black.
 - Called squares everywhere use the faint check (letter tint + `--ck` mask at .22), not badges.
 - Key hints (`.kh`) and `#hint` are hidden on touch and at ≤600px.

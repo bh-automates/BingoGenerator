@@ -1,13 +1,13 @@
 // sizes: 390x844 844x390 1600x900
 // budget: 15000
 // Presenter: start screen, the call's picture and letter badge, header pills, the bingo moment
-// (pauses auto-call, Back to Calling resumes it), Dark Presenter, and Show on Presenter.
+// (pauses auto-call, Back to Calling resumes it), and Dark Mode.
 async function test(t) {
   await setup();
   await present();
   t.ok('start screen shows', !!$('sNow').querySelector('.s-start') && $('sNextL').textContent === 'Call First Picture', $('sNextL').textContent);
   t.ok('header has the count pill', /0 \/ \d+ called/.test($('sCountTop').textContent), $('sCountTop').textContent);
-  t.ok('header pills fit beside the buttons', overlaps(['sCountTop', 'sCtl']) === 0 && overlaps(['sCountTop', 'sExit']) === 0);
+  t.ok('header pills fit beside the buttons', overlaps(['sCountTop', 'sCtl']) === 0 && overlaps(['sCountTop', 'sFull']) === 0);
   t.ok('scene band in the header', $('sTop').querySelectorAll('.scene').length === 1 || !window.__dbg.T.scenes.length);
   $('winX').click(); await wait(50);
   t.ok('start screen follows Win With', /X/.test($('sNow').textContent), $('sNow').textContent);
@@ -52,17 +52,4 @@ async function test(t) {
   t.ok('help dark and readable in Dark Presenter', getComputedStyle($('help').querySelector('h3')).color === 'rgb(242, 241, 238)' && getComputedStyle($('help').querySelector('.card')).backgroundColor === 'rgb(27, 28, 33)');
   key('Escape'); await wait(50);
   $('sDark').checked = false; $('sDark').dispatchEvent(new Event('change'));
-  // Show on Presenter from Check a Card
-  $('sExit').click(); await wait(100);
-  const win = window.__dbg.G.cards.findIndex(c => $('cardgrid').querySelector('[data-no="' + (window.__dbg.G.cards.indexOf(c) + 1) + '"]').classList.contains('win')) + 1;
-  $('cardno').value = win; $('check').click(); await wait(50);
-  t.ok('Show on Presenter offered for a winner', !$('showOnStage').hidden);
-  $('showOnStage').click(); await wait(150);
-  t.ok('Show on Presenter opens the card there', !$('stage').hidden && !$('sCard').hidden && $('sCardT').textContent.startsWith('Card #' + win));
-  key('Escape'); await wait(50);
-  t.ok('Esc closes it and stays presenting', $('sCard').hidden && !$('stage').hidden);
-  $('sExit').click(); await wait(50);
-  $('cardno').value = window.__dbg.G.cards.findIndex((c, i) => !$('cardgrid').querySelector('[data-no="' + (i + 1) + '"]').classList.contains('win')) + 1;
-  $('check').click(); await wait(50);
-  t.ok('not offered for a card without bingo', $('showOnStage').hidden);
 }

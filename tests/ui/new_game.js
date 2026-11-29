@@ -13,7 +13,7 @@ async function test(t) {
   t.ok('disarms after 3 seconds', !b.classList.contains('armed'));
   t.ok('pause buttons have hover colours', ['pause', 'sPause', 'mPause'].every(id => $(id).classList.contains('pausebtn')));
   await present();
-  t.ok('presenter remembered for a reload', sessionStorage.getItem('bingo-caller:presenting') === '1');
+  t.ok('the caller screen is open from the start', !$('stage').hidden);
   document.dispatchEvent(new Event('visibilitychange')); document.dispatchEvent(new Event('fullscreenchange'));
   t.ok('screen going dark does not exit presenter', !$('stage').hidden);
 }
