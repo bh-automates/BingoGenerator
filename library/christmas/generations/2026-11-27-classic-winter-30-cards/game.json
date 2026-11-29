@@ -351,6 +351,7 @@
   ]
  },
  "finish": "color",
+ "style": null,
  "scenes": [
   "hills",
   "forest",

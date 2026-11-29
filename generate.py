@@ -31,7 +31,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
 from engine.theme import Theme, list_themes, LIBRARY          # noqa: E402
 from engine.svgkit import FINISHES                             # noqa: E402
-from engine.planner import plan_columns, make_cards, LETTERS   # noqa: E402
+from engine.planner import plan_columns, fixed_columns, make_cards, LETTERS   # noqa: E402
 from engine.pages import cards_html, legend_html               # noqa: E402
 from engine.pdf import html_to_pdf                             # noqa: E402
 from engine.caller import game_data, caller_html, app_icon_svg # noqa: E402
@@ -44,6 +44,7 @@ DEFAULTS = {
     "theme": None,              # required: a folder in library/
     "preset": None,             # icon list inside the theme (None = theme's default_preset)
     "icons": None,              # explicit icon list (priority order) - overrides the preset
+    "style": None,              # drawing style, for themes drawn several ways (None = preset's)
     "orientation": "landscape", # landscape (tall cards, square cells) | portrait (wide cards)
     "finish": "color",          # color | pastel | grayscale | coloring | sketch
     "per_letter": 8,            # difficulty: pictures per letter, 5-15 (7-12 picture bingo; 15 = full 75-ball bingo)
@@ -79,7 +80,12 @@ def resolve(cfg):
         cfg["scenes"] = preset.get("scenes", theme.meta.get("scenes", []))
     if not cfg["icons"]:
         cfg["icons"] = preset["icons"]
-    missing = [n for n in cfg["icons"] if n not in theme.icons]
+    if cfg["style"] is None:
+        cfg["style"] = preset.get("style")
+    if cfg["style"] and cfg["style"] not in theme.styles:
+        raise SystemExit(f"Theme '{theme.slug}' has no drawing style '{cfg['style']}'. Styles: {', '.join(theme.styles) or 'none'}")
+    drawn = theme.style_icons(cfg["style"])
+    missing = [n for n in cfg["icons"] if n not in drawn]
     if missing:
         raise SystemExit(f"Not drawn yet in library/{theme.slug}/icons.py: {missing}")
     bad = [s for s in cfg["scenes"] if s not in theme.scenes]
@@ -92,10 +98,17 @@ def resolve(cfg):
     return cfg, theme
 
 
+def plan(cfg, theme):
+    """The column plan: the theme's fixed columns if it has them, otherwise the usual rules."""
+    if theme.columns:
+        return fixed_columns(theme.columns, cfg["per_letter"])
+    return plan_columns(cfg["icons"], cfg["per_letter"], cfg["fix_letters"], cfg["alpha"], cfg["column_seed"])
+
+
 def build(cfg, sample=False, save_as=None, out=None, html_only=False):
     cfg, theme = resolve(cfg)
     try:
-        groups = plan_columns(cfg["icons"], cfg["per_letter"], cfg["fix_letters"], cfg["alpha"], cfg["column_seed"])
+        groups = plan(cfg, theme)
         cards = make_cards(groups, 2 if sample else cfg["cards"], cfg["free_space"], cfg["card_seed"])
     except ValueError as e:
         raise SystemExit(f"{e}. Draw more icons or lower --per-letter.")
@@ -128,7 +141,8 @@ def build(cfg, sample=False, save_as=None, out=None, html_only=False):
     files["caller"] = os.path.join(folder, f"caller{tag}.html")
 
     record = {k: cfg[k] for k in DEFAULTS}
-    record["icons"] = cfg["icons"][:5 * cfg["per_letter"]]
+    record["icons"] = ([n for L in LETTERS for n in groups[L]] if theme.columns
+                       else cfg["icons"][:5 * cfg["per_letter"]])
     record["columns"] = groups
     record["created"] = datetime.date.today().isoformat()
     with open(os.path.join(folder, f"settings{tag}.json"), "w") as f:
@@ -150,6 +164,10 @@ def cmd_list(_args):
     for slug in list_themes():
         t = Theme(slug)
         print(f"\n{slug}: {t.meta.get('name', slug)} - {len(t.icons)} icons, scenes: {', '.join(t.scenes) or 'none'}")
+        if t.styles:
+            print(f"   drawing styles: {', '.join(t.styles)}")
+        if t.columns:
+            print("   fixed columns: " + ", ".join(f"{L} {t.columns[L][0]}-{t.columns[L][-1]}" for L in LETTERS))
         for name, p in t.meta.get("presets", {}).items():
             print(f"   preset {name}: {p.get('label', '')} ({len(p['icons'])} icons)")
         gdir = os.path.join(t.dir, "generations")
@@ -223,7 +241,7 @@ def game_from_settings(settings_path, write=True):
     cfg = dict(DEFAULTS)
     cfg.update({k: v for k, v in saved.items() if k in DEFAULTS})
     cfg, theme = resolve(cfg)
-    groups = plan_columns(cfg["icons"], cfg["per_letter"], cfg["fix_letters"], cfg["alpha"], cfg["column_seed"])
+    groups = plan(cfg, theme)
     cards = make_cards(groups, cfg["cards"], cfg["free_space"], cfg["card_seed"])
     folder = os.path.dirname(os.path.abspath(settings_path))
     files = set_files(folder)
@@ -270,7 +288,7 @@ def write_index():
                 games.append(gd)
                 with open(sp) as f:
                     st = json.load(f)
-                gens.append({"name": g, "preset": st.get("preset"), "cards": st.get("cards"),
+                gens.append({"name": g, "preset": st.get("preset"), "style": st.get("style"), "cards": st.get("cards"),
                              "per_letter": st.get("per_letter"), "columns": st.get("columns"),
                              "caller": f"library/{slug}/generations/{g}/caller.html",
                              "pdfs": [f"library/{slug}/generations/{g}/cards.pdf",
@@ -280,6 +298,7 @@ def write_index():
             "drawing_style": t.meta.get("drawing", {}).get("style", ""),
             "scenes": list(t.scenes), "words": words,
             "presets": {k: v["icons"] for k, v in t.meta.get("presets", {}).items()},
+            "styles": list(t.styles), "columns": t.columns,
             "generations": gens,
         })
         if games:
@@ -504,6 +523,7 @@ def main(argv=None):
     b = sub.add_parser("build", help="make cards + legend")
     b.add_argument("--config", help="settings JSON (e.g. library/<theme>/generations/<name>/settings.json)")
     b.add_argument("--theme"); b.add_argument("--preset")
+    b.add_argument("--style", help="drawing style, for themes drawn several ways (default: the preset's)")
     b.add_argument("--orientation", choices=["landscape", "portrait"])
     b.add_argument("--finish", choices=FINISHES)
     b.add_argument("--per-letter", dest="per_letter", type=int)

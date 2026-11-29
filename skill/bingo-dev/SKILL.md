@@ -224,7 +224,9 @@ run the bingo-reviewer and fix its findings before reporting.
 - Printed cards must never change: `tests/check_library.py` compares rebuilt cards to each saved
   `game.json`. New fields in `game_data()` are fine (sets rebuild from settings.json); changing the
   planner, seeds or card order is not.
-- Pictures are stored per theme **and art style** (`themes[slug].art[finish]`); use `themeArt(g)`.
+- Pictures are stored per theme **and art style** (`themes[slug].art[artKey(g)]`: the finish, plus
+  the drawing style for themes drawn several ways, whose pictures share names); use `themeArt(g)`.
+  `art_key()` in `caller.py` and `artKey()` in the page must stay the same.
 - Player cards must match printed cards square for square (the `player` test checks this).
 - Old saved data must keep working: `store.get(key, default)` and tolerate missing fields.
 - `localStorage` keys start with `bingo-caller:` or `bingo-player:`; always go through `store`.

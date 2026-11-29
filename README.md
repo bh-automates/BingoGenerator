@@ -34,6 +34,7 @@ python3 generate.py new-theme easter --name "Easter"      # start a new theme pa
 | Option | Values | Default |
 |---|---|---|
 | `--theme`, `--preset` | a folder in `library/`; a named picture list inside it | (required); theme's default |
+| `--style` | a drawing style, for themes drawn several ways (Standard Bingo: `plain`, `ball`, `fireworks`, `seasons`) | the preset's |
 | `--orientation` | `landscape` (tall cards, square cells, name under picture) · `portrait` (wide cards) | landscape |
 | `--finish` | `color` · `pastel` · `grayscale` · `coloring` (coloring page) · `sketch` (hand-drawn wobble) | color |
 | `--per-letter` | difficulty: 5–15 pictures per letter (7–8 quick, 9–12 standard, 13–15 full bingo; 15 = 75-ball) | 8 |
@@ -81,6 +82,15 @@ docs/WALKTHROUGH.md    how the code works, step by step
 | Theme | Pictures | Presets | Scenes | Saved sets |
 |---|---|---|---|---|
 | `christmas` | 60 | `christ-centered`, `classic`, `nativity` | hills, forest, village, bethlehem, pond | `2026-11-27-christ-centered-30-cards`, `2026-11-27-classic-winter-30-cards` |
+| `thanksgiving` | 40 | `main` | harvest, orchard, farm, geese | `2026-11-28-thanksgiving-30-cards` |
+| `standard-bingo` | numbers 1–75, drawn 4 ways | `classic`, `ball`, `fireworks`, `seasons` | balls, confetti, fireworks, finale, seasons, hills | `classic` at 7, 8, 9, 10, 12 and 15 per letter; `ball`, `fireworks`, `seasons` at 15 |
+
+**Standard Bingo** is classic 75-ball number bingo with the numbers as pictures: B 1–15, I 16–30,
+N 31–45, G 46–60, O 61–75, each drawn in its column's color. Smaller games use the lowest numbers
+of each column (8 per letter: B 1–8, I 16–23 …), so a number always keeps its column. The caller
+reads calls as "B … seven". Build any look at any size, e.g.
+`python3 generate.py build --theme standard-bingo --preset fireworks --per-letter 10 --no-labels --save-as 2026-12-05-fireworks-10`
+(`--no-labels`: the number is already the picture).
 
 To add a theme, either ask Claude (with the skill) to make one or run `new-theme`
 and draw the icons yourself. See `docs/WALKTHROUGH.md`.

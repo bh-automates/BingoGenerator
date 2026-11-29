@@ -502,10 +502,13 @@
      "Peppermint"
     ]
    },
+   "styles": [],
+   "columns": null,
    "generations": [
     {
      "name": "2026-11-27-christ-centered-30-cards",
      "preset": "christ-centered",
+     "style": null,
      "cards": 30,
      "per_letter": 8,
      "columns": {
@@ -569,6 +572,7 @@
     {
      "name": "2026-11-27-classic-winter-30-cards",
      "preset": "classic",
+     "style": null,
      "cards": 30,
      "per_letter": 8,
      "columns": {
@@ -627,6 +631,1548 @@
      "pdfs": [
       "library/christmas/generations/2026-11-27-classic-winter-30-cards/cards.pdf",
       "library/christmas/generations/2026-11-27-classic-winter-30-cards/caller_legend.pdf"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "standard-bingo",
+   "name": "Standard Bingo",
+   "description": "Classic 75-ball number bingo: B 1-15, I 16-30, N 31-45, G 46-60, O 61-75, each number drawn as a picture in its column's color. Four drawing styles (plain, bingo ball, fireworks, seasons). Smaller games use the lowest numbers of each column.",
+   "drawing_style": "Numbers as pictures, drawn as shapes (no fonts needed). plain: bold Fira Sans Black numeral in the column color with a heavy dark outline and dark drop shadow. ball: glossy bingo ball in the column color, white center, Archivo Black number. fireworks / seasons: the plain numeral filled with a little scene, drop shadow in the column's dark color.",
+   "scenes": [
+    "balls",
+    "confetti",
+    "fireworks",
+    "finale",
+    "seasons",
+    "hills"
+   ],
+   "words": [
+    {
+     "word": "1",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/1.svg"
+    },
+    {
+     "word": "10",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/10.svg"
+    },
+    {
+     "word": "11",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/11.svg"
+    },
+    {
+     "word": "12",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/12.svg"
+    },
+    {
+     "word": "13",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/13.svg"
+    },
+    {
+     "word": "14",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/14.svg"
+    },
+    {
+     "word": "15",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/15.svg"
+    },
+    {
+     "word": "16",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/16.svg"
+    },
+    {
+     "word": "17",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/17.svg"
+    },
+    {
+     "word": "18",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/18.svg"
+    },
+    {
+     "word": "19",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/19.svg"
+    },
+    {
+     "word": "2",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/2.svg"
+    },
+    {
+     "word": "20",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/20.svg"
+    },
+    {
+     "word": "21",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/21.svg"
+    },
+    {
+     "word": "22",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/22.svg"
+    },
+    {
+     "word": "23",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/23.svg"
+    },
+    {
+     "word": "24",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/24.svg"
+    },
+    {
+     "word": "25",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/25.svg"
+    },
+    {
+     "word": "26",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/26.svg"
+    },
+    {
+     "word": "27",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/27.svg"
+    },
+    {
+     "word": "28",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/28.svg"
+    },
+    {
+     "word": "29",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/29.svg"
+    },
+    {
+     "word": "3",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/3.svg"
+    },
+    {
+     "word": "30",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/30.svg"
+    },
+    {
+     "word": "31",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/31.svg"
+    },
+    {
+     "word": "32",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/32.svg"
+    },
+    {
+     "word": "33",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/33.svg"
+    },
+    {
+     "word": "34",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/34.svg"
+    },
+    {
+     "word": "35",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/35.svg"
+    },
+    {
+     "word": "36",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/36.svg"
+    },
+    {
+     "word": "37",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/37.svg"
+    },
+    {
+     "word": "38",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/38.svg"
+    },
+    {
+     "word": "39",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/39.svg"
+    },
+    {
+     "word": "4",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/4.svg"
+    },
+    {
+     "word": "40",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/40.svg"
+    },
+    {
+     "word": "41",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/41.svg"
+    },
+    {
+     "word": "42",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/42.svg"
+    },
+    {
+     "word": "43",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/43.svg"
+    },
+    {
+     "word": "44",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/44.svg"
+    },
+    {
+     "word": "45",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/45.svg"
+    },
+    {
+     "word": "46",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/46.svg"
+    },
+    {
+     "word": "47",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/47.svg"
+    },
+    {
+     "word": "48",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/48.svg"
+    },
+    {
+     "word": "49",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/49.svg"
+    },
+    {
+     "word": "5",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/5.svg"
+    },
+    {
+     "word": "50",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/50.svg"
+    },
+    {
+     "word": "51",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/51.svg"
+    },
+    {
+     "word": "52",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/52.svg"
+    },
+    {
+     "word": "53",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/53.svg"
+    },
+    {
+     "word": "54",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/54.svg"
+    },
+    {
+     "word": "55",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/55.svg"
+    },
+    {
+     "word": "56",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/56.svg"
+    },
+    {
+     "word": "57",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/57.svg"
+    },
+    {
+     "word": "58",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/58.svg"
+    },
+    {
+     "word": "59",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/59.svg"
+    },
+    {
+     "word": "6",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/6.svg"
+    },
+    {
+     "word": "60",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/60.svg"
+    },
+    {
+     "word": "61",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/61.svg"
+    },
+    {
+     "word": "62",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/62.svg"
+    },
+    {
+     "word": "63",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/63.svg"
+    },
+    {
+     "word": "64",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/64.svg"
+    },
+    {
+     "word": "65",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/65.svg"
+    },
+    {
+     "word": "66",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/66.svg"
+    },
+    {
+     "word": "67",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/67.svg"
+    },
+    {
+     "word": "68",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/68.svg"
+    },
+    {
+     "word": "69",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/69.svg"
+    },
+    {
+     "word": "7",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/7.svg"
+    },
+    {
+     "word": "70",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/70.svg"
+    },
+    {
+     "word": "71",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/71.svg"
+    },
+    {
+     "word": "72",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/72.svg"
+    },
+    {
+     "word": "73",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/73.svg"
+    },
+    {
+     "word": "74",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/74.svg"
+    },
+    {
+     "word": "75",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/75.svg"
+    },
+    {
+     "word": "8",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/8.svg"
+    },
+    {
+     "word": "9",
+     "letter_if_fixed": null,
+     "svg": "library/standard-bingo/svg/9.svg"
+    }
+   ],
+   "presets": {
+    "classic": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15",
+     "16",
+     "17",
+     "18",
+     "19",
+     "20",
+     "21",
+     "22",
+     "23",
+     "24",
+     "25",
+     "26",
+     "27",
+     "28",
+     "29",
+     "30",
+     "31",
+     "32",
+     "33",
+     "34",
+     "35",
+     "36",
+     "37",
+     "38",
+     "39",
+     "40",
+     "41",
+     "42",
+     "43",
+     "44",
+     "45",
+     "46",
+     "47",
+     "48",
+     "49",
+     "50",
+     "51",
+     "52",
+     "53",
+     "54",
+     "55",
+     "56",
+     "57",
+     "58",
+     "59",
+     "60",
+     "61",
+     "62",
+     "63",
+     "64",
+     "65",
+     "66",
+     "67",
+     "68",
+     "69",
+     "70",
+     "71",
+     "72",
+     "73",
+     "74",
+     "75"
+    ],
+    "ball": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15",
+     "16",
+     "17",
+     "18",
+     "19",
+     "20",
+     "21",
+     "22",
+     "23",
+     "24",
+     "25",
+     "26",
+     "27",
+     "28",
+     "29",
+     "30",
+     "31",
+     "32",
+     "33",
+     "34",
+     "35",
+     "36",
+     "37",
+     "38",
+     "39",
+     "40",
+     "41",
+     "42",
+     "43",
+     "44",
+     "45",
+     "46",
+     "47",
+     "48",
+     "49",
+     "50",
+     "51",
+     "52",
+     "53",
+     "54",
+     "55",
+     "56",
+     "57",
+     "58",
+     "59",
+     "60",
+     "61",
+     "62",
+     "63",
+     "64",
+     "65",
+     "66",
+     "67",
+     "68",
+     "69",
+     "70",
+     "71",
+     "72",
+     "73",
+     "74",
+     "75"
+    ],
+    "fireworks": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15",
+     "16",
+     "17",
+     "18",
+     "19",
+     "20",
+     "21",
+     "22",
+     "23",
+     "24",
+     "25",
+     "26",
+     "27",
+     "28",
+     "29",
+     "30",
+     "31",
+     "32",
+     "33",
+     "34",
+     "35",
+     "36",
+     "37",
+     "38",
+     "39",
+     "40",
+     "41",
+     "42",
+     "43",
+     "44",
+     "45",
+     "46",
+     "47",
+     "48",
+     "49",
+     "50",
+     "51",
+     "52",
+     "53",
+     "54",
+     "55",
+     "56",
+     "57",
+     "58",
+     "59",
+     "60",
+     "61",
+     "62",
+     "63",
+     "64",
+     "65",
+     "66",
+     "67",
+     "68",
+     "69",
+     "70",
+     "71",
+     "72",
+     "73",
+     "74",
+     "75"
+    ],
+    "seasons": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15",
+     "16",
+     "17",
+     "18",
+     "19",
+     "20",
+     "21",
+     "22",
+     "23",
+     "24",
+     "25",
+     "26",
+     "27",
+     "28",
+     "29",
+     "30",
+     "31",
+     "32",
+     "33",
+     "34",
+     "35",
+     "36",
+     "37",
+     "38",
+     "39",
+     "40",
+     "41",
+     "42",
+     "43",
+     "44",
+     "45",
+     "46",
+     "47",
+     "48",
+     "49",
+     "50",
+     "51",
+     "52",
+     "53",
+     "54",
+     "55",
+     "56",
+     "57",
+     "58",
+     "59",
+     "60",
+     "61",
+     "62",
+     "63",
+     "64",
+     "65",
+     "66",
+     "67",
+     "68",
+     "69",
+     "70",
+     "71",
+     "72",
+     "73",
+     "74",
+     "75"
+    ]
+   },
+   "styles": [
+    "plain",
+    "ball",
+    "fireworks",
+    "seasons"
+   ],
+   "columns": {
+    "B": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15"
+    ],
+    "I": [
+     "16",
+     "17",
+     "18",
+     "19",
+     "20",
+     "21",
+     "22",
+     "23",
+     "24",
+     "25",
+     "26",
+     "27",
+     "28",
+     "29",
+     "30"
+    ],
+    "N": [
+     "31",
+     "32",
+     "33",
+     "34",
+     "35",
+     "36",
+     "37",
+     "38",
+     "39",
+     "40",
+     "41",
+     "42",
+     "43",
+     "44",
+     "45"
+    ],
+    "G": [
+     "46",
+     "47",
+     "48",
+     "49",
+     "50",
+     "51",
+     "52",
+     "53",
+     "54",
+     "55",
+     "56",
+     "57",
+     "58",
+     "59",
+     "60"
+    ],
+    "O": [
+     "61",
+     "62",
+     "63",
+     "64",
+     "65",
+     "66",
+     "67",
+     "68",
+     "69",
+     "70",
+     "71",
+     "72",
+     "73",
+     "74",
+     "75"
+    ]
+   },
+   "generations": [
+    {
+     "name": "2026-11-29-ball-15-per-letter-30-cards",
+     "preset": "ball",
+     "style": "ball",
+     "cards": 30,
+     "per_letter": 15,
+     "columns": {
+      "B": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8",
+       "9",
+       "10",
+       "11",
+       "12",
+       "13",
+       "14",
+       "15"
+      ],
+      "I": [
+       "16",
+       "17",
+       "18",
+       "19",
+       "20",
+       "21",
+       "22",
+       "23",
+       "24",
+       "25",
+       "26",
+       "27",
+       "28",
+       "29",
+       "30"
+      ],
+      "N": [
+       "31",
+       "32",
+       "33",
+       "34",
+       "35",
+       "36",
+       "37",
+       "38",
+       "39",
+       "40",
+       "41",
+       "42",
+       "43",
+       "44",
+       "45"
+      ],
+      "G": [
+       "46",
+       "47",
+       "48",
+       "49",
+       "50",
+       "51",
+       "52",
+       "53",
+       "54",
+       "55",
+       "56",
+       "57",
+       "58",
+       "59",
+       "60"
+      ],
+      "O": [
+       "61",
+       "62",
+       "63",
+       "64",
+       "65",
+       "66",
+       "67",
+       "68",
+       "69",
+       "70",
+       "71",
+       "72",
+       "73",
+       "74",
+       "75"
+      ]
+     },
+     "caller": "library/standard-bingo/generations/2026-11-29-ball-15-per-letter-30-cards/caller.html",
+     "pdfs": [
+      "library/standard-bingo/generations/2026-11-29-ball-15-per-letter-30-cards/cards.pdf",
+      "library/standard-bingo/generations/2026-11-29-ball-15-per-letter-30-cards/caller_legend.pdf"
+     ]
+    },
+    {
+     "name": "2026-11-29-classic-10-per-letter-30-cards",
+     "preset": "classic",
+     "style": "plain",
+     "cards": 30,
+     "per_letter": 10,
+     "columns": {
+      "B": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8",
+       "9",
+       "10"
+      ],
+      "I": [
+       "16",
+       "17",
+       "18",
+       "19",
+       "20",
+       "21",
+       "22",
+       "23",
+       "24",
+       "25"
+      ],
+      "N": [
+       "31",
+       "32",
+       "33",
+       "34",
+       "35",
+       "36",
+       "37",
+       "38",
+       "39",
+       "40"
+      ],
+      "G": [
+       "46",
+       "47",
+       "48",
+       "49",
+       "50",
+       "51",
+       "52",
+       "53",
+       "54",
+       "55"
+      ],
+      "O": [
+       "61",
+       "62",
+       "63",
+       "64",
+       "65",
+       "66",
+       "67",
+       "68",
+       "69",
+       "70"
+      ]
+     },
+     "caller": "library/standard-bingo/generations/2026-11-29-classic-10-per-letter-30-cards/caller.html",
+     "pdfs": [
+      "library/standard-bingo/generations/2026-11-29-classic-10-per-letter-30-cards/cards.pdf",
+      "library/standard-bingo/generations/2026-11-29-classic-10-per-letter-30-cards/caller_legend.pdf"
+     ]
+    },
+    {
+     "name": "2026-11-29-classic-12-per-letter-30-cards",
+     "preset": "classic",
+     "style": "plain",
+     "cards": 30,
+     "per_letter": 12,
+     "columns": {
+      "B": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8",
+       "9",
+       "10",
+       "11",
+       "12"
+      ],
+      "I": [
+       "16",
+       "17",
+       "18",
+       "19",
+       "20",
+       "21",
+       "22",
+       "23",
+       "24",
+       "25",
+       "26",
+       "27"
+      ],
+      "N": [
+       "31",
+       "32",
+       "33",
+       "34",
+       "35",
+       "36",
+       "37",
+       "38",
+       "39",
+       "40",
+       "41",
+       "42"
+      ],
+      "G": [
+       "46",
+       "47",
+       "48",
+       "49",
+       "50",
+       "51",
+       "52",
+       "53",
+       "54",
+       "55",
+       "56",
+       "57"
+      ],
+      "O": [
+       "61",
+       "62",
+       "63",
+       "64",
+       "65",
+       "66",
+       "67",
+       "68",
+       "69",
+       "70",
+       "71",
+       "72"
+      ]
+     },
+     "caller": "library/standard-bingo/generations/2026-11-29-classic-12-per-letter-30-cards/caller.html",
+     "pdfs": [
+      "library/standard-bingo/generations/2026-11-29-classic-12-per-letter-30-cards/cards.pdf",
+      "library/standard-bingo/generations/2026-11-29-classic-12-per-letter-30-cards/caller_legend.pdf"
+     ]
+    },
+    {
+     "name": "2026-11-29-classic-15-per-letter-30-cards",
+     "preset": "classic",
+     "style": "plain",
+     "cards": 30,
+     "per_letter": 15,
+     "columns": {
+      "B": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8",
+       "9",
+       "10",
+       "11",
+       "12",
+       "13",
+       "14",
+       "15"
+      ],
+      "I": [
+       "16",
+       "17",
+       "18",
+       "19",
+       "20",
+       "21",
+       "22",
+       "23",
+       "24",
+       "25",
+       "26",
+       "27",
+       "28",
+       "29",
+       "30"
+      ],
+      "N": [
+       "31",
+       "32",
+       "33",
+       "34",
+       "35",
+       "36",
+       "37",
+       "38",
+       "39",
+       "40",
+       "41",
+       "42",
+       "43",
+       "44",
+       "45"
+      ],
+      "G": [
+       "46",
+       "47",
+       "48",
+       "49",
+       "50",
+       "51",
+       "52",
+       "53",
+       "54",
+       "55",
+       "56",
+       "57",
+       "58",
+       "59",
+       "60"
+      ],
+      "O": [
+       "61",
+       "62",
+       "63",
+       "64",
+       "65",
+       "66",
+       "67",
+       "68",
+       "69",
+       "70",
+       "71",
+       "72",
+       "73",
+       "74",
+       "75"
+      ]
+     },
+     "caller": "library/standard-bingo/generations/2026-11-29-classic-15-per-letter-30-cards/caller.html",
+     "pdfs": [
+      "library/standard-bingo/generations/2026-11-29-classic-15-per-letter-30-cards/cards.pdf",
+      "library/standard-bingo/generations/2026-11-29-classic-15-per-letter-30-cards/caller_legend.pdf"
+     ]
+    },
+    {
+     "name": "2026-11-29-classic-7-per-letter-30-cards",
+     "preset": "classic",
+     "style": "plain",
+     "cards": 30,
+     "per_letter": 7,
+     "columns": {
+      "B": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7"
+      ],
+      "I": [
+       "16",
+       "17",
+       "18",
+       "19",
+       "20",
+       "21",
+       "22"
+      ],
+      "N": [
+       "31",
+       "32",
+       "33",
+       "34",
+       "35",
+       "36",
+       "37"
+      ],
+      "G": [
+       "46",
+       "47",
+       "48",
+       "49",
+       "50",
+       "51",
+       "52"
+      ],
+      "O": [
+       "61",
+       "62",
+       "63",
+       "64",
+       "65",
+       "66",
+       "67"
+      ]
+     },
+     "caller": "library/standard-bingo/generations/2026-11-29-classic-7-per-letter-30-cards/caller.html",
+     "pdfs": [
+      "library/standard-bingo/generations/2026-11-29-classic-7-per-letter-30-cards/cards.pdf",
+      "library/standard-bingo/generations/2026-11-29-classic-7-per-letter-30-cards/caller_legend.pdf"
+     ]
+    },
+    {
+     "name": "2026-11-29-classic-8-per-letter-30-cards",
+     "preset": "classic",
+     "style": "plain",
+     "cards": 30,
+     "per_letter": 8,
+     "columns": {
+      "B": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ],
+      "I": [
+       "16",
+       "17",
+       "18",
+       "19",
+       "20",
+       "21",
+       "22",
+       "23"
+      ],
+      "N": [
+       "31",
+       "32",
+       "33",
+       "34",
+       "35",
+       "36",
+       "37",
+       "38"
+      ],
+      "G": [
+       "46",
+       "47",
+       "48",
+       "49",
+       "50",
+       "51",
+       "52",
+       "53"
+      ],
+      "O": [
+       "61",
+       "62",
+       "63",
+       "64",
+       "65",
+       "66",
+       "67",
+       "68"
+      ]
+     },
+     "caller": "library/standard-bingo/generations/2026-11-29-classic-8-per-letter-30-cards/caller.html",
+     "pdfs": [
+      "library/standard-bingo/generations/2026-11-29-classic-8-per-letter-30-cards/cards.pdf",
+      "library/standard-bingo/generations/2026-11-29-classic-8-per-letter-30-cards/caller_legend.pdf"
+     ]
+    },
+    {
+     "name": "2026-11-29-classic-9-per-letter-30-cards",
+     "preset": "classic",
+     "style": "plain",
+     "cards": 30,
+     "per_letter": 9,
+     "columns": {
+      "B": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8",
+       "9"
+      ],
+      "I": [
+       "16",
+       "17",
+       "18",
+       "19",
+       "20",
+       "21",
+       "22",
+       "23",
+       "24"
+      ],
+      "N": [
+       "31",
+       "32",
+       "33",
+       "34",
+       "35",
+       "36",
+       "37",
+       "38",
+       "39"
+      ],
+      "G": [
+       "46",
+       "47",
+       "48",
+       "49",
+       "50",
+       "51",
+       "52",
+       "53",
+       "54"
+      ],
+      "O": [
+       "61",
+       "62",
+       "63",
+       "64",
+       "65",
+       "66",
+       "67",
+       "68",
+       "69"
+      ]
+     },
+     "caller": "library/standard-bingo/generations/2026-11-29-classic-9-per-letter-30-cards/caller.html",
+     "pdfs": [
+      "library/standard-bingo/generations/2026-11-29-classic-9-per-letter-30-cards/cards.pdf",
+      "library/standard-bingo/generations/2026-11-29-classic-9-per-letter-30-cards/caller_legend.pdf"
+     ]
+    },
+    {
+     "name": "2026-11-29-fireworks-15-per-letter-30-cards",
+     "preset": "fireworks",
+     "style": "fireworks",
+     "cards": 30,
+     "per_letter": 15,
+     "columns": {
+      "B": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8",
+       "9",
+       "10",
+       "11",
+       "12",
+       "13",
+       "14",
+       "15"
+      ],
+      "I": [
+       "16",
+       "17",
+       "18",
+       "19",
+       "20",
+       "21",
+       "22",
+       "23",
+       "24",
+       "25",
+       "26",
+       "27",
+       "28",
+       "29",
+       "30"
+      ],
+      "N": [
+       "31",
+       "32",
+       "33",
+       "34",
+       "35",
+       "36",
+       "37",
+       "38",
+       "39",
+       "40",
+       "41",
+       "42",
+       "43",
+       "44",
+       "45"
+      ],
+      "G": [
+       "46",
+       "47",
+       "48",
+       "49",
+       "50",
+       "51",
+       "52",
+       "53",
+       "54",
+       "55",
+       "56",
+       "57",
+       "58",
+       "59",
+       "60"
+      ],
+      "O": [
+       "61",
+       "62",
+       "63",
+       "64",
+       "65",
+       "66",
+       "67",
+       "68",
+       "69",
+       "70",
+       "71",
+       "72",
+       "73",
+       "74",
+       "75"
+      ]
+     },
+     "caller": "library/standard-bingo/generations/2026-11-29-fireworks-15-per-letter-30-cards/caller.html",
+     "pdfs": [
+      "library/standard-bingo/generations/2026-11-29-fireworks-15-per-letter-30-cards/cards.pdf",
+      "library/standard-bingo/generations/2026-11-29-fireworks-15-per-letter-30-cards/caller_legend.pdf"
+     ]
+    },
+    {
+     "name": "2026-11-29-seasons-15-per-letter-30-cards",
+     "preset": "seasons",
+     "style": "seasons",
+     "cards": 30,
+     "per_letter": 15,
+     "columns": {
+      "B": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8",
+       "9",
+       "10",
+       "11",
+       "12",
+       "13",
+       "14",
+       "15"
+      ],
+      "I": [
+       "16",
+       "17",
+       "18",
+       "19",
+       "20",
+       "21",
+       "22",
+       "23",
+       "24",
+       "25",
+       "26",
+       "27",
+       "28",
+       "29",
+       "30"
+      ],
+      "N": [
+       "31",
+       "32",
+       "33",
+       "34",
+       "35",
+       "36",
+       "37",
+       "38",
+       "39",
+       "40",
+       "41",
+       "42",
+       "43",
+       "44",
+       "45"
+      ],
+      "G": [
+       "46",
+       "47",
+       "48",
+       "49",
+       "50",
+       "51",
+       "52",
+       "53",
+       "54",
+       "55",
+       "56",
+       "57",
+       "58",
+       "59",
+       "60"
+      ],
+      "O": [
+       "61",
+       "62",
+       "63",
+       "64",
+       "65",
+       "66",
+       "67",
+       "68",
+       "69",
+       "70",
+       "71",
+       "72",
+       "73",
+       "74",
+       "75"
+      ]
+     },
+     "caller": "library/standard-bingo/generations/2026-11-29-seasons-15-per-letter-30-cards/caller.html",
+     "pdfs": [
+      "library/standard-bingo/generations/2026-11-29-seasons-15-per-letter-30-cards/cards.pdf",
+      "library/standard-bingo/generations/2026-11-29-seasons-15-per-letter-30-cards/caller_legend.pdf"
      ]
     }
    ]
@@ -888,10 +2434,13 @@
      "Scarf"
     ]
    },
+   "styles": [],
+   "columns": null,
    "generations": [
     {
      "name": "2026-11-28-thanksgiving-30-cards",
      "preset": "main",
+     "style": null,
      "cards": 30,
      "per_letter": 8,
      "columns": {

@@ -32,6 +32,10 @@ If a theme already fits the request, offer the cheapest path before drawing anyt
 - **New cards, same plan:** `build --config <generation>/settings.json --card-seed <new number> --cards N`.
 - **Remix:** another preset, finish, orientation, difficulty or text, using the existing pictures.
 - **Extend:** draw only the few new pictures the user wants and add them to a preset.
+- **Number bingo:** `standard-bingo` is classic 75-ball bingo with the numbers 1–75 as pictures,
+  pinned to their columns (`theme.json` → `columns`) and drawn four ways (presets `classic`, `ball`,
+  `fireworks`, `seasons`, each picking a `style`). Any size from 5 to 15 per letter uses the lowest
+  numbers of each column. Build with `--no-labels`, since the number is the picture.
 
 ## 2. Setup interview (new theme or remix)
 Ask with AskUserQuestion, in short rounds. Recommend defaults, but the user decides.
@@ -93,6 +97,9 @@ Ask with AskUserQuestion, in short rounds. Recommend defaults, but the user deci
   - One bold subject per icon, readable at 0.6". Keep similar subjects clearly different.
 - **Scenes:** 500x188 canvas, pale colors, the middle third kept clear for the title.
 - **List the pictures in a preset** in `theme.json`, in priority order.
+- **One theme drawn several ways** (same names, different looks): define `STYLES` in `icons.py` and
+  give each preset a `style`. **Pinned columns** (like real bingo numbers): `columns` in `theme.json`.
+- **Keep PDFs small:** no `stroke-dasharray` or `opacity` in pictures; use solid strokes and tints.
 - **Write five fun facts for every picture** under `facts` in `theme.json`, as a list (the caller shows the next one each round): each a true, kid-friendly line, under about 90 characters, with a Bible reference for faith pictures. Only include facts you're confident are accurate; leave a picture out rather than guess. The caller shows them under the picture (never read aloud).
 - **Check:** render a contact sheet (each icon at about 180px with its name, via headless Chrome `--screenshot`), look at it, and fix clipping, overflow or unclear pictures.
 
