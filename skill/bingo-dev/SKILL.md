@@ -112,6 +112,9 @@ These came from many rounds of revisions. Apply them to new features without bei
   (a reference card). What must match is behavior: a key opens and closes it, Esc closes it,
   closing Controls or Game Setup puts focus on the Controls button, and
   **Space still calls** afterwards. No dropdown arrows on top-bar buttons.
+- **Line things up with what's already there:** a control that floats on its own (the eye with the
+  panel hidden) aligns to the nearest existing edge (the last top-bar button's right edge), and text
+  in a bar shares the buttons' centre line. Measure it in a test, don't eyeball it.
 - **Hiding means collapsing:** a hidden panel gives its space back (the call re-centres), leaving
   only the control that brings it back. Never leave an empty box where something was.
 - **A lean top bar:** only ⌨, Controls and Full Screen. Anything new goes inside Controls

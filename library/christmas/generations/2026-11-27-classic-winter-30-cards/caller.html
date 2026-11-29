@@ -1073,6 +1073,19 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
   .stage:not(.status-on) .s-halo{width:min(46vh,80vw);height:min(46vh,80vw)}
   .stage:not(.status-on) .s-recent{grid-row:2;justify-self:center;align-self:center;flex-direction:row;height:auto;gap:10px;--pv:min(56px,13vw,6.5vh)}
 }
+
+/* ===================== Header polish ===================== */
+/* phone on its side: the title and pills sit on the buttons' centre line */
+@media (orientation:landscape) and (max-height:520px){.stage .s-top .words{align-items:center}}
+/* the header scene: full strength, fading out at its right edge into the header (no hard block edge,
+   no wash over it). Dark Mode draws the same scene as light grey lines on dark, with no colour. */
+.stage .s-top .scene.sl{-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent);mask-image:linear-gradient(90deg,#000 55%,transparent)}
+.stage .s-top::after{background:none}
+.stage.dark .s-top::after{background:none}
+.stage .s-top .scene.sl{filter:saturate(1.35) contrast(1.12)}
+.stage.dark .s-top .scene.sl{filter:none;opacity:.7}
+.stage.dark .s-top .scene.sl *{fill:none!important;stroke:#B9B7C2!important;stroke-width:1.1px!important;vector-effect:non-scaling-stroke}
+.stage.dark .s-top .scene.sl [fill^="url(#sky"],.stage.dark .s-top .scene.sl defs *{stroke:none!important}   /* no box round the sky */
 </style></head>
 <body>
 <section class="player" id="player" hidden aria-label="Your bingo card">
@@ -1921,7 +1934,21 @@ function fitHalo() {
 }
 // Landscape: the recent-calls column is centred on the big picture's circle (the picture sits above
 // the name and fact, so it isn't the middle of its row).
+// Panel hidden: the eye lines up under the last top-bar button (Full Screen, or Controls where full
+// screen isn't possible), right edges matching and the same size, a small gap below the header line.
+function placeEye() {
+  const side = document.querySelector('#stage .s-side'), eye = $('sEye');
+  side.style.top = side.style.right = ''; eye.style.width = eye.style.height = '';
+  if (sShow) return;
+  const anchor = [$('sFull'), $('sCtl')].find(b => b.offsetWidth), st = $('stage').getBoundingClientRect();
+  if (!anchor) return;
+  const a = anchor.getBoundingClientRect(), small = innerWidth <= 600 || innerHeight <= 520;
+  side.style.right = Math.round(st.right - a.right) + 'px';
+  side.style.top = Math.round($('sTop').getBoundingClientRect().bottom - st.top + (small ? 10 : 16)) + 'px';
+  eye.style.width = eye.style.height = Math.round(Math.min(a.height, 48)) + 'px';
+}
 function placeRecent() {
+  placeEye();
   const r = $('sRecent'), halo = $('sNow').querySelector('.s-halo'), land = matchMedia('(orientation:landscape)').matches;
   r.style.marginTop = r.style.marginLeft = '';
   if (!halo || !r.offsetHeight || !land) return;

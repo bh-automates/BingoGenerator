@@ -14,6 +14,8 @@ async function test(t) {
   const h = R(halo()), r = R($('sRecent')), eye = R($('sEye')), nm = R(document.querySelector('#sNow .s-call')), bar = R($('sNext'));
   const f = document.querySelector('#sNow .s-fact'), fr = f && R(f);
   t.ok('only the eye is left of the panel', !$('stage').classList.contains('status-on') && visible($('sEye')) && !visible(document.querySelector('.s-seg')) && !visible($('sStatus')));
+  const fb = [$('sFull'), $('sCtl')].find(x => x.offsetWidth).getBoundingClientRect(), hb = $('sTop').getBoundingClientRect().bottom;
+  t.ok('the eye lines up under the last top-bar button (right edges match, a small gap below the header)', Math.abs(eye.right - fb.right) <= 1 && eye.top - hb >= 8 && eye.top - hb <= 18, [eye.right, fb.right, eye.top, hb].map(Math.round).join());
   t.ok('the eye sits top-right, on screen, clear of everything', inView($('sEye')) && eye.left > innerWidth * 0.7 && eye.top < h.top + h.height / 2 && overlaps(['sEye', 'sRecent']) === 0 && !(eye.right > h.left && eye.left < h.right && eye.bottom > h.top && eye.top < h.bottom));
   t.ok('the picture and name are centred on the screen', Math.abs((h.left + h.right) / 2 - innerWidth / 2) < innerWidth * 0.04 && Math.abs((nm.left + nm.right) / 2 - innerWidth / 2) < innerWidth * 0.04, [h.left, h.right, nm.left, nm.right, innerWidth].map(Math.round).join());
   t.ok('the fun fact keeps its width', !fr || fr.width <= 905);

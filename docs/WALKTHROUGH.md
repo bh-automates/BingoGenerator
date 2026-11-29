@@ -348,6 +348,14 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   focus back to the Controls button); only a button inside an open menu or pop-up
   (`#sDrawer`, `#info`, `#help`, `#sCard`, `#qrBig`, `#clearAsk`) keeps Space
   for itself.
+- **Header scene:** full strength in light mode, faded out at its right edge
+  with a CSS `mask-image` (no wash over it, so no hard block edge). In Dark Mode
+  every shape is drawn as a light-grey outline with no fill (`fill:none`,
+  `stroke:#B9B7C2`, `vector-effect:non-scaling-stroke`); the sky (the shape
+  filled with the `sky` gradient) gets no outline, so there's no box.
+- **Eye with the panel hidden:** `placeEye()` (run from `placeRecent()`) lines
+  the eye up under the last top-bar button: right edges matching, the same
+  size, 10 px below the header on phones and 16 px on bigger screens.
 - **Short landscape (phone on its side, browser bar showing):** `fitHalo()`
   measures the room left in `#sNow` after the name and fun-fact box (both fixed
   heights that never shrink) and, if the picture's CSS size doesn't fit, sets
