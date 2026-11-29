@@ -973,6 +973,7 @@ input.switch:focus-visible{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 5px #2E6
   .stage .s-start .s-wait{font-size:22px}
   .s-startl,.s-startp{font-size:14px}
   .stage .s-bar .btn.primary{min-height:44px;font-size:17px;min-width:170px}
+  #sNext{padding-top:3px;padding-bottom:3px}#sNext .nsub{font-size:11px;margin-top:1px}   /* the second line fits in 44px */
   .stage .s-bar .btn.iconbtn{width:44px;height:44px;min-height:44px}
   .s-tabs .eye{width:32px;height:32px}
   .s-seg button,.s-seg button + button{min-height:28px;padding:4px 8px}
@@ -1553,7 +1554,7 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
   <div class="s-tip" id="sTip" hidden></div>
   <div class="s-card" id="sCard" hidden role="dialog" aria-modal="true" aria-labelledby="sCardT"><div class="confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="s-card-in"><button class="btn ghost round closex" id="sCardX" type="button" aria-label="Close This Card">{{i:x}}</button><div class="s-bigb" aria-hidden="true">BINGO!</div><h3 id="sCardT"></h3><div id="sCardMini"></div><div class="verdict" id="sCardV"></div><button class="btn primary" id="sCardBack" type="button">Back to Calling</button></div></div>
   <div class="s-bar">
-    <button class="btn primary" id="sNext" type="button" aria-label="Call Next (hold for Auto-Call)" title="Call Next (Space) · hold 3 s for Auto-Call"><span class="nx"><span id="sNextL">Call Next</span><span class="nsub" aria-hidden="true"><span class="off">Hold for Auto</span><span class="on">Hold to Stop</span></span></span> <span class="kh">Space</span></button>
+    <button class="btn primary" id="sNext" type="button" aria-label="Call Next, hold for Auto-Call" title="Call Next (Space) · hold 3 s for Auto-Call"><span class="nx"><span id="sNextL">Call Next</span><span class="nsub" aria-hidden="true"><span class="off">Hold for Auto</span><span class="on">Hold to Stop</span></span></span> <span class="kh">Space</span></button>
     <button class="pausebtn btn iconbtn" id="sPause" type="button" hidden aria-label="Pause Auto-Call" title="Pause / Resume Auto-Call (X)">{{i:pause}}</button>
     <button class="btn iconbtn" id="sUndo" type="button" aria-label="Undo Last Call (hold for New Game)" title="Undo Last Call (Z) · hold 3 s to clear all">{{i:undo}}</button>
     <div class="countdown" id="sCd" hidden><div class="track"><div class="fill"></div></div><span class="cdText"></span></div>
@@ -1698,6 +1699,10 @@ function fillVoices() {
   // Phones hand the list over a bit at a time (iPhones often fire no "voiceschanged" at all), so
   // the list is read again until it settles; a refill never shrinks a list that already loaded.
   if (got.length < voices.length && $('voiceSel').options.length > 1) return;
+  // Nothing new: leave the list alone, so an open dropdown isn't rebuilt under the caller's finger.
+  const ids = got.map(v => v.voiceURI).join('|');
+  if (ids === fillVoices.ids && $('voiceSel').options.length > 1) { voices = got; return; }
+  fillVoices.ids = ids;
   voices = got;
   const opt = v => '<option value="' + esc(v.voiceURI) + '">' + esc(baseName(v)) + (v.lang ? ' (' + esc(v.lang) + ')' : '') + '</option>';
   const byName = (a, b) => a.name.localeCompare(b.name);
@@ -1720,7 +1725,8 @@ function fillVoices() {
 function currentVoice() {
   const val = $('voiceSel').value, all = speechSynthesis.getVoices();
   if (val) return all.find(v => v.voiceURI === val) || voices.find(v => v.voiceURI === val);
-  return all.find(v => v.default) || fallbackRec(all);
+  const d = all.find(v => v.default);
+  return d && /^en/i.test(d.lang) ? d : fallbackRec(all);   // a German system voice won't read English names
 }
 function saveVoice() { store.set('bingo-caller:voice2', vs); }
 $('rate').value = vs.rate; $('rateV').textContent = (+vs.rate).toFixed(2).replace(/0$/, '') + '×';
@@ -1874,7 +1880,7 @@ function holdStart(e) {
 }
 function holdEnd() { clearTimeout(holdT); clearTimeout(holdHintT); $('sUndo').classList.remove('holding'); }
 // Mouse and pen: pointer events, and the click that follows undoes (unless the hold finished).
-$('sUndo').addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') holdStart(e); });
+$('sUndo').addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') { held = false; holdStart(e); } });
 ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $('sUndo').addEventListener(ev, e => { if (e.pointerType !== 'touch') holdEnd(); }));
 $('sUndo').addEventListener('contextmenu', e => e.preventDefault());   // no long-press menu on phones
 $('sUndo').onclick = () => { if (held) { held = false; return; } undo(); };
@@ -1912,13 +1918,15 @@ function nextHoldStart(e) {
     nHeld = true; nextHoldEnd();
     if (!on && paused) setPaused(false);
     $('auto').checked = !on; $('auto').dispatchEvent(new Event('change'));
-    flash(on ? 'Auto-Call Off' : 'Auto-Call On · Every ' + $('secs').value + 's');
+    flash(on ? 'Auto-Call Off' : 'Auto-Call On · ' + $('secs').value + 's');
     try { if (navigator.vibrate) navigator.vibrate(30); } catch (err) {}
   }, HOLD_MS);
   return true;
 }
 function nextHoldEnd() { clearTimeout(nHoldT); clearTimeout(nHintT); $('sNext').classList.remove('holding'); }
-$('sNext').addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') nextHoldStart(e); });
+// A hold that ended off the button leaves no click to clear nHeld, so each new press clears it.
+$('sNext').addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') { nHeld = false; nextHoldStart(e); } });
+$('sNext').addEventListener('keydown', e => { if (e.key === 'Enter' && e.repeat) e.preventDefault(); });   // holding Enter calls once
 ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $('sNext').addEventListener(ev, e => { if (e.pointerType !== 'touch') nextHoldEnd(); }));
 $('sNext').addEventListener('contextmenu', e => e.preventDefault());
 $('sNext').addEventListener('touchstart', e => { if ($('sNext').disabled) return; e.preventDefault(); nTouch = nextHoldStart({}); }, {passive: false});
@@ -2112,6 +2120,7 @@ function renderStage() {
       (wins.length ? '<div class="s-startp">Win with <b>' + esc(wins.join(' · ')) + '</b></div>' : '') + '</div></div>';
   }
   $('sNextL').textContent = called.length ? 'Call Next' : 'Call First Picture';
+  $('sNext').setAttribute('aria-label', $('sNextL').textContent + ($('auto').checked ? ', hold to stop Auto-Call' : ', hold for Auto-Call'));
   fitName(); fitFact(); fitHalo();
   // the 4 calls before this one, beside the big picture: tinted with the letter colour, letter in the
   // corner; always 4 slots (empty ones dashed) so nothing moves as the game starts
