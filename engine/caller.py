@@ -1185,6 +1185,13 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
 .stage .s-call{white-space:nowrap;max-width:100%;overflow:hidden}
 .stage .s-call > span{flex:0 0 auto}
 .stage.dark input[type=range]{accent-color:var(--inner);color-scheme:dark}
+
+/* keyboard list: grouped by keyboard row, compact so it fits a laptop screen */
+.help .card{max-height:calc(100vh - 32px);overflow:auto}
+.help .kgrp th{text-align:left;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:12px 0 4px}
+.help td{padding:6px 0}
+.help td:first-child{white-space:nowrap;padding-right:14px}
+.stage.dark .help .kgrp th{color:var(--smuted)}
 </style></head>
 <body>
 <section class="player" id="player" hidden aria-label="Your bingo card">
@@ -1385,21 +1392,24 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
     <h3>Keyboard Shortcuts</h3>
     <table>
       <tr><td><kbd>Space</kbd> or <kbd>N</kbd></td><td>Call the next picture</td></tr>
-      <tr><td><kbd>Z</kbd></td><td>Undo the last call</td></tr>
-      <tr><td><kbd>X</kbd></td><td>Pause / Resume Auto-Call</td></tr>
-      <tr><td><kbd>Q</kbd></td><td>New Game (asks first; Q again clears)</td></tr>
-      <tr><td><kbd>F</kbd></td><td>Full Screen (TV / projector)</td></tr>
-      <tr><td><kbd>W</kbd></td><td>Controls (settings)</td></tr>
-      <tr><td><kbd>E</kbd></td><td>Game Setup (set, printing, info)</td></tr>
+      <tr class="kgrp"><th colspan="2">Screen</th></tr>
       <tr><td><kbd>A</kbd></td><td>Auto-Call on / off</td></tr>
-      <tr><td><kbd>V</kbd></td><td>Read Calls Aloud on / off</td></tr>
-      <tr><td><kbd>B</kbd></td><td>Show Bingo Count on / off</td></tr>
-      <tr><td><kbd>C</kbd></td><td>Chime on Bingo on / off</td></tr>
-      <tr><td><kbd>P</kbd></td><td>Bingo Pop-Up on / off</td></tr>
       <tr><td><kbd>S</kbd></td><td>Fun Facts on / off</td></tr>
       <tr><td><kbd>D</kbd></td><td>Dark Mode on / off</td></tr>
+      <tr><td><kbd>F</kbd></td><td>Full Screen (TV / projector)</td></tr>
+      <tr><td><kbd>P</kbd></td><td>Bingo Pop-Up on / off</td></tr>
+      <tr class="kgrp"><th colspan="2">Game and Menus</th></tr>
+      <tr><td><kbd>Q</kbd></td><td>New Game (asks first; Q again clears)</td></tr>
+      <tr><td><kbd>W</kbd></td><td>Controls (settings)</td></tr>
+      <tr><td><kbd>E</kbd></td><td>Game Setup (set, printing, info)</td></tr>
       <tr><td><kbd>?</kbd></td><td>This list</td></tr>
       <tr><td><kbd>Esc</kbd></td><td>Close a pop-up, Controls or Game Setup; leave Full Screen</td></tr>
+      <tr class="kgrp"><th colspan="2">Calling</th></tr>
+      <tr><td><kbd>Z</kbd></td><td>Undo the last call</td></tr>
+      <tr><td><kbd>X</kbd></td><td>Pause / Resume Auto-Call</td></tr>
+      <tr><td><kbd>C</kbd></td><td>Chime on Bingo on / off</td></tr>
+      <tr><td><kbd>V</kbd></td><td>Read Calls Aloud on / off</td></tr>
+      <tr><td><kbd>B</kbd></td><td>Show Bingo Count on / off</td></tr>
     </table>
   </div>
 </div>
