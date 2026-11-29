@@ -228,8 +228,11 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   inside `#stage`: `setStage(true)` moves the settings bodies into the Controls
   drawer and the pop-ups (BINGO banner, keyboard help, Clear the Boards?, big
   QR code) and Game Setup (`#info`) into `#stage` with `moveIn()`. In full
-  screen the browser takes Esc itself: if a pop-up was open (`lastPopupEsc`),
-  `closePresenterPopups()` closes it too. Esc never closes the caller screen.
+  screen the browser may take Esc itself, so leaving full screen always runs
+  `closePresenterPopups()`. Esc never closes the caller screen; Game Setup's
+  Esc only acts when it's the top layer. The shortcut handler ignores keys
+  another handler already used (`defaultPrevented`) and every calling key
+  while Game Setup is open. New Game never asks for full screen.
 - **Controls drawer** (`#sDrawer`): drops down over the content (absolute, under
   the top bar, so it never steals height from the panel). Its two headings are
   `.tog[data-sec]` buttons, so Call Settings and Game Settings fold up like any
@@ -287,7 +290,8 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   With no calls, `renderStage()` draws the start screen (redrawn when Win With
   changes): the player QR (`QR.svg(playerLink())`), the card range and the
   ticked patterns, and `#sNextL` reads "Call First Picture".
-- **The call:** `fitName()` shrinks a long picture name until it fits one line;
+- **The call:** `fitName()` shrinks a long picture name until `.s-call` no longer
+  overflows (the name's span never shrinks, so the overflow is measurable);
   the fun fact is a fixed box `2.6 × --ffs` tall whenever facts are on (even
   for a picture with no fact), and `fitFact()` shrinks its text until it fits
   two lines (a one-line fact is centered). Both rerun on resize.
@@ -307,8 +311,7 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   map. Ties name the other cards in the title (`bingoTie`). If auto-call was
   running it pauses (`bingoPaused`) and `hideStageCard()` resumes it. Keyboard
   shortcuts (including F) are ignored while it's open; Esc closes it.
-- **New Game:** `newGame()` closes the Controls drawer, redraws the screen, asks
-  for full screen again if it was dropped, and sets `lastNewGame`.
+- **New Game:** `newGame()` closes the Controls drawer and redraws the screen.
 - **Dark Mode:** `#sDark` (saved as `bingo-caller:stageDark`) toggles
   `.stage.dark`, which swaps the screen's own tokens (`--sface`, `--sline`,
   `--sink`, `--smuted`, `--schip`), dims the scene with a wash, and darkens
@@ -330,8 +333,8 @@ recreates the printed set. Change `card_seed` to get a fresh set.
 - **Card bingo map:** `cardView(no)` builds one card's map and verdict;
   `showStageCard()` shows it in the `#sCard` pop-up (from the Cards or Winners
   tab) and refreshes it on every call while it's open.
-- **Screen wake lock:** `updateWakeLock()` holds `navigator.wakeLock` while the
-  caller screen is open (or on a player card), and re-acquires it when the
+- **Screen wake lock:** `updateWakeLock()` holds `navigator.wakeLock` in full
+  screen, while auto-call is running, or on a player card, and re-acquires it when the
   page becomes visible again (the browser drops it when the screen goes dark).
 - **Player cards:** `?play=<set id>&win=…&card=…` switches the page into
   player mode (`startPlayer()`, `body.player` hides the caller). The card is

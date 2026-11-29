@@ -605,7 +605,6 @@ input.switch:focus-visible{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 5px #2E6
 .mini .free::after{content:none}
 .verdict{padding:10px 12px;border-radius:12px;background:var(--bg);font-weight:600}
 .verdict.won{background:#FBE7EA;font-weight:700}
-#showOnStage{margin-top:10px}
 /* snackbar / banners / help keep the system look */
 .help .card{border-radius:20px;padding:24px;max-width:460px}
 .help h3{font-size:22px;font-weight:700;margin:0 0 12px}
@@ -1005,7 +1004,8 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
 @media (orientation:landscape) and (max-height:520px){.stage .s-top .words{padding-right:240px}}
 
 .stage .s-call{white-space:nowrap;max-width:100%;overflow:hidden}
-.stage .s-call > span{overflow:hidden;text-overflow:clip}
+.stage .s-call > span{flex:0 0 auto}
+.stage.dark input[type=range]{accent-color:var(--inner);color-scheme:dark}
 </style></head>
 <body>
 <section class="player" id="player" hidden aria-label="Your bingo card">
@@ -1035,7 +1035,7 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
     <button class="btn" id="infoBtn" type="button" aria-expanded="false" aria-controls="info" aria-label="Game Setup" title="Game Setup (I)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 4.3c.4-1.8 3-1.8 3.4 0a1.7 1.7 0 0 0 2.6 1.1c1.5-.9 3.3.8 2.4 2.4a1.7 1.7 0 0 0 1 2.5c1.8.4 1.8 3 0 3.4a1.7 1.7 0 0 0-1 2.6c.9 1.5-.9 3.3-2.4 2.4a1.7 1.7 0 0 0-2.6 1c-.4 1.8-3 1.8-3.4 0a1.7 1.7 0 0 0-2.6-1c-1.5.9-3.3-.9-2.4-2.4a1.7 1.7 0 0 0-1-2.6c-1.8-.4-1.8-3 0-3.4a1.7 1.7 0 0 0 1-2.5c-.9-1.6.9-3.3 2.4-2.4a1.7 1.7 0 0 0 2.6-1.1z"/><circle cx="12" cy="12" r="3"/></svg><span class="blbl">Game Setup</span></button>
   </div>
 </header>
-<section class="info" id="info" hidden aria-label="Game Setup">
+<section class="info" id="info" hidden role="dialog" aria-label="Game Setup">
   <button class="btn ghost round closex" id="infoX" type="button" aria-label="Close Game Setup"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
   <div class="info-in">
     <div class="panel print">
@@ -1181,7 +1181,7 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
         <ol class="winlog" id="winlog"></ol>
       </div>
       <div class="row" style="margin-top:8px"><label for="cardno">Card #</label><input id="cardno" type="number" min="1"><button class="btn" id="check" type="button">Check Card</button></div>
-      <div class="checkout" id="checkOut" hidden><button class="btn round closex" id="checkX" type="button" aria-label="Close This Card"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button><div id="mini"></div><div class="verdict" id="verdict"></div><button class="btn" id="showOnStage" type="button" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8 20.5h8M12 16.5v4"/></svg>Show on Presenter</button></div>
+      <div class="checkout" id="checkOut" hidden><button class="btn round closex" id="checkX" type="button" aria-label="Close This Card"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button><div id="mini"></div><div class="verdict" id="verdict"></div></div>
       </div>
     </div>
 
@@ -1212,7 +1212,7 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
       <tr><td><kbd>F</kbd></td><td>Full Screen (TV / projector)</td></tr>
       <tr><td><kbd>I</kbd></td><td>Game Setup (set, printing, info)</td></tr>
       <tr><td><kbd>?</kbd></td><td>This list</td></tr>
-      <tr><td><kbd>Esc</kbd></td><td>Close presenter, panels and this list</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Close a pop-up, Controls or Game Setup; leave Full Screen</td></tr>
     </table>
   </div>
 </div>
@@ -1622,7 +1622,7 @@ function setPaused(p) {
 // screen goes dark, so calls can't continue with the screen off.
 let wakeLock = null;
 async function updateWakeLock() {
-  const want = !$('stage').hidden || ($('auto').checked && !paused) || document.body.classList.contains('player');
+  const want = !!document.fullscreenElement || ($('auto').checked && !paused) || document.body.classList.contains('player');
   try {
     if (want && !wakeLock && document.visibilityState === 'visible' && navigator.wakeLock) {
       wakeLock = await navigator.wakeLock.request('screen');
@@ -1668,9 +1668,8 @@ function newGame() {
   stopAuto(); called = []; prevWinners = new Set(); $('toast').classList.remove('show');
   sceneIx = (sceneIx + 1) % Math.max(1, T.scenes.length); factRound++; save(); showScene();
   $('mini').innerHTML = ''; $('verdict').textContent = ''; $('cardno').value = ''; render(false);
-  if (!$('stage').hidden) { lastNewGame = Date.now(); setDrawer(false); renderStage(); if (!document.fullscreenElement) goFullscreen(); $('sNext').focus(); }
+  if (!$('stage').hidden) { setDrawer(false); renderStage(); $('sNext').focus(); }
 }
-let lastNewGame = 0;   // some phones drop full screen while the boards clear: stay in presenter mode
 // Q asks first; Q again (or Clear Boards) clears. x, Cancel or Esc closes.
 function setClearAsk(open) { $('clearAsk').hidden = !open; if (open) $('clearAskGo').focus(); }
 $('clearAskGo').onclick = newGame;
@@ -1686,6 +1685,8 @@ document.addEventListener('keydown', e => {
   const tag = e.target.tagName;
   if (['INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) return;
   const k = e.key;
+  if (e.defaultPrevented && k !== 'Escape') return;   // a button or tile already used this key
+  if (!$('info').hidden && !['Escape', '?', 'i', 'I'].includes(k)) return;   // nothing is called behind Game Setup
   if (k === 'Escape') { if (!$('clearAsk').hidden) { setClearAsk(false); e.preventDefault(); } else if (!$('help').hidden) { setHelp(false); e.preventDefault(); } return; }
   if (!$('clearAsk').hidden) { if (k === 'q' || k === 'Q') { e.preventDefault(); newGame(); } return; }
   if (!$('help').hidden && k !== '?') return;
@@ -1882,7 +1883,7 @@ function renderStageStatus() {
       : '<p class="s-note">' + (anyCond ? 'No winners yet' : 'No win condition ticked') + '</p>';
   }
 }
-// Presenter: tap a card number (All cards) or a winner to pop up that card's bingo map.
+// Tap a card number (Cards) or a winner (Winners) to pop up that card's bingo map.
 var sCardNo = 0;
 let bingoPaused = false;
 let bingoTie = [];
@@ -1946,7 +1947,7 @@ function moveIn(el, dest) { if (!el) return; const ph = document.createComment('
 function moveBack() { while (moved.length) { const [el, ph] = moved.pop(); ph.parentNode.insertBefore(el, ph); ph.remove(); } }
 function setDrawer(open) { $('sDrawer').hidden = !open; $('sCtl').setAttribute('aria-expanded', open); if (open && !$('info').hidden) setInfo(false); }
 $('sCtl').onclick = () => setDrawer($('sDrawer').hidden);
-// Esc closes the Controls drawer (or a picture-name tip) first, without leaving presenter mode.
+// Esc closes the Controls drawer (or a picture-name tip).
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || $('stage').hidden || !$('help').hidden || !$('clearAsk').hidden || !$('qrBig').hidden || !$('sCard').hidden) return;
   if (!$('sDrawer').hidden) { e.stopImmediatePropagation(); e.preventDefault(); setDrawer(false); $('sCtl').focus(); }
@@ -1999,16 +2000,15 @@ function showFullBtn() {
   $('sFull').hidden = !document.fullscreenEnabled;   // e.g. iPhone Safari has no full screen for pages
 }
 showFullBtn();
-$('stageBtn').onclick = () => setStage(true);
 $('sFull').onclick = toggleFull;
 $('sSetup').onclick = () => setInfo($('info').hidden);
 $('sNext').onclick = next;
-// Leaving full screen (e.g. Esc) closes presenter mode - but not when the screen just went
-// dark or the app was switched away, which also drops full screen on phones.
+// Leaving full screen (Esc, the button, a dark phone screen) closes any open pop-up too: the
+// browser may take the Esc itself, so the page never sees it.
 document.addEventListener('fullscreenchange', () => {
-  showFullBtn();
+  showFullBtn(); updateWakeLock();
   // In full screen the browser takes Esc for itself: if a pop-up was open, close it too.
-  if (!document.fullscreenElement && Date.now() - lastPopupEsc < 800) closePresenterPopups();
+  if (!document.fullscreenElement) closePresenterPopups();
 });
 let lastPopupEsc = 0;
 // window capture runs before every other key handler: note when Esc lands while a pop-up is open
@@ -2024,7 +2024,7 @@ function closePresenterPopups() {
   return open.length > 0;
 }
 document.addEventListener('keydown', e => {
-  // e.defaultPrevented: Esc already closed a pop-up (help, Clear the boards?), so stay in presenter mode
+  // e.defaultPrevented: another handler already used this key (e.g. Esc closed a pop-up)
   if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || !$('help').hidden || !$('clearAsk').hidden) return;
   if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
   if (!$('sCard').hidden && $('sCard').classList.contains('bingo') && e.key !== 'Escape') return;   // bingo moment: Back to Calling first
@@ -2035,7 +2035,10 @@ document.addEventListener('keydown', e => {
 function setInfo(open, quiet) { $('info').hidden = !open; $('infoBtn').setAttribute('aria-expanded', open); $('sSetup').setAttribute('aria-expanded', open); if (open) setDrawer(false); if (open && !quiet) $('infoX').focus(); }
 $('infoBtn').onclick = () => setInfo($('info').hidden);
 $('infoClose').onclick = $('infoX').onclick = () => { setInfo(false); $('sSetup').focus(); };
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('info').hidden) setInfo(false); });
+document.addEventListener('keydown', e => {   // Esc closes Game Setup when it's the top layer
+  if (e.key !== 'Escape' || $('info').hidden || e.defaultPrevented || ['help', 'clearAsk', 'qrBig', 'sCard'].some(id => !$(id).hidden)) return;
+  e.preventDefault(); setInfo(false); $('sSetup').focus();
+});
 
 // card checker. Win conditions (any combination):
 //   Line         - any of the 12 lines: 5 rows, 5 columns, 2 diagonals
@@ -2150,7 +2153,7 @@ function announceWinners(nos) {
 }
 $('chime').checked = store.get('bingo-caller:chime', true);
 $('chime').onchange = () => store.set('bingo-caller:chime', $('chime').checked);
-// Fun facts show under the picture name in presenter mode only, and are never read aloud.
+// Fun facts show under the picture name, and are never read aloud.
 $('showFacts').checked = store.get('bingo-caller:facts', true);
 $('showFacts').onchange = () => { store.set('bingo-caller:facts', $('showFacts').checked); renderStage(); };
 
@@ -2196,13 +2199,9 @@ function check() {
   renderCardGrid(false);
   $('checkOut').hidden = false;
   $('mini').innerHTML = v.mini; $('verdict').innerHTML = v.verdict; $('verdict').style.color = v.color;
-  const no = parseInt($('cardno').value, 10), card = G.cards[no - 1];
-  $('showOnStage').hidden = !(card && evalCard(card).met.length);   // a winning card: show it to the room
 }
-// Show on Presenter: open presenter mode with this card's bingo map up, for everyone to see.
-$('showOnStage').onclick = () => { const no = parseInt($('cardno').value, 10); setStage(true); showStageCard(no); };
 // Close the checked card (the x, or tapping the same card number again).
-function clearCheck() { $('cardno').value = ''; $('checkOut').hidden = true; $('showOnStage').hidden = true; $('mini').innerHTML = $('verdict').innerHTML = ''; renderCardGrid(false); }
+function clearCheck() { $('cardno').value = ''; $('checkOut').hidden = true; $('mini').innerHTML = $('verdict').innerHTML = ''; renderCardGrid(false); }
 $('checkX').onclick = clearCheck;
 $('check').onclick = check;
 $('cardno').addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
