@@ -278,7 +278,13 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   - **Winners** (`wins`): the winners log (`winLog`).
 
   It reruns after every call, whenever the win conditions change, and whenever
-  the panel changes size. The eye hides the panel.
+  the panel changes size. The eye hides the panel completely: with `.status-on`
+  off, `.s-side` becomes an absolutely placed eye button (top-right, under the
+  top bar), the landscape grid drops to one column so the call centres, and
+  `placeRecent()` puts the recent-calls column just right of the picture. On
+  upright phones the picture grows (`min(46vh,80vw)`) and the recent calls
+  become a row in a second grid row under the fact. `refitCall()` re-runs the
+  fitting whenever the panel is shown or hidden.
 - **Countdown:** auto-call schedules one call at a time with `setTimeout` and
   records when the next is due (`nextAt`). `drawCountdown()` animates the bar
   with `requestAnimationFrame` until then.

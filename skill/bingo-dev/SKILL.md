@@ -112,6 +112,8 @@ These came from many rounds of revisions. Apply them to new features without bei
   (a reference card). What must match is behavior: a key opens and closes it, Esc closes it,
   closing Controls or Game Setup puts focus on the Controls button, and
   **Space still calls** afterwards. No dropdown arrows on top-bar buttons.
+- **Hiding means collapsing:** a hidden panel gives its space back (the call re-centres), leaving
+  only the control that brings it back. Never leave an empty box where something was.
 - **A lean top bar:** only ⌨, Controls and Full Screen. Anything new goes inside Controls
   (a setting row, or a full-width button at the bottom like Game Setup), not into the top bar.
 - **Dark Mode covers every surface,** new ones included. Check it in the screenshots.

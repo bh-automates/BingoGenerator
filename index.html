@@ -1058,6 +1058,26 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
 /* Game Setup button looks "on" while Game Setup is open, like Controls */
 /* Dark Mode: the open button stands out with a white outline */
 .stage.dark .s-tools #sCtl[aria-expanded=true]{background:#000;border:2px solid #fff;color:#fff}
+
+/* ===================== Tabs panel hidden (the eye): the call takes the whole screen ===================== */
+/* Only the eye stays, as a small button in the top-right corner under the top bar; the picture, name
+   and fact centre on the screen (the fact keeps its width). On a phone held upright the picture grows
+   into the freed height; elsewhere it's already as tall as it can be, so it just moves to the centre. */
+.stage:not(.status-on) .s-side{position:absolute;z-index:3;top:calc(var(--stop,80px) + 10px);right:3vw;margin:0;padding:0;
+  background:none;border:0;box-shadow:none;overflow:visible;grid-row:auto;grid-column:auto}
+.stage:not(.status-on) .s-side > :not(.s-tabs),.stage:not(.status-on) .s-tabs .s-seg{display:none!important}
+.stage:not(.status-on) .s-tabs .eye{box-shadow:0 2px 8px rgba(0,0,0,.08)}
+@media (orientation:landscape){
+  .stage:not(.status-on){grid-template-columns:minmax(0,1fr)}
+  .stage:not(.status-on) .s-now{padding-right:3vw}
+  .stage:not(.status-on) .s-bar{padding-right:3vw}
+  .stage:not(.status-on) .s-recent{justify-self:start}   /* placed beside the picture by placeRecent() */
+}
+@media (orientation:portrait){   /* upright phone: a bigger picture, and the recent calls become a row under the fact */
+  .stage:not(.status-on) .s-main{grid-template-rows:minmax(0,1fr) auto}
+  .stage:not(.status-on) .s-halo{width:min(46vh,80vw);height:min(46vh,80vw)}
+  .stage:not(.status-on) .s-recent{grid-row:2;justify-self:center;align-self:center;flex-direction:row;height:auto;gap:10px;--pv:min(56px,13vw,6.5vh)}
+}
 </style></head>
 <body>
 <section class="player" id="player" hidden aria-label="Your bingo card">
@@ -1907,9 +1927,11 @@ function fitHalo() {
 // Landscape: the recent-calls column is centred on the big picture's circle (the picture sits above
 // the name and fact, so it isn't the middle of its row).
 function placeRecent() {
-  const r = $('sRecent'), halo = $('sNow').querySelector('.s-halo');
-  r.style.marginTop = '';
-  if (!halo || !r.offsetHeight || !matchMedia('(orientation:landscape)').matches) return;
+  const r = $('sRecent'), halo = $('sNow').querySelector('.s-halo'), land = matchMedia('(orientation:landscape)').matches;
+  r.style.marginTop = r.style.marginLeft = '';
+  if (!halo || !r.offsetHeight || !land) return;
+  // tabs panel hidden in landscape: the call is centred, so the column sits just right of the picture
+  if (land && !sShow) { const h0 = halo.getBoundingClientRect(), b0 = r.getBoundingClientRect(); r.style.marginLeft = Math.max(0, h0.right + 14 - b0.left) + 'px'; }
   const h = halo.getBoundingClientRect(), b = r.getBoundingClientRect();
   r.style.marginTop = Math.max(0, h.top + h.height / 2 - b.top - b.height / 2) + 'px';
 }
@@ -2113,7 +2135,7 @@ $('sStatus').addEventListener('keydown', e => { const m = e.target.closest('.nam
 $('sCardX').onclick = $('sCardBack').onclick = () => { hideStageCard(); if (!$('stage').hidden) $('sNext').focus(); };
 $('sCard').onclick = e => { if (e.target === $('sCard')) hideStageCard(); };   // tap outside the card
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sCard').hidden) { e.stopImmediatePropagation(); e.preventDefault(); hideStageCard(); } }, true);
-const pickView = v => { sView = v; sShow = true; store.set('bingo-caller:stageView', v); store.set('bingo-caller:stageShow', true); renderStageStatus(); };
+const pickView = v => { const was = sShow; sView = v; sShow = true; store.set('bingo-caller:stageView', v); store.set('bingo-caller:stageShow', true); renderStageStatus(); if (!was) refitCall(); };
 // ` or ~ steps through 1-5: Master, Called, Cards, Winners, panel hidden, then Master again.
 const VIEWS = ['board', 'called', 'cards', 'wins'];
 function cycleView() {
@@ -2125,7 +2147,9 @@ $('sViewCards').onclick = () => pickView('cards');
 $('sViewWins').onclick = () => pickView('wins');
 $('sViewBoard').onclick = () => pickView('board');
 $('sViewCalled').onclick = () => pickView('called');
-$('sEye').onclick = () => { sShow = !sShow; store.set('bingo-caller:stageShow', sShow); renderStageStatus(); };
+// Showing or hiding the panel changes the call area's size: fit the picture and recent calls again.
+const refitCall = () => { fitName(); fitFact(); fitHalo(); placeRecent(); requestAnimationFrame(() => { fitHalo(); placeRecent(); }); };
+$('sEye').onclick = () => { sShow = !sShow; store.set('bingo-caller:stageShow', sShow); renderStageStatus(); refitCall(); };
 // Re-fit when the window or panel changes size (e.g. the Controls drawer opens).
 let fitQueued = false;
 if ('ResizeObserver' in window) new ResizeObserver(() => { if (fitQueued) return; fitQueued = true; requestAnimationFrame(() => { fitQueued = false; renderStageStatus(); }); }).observe($('sStatus'));
