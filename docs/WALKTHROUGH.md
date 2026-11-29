@@ -339,12 +339,19 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   focus back to the Controls button); only a button inside an open menu or pop-up
   (`#sDrawer`, `#info`, `#help`, `#sCard`, `#qrBig`, `#clearAsk`) keeps Space
   for itself.
-- **Hold Undo for New Game:** `#sUndo` listens for `pointerdown`; after
+- **Hold Undo for New Game:** `#sUndo` starts `holdStart()` on `pointerdown`
+  (mouse and pen) or `touchstart` (fingers); after
   `HOLD_MS` (3 s) it opens `setClearAsk(true)`, the same prompt as Q. While
   held, `.holding` runs the `holdfill` animation on its `::after` (a red fill
   across the button) and `flash()` says "Hold for New Game…" after 0.5 s.
   `pointerup` / `pointerleave` / `pointercancel` cancel it; a finished hold
-  sets `held`, so the click that follows doesn't also undo. The button has
+  sets `held`, so the click that follows doesn't also undo. Touch is handled
+  separately: phones turn a long press into text selection or a menu and cancel
+  the pointer, so `touchstart` calls `preventDefault()` (non-passive). That
+  also stops the click, so `touchend` does the short-tap Undo itself and is
+  taken too, so no tap lands on the prompt that opened under the finger.
+  Sliding off the button (`touchmove`) cancels without undoing; pointer
+  events with `pointerType === 'touch'` are ignored so a tap isn't counted twice. The button has
   `touch-action:none`, no text selection and no long-press menu. **Z** uses
   the same `holdStart()`: keydown starts it (`e.repeat` ignored, so a held key
   never repeat-undoes), keyup undoes unless the hold finished, and a window
