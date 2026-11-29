@@ -4,7 +4,7 @@
 async function test(t) {
   await setup();
   callFirst(4);
-  key('z'); t.ok('Z undoes the last call', count() === 3, count());
+  key('z'); document.dispatchEvent(new KeyboardEvent('keyup', {key: 'z', bubbles: true})); t.ok('Z undoes the last call', count() === 3, count());
   key('u'); t.ok('U no longer undoes', count() === 3, count());
   key('q'); t.ok('Q opens "Clear the boards?"', !$('clearAsk').hidden);
   t.ok('Q alone does not clear', count() === 3);
