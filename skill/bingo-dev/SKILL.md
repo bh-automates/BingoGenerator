@@ -153,6 +153,10 @@ run the bingo-reviewer and fix its findings before reporting.
   side). The tabs panel is sized by script to fit with no scrollbar (`fitCells`, the Master board's
   named grid or three picture layouts). Anything added under the current call (like fun facts) takes height from the panel:
   re-run `layout` and `board_sizes`.
+- The call area (picture, name, fun fact) must fit above Call Next at every real height, including a
+  phone on its side with the browser bar showing (~300–360 px page). `fitHalo()` shrinks the
+  picture (and the recent-calls chips) to the room left; the name and fact boxes never shrink
+  (`flex:0 0 auto`). Check with `landscape_fit`.
 - Buttons whose label changes keep their width: stack both labels in one grid cell (see `#reset .rl`).
 - `[hidden]` must win over component `display` rules; `presenter-only` uses `!important` for this reason.
 - Changing text or layout for one screen shape can break another: phone portrait, phone landscape,
@@ -209,6 +213,11 @@ Helpers from `tests/ui/harness.js`: `$`, `wait`, `key`, `setup()`, `present()`, 
 `callFirst(n)`, `callNames([...])`, `count()`, `visible`, `inView`, `overlaps([...ids])`, `fits(el)`.
 `window.__dbg.G` / `.T` give the loaded game and pictures; `window.__dbg.rss()` redraws the presenter panel.
 Each run uses a fresh browser profile. Write the check so it would have failed before your fix.
+**The page a test sees is ~143 px shorter than its `sizes` window** (headless `--dump-dom` keeps
+browser chrome), while `--shots` screenshots are the full size. So `844x390` tests a 844x247 page.
+To test a real height H, list `WxH+143` (e.g. `844x463` for a 320 px page); check `innerHeight` in
+the detail. Make calls with `$('sNext').click()` when the call area matters: `callFirst()` only
+marks tiles by hand and leaves the start screen showing.
 Screenshots (`--shots`) come from a second run of the same test in the same profile, so saved
 state (calls, settings) can be doubled in the picture; CSS transitions may not finish under headless
 virtual time (a button can look un-toggled); and a page scrolled by the test can render blank. To

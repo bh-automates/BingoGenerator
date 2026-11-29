@@ -1195,7 +1195,7 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
 @media (max-width:600px){.stage .s-top .words{padding-right:172px;padding-left:12px}.stage .s-hcount .pbar{display:none}.stage .s-top h1{font-size:min(22px,5.4vw)}.stage .s-top .ttl span{font-size:min(15px,3.7vw)}.stage .s-top .ttl > *{flex:0 0 auto}}
 @media (orientation:landscape) and (max-height:520px){.stage .s-top .words{padding-right:240px}}
 
-.stage .s-call{white-space:nowrap;max-width:100%;overflow:hidden}
+.stage .s-call{white-space:nowrap;max-width:100%;overflow:hidden;flex:0 0 auto}   /* never squeezed: the picture gives way (fitHalo) */
 .stage .s-call > span{flex:0 0 auto}
 .stage.dark input[type=range]{accent-color:var(--inner);color-scheme:dark}
 
@@ -1893,6 +1893,29 @@ function fitFact() {
   let fs = parseFloat(getComputedStyle(sp).fontSize);
   while (sp.offsetHeight > box.clientHeight + 1 && fs > 9) { fs -= 0.5; sp.style.fontSize = fs + 'px'; }
 }
+// The picture takes the height the name and the fun-fact box leave. On a short screen (a phone on
+// its side with the browser bar showing) it shrinks, so the name and fact never run into Call Next.
+// Its size depends only on the screen (the name and fact boxes are fixed heights), so it doesn't
+// change from call to call.
+function fitHalo() {
+  const now = $('sNow'), halo = now.querySelector('.s-halo'); if (!halo) return;
+  halo.style.width = halo.style.height = '';
+  const cs = getComputedStyle(now);
+  const room = now.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  let rest = 0;
+  for (const el of now.children) if (el !== halo) { const m = getComputedStyle(el); rest += el.offsetHeight + parseFloat(m.marginTop) + parseFloat(m.marginBottom); }
+  const fit = Math.floor(room - rest), r = $('sRecent');
+  r.style.removeProperty('--pv');
+  if (fit < halo.offsetHeight) {
+    const size = Math.max(60, fit);
+    halo.style.width = halo.style.height = size + 'px';
+    // the recent-calls column beside it shrinks to match, so it stays centred on the picture
+    if (matchMedia('(orientation:landscape)').matches) {
+      const gap = parseFloat(getComputedStyle(r).rowGap) || 0, pv = Math.floor((size - 3 * gap) / 4);
+      if (r.firstElementChild && r.firstElementChild.offsetHeight > pv) r.style.setProperty('--pv', pv + 'px');
+    }
+  }
+}
 // Landscape: the recent-calls column is centred on the big picture's circle (the picture sits above
 // the name and fact, so it isn't the middle of its row).
 function placeRecent() {
@@ -1902,7 +1925,7 @@ function placeRecent() {
   const h = halo.getBoundingClientRect(), b = r.getBoundingClientRect();
   r.style.marginTop = Math.max(0, h.top + h.height / 2 - b.top - b.height / 2) + 'px';
 }
-window.addEventListener('resize', () => { if (!$('stage').hidden) { fitName(); fitFact(); placeRecent(); } });
+window.addEventListener('resize', () => { if (!$('stage').hidden) { fitName(); fitFact(); fitHalo(); placeRecent(); } });
 // Fonts and the first layout settle after start-up: size everything again once they have.
 const resettle = () => { if (!$('stage').hidden && G) renderStage(); };
 window.addEventListener('load', resettle);
@@ -1928,7 +1951,7 @@ function renderStage() {
       (wins.length ? '<div class="s-startp">Win with <b>' + esc(wins.join(' · ')) + '</b></div>' : '') + '</div></div>';
   }
   $('sNextL').textContent = called.length ? 'Call Next' : 'Call First Picture';
-  fitName(); fitFact();
+  fitName(); fitFact(); fitHalo();
   // the 4 calls before this one, beside the big picture: tinted with the letter colour, letter in the
   // corner; always 4 slots (empty ones dashed) so nothing moves as the game starts
   const prev = called.slice(-5, -1).reverse();   // the 4 calls before this one, newest first
@@ -1938,7 +1961,7 @@ function renderStage() {
   $('sPrev').innerHTML = called.slice(-5, -1).reverse().map(n => '<div class="s-prev">' + (T.icons[n] || '') +
     '<span><b style="color:' + tc(letterOf[n]) + '">' + letterOf[n] + '</b> ' + esc(n) + '</span></div>').join('');
   $('sNext').disabled = called.length === ALL.length;
-  placeRecent(); requestAnimationFrame(placeRecent);
+  placeRecent(); requestAnimationFrame(() => { fitHalo(); placeRecent(); });
   renderStageStatus();
 }
 // Side panel tabs (choices remembered): Master, Called, Cards, Winners.
