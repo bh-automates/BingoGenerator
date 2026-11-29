@@ -358,22 +358,27 @@ recreates the printed set. Change `card_seed` to get a fresh set.
 
 ### Voice, shortcuts and small touches
 
-- **Voice settings:** `speechSynthesis.getVoices()` fills the list, which is
-  curated for clear calling. `RECOMMENDED` voices come first, and the first
-  available one is the default. `HIDDEN` drops novelty and character voices.
-  The remaining voices are grouped as other English voices and other languages.
-  If none of the `RECOMMENDED` voices is on the device (Android names its voices
-  "English United States" and so on), `fallbackRec()` recommends the device's
-  default English voice instead. Phones hand the list over late and a bit at a
-  time, and iPhones often never fire `voiceschanged`, so `fillVoices()` runs on
-  `voiceschanged`, every 250 ms for the first 10 s, on the first tap, when the
-  Voice panel opens and on Test Voice; a refill never shrinks a list that
-  already loaded. `#voiceNote` shows how many voices were found ("Loading
-  voices…" until then). `currentVoice()` takes the voice from a fresh
-  `getVoices()` list each time (some browsers ignore a voice object from an
-  older list and speak with the last one used), and "Browser default" names the
-  device's default voice outright, so Test Voice plays what the list shows. The
-  chosen voice, speed and pause length are saved in `localStorage` and used by `say()`.
+- **Voice settings:** `speechSynthesis.getVoices()` fills the list. **Device
+  Default (always works)** (value `''`) is first and is the default: the device's
+  own voice always plays, offline too, so the game works even if no voice ever
+  loads. Then the voices on the device (`localService` not false): `RECOMMENDED`
+  ones in order, other English voices, other languages; `HIDDEN` drops novelty
+  and character voices. Streamed voices (`localService === false`, Chrome's
+  "Google …" voices) come last in a group labelled "Google Streamed Voices (not
+  always available)": when streaming fails the browser silently plays its own
+  voice instead, and nothing in the page can detect that. Phones hand the list
+  over late and a bit at a time, and iPhones often never fire `voiceschanged`,
+  so `fillVoices()` runs on `voiceschanged`, every 250 ms for the first 10 s, on
+  the first tap, when the Voice panel opens and on Test Voice; a refill never
+  shrinks a list that already loaded, and an unchanged list isn't rebuilt.
+  `#voiceNote` says how many voices are on the device and how many are
+  streamed. `currentVoice()` takes the chosen voice from a fresh `getVoices()`
+  list (some browsers ignore a voice object from an older list); a voice that's
+  gone falls back to Device Default, which is the device's named default voice
+  (not a streamed one) or, if it names none, no voice at all so the browser
+  uses its own. The choice, speed and pause are saved under
+  `bingo-caller:voice3`; speed and pause carry over from the older keys, the
+  voice choice doesn't, so everyone starts on Device Default.
 - **Keyboard:** one `keydown` handler. It ignores keys while you're typing in
   a field or holding Ctrl, Cmd or Alt, so browser shortcuts still work.
   Letter keys are matched case-free (`lk`) and all sit under the left hand.
