@@ -233,12 +233,12 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   Esc only acts when it's the top layer. The shortcut handler ignores keys
   another handler already used (`defaultPrevented`) and every calling key
   while Game Setup is open. New Game never asks for full screen.
-- **Controls drawer** (`#sDrawer`): drops down over the content (absolute, under
+- **Controls drawer** (`#sDrawer`, **W**): drops down over the content (absolute, under
   the top bar, so it never steals height from the panel). Its two headings are
   `.tog[data-sec]` buttons, so Call Settings and Game Settings fold up like any
   collapsible section (state in `bingo-caller:collapsed`). Opening Game Setup
   closes it and vice versa; New Game closes it.
-- **Game Setup** (`#sSetup`, **I**, `setInfo()`): `#info` sits absolutely over
+- **Game Setup** (`#sSetup`, **E**, `setInfo()`): `#info` sits absolutely over
   the screen below the top bar and scrolls on its own.
 - **Layouts:** pure CSS media queries:
   - `(orientation:portrait)` stacks the call over the tabs panel, with the call
@@ -327,6 +327,10 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   speed and pause length are saved in `localStorage` and used by `say()`.
 - **Keyboard:** one `keydown` handler. It ignores keys while you're typing in
   a field or holding Ctrl, Cmd or Alt, so browser shortcuts still work.
+  Letter keys are matched case-free (`lk`) and all sit under the left hand.
+  The switch keys go through `flipSwitch(id, name)`, which flips the real
+  checkbox and fires its `change` event (so it saves like a click) and shows
+  a short note with `flash()` in the `.snack` element.
 - **Pop-ups:** the BINGO banner (`.toast`) is see-through and ignores taps; it
   sits top left under the top bar (`--stop`, set on `body`). There is no
   "Called" note any more (the recent-calls column shows what was called).

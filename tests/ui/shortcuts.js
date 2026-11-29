@@ -1,4 +1,6 @@
-// Keyboard: Z undoes (U doesn't), Q asks before clearing, Q twice or Clear Boards clears.
+// Keyboard (left hand): Space / N call, Z undoes, X pauses, Q asks before clearing, W Controls, E Game Setup,
+// A / V / B / C / P / S / D toggle Auto-Call, Read Aloud, Bingo Count, Chime, Bingo Pop-Up, Fun Facts and Dark Mode
+// with a short note.
 async function test(t) {
   await setup();
   callFirst(4);
@@ -11,4 +13,31 @@ async function test(t) {
   key('q'); $('clearAskX').click(); t.ok('x closes it', $('clearAsk').hidden && count() === 3);
   key('q'); key('q'); t.ok('Q twice clears the boards', count() === 0 && $('clearAsk').hidden);
   callFirst(2); key('q'); $('clearAskGo').click(); t.ok('Clear Boards clears', count() === 0);
+  $('chime').checked = false;
+  key('n'); key(' '); key('n'); t.ok('N and Space call', count() === 3);
+  key('x'); t.ok('X does nothing while Auto-Call is off', $('sPause').hidden);
+  key('a'); t.ok('A turns Auto-Call on', $('auto').checked && /Auto-Call On/.test($('snackText').textContent) && $('snack').classList.contains('show'));
+  key('x'); t.ok('X pauses', $('sPause').getAttribute('aria-pressed') === 'true');
+  key('x'); t.ok('X resumes', $('sPause').getAttribute('aria-pressed') === 'false');
+  key('a'); t.ok('A turns Auto-Call off', !$('auto').checked);
+  const flip = (k, id, store) => { const was = $(id).checked; key(k); const ok = $(id).checked !== was && (!store || localStorage.getItem(store) === String(!was)); key(k); return ok && $(id).checked === was; };
+  const c0 = count();
+  t.ok('V toggles Read Calls Aloud (and never calls)', flip('v', 'speak') && count() === c0);
+  t.ok('S toggles Fun Facts', flip('s', 'showFacts', 'bingo-caller:facts'));
+  t.ok('B toggles Show Bingo Count', flip('b', 'sShowCount', 'bingo-caller:stageShowCount'));
+  t.ok('C toggles Chime on Bingo', flip('c', 'chime', 'bingo-caller:chime'));
+  t.ok('P toggles Bingo Pop-Up', flip('p', 'sBingoPop', 'bingo-caller:bingoPop'));
+  key('d'); t.ok('D turns Dark Mode on', $('stage').classList.contains('dark')); key('d');
+  t.ok('D turns it off again', !$('stage').classList.contains('dark'));
+  key('w'); t.ok('W opens Controls', !$('sDrawer').hidden); key('w'); t.ok('W closes Controls', $('sDrawer').hidden);
+  key('e'); t.ok('E opens Game Setup', !$('info').hidden);
+  key('a'); key('d'); key('s'); t.ok('toggles wait behind Game Setup', !$('auto').checked && !$('stage').classList.contains('dark') && $('showFacts').checked);
+  key('e'); t.ok('E closes Game Setup', $('info').hidden);
+  key('i'); key('g'); t.ok('I and G no longer open Game Setup', $('info').hidden);
+  key('r'); t.ok('R shows the big QR code', !$('qrBig').hidden && !!$('qrBigCode').querySelector('svg')); key('r'); t.ok('R again closes it', $('qrBig').hidden);
+  key('/'); t.ok('/ opens the list too', !$('help').hidden); key('/'); t.ok('/ closes it', $('help').hidden);
+  const calling = [...$('help').querySelectorAll('tr')]; const ci = calling.findIndex(r => /Calling/.test(r.textContent)), pi = calling.findIndex(r => /Bingo Pop-Up/.test(r.textContent));
+  t.ok('Bingo Pop-Up is in the Calling group', ci > 0 && pi > ci);
+  const rows = [...$('help').querySelectorAll('kbd')].map(k => k.textContent).join(' ');
+  t.ok('the ? list shows the new keys', ['V', 'X', 'W', 'E', 'R', 'A', 'B', 'C', 'P', 'S', 'D'].every(k => rows.split(' ').includes(k)), rows);
 }
