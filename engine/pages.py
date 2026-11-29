@@ -63,7 +63,7 @@ def _card(cfg, theme, cols, num):
             else:
                 v = ' data-v="1"' if cfg["orientation"] == "landscape" else ""   # name sits under the icon: also limit height
                 label = f'<div class="nm"{v}>{name}</div>' if labels else ""
-                cells.append(f'<div class="cell">{theme.icon_svg(name, finish)}{label}</div>')
+                cells.append(f'<div class="cell">{theme.icon_svg(name, finish, cfg.get("style"))}{label}</div>')
     scene = ""
     if cfg["header_picture"] and cfg["scenes"]:
         scenes = cfg["scenes"]
@@ -186,11 +186,11 @@ h1{{font-family:'__TITLE_FONT__',serif;color:__SUBTITLE_COLOR__;font-size:24pt;m
     master = cut = ""
     for L in LETTERS:
         c = lc[L]
-        rows = "".join(f'<div class="row">{theme.icon_svg(n, finish)}<div class="t"><b>{L}</b>{n}</div><div class="box"></div></div>' for n in groups[L])
+        rows = "".join(f'<div class="row">{theme.icon_svg(n, finish, cfg.get("style"))}<div class="t"><b>{L}</b>{n}</div><div class="box"></div></div>' for n in groups[L])
         master += f'<div class="col" style="--c:{c}"><div class="h">{L}</div>{rows}</div>'
-        crow = "".join(f'<div class="row ccard">{theme.icon_svg(n, finish)}<div class="t"><b>{L}</b>{n}</div><div class="box chk">{check}</div></div>' for n in groups[L])
+        crow = "".join(f'<div class="row ccard">{theme.icon_svg(n, finish, cfg.get("style"))}<div class="t"><b>{L}</b>{n}</div><div class="box chk">{check}</div></div>' for n in groups[L])
         cut += f'<div class="ccol" style="--c:{c}"><div class="h">{L}</div>{crow}</div>'
-    order = "listed A–Z" if cfg["alpha"] else "in random order"
+    order = ("in column order" if theme.columns else "listed A–Z" if cfg["alpha"] else "in random order")
     free = " The N column has a FREE space on every card." if cfg["free_space"] else ""
     pages = [
         f'''<div class="page"><div class="pad"><h1>Caller's Master Sheet</h1>

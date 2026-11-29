@@ -353,6 +353,7 @@
   ]
  },
  "finish": "color",
+ "style": null,
  "scenes": [
   "harvest",
   "orchard",

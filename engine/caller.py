@@ -93,7 +93,7 @@ def game_data(cfg, theme, groups, cards, set_name=None, files=None):
         "files": files or {},
         # the drawings travel with the game, so any caller page can open this file
         "assets": {"name": theme.meta.get("name", theme.slug),
-                   "icons": {n: theme.icon_svg(n, cfg["finish"]) for n in names},
+                   "icons": {n: theme.icon_svg(n, cfg["finish"], cfg.get("style")) for n in names},
                    "scenes": [theme.scene_svg(sc, f"{theme.slug}_{i}", cfg["finish"]) for i, sc in enumerate(scenes)],
                    "scene_names": scenes},
         "id": f"{theme.slug}/{set_name or 'unsaved'}",
@@ -105,7 +105,7 @@ def game_data(cfg, theme, groups, cards, set_name=None, files=None):
         # facts may be one string or a list (one per round); always stored as a list
         "facts": {n: (f if isinstance(f, list) else [f]) for n in names
                   for f in [theme.meta.get("facts", {}).get(n)] if f},
-        "finish": cfg["finish"], "scenes": list(cfg["scenes"]) if cfg["header_picture"] else [],
+        "finish": cfg["finish"], "style": cfg.get("style"), "scenes": list(cfg["scenes"]) if cfg["header_picture"] else [],
         "letters": list(LETTERS), "letter_colors": look["letter_colors"],
         "colors": {k: look[k] for k in ("frame_outer", "frame_inner", "title_color", "subtitle_color",
                                         "free_top_color", "free_bottom_color")},
@@ -116,20 +116,28 @@ def game_data(cfg, theme, groups, cards, set_name=None, files=None):
     }
 
 
+def art_key(g):
+    """'color', or 'ball/color' for a theme drawn several ways. Must match artKey() in the page."""
+    f = g.get("finish") or "color"
+    return f"{g['style']}/{f}" if g.get("style") else f
+
+
 def _theme_block(theme, games):
-    """Pictures and header scenes for one theme, kept per art style ("finish"), so sets of the
-    same theme drawn in different styles each show their own look (matching their PDFs)."""
+    """Pictures and header scenes for one theme, kept per art style ("finish", plus the drawing
+    "style" for themes drawn several ways), so sets of the same theme drawn in different styles
+    each show their own look (matching their PDFs). Key: art_key() here, artKey() in the page."""
     art = {}
     for g in games:
         f = g.get("finish", "color")
-        a = art.setdefault(f, {"icons": {}, "scenes": {}})
+        a = art.setdefault(art_key(g), {"icons": {}, "scenes": {}})
         for L in g["letters"]:
             for n in g["columns"][L]:
                 if n not in a["icons"]:
-                    a["icons"][n] = theme.icon_svg(n, f)
+                    a["icons"][n] = theme.icon_svg(n, f, g.get("style"))
         for s in g.get("scenes", []):
             if s in theme.scenes and s not in a["scenes"]:
-                a["scenes"][s] = theme.scene_svg(s, f"{theme.slug}_{f}_{len(a['scenes'])}", f)
+                k = art_key(g).replace("/", "_")
+                a["scenes"][s] = theme.scene_svg(s, f"{theme.slug}_{k}_{len(a['scenes'])}", f)
     return {"name": theme.meta.get("name", theme.slug), "art": art}
 
 
@@ -1637,9 +1645,11 @@ function showScene() {
     .replace(/id="([^"]+)"/g, 'id="$1-p"').replace(/url\(#([^)]+)\)/g, 'url(#$1-p)').replace(/href="#([^"]+)"/g, 'href="#$1-p"'));   // own ids: the top bar has the same scene
 }
 
-// The pictures and header scenes for one game, in that game's art style.
+// The pictures and header scenes for one game, in that game's art style (finish, plus the drawing
+// style for themes drawn several ways). Must match art_key() in caller.py.
+function artKey(g) { return (g.style ? g.style + '/' : '') + (g.finish || 'color'); }
 function themeArt(g) {
-  const th = DATA.themes[g.theme] || {}, a = (th.art || {})[g.finish || 'color'] || {icons: {}, scenes: {}};
+  const th = DATA.themes[g.theme] || {}, a = (th.art || {})[artKey(g)] || {icons: {}, scenes: {}};
   return {name: th.name, icons: a.icons, scenes: (g.scenes || []).map(n => a.scenes[n]).filter(Boolean)};
 }
 // "2026-11-27-christ-centered-30-cards" -> "Christ-centered" (for the top bar)
@@ -2682,7 +2692,7 @@ $('file').onchange = async () => {
     if (!g.columns || !g.cards || !g.letters) throw new Error('not a game.json');
     if (g.assets) {                         // pictures travel inside game.json
       const th = DATA.themes[g.theme] || (DATA.themes[g.theme] = {name: g.assets.name, art: {}});
-      const a = th.art[g.finish || 'color'] || (th.art[g.finish || 'color'] = {icons: {}, scenes: {}});
+      const a = th.art[artKey(g)] || (th.art[artKey(g)] = {icons: {}, scenes: {}});
       Object.assign(a.icons, g.assets.icons || {});
       (g.assets.scene_names || []).forEach((n, i) => { if (g.assets.scenes && g.assets.scenes[i] && !a.scenes[n]) a.scenes[n] = g.assets.scenes[i]; });
       g.scenes = g.assets.scene_names || g.scenes || [];

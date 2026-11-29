@@ -37,15 +37,27 @@ for slug in list_themes():
         fail(f"{slug}: theme won't load: {e}")
         continue
     for pname, p in t.meta.get("presets", {}).items():
-        missing = [n for n in p.get("icons", []) if n not in t.icons]
+        style = p.get("style")
+        if style and style not in t.styles:
+            fail(f"{slug} preset '{pname}' uses drawing style '{style}', which icons.py doesn't define")
+            continue
+        missing = [n for n in p.get("icons", []) if n not in t.style_icons(style)]
         if missing:
             fail(f"{slug} preset '{pname}' lists pictures that aren't drawn: {missing}")
-    for name in t.icons:
-        try:
-            svg = t.icon_svg(name, "color")
-            assert svg.startswith("<svg") and len(svg) > 100
-        except Exception as e:
-            fail(f"{slug} picture '{name}' doesn't render: {e}")
+    if t.columns:
+        listed = [n for L in LETTERS for n in t.columns.get(L, [])]
+        if len(listed) != len(set(listed)):
+            fail(f"{slug}: a picture is in more than one fixed column")
+        for n in listed:
+            if n not in t.icons:
+                fail(f"{slug}: fixed column picture '{n}' isn't drawn")
+    for style in [None] + list(t.styles):
+        for name in t.style_icons(style):
+            try:
+                svg = t.icon_svg(name, "color", style)
+                assert svg.startswith("<svg") and len(svg) > 100
+            except Exception as e:
+                fail(f"{slug} picture '{name}'{' (' + style + ')' if style else ''} doesn't render: {e}")
 
     gdir = os.path.join(t.dir, "generations")
     for g in sorted(os.listdir(gdir)) if os.path.isdir(gdir) else []:

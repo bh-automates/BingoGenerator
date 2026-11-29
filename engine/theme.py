@@ -3,6 +3,8 @@
 A theme pack is a folder:
     theme.json   name, text, look (colors), drawing style notes, scenes, presets (icon lists)
     icons.py     defines ICONS = {"Name": "<svg markup on a 100x100 canvas>", ...}
+                 and optionally STYLES = {"style": {same names: markup}, ...}: one theme drawn
+                 several ways; a preset picks one with "style"
     scenes.py    (optional) defines SCENES = {"name": function_returning_svg_markup, ...}
     generations/ saved runs: each has settings.json (+ the PDFs), so a set can be
                  rebuilt or reprinted without redoing any work
@@ -46,7 +48,12 @@ class Theme:
             raise SystemExit(f"No theme '{slug}' in library/. Available: {', '.join(list_themes()) or 'none'}")
         with open(cfg_path) as f:
             self.meta = json.load(f)
-        self.icons = _load_module(os.path.join(self.dir, "icons.py"), f"theme_{slug}_icons").ICONS
+        mod = _load_module(os.path.join(self.dir, "icons.py"), f"theme_{slug}_icons")
+        self.icons = mod.ICONS
+        # optional drawing styles: the same picture names drawn differently, picked by a preset's "style"
+        self.styles = getattr(mod, "STYLES", {})
+        # optional fixed columns: {"B": [...], ...} pins each picture to its column (75-ball style)
+        self.columns = self.meta.get("columns")
         sp = os.path.join(self.dir, "scenes.py")
         self.scenes = _load_module(sp, f"theme_{slug}_scenes").SCENES if os.path.isfile(sp) else {}
         draw = self.meta.get("drawing", {})
@@ -64,8 +71,11 @@ class Theme:
     def look(self):
         return {**NEUTRAL_LOOK, **self.meta.get("look", {})}
 
-    def icon_svg(self, name, finish):
-        return wrap_icon(self.icons[name], finish, self.outline, self.outline_width)
+    def style_icons(self, style=None):
+        return self.styles[style] if style else self.icons
+
+    def icon_svg(self, name, finish, style=None):
+        return wrap_icon(self.style_icons(style)[name], finish, self.outline, self.outline_width)
 
     def scene_svg(self, name, uid, finish):
         return wrap_scene(self.scenes[name](), uid, finish)
