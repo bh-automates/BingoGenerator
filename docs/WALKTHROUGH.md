@@ -227,9 +227,12 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   screen (iPhone Safari). Everything that must show in full screen lives
   inside `#stage`: `setStage(true)` moves the settings bodies into the Controls
   drawer and the pop-ups (BINGO banner, keyboard help, Clear the Boards?, big
-  QR code) and Game Setup (`#info`) into `#stage` with `moveIn()`. In full
-  screen the browser may take Esc itself, so leaving full screen always runs
-  `closePresenterPopups()`. Esc never closes the caller screen; Game Setup's
+  QR code) and Game Setup (`#info`) into `#stage` with `moveIn()`. On entering
+  full screen, `navigator.keyboard.lock(['Escape'])` (Chrome, Edge) hands Esc
+  to the page: the pop-up handlers close the top layer, and the F-key handler
+  leaves full screen only when no pop-up is open (holding Esc still leaves at
+  once). Browsers without Keyboard Lock take Esc themselves, so leaving full
+  screen always runs `closePresenterPopups()`. Esc never closes the caller screen; Game Setup's
   Esc only acts when it's the top layer. The shortcut handler ignores keys
   another handler already used (`defaultPrevented`) and every calling key
   while Game Setup is open. New Game never asks for full screen.
