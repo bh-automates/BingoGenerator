@@ -1106,10 +1106,15 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
    screen), so the pills never run into the red line on a short laptop screen. */
 @media (orientation:landscape) and (min-height:521px){
   .stage .s-top{height:auto;min-height:clamp(72px,12vh,130px);padding:10px 0;display:flex;flex-direction:column;justify-content:center}
-  .stage .s-top .words{height:auto}
-  .stage .s-top h1{line-height:1.1;font-size:clamp(26px,min(4vw,6.5vh),52px)}
-  .stage .s-top .ttl span{font-size:clamp(18px,min(2.6vw,4.2vh),34px)}
+  .stage .s-top .words{height:auto;gap:10px}   /* the trimmed title ends at its baseline: room for "g" and "y" above the pills */
+  .stage .s-top h1{line-height:1.1}
 }
+@media (min-width:601px) and (min-height:521px) and (orientation:landscape){   /* same sizes as before, capped on short screens */
+  .stage .s-top h1{font-size:clamp(24px,min(2.6vw,5.2vh),44px)}
+  .stage .s-top .ttl span{font-size:clamp(17px,min(1.75vw,3.5vh),30px)}
+}
+/* Short landscape screens: tabs size to their names ("Winners" needs more than "Cards"), so all four fit */
+@media (orientation:landscape) and (max-height:640px){.s-seg button,.s-seg button + button{flex:1 1 auto;padding-left:6px;padding-right:6px}}
 /* Phone on its side: the countdown stays inside the left column, words under the bar. */
 @media (orientation:landscape) and (max-height:520px){
   .stage .s-bar{min-width:0}
@@ -1117,13 +1122,12 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
   .stage .s-bar .countdown .track{flex:0 0 6px;width:100%}
   .stage .s-bar .countdown .cdText{font-size:12px;line-height:1.2;text-align:center;overflow:hidden;text-overflow:ellipsis}
   .stage .s-top .ttl{align-items:center}   /* title, subtitle, pills and buttons share one centre line */
-  .stage .s-top .ttl>*,.stage .s-hcount{flex-shrink:0}   /* overflow is measured and shrunk by fitTop() */
+  .stage .s-top .ttl,.stage .s-top .ttl>*,.stage .s-hcount{flex-shrink:0}   /* overflow is measured and shrunk by fitTop() */
   .stage .s-top .words{padding-right:calc(var(--toolsw,160px) + 2vw + 14px)}   /* only the room the buttons use */
   .stage .s-bar .kh{display:none}            /* key hints give their room to the countdown here */
   .stage .s-bar .btn.primary{min-width:120px}
   .stage .s-bar .countdown{min-width:84px}
-  /* Tabs size to their names ("Winners" needs more than "Cards"), so all four fit unclipped */
-  .s-seg button,.s-seg button + button{flex:1 1 auto;padding:4px 5px;font-size:12px}
+  .s-seg button,.s-seg button + button{padding:4px 5px;font-size:12px}
   .stage .s-bar{justify-content:safe center}   /* if it ever overflows, never off the left edge */
 }
 @media (orientation:landscape) and (max-height:520px) and (max-width:700px){   /* small phones */
@@ -1810,7 +1814,7 @@ function drawCountdown() {
     const left = nextAt ? Math.max(0, nextAt - Date.now()) : 0;
     el.querySelector('.fill').style.width = paused ? '100%' : (100 - left / period * 100) + '%';
     const short = SHORT_LAND.matches;   // a phone on its side: the words sit under the bar, so keep them short
-    const tiny = short && TINY_LAND.matches;   // the smallest phones: just the seconds under the bar
+    const tiny = short && TINY_LAND.matches && $('stage').classList.contains('status-on');   // the smallest phones: just the seconds under the bar
     el.querySelector('.cdText').textContent = paused ? (short ? 'Paused' : 'Auto-Call Paused') : (tiny ? '' : short ? 'Next in ' : 'Next call in ') + Math.ceil(left / 1000) + 's';
   });
   $('sPause').hidden = !on; $('sNext').classList.toggle('autoon', on); $('pause').disabled = $('mPause').disabled = !on;
@@ -2036,7 +2040,8 @@ function fitName() {
   while (el.scrollWidth > el.clientWidth + 1 && fs > 16) { fs -= 1; el.style.fontSize = fs + 'px'; }
 }
 // Phone on its side: the title, subtitle and pills share one row beside the buttons. When they don't
-// fit (a small phone), the title and subtitle shrink together instead of running into each other.
+// fit (a small phone, a long title), the title and subtitle shrink together. It fits against the widest
+// pills the game can show ("40 / 40 called", the bingo pill), so the title never changes size mid-game.
 function fitTop() {
   const w = document.querySelector('.stage .s-top .words'), h = document.querySelector('.stage .s-top h1'), sp = document.querySelector('.stage .s-top .ttl span');
   if (!w || !h) return;
@@ -2044,8 +2049,13 @@ function fitTop() {
   if (!SHORT_LAND.matches) return;
   const tools = document.querySelector('.stage .s-tools');   // the row stops where the buttons start
   if (tools) document.querySelector('.stage .s-top').style.setProperty('--toolsw', tools.offsetWidth + 'px');
+  const pills = $('sCountTop'), was = pills.innerHTML;
+  if (G) pills.innerHTML = '<span class="pill"><span class="pt">' + ALL.length + ' / ' + ALL.length + ' called</span></span><span class="pill red">' + ic('trophy') + '<span class="pt">' + G.cards.length + ' bingos</span></span>';
+  const room = () => (tools ? tools.getBoundingClientRect().left : w.getBoundingClientRect().right) - 8;
+  const end = () => Math.max(...[...w.querySelectorAll('.ttl > *, .s-hcount > *')].map(e => e.getBoundingClientRect().right));
   let f = parseFloat(getComputedStyle(h).fontSize); const r = sp ? parseFloat(getComputedStyle(sp).fontSize) / f : 0;
-  while (w.scrollWidth > w.clientWidth + 1 && f > 15) { f -= 1; h.style.fontSize = f + 'px'; if (sp) sp.style.fontSize = (f * r).toFixed(1) + 'px'; }
+  while (end() > room() && f > 14) { f -= 1; h.style.fontSize = f + 'px'; if (sp) sp.style.fontSize = (f * r).toFixed(1) + 'px'; }
+  pills.innerHTML = was;
 }
 function fitFact() {
   const box = $('sNow').querySelector('.s-fact'), sp = box && box.firstChild; if (!sp) return;

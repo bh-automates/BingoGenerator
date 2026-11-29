@@ -2,7 +2,7 @@
 // Call Next stays on one line, and the header's title, subtitle, pills and buttons share one centre
 // line without running into each other. Laptops and TVs: the pills never touch the header's line.
 // (Real page heights: each size is the window, 143 px taller than the page.)
-// sizes: 568x463 640x503 667x518 740x503 844x533 932x573 1280x720 1366x793 1440x943 1536x860 1600x1043 1920x1223
+// sizes: 568x463 640x503 667x518 740x503 844x533 932x573 844x676 1280x720 1366x793 1440x943 1536x860 1600x1043 1920x1223
 // budget: 9000
 async function test(t) {
   await setup(); await present();
@@ -11,17 +11,27 @@ async function test(t) {
   const h1 = R(top.querySelector('h1')), sub = R(top.querySelector('.ttl span')), tools = R(top.querySelector('.s-tools'));
   const pills = [...top.querySelectorAll('.s-hcount .pill')].filter(p => p.offsetWidth).map(R);
   const phone = innerHeight <= 520;
+  if (innerWidth > innerHeight) {
+    const segs = [...document.querySelectorAll('.s-seg button')];
+    t.ok('all four tab names show in full', segs.length === 4 && segs.every(b => b.scrollWidth <= b.clientWidth + 1), sz + ' ' + segs.map(b => b.scrollWidth + '/' + b.clientWidth).join(' '));
+  }
   if (phone) {
     const c = mid(tools);
     t.ok('title, subtitle and pills sit on the buttons\' centre line',
       [h1, sub, ...pills].every(r => Math.abs(mid(r) - c) <= 1.5), sz + ' buttons ' + c + ' title ' + mid(h1) + ' sub ' + mid(sub) + ' pills ' + pills.map(mid).join(','));
     t.ok('the title and subtitle don\'t run into each other', h1.right + 4 <= sub.left, sz + ' ' + h1.right + ' / ' + sub.left);
-    const segs = [...document.querySelectorAll('.s-seg button')];
-    t.ok('all four tab names show in full', segs.length === 4 && segs.every(b => b.scrollWidth <= b.clientWidth + 1), sz + ' ' + segs.map(b => b.scrollWidth + '/' + b.clientWidth).join(' '));
     t.ok('the pills stop before the buttons', pills.every(p => p.right + 6 <= tools.left), sz + ' ' + pills.map(p => p.right).join(',') + ' / ' + tools.left);
+    // A longer title (Thanksgiving) with the widest pills: nothing runs under the next thing
+    window.__dbg.G.title = 'Thanksgiving'; $('sNext').click(); await wait(100);
+    const fs0 = getComputedStyle(top.querySelector('h1')).fontSize;
+    callFirst(30); await wait(100);   // lots of calls: full count pill and a bingo pill
+    const h1b = R(top.querySelector('h1')), subb = R(top.querySelector('.ttl span')), pb = [...top.querySelectorAll('.s-hcount .pill')].filter(p => p.offsetWidth).map(R);
+    t.ok('a long title shrinks so title, subtitle, pills and buttons never overlap',
+      top.querySelector('h1').textContent === 'Thanksgiving' && pb.length === 2 && h1b.right + 4 <= subb.left && subb.right + 4 <= pb[0].left && pb.every(p => p.right + 6 <= R(top.querySelector('.s-tools')).left),
+      sz + ' title ' + h1b.right + ' sub ' + subb.left + '-' + subb.right + ' pills ' + pb.map(p => p.left + '-' + p.right).join(',') + ' buttons ' + R(top.querySelector('.s-tools')).left);
+    t.ok('the title keeps its size as the pills grow during the game', getComputedStyle(top.querySelector('h1')).fontSize === fs0, fs0 + ' -> ' + getComputedStyle(top.querySelector('h1')).fontSize);
     // Auto-Call running, then paused
     $('secs').value = 15; $('secs').dispatchEvent(new Event('input'));
-    $('sNext').click(); $('sNext').click(); await wait(50);
     $('auto').checked = true; $('auto').dispatchEvent(new Event('change')); await wait(300);
     const side = R(document.querySelector('.s-side')), cd = $('sCd'), tx = cd.querySelector('.cdText'), track = cd.querySelector('.track');
     const ok = () => R(cd).right <= side.left - 4 && R(tx).right <= side.left - 4 && R(cd).left >= R($('sUndo')).right;
