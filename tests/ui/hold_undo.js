@@ -59,6 +59,6 @@ async function test(t) {
   t.ok('sliding off the button cancels without undoing', count() === c0 - 1 && !u.classList.contains('holding'), count());
   t.ok('the call buttons are not selectable', getComputedStyle(document.querySelector('.stage .s-bar')).userSelect === 'none');
   const zrow = [...document.querySelectorAll('#help tr')].find(r => r.querySelector('kbd') && r.querySelector('kbd').textContent === 'Z');
-  t.ok('the ? list says Z can be held to clear all', !!zrow && /hold 3 s/.test(zrow.textContent) && /clear all/.test(zrow.textContent), zrow && zrow.textContent);
+  t.ok('the ? list says Z can be held to clear all', !!zrow && /hold button 3s/.test(zrow.textContent) && /clear all/.test(zrow.textContent), zrow && zrow.textContent);
   t.ok('the long-press menu and text selection are off', getComputedStyle(u).touchAction === 'none' && getComputedStyle(u).userSelect === 'none');
 }

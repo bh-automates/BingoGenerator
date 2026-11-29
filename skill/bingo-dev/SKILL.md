@@ -148,9 +148,13 @@ run the bingo-reviewer and fix its findings before reporting.
 - The old page markup (top bar, `main`, `.mbar`) is hidden but still holds the master board tiles,
   card grid and checker the logic runs on: hand marks go through `tiles[name].click()`.
 - Esc closes the top pop-up; it never closes the caller screen. Capture-phase handlers close pop-ups
-  and call `stopImmediatePropagation()` / `preventDefault()`. In real full screen the browser takes Esc
-  itself and leaves full screen: `closePresenterPopups()` in the `fullscreenchange` handler closes the
-  pop-up too. A new pop-up must be added to both lists.
+  and call `stopImmediatePropagation()` / `preventDefault()`. In full screen, Chrome and Edge hand Esc
+  to the page through Keyboard Lock (`navigator.keyboard.lock(['Escape'])` on `fullscreenchange`), so
+  the page closes the top pop-up first and leaves full screen itself only when none is open (the
+  F-key handler checks the pop-up list). Other browsers take Esc and leave full screen:
+  `closePresenterPopups()` in the `fullscreenchange` handler closes the pop-up too. A new pop-up must
+  be added to all three lists (`moveIn`, `closePresenterPopups`, the full-screen Esc check).
+  `fullscreen_esc` fakes full screen to test this; only a real laptop confirms Keyboard Lock.
 
 **Layout**
 - Every screen shape: portrait, landscape, and short landscape (`max-height:520px`, phones on their
