@@ -286,6 +286,17 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   so Esc and full-screen handling are the same as the card map. Ties name the other cards in the title (`bingoTie`). If auto-call
   was running it pauses (`bingoPaused`) and `hideStageCard()` resumes it.
   Keyboard shortcuts (including F) are ignored while it's open; Esc closes it.
+- **Bingo Pop-Up switch:** `#sBingoPop` (saved as `bingo-caller:bingoPop`, off by default);
+  when off, `announceWinners()` shows the toast in presenter mode too.
+- **Exit with the drawer open:** `#sExit` closes the Controls drawer first.
+- **New Game while presenting:** `newGame()` closes the Controls drawer, redraws the presenter, asks for
+  full screen again if it was dropped, and sets `lastNewGame`; the
+  `fullscreenchange` handler ignores a full-screen exit within 2 s of it, so
+  clearing the boards never closes presenter mode.
+- **Phones:** below 600 px wide or 520 px tall the header scenes are hidden;
+  titles are `nowrap` and shrink with `vw`; in portrait "Last Called" shows
+  picture chips only; on a phone on its side the Controls drawer is a
+  full-height left half.
 - **Dark Presenter:** `#sDark` (saved as `bingo-caller:stageDark`) toggles
   `.stage.dark`, which swaps the presenter's own tokens (`--sface`, `--sline`,
   `--sink`, `--smuted`, `--schip`) and dims the header scene with a wash.
