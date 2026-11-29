@@ -16,105 +16,208 @@ as the starting brief for a rebuild.
   around, possibly no internet. The page must work offline from a single file.
 - **Devices:** phone upright, phone on its side (with the browser bar showing, about 300–360 px
   tall), tablet, laptop, TV. iPhone can't do full screen for a web page, so hide that button there.
-- **Looks:** light and Dark Mode from day one. Dark Mode covers every surface.
-- **Themes:** Christmas first, then any theme (Thanksgiving and so on). Each theme has its own
-  colors, pictures, header scenes and 5 fun facts per picture.
+- **Looks:** light and Dark Mode from day one.
+- **Themes:** Christmas first, then any theme (Thanksgiving and so on). Each theme brings its own
+  pictures, letter colors, title colors, header scenes and 5 fun facts per picture.
+
+## Screens and elements
+
+### The calling screen (one screen for every device)
+
+**Layouts, by screen shape only:**
+- **Phone upright:** the call on top, the tabs panel below, the call buttons pinned to the bottom.
+- **Phone on its side, tablet, laptop, TV:** the call on the left with its buttons under it, the tabs
+  panel on the right (about 42% of the width; half on a phone on its side).
+
+**Top bar:**
+- **Title:** the theme's title and subtitle ("Christmas Picture Bingo") on one line; shrinks to fit.
+- **Pills:** "N / 40 called" with a thin progress bar, and "N bingos" with a trophy, turning red once
+  anyone has won ("No bingos yet" before).
+- **Buttons, right side:** ⌨ (keyboards only), Controls, Full Screen. Icon and label on wide
+  screens, icon only at 1100 px or less.
+- **Header scene:** a landscape drawing behind the left of the bar, big screens only; the next
+  scene each New Game.
+- **Bottom edge:** a thin line in the theme's first color.
+
+**Call area:**
+- **Picture:** the current picture, big, centered in a soft circle tinted with its letter's color.
+  It never changes size from call to call.
+- **Name line:** the letter as a colored square badge, then the picture name. One line, shrinks to
+  fit.
+- **Fun fact:** a fixed two-line box under the name. Long facts shrink; short ones are centered.
+  Faith pictures show a Bible reference.
+- **Recent calls:** the 4 previous calls in a column beside the picture, newest at the top. Small
+  tiles tinted in their letter's color, the letter in a corner badge. Always 4 slots; empty ones are
+  dashed.
+- **Call buttons:** Call Next (the one primary button, with a "Space" hint on keyboards), Pause /
+  Resume (only while Auto-Call is on), Undo. Hold Undo for New Game. While Auto-Call runs, a
+  countdown bar shows the seconds to the next call; it turns amber when paused.
+- **Start screen** (before the first call): a big player QR code, "Scan to play on your phone",
+  "Cards 1–30 · or use your printed card", "Win with Line", and the button reads "Call First Picture".
+
+**Tabs panel:**
+- **Tab row:** Master · Called · Cards · Winners, then an eye button. The chosen tab is remembered.
+- **Master:** all 40 pictures in their columns. Called ones are tinted in their letter's color with
+  a large faint check, and the latest has a border. With room: names shown, and a click marks or
+  unmarks by hand. On phones: pictures only, sized to fit; a tap shows the name with Mark / Unmark.
+- **Called:** every call so far, newest first, each with its call number.
+- **Cards:** "N cards have bingo · tap a card to see its map", then every card number as a tile.
+  Bingos are red with a ★.
+- **Winners:** each card's first bingo, in order: card number, call number, pattern. Ties flagged.
+- **Panel hidden (the eye):** only the eye stays, lined up under Full Screen. The call centers; on an
+  upright phone the picture grows and the recent calls become a row under the fact.
+- Everything fits without a scrollbar, except the Called and Winners lists, which scroll.
+
+### Controls (drops down under its button)
+
+- **Call Settings** (folds up):
+  - **Auto-Call:** a switch, plus an "Every 6s ▾" chip (4, 6, 8, 10, 15 s) and a 3–15 s slider.
+  - **Read Calls Aloud:** a switch, plus a Voice button that opens voice, speed, the pause between
+    letter and name, and Test Voice.
+  - **Fun Facts** and **Chime on Bingo:** switches.
+- **Game Settings** (folds up):
+  - **Win With:** 6 pattern tiles, each a small grid picture of the pattern: Line, Four Corners, X,
+    Plus, Picture Frame, Cover All. Pick one or more; Line by default.
+  - **Show Bingo Count, Bingo Pop-Up** (off by default) and **Dark Mode:** switches.
+  - **Buttons:** Player Cards QR Code, Undo Last Call, New Game (two taps: it turns into a red
+    "Clear Boards?").
+- Each switch row has a name and a one-line grey hint under it.
+- **Game Setup:** a full-width button with a gear and ›, pinned to the bottom edge.
+- **Close:** an × in the corner.
+
+### Game Setup (a full page under the top bar)
+
+Three panels side by side (stacked on phones), and a Done button:
+- **Game Setup:**
+  - Theme and Version dropdowns, with a note to pick the set matching your printed cards.
+  - Player Cards: a QR code with Show Big and Copy Link (and Share on phones).
+  - Use as an App: install steps.
+  - Print This Set: two buttons, Bingo Cards (PDF) and Caller Sheets (PDF), each with a one-line
+    detail, a link to the set's folder, and a printing note.
+- **Make Your Own Set:** two folds, "Easiest: Ask Claude" and "On Your Own Computer", with numbered
+  steps and the terminal command in its own block.
+- **About These Games:** where the games come from, Load Another Set (Open Game File…), and Tips as
+  a short list.
+
+### Pop-ups
+
+- **Keyboard shortcuts** (keyboards only): a centered list in groups.
+- **Clear the Boards?:** Clear Boards (red) and Cancel.
+- **Big player QR code:** for the room to scan.
+- **A card's bingo map:** the card's 5×5 grid with its marks as faint checks and the win outlined.
+  It updates as calls come in.
+- **Bingo Pop-Up** (when on): confetti, a big BINGO!, "Card #12 · Line" (and "tie with Card 7"), the
+  card's map, and Back to Calling. With it off: a chime and a small see-through banner, "BINGO! Card
+  12 — Line".
+- **Short notes:** brief on-screen notes for keys ("Dark Mode On", "Hold for New Game…").
+
+### A player's phone (from the QR link)
+
+- **Card picker:** pick a card number, or Random Card.
+- **The card:** a 5×5 grid under a B-I-N-G-O header in the letter colors, matching the printed card
+  square for square, with FREE in the middle when the set has one. Tapping marks a square with its
+  letter's tint and a faint check; tap again to unmark.
+- **Win:** "BINGO! Show card #7 to the caller", using the host's Win With choices.
+- **Clear Marks:** two taps.
+- **No caller controls.**
+
+### Printed sheets (PDFs)
+
+- **Bingo cards:** two per letter-size sheet: printed landscape, two tall cards side by side (or
+  portrait, two wide cards stacked). A B-I-N-G-O header in the letter colors, a 5×5 grid of
+  pictures with their names, FREE center ("FREE / Merry Christmas"), the card number, a two-color
+  frame.
+- **Caller sheets:** a master sheet of every picture by column with empty boxes to tick, plus
+  cut-apart calling cards (tinted, with check boxes).
+
+## Data and tracking
+
+- **Domain rules:**
+  - Five columns, B I N G O, each with its own color.
+  - A set has 40 pictures split across the columns and about 30 cards. Each card is 5×5, drawn from
+    its columns, with an optional FREE center.
+  - Six win patterns; a card wins with any chosen pattern.
+- **Recorded:**
+  - The order of calls. Hand marks on the Master tab count as calls.
+  - Which header scene is showing, and which fun-fact round.
+- **Worked out from the call order:**
+  - Which cards have bingo under the chosen patterns, and how many.
+  - Each card's first bingo (call number and pattern), with ties.
+  - This is recalculated, so Undo or changing Win With keeps it correct.
+- **Remembered in this browser:**
+  - **Calls, per set:** a refresh doesn't lose the game, and each set keeps its own.
+  - **Settings:** the voice (and its speed and pause), Fun Facts, Chime, Show Bingo Count, Bingo Pop-Up, Dark
+    Mode, Win With, the chosen tab, whether the panel is shown, which Controls sections are folded,
+    and the last set opened.
+  - **On a player's phone:** their marks per card, and their last card number.
+- **Shared:** the player link carries the set, the Win With patterns and optionally a card number.
+  Nothing syncs back: players mark their own cards, as on paper.
+- **Fixed forever:** once a set is saved, its printed cards never change, and every rebuild must
+  match them.
+
+## Visual language
+
+- **Mood:** festive but calm; premium; readable from across a room; friendly to kids without
+  looking childish.
+- **References:**
+  - The call: a TV's "now playing" screen, with one big picture and a clear name.
+  - Menus and setup: calm modern settings pages (the quiet, tidy style of Linear or Stripe).
+- **Color roles:**
+  - **Letter colors:** each letter has one color (Christmas: B red, I green, N gold, G blue, O plum).
+    It's used everywhere that letter appears: the badge, the picture's circle, recent-call tiles,
+    Master tints, card headers.
+  - **Theme colors:** the title, subtitle, header line and card frames.
+  - **Primary button:** Call Next, in the theme's green.
+  - **Red** means bingo (pills, lit card numbers) or a destructive action (Clear Boards).
+  - **Neutrals:** a warm off-white background, white panels, near-black text, grey secondary text.
+- **Pictures:** flat cartoon clip-art: bold simple shapes, saturated colors, a rounded dark outline
+  on everything, small white highlights. Readable at about 0.6 inch on paper.
+- **Interface icons:** thin single-color outline icons on a 24-point grid (gear, sliders, eye,
+  full screen, undo and so on).
+- **Type:**
+  - **Title:** a serif display face (Lora).
+  - **Letter badges:** a heavy slab serif (Bitter).
+  - **Everything else:** a clean sans (Inter).
+  - The call name is big and bold. Menu and setup text is quiet: 13 px grey body, dark bold for key
+    words.
+- **Shapes:** rounded panels and tiles (about 16–20 px corners), pill-shaped chips, round icon
+  buttons, shadows only where something floats.
+- **Dark Mode:** a near-black background with dark grey panels and light text. Letter tints get
+  deeper. The header scene becomes light-grey outlines with no color. QR codes stay black on white.
 
 ## Interaction model
 
-**One screen for every device.** No separate presenter view. Full Screen (⛶ or F) only hides the
-browser around the same screen.
-
-**Three layouts, by screen shape only:**
-- **Phone upright:** the call on top, the tabs panel below, Call Next / Pause / Undo pinned to the
-  bottom.
-- **Phone on its side, tablet, laptop, TV:** the call on the left with its buttons under it, the tabs
-  panel on the right (about 42% of the width; half the width on a phone on its side).
-- On a short screen the picture shrinks so the name and fun fact always fit above Call Next.
-
-**Always visible:**
-- **Top bar:** the title on one line (shrinks to fit), an "N / 40 called" pill with a progress bar,
-  and a red "N bingos" pill. On the right only **⌨** (keyboards only), **Controls** and **Full
-  Screen**, icons only at 1100 px wide or less. Title and pills share the buttons' center line.
-- **Header scene** (big screens only): full strength in light mode, fading out at its right edge.
-  In Dark Mode it's drawn as light-grey outlines with no color.
-- **The call:** a big picture in a soft circle of its letter's color, the letter badge and the name
-  (one line, shrinks to fit), and a fun fact in a fixed two-line box under it (long facts shrink;
-  short ones are centered). The picture never changes size from call to call.
-- **Recent calls:** the 4 calls before this one, newest first, as tiles tinted in their letter's
-  color with the letter in the corner. 4 fixed slots; empty ones dashed. Beside the picture,
-  centered on it.
-- **Start screen:** a big player QR code with "Scan to play on your phone", the card range, the win
-  patterns, and a **Call First Picture** button.
-
-**Tabs panel:** **Master · Called · Cards · Winners**, plus an eye button. The chosen tab is
-remembered.
-- **Master:** called pictures tinted in their letter's color with a large faint check. With room:
-  names shown, and a click marks or unmarks by hand. On phones: pictures only; a tap shows the name
-  with a Mark / Unmark button.
-- **Called:** every call, newest first, with its call number.
-- **Cards:** "N cards have bingo" and the card numbers. Tap a number for that card's bingo map.
-- **Winners:** each card's first bingo, in order, with how it won and ties flagged.
-- **The eye** collapses the panel completely. Only the eye stays, lined up under Full Screen (same
-  size, right edges matching). The call centers on screen and the fun fact keeps its width. On an
-  upright phone the picture grows and the recent calls become a row under the fact.
-
-**Layers on top** (each opens where its content fits; all behave the same):
-- **Controls** drops down under its button: **Call Settings** (Auto-Call with an "Every 6s ▾" chip
-  for 4–15 s, Read Calls Aloud with Voice, Fun Facts, Chime on Bingo) and **Game Settings** (Win With
-  as 6 pattern tiles: Line, Four Corners, X, Plus, Picture Frame, Cover All; Show Bingo Count; Bingo
-  Pop-Up, off by default; Dark Mode; Player Cards QR Code; Undo Last Call; New Game). Both sections
-  fold up with the arrow on the right and remember it. A full-width **Game Setup** button is pinned
-  at the bottom. On a phone on its side, Controls fills the left half.
-- **Game Setup** is a full page under the top bar: Theme and Version, Player Cards (QR, Show Big,
-  Copy Link), Use as an App, Print This Set, Make Your Own Set, About These Games. One type scale:
-  panel titles 17 px, section headers 15 px bold, subheaders 13 px bold, body 13 px grey. It opens
-  by itself the first time.
-- **The ? list** (keyboards only) sits centered.
-- Also: **Clear the Boards?**, the big player QR code, a card's bingo map, and the **Bingo Pop-Up**
-  (confetti, BINGO!, the card and its map, Back to Calling; auto-call pauses). With the pop-up off, a
-  bingo gets a chime and a small see-through banner.
-- **Shared behavior:** a key opens and closes each one. Esc closes the top layer first, even in full
-  screen (Chrome and Edge), and leaves full screen only when nothing is open. Closing a menu puts
-  focus on Controls, and Space still calls afterwards. While Game Setup is open, nothing is called
-  behind it.
-
-**Primary action:** **Call Next** (Space or N). One primary button per screen.
-
-**Destructive actions, each two steps:**
-- **New Game:** two taps, or Q twice, or hold Undo (or Z) for 3 seconds, then **Clear Boards**.
-- **Clear Marks** on a player's card: two taps.
-
-**Keyboard: full parity, all under the left hand.** Each on/off key shows a short note ("Dark Mode
-On") and saves the setting. The ? list, in this order:
-- **Space** or **N:** call the next picture.
-- **Game and Menus:** Q New Game, W Controls, E Game Setup, R big player QR code, ? or / this list,
-  Esc close / leave Full Screen.
-- **Screen:** A Auto-Call, S Fun Facts, D Dark Mode, F Full Screen.
-- **Calling:** Z Undo (hold button 3s to clear all), X Pause / Resume, C Chime on Bingo, V Read
-  Calls Aloud (off also stops a call mid-sentence), B Show Bingo Count, P Bingo Pop-Up.
-- **Tabs:** 1 Master, 2 Called, 3 Cards, 4 Winners, 5 show / hide the panel, ` or ~ cycle through
-  1–5.
-
-**Touch:**
-- Hold **Undo** 3 seconds for Clear the Boards?. The button fills with red and a note says "Hold
-  for New Game…". A quick tap is a normal Undo, sliding off cancels, and the phone never selects text.
-- Nothing depends on hover.
-
-**Sound and screen:**
-- Read aloud says only the letter's name, a short pause, then the picture name. Fun facts are never
-  spoken. Voices are curated: clear ones recommended, novelty voices hidden.
-- Keep the screen awake in full screen, during auto-call, and on player cards.
-
-**Players' phones:** each phone card matches its printed card square for square. Tapping marks a
-square with its letter's tint and a faint check, and BINGO shows using the host's Win With choices.
-Marks survive a refresh. No syncing with the caller.
-
-**Printing:** cards and caller sheets as PDFs, printed at "Actual size", cards landscape. Printed
-cards never change once a set is saved.
-
-**Content:** fun facts must be true and under about 90 characters. Hedge legends; quote Bible verses
-only from the KJV, with references.
+- **Full Screen** (⛶ or F) only hides the browser around the same screen.
+- **Menus share behavior:**
+  - A key opens and closes each one.
+  - Esc closes the top layer first, even in full screen (Chrome and Edge), and leaves full screen
+    only when nothing is open.
+  - Closing a menu puts focus on Controls, and Space still calls afterwards.
+  - While Game Setup is open, nothing is called behind it.
+- **Primary action:** Call Next (Space or N). One primary button per screen.
+- **Destructive actions, each two steps:**
+  - **New Game:** two taps, or Q twice, or hold Undo (or Z) for 3 seconds, then Clear Boards.
+  - **Clear Marks** on a player's card: two taps.
+- **Keyboard: full parity, all under the left hand.** Each on/off key shows a short note and saves
+  the setting. The ? list, in this order:
+  - **Space** or **N:** call the next picture.
+  - **Game and Menus:** Q New Game, W Controls, E Game Setup, R big player QR code, ? or / this list,
+    Esc close / leave Full Screen.
+  - **Screen:** A Auto-Call, S Fun Facts, D Dark Mode, F Full Screen.
+  - **Calling:** Z Undo (hold button 3s to clear all), X Pause / Resume, C Chime on Bingo, V Read
+    Calls Aloud (off also stops a call mid-sentence), B Show Bingo Count, P Bingo Pop-Up.
+  - **Tabs:** 1 Master, 2 Called, 3 Cards, 4 Winners, 5 show / hide the panel, ` or ~ cycle
+    through 1–5.
+- **Touch:**
+  - Hold Undo 3 seconds for Clear the Boards?. The button fills with red and a note says "Hold for
+    New Game…". A quick tap is a normal Undo, sliding off cancels, and the phone never selects text.
+  - Nothing depends on hover.
+- **Sound and screen:**
+  - Read aloud says only the letter's name, a short pause, then the picture name. Fun facts are
+    never spoken. Voices are curated: clear ones recommended, novelty voices hidden.
+  - Keep the screen awake in full screen, during Auto-Call, and on player cards.
+- **Content:** fun facts must be true and under about 90 characters. Hedge legends; quote Bible
+  verses only from the KJV, with references.
 
 ## Principles
 
@@ -147,8 +250,9 @@ collapsed.
 
 - **Round 1:** one design canvas showing phone upright, phone on its side, laptop and TV × light and
   Dark Mode × these states: start screen, mid-game, a bingo, Controls open, Game Setup open, panel
-  hidden. All open questions listed once.
-- **Round 2:** build to the approved mock. Small calls made and listed as "Calls I made".
+  hidden, a player's phone. All open questions listed once.
+- **Round 2:** build to the approved mock. Small calls made and listed as "Calls I made". The
+  approved look is written down as a design system (tokens, button kinds, type scale).
 - **Round 3:** I test on a real phone, laptop and TV against a checklist and send one numbered list
   back.
 - **Working style:**
@@ -159,7 +263,7 @@ collapsed.
   - Say what only a real device can confirm.
 
 **Done when:**
-- Every layout and state above matches the mock at every screen shape, light and dark, with nothing
+- Every screen and state above matches the mock at every screen shape, light and dark, with nothing
   overlapping or cut off.
 - The printed cards rebuild unchanged.
 - Phone and laptop checks pass on real devices: long press, full-screen Esc, the sideways browser
