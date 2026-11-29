@@ -133,6 +133,7 @@ Both are rebuilt automatically when a set is saved with `--save-as`.
   - **Calling** (Z X C V B, plus P): **Z** undo the last call, **X** pause or resume auto-call, **C** Chime on Bingo, **V** Read Calls Aloud (off also stops a call mid-sentence), **B** Show Bingo Count, **P** Bingo Pop-Up.
   - While Game Setup is open, nothing is called or undone behind it: Space / N, Z, X, A (Auto-Call calls straight away), Q and the tab keys wait. The menu and settings keys still work there: E, W, R, ? / /, Esc, F, S, D, V, B, C and P.
 - **New Game** needs two taps, so it isn't cleared by accident: the first turns it into a red **Clear Boards?** (same size, so nothing moves), and a second tap within 3 seconds clears and closes Controls, so you're straight back to calling.
+  - **Shortcut on phones:** hold the **Undo** button for 3 seconds. It fills with red as you hold ("Hold for New Game…"), then asks **Clear the Boards?** (tap **Clear Boards** to start over, or Cancel). Let go early and it's a normal Undo.
 - **Pause button colors:** yellow while paused. With a mouse, hovering shows what a click will do: red to pause, green to resume.
 - **Screen stays awake** in Full Screen and while auto-call is running, where the browser supports it (Chrome, Edge, Safari 16.4+). Browsers pause a page when the screen goes dark, so this is what keeps auto-call going.
 - The browser tab shows the current call (e.g. "B · Bells — Christmas Picture Bingo"), and each call is announced to screen readers.

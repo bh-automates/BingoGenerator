@@ -339,6 +339,13 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   focus back to the Controls button); only a button inside an open menu or pop-up
   (`#sDrawer`, `#info`, `#help`, `#sCard`, `#qrBig`, `#clearAsk`) keeps Space
   for itself.
+- **Hold Undo for New Game:** `#sUndo` listens for `pointerdown`; after
+  `HOLD_MS` (3 s) it opens `setClearAsk(true)`, the same prompt as Q. While
+  held, `.holding` runs the `holdfill` animation on its `::after` (a red fill
+  across the button) and `flash()` says "Hold for New Game…" after 0.5 s.
+  `pointerup` / `pointerleave` / `pointercancel` cancel it; a finished hold
+  sets `held`, so the click that follows doesn't also undo. The button has
+  `touch-action:none`, no text selection and no long-press menu.
 - **Pop-ups:** the BINGO banner (`.toast`) is see-through and ignores taps; it
   sits top left under the top bar (`--stop`, set on `body`). There is no
   "Called" note any more (the recent-calls column shows what was called).

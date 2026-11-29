@@ -704,6 +704,11 @@ input.switch:focus-visible{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 5px #2E6
 .stage .s-bar{background:transparent;border-top:0}
 .stage .s-bar .btn.primary{min-height:60px;border-radius:14px;font-size:20px;min-width:260px}
 .stage .s-bar .btn.iconbtn{width:60px;height:60px}
+/* Hold Undo for New Game: no text selection or long-press menu, and a bar fills over 3 seconds */
+#sUndo{position:relative;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#sUndo::after{content:'';position:absolute;inset:0;background:color-mix(in srgb,var(--outer) 30%,transparent);transform:scaleX(0);transform-origin:left;pointer-events:none}   /* fills the whole button, so it shows around a thumb */
+#sUndo.holding::after{animation:holdfill 3s linear forwards}
+@keyframes holdfill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .stage .s-bar .countdown .track{background:color-mix(in srgb,var(--sink) 12%,transparent)}
 .stage .s-bar .cdText{color:var(--smuted)}
 /* controls drawer */
@@ -1243,7 +1248,7 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
       <tr><td><kbd>?</kbd> or <kbd>/</kbd></td><td>This list</td></tr>
       <tr><td><kbd>Esc</kbd></td><td>Close a pop-up, Controls or Game Setup; leave Full Screen</td></tr>
       <tr class="kgrp"><th colspan="2">Calling</th></tr>
-      <tr><td><kbd>Z</kbd></td><td>Undo the last call</td></tr>
+      <tr><td><kbd>Z</kbd></td><td>Undo the last call (hold the Undo button 3 seconds for New Game)</td></tr>
       <tr><td><kbd>X</kbd></td><td>Pause / Resume Auto-Call</td></tr>
       <tr><td><kbd>C</kbd></td><td>Chime on Bingo on / off</td></tr>
       <tr><td><kbd>V</kbd></td><td>Read Calls Aloud on / off</td></tr>
@@ -1288,7 +1293,7 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
   <div class="s-bar">
     <button class="btn primary" id="sNext" type="button"><span id="sNextL">Call Next</span> <span class="kh">Space</span></button>
     <button class="pausebtn btn iconbtn" id="sPause" type="button" hidden aria-label="Pause Auto-Call" title="Pause / Resume Auto-Call (X)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
-    <button class="btn iconbtn" id="sUndo" type="button" aria-label="Undo Last Call" title="Undo Last Call (Z)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+    <button class="btn iconbtn" id="sUndo" type="button" aria-label="Undo Last Call (hold for New Game)" title="Undo Last Call (Z) · hold 3 seconds for New Game"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
     <div class="countdown" id="sCd" hidden><div class="track"><div class="fill"></div></div><span class="cdText"></span></div>
   </div>
 </div>
@@ -1689,6 +1694,27 @@ showSecs();
 $('next').onclick = $('mNext').onclick = next;
 function undo() { if (!called.length) return; called.pop(); save(); render(false); hideSnack(); }
 $('undo').onclick = $('mUndo').onclick = $('sUndo').onclick = $('nUndo').onclick = undo;
+// Hold Undo for 3 seconds: the "Clear the Boards?" prompt (New Game). Phones have no Q key, and
+// New Game sits at the bottom of Controls. The button fills with red while you hold, and a short
+// note says to keep holding. Letting go early is a normal Undo; a finished hold doesn't also undo.
+// It still needs the Clear Boards tap, so it stays a two-step action.
+const HOLD_MS = 3000;
+let holdT = 0, holdHintT = 0, held = false;
+function holdStart(e) {
+  if ($('sUndo').disabled || e.button > 0) return;
+  held = false; clearTimeout(holdT); clearTimeout(holdHintT);
+  $('sUndo').classList.add('holding');
+  holdHintT = setTimeout(() => flash('Hold for New Game…'), 500);
+  holdT = setTimeout(() => {
+    held = true; holdEnd(); hideSnack(); setClearAsk(true);
+    try { if (navigator.vibrate) navigator.vibrate(30); } catch (err) {}
+  }, HOLD_MS);
+}
+function holdEnd() { clearTimeout(holdT); clearTimeout(holdHintT); $('sUndo').classList.remove('holding'); }
+$('sUndo').addEventListener('pointerdown', holdStart);
+['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $('sUndo').addEventListener(ev, holdEnd));
+$('sUndo').addEventListener('contextmenu', e => e.preventDefault());   // no long-press menu on phones
+$('sUndo').onclick = () => { if (held) { held = false; return; } undo(); };
 // 2. "Called B Bells" note for a few seconds after each call (Undo is a button next to Pause)
 let snackTimer = null;
 function snack(html) { $('snackText').innerHTML = html; $('snack').classList.add('show'); clearTimeout(snackTimer); snackTimer = setTimeout(hideSnack, 4500); }
