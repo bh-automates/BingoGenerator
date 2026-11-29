@@ -1197,6 +1197,9 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
 .s-cl svg{width:32px;height:32px;flex:0 0 auto}
 .s-cl b{position:absolute;left:-5px;top:-5px;min-width:16px;height:16px;padding:0 3px;border-radius:5px;background:var(--c);color:#fff;
   font:900 11px/16px Bitter,Georgia,serif;text-align:center;box-shadow:0 0 0 1.5px var(--sface)}
+/* names off (numbers): the letter sits inside the pill, before the picture, like the call itself */
+.s-cl span.in{padding-left:5px;gap:5px}
+.s-cl span.in b{position:static;flex:0 0 auto;width:24px;height:24px;padding:0;border-radius:6px;font:900 15px/24px Bitter,Georgia,serif;box-shadow:none}
 .s-cl small{font-size:11px;color:var(--smuted);font-weight:500}
 .stage.dark .s-cl span{background:color-mix(in srgb,var(--c) 26%,var(--sface))}
 .stage.dark .s-cl b{color:#fff}
@@ -2274,7 +2277,7 @@ function renderStageStatus() {
   } else if (sView === 'called') {
     box.innerHTML = called.length
       ? '<p class="s-cgc">Newest first · ' + called.length + ' of ' + ALL.length + ' called</p><div class="s-cl">' + called.map((nm, i) => [nm, i]).reverse().map(([nm, i]) =>
-          '<span style="--c:' + G.letter_colors[letterOf[nm]] + '" title="' + esc(letterOf[nm] + ' ' + nm) + '"><b>' + letterOf[nm] + '</b>' + (T.icons[nm] || '') +
+          '<span' + (G.labels === false ? ' class="in"' : '') + ' style="--c:' + G.letter_colors[letterOf[nm]] + '" title="' + esc(letterOf[nm] + ' ' + nm) + '"><b>' + letterOf[nm] + '</b>' + (T.icons[nm] || '') +
           (G.labels === false ? '' : esc(nm)) + '<small>#' + (i + 1) + '</small></span>').join('') + '</div>'
       : '<p class="s-note">Nothing called yet</p>';
   } else if (sView === 'board') {

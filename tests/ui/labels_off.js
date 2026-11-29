@@ -1,7 +1,7 @@
 // Names off (Standard Bingo, where the number is the picture): the card pop-up, the Called list and
 // the named Master board show pictures without the repeated name. Called pills always carry the
-// letter as a corner badge (like the recent calls), then the picture, the name if names are on,
-// and the call order. A set with names on keeps them.
+// letter as a corner badge (like the recent calls), then the picture, the name and the call order;
+// with names off the letter sits inside the pill instead, before the picture. A set with names on keeps them.
 // sizes: 390x844 1600x900
 // budget: 12000
 async function test(t) {
@@ -20,7 +20,8 @@ async function test(t) {
   for (let i = 0; i < 3; i++) { $('sNext').click(); await wait(250); }
   await tab('Called');
   let p = pill();
-  t.ok('names on: pill has a corner letter badge', p && getComputedStyle(p.querySelector('b')).position === 'absolute');
+  const pb = p && p.querySelector('b').getBoundingClientRect(), pr = p && p.getBoundingClientRect();
+  t.ok('names on: letter badge sits on the top-left corner', pb && pb.left < pr.left && pb.top < pr.top);
   const lastName = $('sNow').querySelector('.s-call span').textContent;
   t.ok('names on: newest pill shows the name', p && p.textContent.includes(lastName), (p && p.textContent) + ' / ' + lastName);
   t.ok('names on: card pop-up shows names', cardView(1).mini.includes('<span>'));
@@ -35,7 +36,9 @@ async function test(t) {
   const txt = p ? [...p.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim() : 'missing';
   t.ok('names off: pill shows only badge, picture and call order', p && !!p.querySelector('svg') && txt === '' && /^#\d+$/.test(p.querySelector('small').textContent), txt);
   const b = p && p.querySelector('b').getBoundingClientRect(), r = p && p.getBoundingClientRect();
-  t.ok('names off: letter badge sits on the top-left corner', b && b.left < r.left + 2 && b.top < r.top + 2 && b.left >= 0);
+  const s = p && p.querySelector('svg').getBoundingClientRect();
+  t.ok('names off: letter sits inside the pill, before the picture', b && b.left >= r.left && b.top >= r.top && b.bottom <= r.bottom && b.right <= s.left + 1,
+       b && JSON.stringify([b.left, b.top, r.left, r.top, s.left]));
   const mini = cardView(1).mini;
   t.ok('names off: card pop-up shows pictures only', !mini.includes('<span>') && mini.includes('nolabels'));
   await tab('Master');

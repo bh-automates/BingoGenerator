@@ -124,7 +124,8 @@ Both are rebuilt automatically when a set is saved with `--save-as`.
   - **Called:** every call so far, newest first, each with its call number.
     Each shows its letter in the corner, the picture, its name and its call number. In sets printed
     with names off (`--no-labels`, like Standard Bingo, where the number is the picture), the Called
-    list, the card pop-up and the Master board show pictures without the repeated name. The current
+    list, the card pop-up and the Master board show pictures without the repeated name, and each
+    Called pill shows its letter inside, before the picture. The current
     call still shows the letter and name in large type.
   - **Cards:** every card number, with bingos lit in red with a ★, and a line saying how many cards have bingo. Tap a number to pop up that card's bingo map (its marks as faint checks, the win outlined, kept up to date as calls come in). Close it with **×**, **Esc**, or a tap outside it.
   - **Winners:** each card's first bingo, in order, with the call number and how it won (Line, Four Corners, X, Plus, Picture Frame, Cover All), and **ties** flagged. Tap one to see that card. It's worked out from the call order, so it stays correct after an Undo or a change of win conditions.
