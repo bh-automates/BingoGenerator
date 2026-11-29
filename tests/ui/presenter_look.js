@@ -16,6 +16,8 @@ async function test(t) {
   $('sNext').click(); await wait(100);
   t.ok('call shows a halo and letter badge', !!$('sNow').querySelector('.s-halo svg') && !!$('sNow').querySelector('.s-call .lb'));
   t.ok('button reads Call Next', $('sNextL').textContent === 'Call Next');
+  t.ok('Bingo Pop-Up is off by default', !$('sBingoPop').checked);
+  $('sBingoPop').checked = true; $('sBingoPop').dispatchEvent(new Event('change'));
   // bingo moment: keep calling with the chime on until a card wins
   $('chime').checked = true; $('auto').checked = true; $('auto').dispatchEvent(new Event('change')); await wait(50);
   for (let i = 0; i < 60 && $('sCard').hidden; i++) { $('sNext').click(); await wait(10); }

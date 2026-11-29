@@ -1181,7 +1181,7 @@ body.player{background:var(--bg)}
           <label class="ptile" title="Every square"><input type="checkbox" id="winAll">{{p:cover}}<span>Cover All</span></label>
         </div>
         <label class="srow presenter-only"><span class="stext"><span class="sname">Show Bingo Count</span><span class="shint">In the presenter header</span></span><input type="checkbox" class="switch" id="sShowCount" checked></label>
-        <label class="srow presenter-only"><span class="stext"><span class="sname">Bingo Pop-Up</span><span class="shint">Confetti and the winning card fill the screen; off shows a small banner</span></span><input type="checkbox" class="switch" id="sBingoPop" checked></label>
+        <label class="srow presenter-only"><span class="stext"><span class="sname">Bingo Pop-Up</span><span class="shint">Confetti and the winning card fill the screen; off shows a small banner</span></span><input type="checkbox" class="switch" id="sBingoPop"></label>
         <label class="srow presenter-only"><span class="stext"><span class="sname">Dark Presenter</span><span class="shint">Easier on the eyes on a TV in a dim room</span></span><input type="checkbox" class="switch" id="sDark"></label>
         <div class="presenter-only d-players"><button class="btn" id="dQr" type="button">{{i:qr}}Player Cards QR Code</button></div>
         <div class="row gbtns">
@@ -1782,7 +1782,7 @@ document.addEventListener('keydown', e => {
 }, true);
 $('sDrawerX').onclick = () => { setDrawer(false); $('sCtl').focus(); };
 // "· # cards have bingo" on the presenter count line can be turned off (remembered).
-$('sBingoPop').checked = store.get('bingo-caller:bingoPop', true);
+$('sBingoPop').checked = store.get('bingo-caller:bingoPop', false);
 $('sBingoPop').onchange = () => store.set('bingo-caller:bingoPop', $('sBingoPop').checked);
 $('sDark').checked = store.get('bingo-caller:stageDark', false);
 const applyDark = () => $('stage').classList.toggle('dark', $('sDark').checked);
