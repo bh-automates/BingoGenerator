@@ -1,5 +1,5 @@
-// Keyboard (left hand): Space / N call, Z undoes, X pauses, Q asks before clearing, G / I Game Setup,
-// A / V / B / C / P / D / S toggle Auto-Call, Read Aloud, Bingo Count, Chime, Bingo Pop-Up, Fun Facts and Dark Mode
+// Keyboard (left hand): Space / N call, Z undoes, X pauses, Q asks before clearing, S Controls, G / I Game Setup,
+// A / V / B / C / P / D / E toggle Auto-Call, Read Aloud, Bingo Count, Chime, Bingo Pop-Up, Fun Facts and Dark Mode
 // with a short note.
 async function test(t) {
   await setup();
@@ -27,12 +27,13 @@ async function test(t) {
   t.ok('B toggles Show Bingo Count', flip('b', 'sShowCount', 'bingo-caller:stageShowCount'));
   t.ok('C toggles Chime on Bingo', flip('c', 'chime', 'bingo-caller:chime'));
   t.ok('P toggles Bingo Pop-Up', flip('p', 'sBingoPop', 'bingo-caller:bingoPop'));
-  key('s'); t.ok('S turns Dark Mode on', $('stage').classList.contains('dark')); key('s');
-  t.ok('S turns it off again', !$('stage').classList.contains('dark'));
+  key('e'); t.ok('E turns Dark Mode on', $('stage').classList.contains('dark')); key('e');
+  t.ok('E turns it off again', !$('stage').classList.contains('dark'));
+  key('s'); t.ok('S opens Controls', !$('sDrawer').hidden); key('s'); t.ok('S closes Controls', $('sDrawer').hidden);
   key('g'); t.ok('G opens Game Setup', !$('info').hidden);
-  key('a'); key('s'); key('d'); t.ok('toggles wait behind Game Setup', !$('auto').checked && !$('stage').classList.contains('dark') && $('showFacts').checked);
+  key('a'); key('e'); key('d'); t.ok('toggles wait behind Game Setup', !$('auto').checked && !$('stage').classList.contains('dark') && $('showFacts').checked);
   key('g'); t.ok('G closes Game Setup', $('info').hidden);
   key('i'); t.ok('I opens Game Setup', !$('info').hidden); key('i');
   const rows = [...$('help').querySelectorAll('kbd')].map(k => k.textContent).join(' ');
-  t.ok('the ? list shows the new keys', ['V', 'X', 'G', 'I', 'A', 'B', 'C', 'P', 'D', 'S'].every(k => rows.split(' ').includes(k)), rows);
+  t.ok('the ? list shows the new keys', ['V', 'X', 'G', 'I', 'A', 'B', 'C', 'P', 'D', 'S', 'E'].every(k => rows.split(' ').includes(k)), rows);
 }

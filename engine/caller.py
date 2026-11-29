@@ -1389,6 +1389,7 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
       <tr><td><kbd>X</kbd></td><td>Pause / Resume Auto-Call</td></tr>
       <tr><td><kbd>Q</kbd></td><td>New Game (asks first; Q again clears)</td></tr>
       <tr><td><kbd>F</kbd></td><td>Full Screen (TV / projector)</td></tr>
+      <tr><td><kbd>S</kbd></td><td>Controls (settings)</td></tr>
       <tr><td><kbd>G</kbd> or <kbd>I</kbd></td><td>Game Setup (set, printing, info)</td></tr>
       <tr><td><kbd>A</kbd></td><td>Auto-Call on / off</td></tr>
       <tr><td><kbd>V</kbd></td><td>Read Calls Aloud on / off</td></tr>
@@ -1396,7 +1397,7 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
       <tr><td><kbd>C</kbd></td><td>Chime on Bingo on / off</td></tr>
       <tr><td><kbd>P</kbd></td><td>Bingo Pop-Up on / off</td></tr>
       <tr><td><kbd>D</kbd></td><td>Fun Facts on / off</td></tr>
-      <tr><td><kbd>S</kbd></td><td>Dark Mode on / off</td></tr>
+      <tr><td><kbd>E</kbd></td><td>Dark Mode on / off</td></tr>
       <tr><td><kbd>?</kbd></td><td>This list</td></tr>
       <tr><td><kbd>Esc</kbd></td><td>Close a pop-up, Controls or Game Setup; leave Full Screen</td></tr>
     </table>
@@ -1769,7 +1770,8 @@ document.addEventListener('keydown', e => {
   else if (lk === 'b') { e.preventDefault(); flipSwitch('sShowCount', 'Show Bingo Count'); }
   else if (lk === 'c') { e.preventDefault(); flipSwitch('chime', 'Chime on Bingo'); }
   else if (lk === 'p') { e.preventDefault(); flipSwitch('sBingoPop', 'Bingo Pop-Up'); }
-  else if (lk === 's') { e.preventDefault(); flipSwitch('sDark', 'Dark Mode'); }
+  else if (lk === 'e') { e.preventDefault(); flipSwitch('sDark', 'Dark Mode'); }
+  else if (lk === 's') { e.preventDefault(); setDrawer($('sDrawer').hidden); if (!$('sDrawer').hidden) $('sDrawerX').focus(); else $('sCtl').focus(); }
   else if (k === '?') { e.preventDefault(); setHelp($('help').hidden); }
 });
 
