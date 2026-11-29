@@ -701,6 +701,7 @@ input.switch:focus-visible{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 5px #2E6
 .stage .s-bar .btn.iconbtn{width:60px;height:60px}
 /* Hold Undo for New Game: no text selection or long-press menu, and a bar fills over 3 seconds */
 #sUndo{position:relative;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.stage .s-bar{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}   /* no text highlight around the call buttons */
 #sUndo::after{content:'';position:absolute;inset:0;background:color-mix(in srgb,var(--outer) 30%,transparent);transform:scaleX(0);transform-origin:left;pointer-events:none}   /* fills the whole button, so it shows around a thumb */
 #sUndo.holding::after{animation:holdfill 3s linear forwards}
 @keyframes holdfill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
@@ -1707,10 +1708,31 @@ function holdStart(e) {
   return true;
 }
 function holdEnd() { clearTimeout(holdT); clearTimeout(holdHintT); $('sUndo').classList.remove('holding'); }
-$('sUndo').addEventListener('pointerdown', holdStart);
-['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $('sUndo').addEventListener(ev, holdEnd));
+// Mouse and pen: pointer events, and the click that follows undoes (unless the hold finished).
+$('sUndo').addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') holdStart(e); });
+['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $('sUndo').addEventListener(ev, e => { if (e.pointerType !== 'touch') holdEnd(); }));
 $('sUndo').addEventListener('contextmenu', e => e.preventDefault());   // no long-press menu on phones
 $('sUndo').onclick = () => { if (held) { held = false; return; } undo(); };
+// Touch: phones treat a long press as "select text" or "open a menu" and cancel the pointer, so the
+// hold never finished. Taking the touch (preventDefault on touchstart) stops that; it also stops the
+// click, so a short tap undoes on touchend. Sliding off the button cancels without undoing.
+let touchHold = false;
+$('sUndo').addEventListener('touchstart', e => {
+  if ($('sUndo').disabled) return;
+  e.preventDefault(); touchHold = holdStart({});
+}, {passive: false});
+$('sUndo').addEventListener('touchmove', e => {
+  if (!touchHold) return;
+  const p = e.touches[0], r = $('sUndo').getBoundingClientRect();
+  if (p && (p.clientX < r.left || p.clientX > r.right || p.clientY < r.top || p.clientY > r.bottom)) { touchHold = false; holdEnd(); }
+}, {passive: true});
+$('sUndo').addEventListener('touchend', e => {
+  e.preventDefault();
+  if (!touchHold) { held = false; return; }
+  touchHold = false; holdEnd();
+  if (held) held = false; else undo();
+});
+$('sUndo').addEventListener('touchcancel', () => { touchHold = false; holdEnd(); });
 // Z works the same way: a press undoes when you let go; holding Z 3 seconds opens the prompt.
 // Key repeat is ignored, so holding Z never undoes call after call.
 let zDown = false;

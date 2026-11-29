@@ -174,10 +174,13 @@ run the bingo-reviewer and fix its findings before reporting.
   open, and never run in player mode.
 - Read-aloud says only the letter's name and the picture name. Fun facts are never spoken.
 - Two-step confirms (New Game, Clear Marks) instead of `confirm()`, which some viewers block.
-- Long-press gestures (hold Undo for New Game): `touch-action:none`, no text selection or
-  `contextmenu`, a visible fill that shows around a thumb plus a short note, cancel on
-  `pointerup/leave/cancel`, and a finished hold must swallow the click that follows. Headless tests
-  drive it with dispatched `PointerEvent`s; only a real phone confirms the feel.
+- Long-press gestures (hold Undo for New Game): CSS alone (`touch-action:none`, no user-select,
+  no `contextmenu`) is **not enough on phones**: they start a text selection and cancel the
+  pointer. Take the touch with a non-passive `touchstart` + `preventDefault()`, do the short-tap
+  action on `touchend` (also prevented, so no ghost tap lands on whatever opened), cancel on
+  sliding off, and ignore `pointerType === 'touch'` pointer events. Show a fill visible around a
+  thumb plus a short note. Test with dispatched `TouchEvent`s and `PointerEvent`s; only a real
+  phone confirms the feel.
 
 **Data and printed cards**
 - Printed cards must never change: `tests/check_library.py` compares rebuilt cards to each saved

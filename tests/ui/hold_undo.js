@@ -1,12 +1,12 @@
 // Hold Undo for 3 seconds: the "Clear the Boards?" prompt (New Game on phones, which have no Q key).
 // A short press is still a normal Undo, and a finished hold doesn't also undo.
 // sizes: 390x844 1600x900
-// budget: 18000
+// budget: 24000
 async function test(t) {
   await setup();
   const u = $('sUndo');
-  const down = () => u.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, button: 0, pointerType: 'touch'}));
-  const up = () => { u.dispatchEvent(new PointerEvent('pointerup', {bubbles: true, button: 0, pointerType: 'touch'})); u.click(); };
+  const down = () => u.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, button: 0, pointerType: 'mouse'}));
+  const up = () => { u.dispatchEvent(new PointerEvent('pointerup', {bubbles: true, button: 0, pointerType: 'mouse'})); u.click(); };
   callFirst(4);
   // a quick tap: normal Undo
   down(); await wait(150); up(); await wait(30);
@@ -40,6 +40,24 @@ async function test(t) {
   zUp(); await wait(30);
   t.ok('and does not also undo', count() === 2, count());
   $('clearAskNo').click(); await wait(30);
+  // Touch (phones): the hold takes the touch, so the phone can't start a text selection or menu
+  const tp = () => { const r = u.getBoundingClientRect(); return new Touch({identifier: 1, target: u, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2}); };
+  const tStart = () => { const x = tp(); return u.dispatchEvent(new TouchEvent('touchstart', {touches: [x], targetTouches: [x], changedTouches: [x], bubbles: true, cancelable: true})); };
+  const tEnd = () => { const x = tp(); return u.dispatchEvent(new TouchEvent('touchend', {touches: [], targetTouches: [], changedTouches: [x], bubbles: true, cancelable: true})); };
+  const tMoveOff = () => { const x = new Touch({identifier: 1, target: u, clientX: 5, clientY: 5}); u.dispatchEvent(new TouchEvent('touchmove', {touches: [x], targetTouches: [x], changedTouches: [x], bubbles: true, cancelable: true})); };
+  callFirst(4); const c0 = count();
+  const notTaken = tStart();
+  t.ok('a finger on Undo is taken (no text selection or phone menu)', notTaken === false && u.classList.contains('holding'));
+  u.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, button: 0, pointerType: 'touch'}));
+  await wait(100); tEnd(); await wait(30);
+  t.ok('a quick tap undoes exactly once', count() === c0 - 1, c0 + ' -> ' + count());
+  tStart(); await wait(3100);
+  t.ok('a 3-second finger hold opens Clear the Boards?', !$('clearAsk').hidden);
+  t.ok('releasing the finger is taken too (no tap lands on the prompt)', tEnd() === false && !$('clearAsk').hidden && count() === c0 - 1, count());
+  $('clearAskNo').click(); await wait(30);
+  tStart(); await wait(500); tMoveOff(); await wait(30); tEnd(); await wait(30);
+  t.ok('sliding off the button cancels without undoing', count() === c0 - 1 && !u.classList.contains('holding'), count());
+  t.ok('the call buttons are not selectable', getComputedStyle(document.querySelector('.stage .s-bar')).userSelect === 'none');
   const zrow = [...document.querySelectorAll('#help tr')].find(r => r.querySelector('kbd') && r.querySelector('kbd').textContent === 'Z');
   t.ok('the ? list says Z can be held to clear all', !!zrow && /hold 3 s/.test(zrow.textContent) && /clear all/.test(zrow.textContent), zrow && zrow.textContent);
   t.ok('the long-press menu and text selection are off', getComputedStyle(u).touchAction === 'none' && getComputedStyle(u).userSelect === 'none');
