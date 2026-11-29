@@ -9,6 +9,10 @@ The repo makes printable picture-bingo sets and a caller web app (one self-conta
 one caller screen for every device with a Full Screen button, card checking and player cards on phones). This skill is the working routine for
 changing it safely. Follow every step; most bugs in this project came from skipping one.
 
+The repo keeps the latest copy of this skill at `skill/bingo-dev/SKILL.md`. If a copy loaded from
+elsewhere differs from it, follow the repo's copy. The repo's `CLAUDE.md` has the owner's standing
+preferences; `docs/BRIEF.md` is the template the owner may brief changes with.
+
 ## Map
 
 - `engine/caller.py` — the whole caller app: `TEMPLATE` (HTML, CSS, JS in one string), `game_data()`
@@ -46,14 +50,81 @@ changing it safely. Follow every step; most bugs in this project came from skipp
    saying why), never loosen a check to make it pass.
 6. **Look at it**: `python3 tests/run_ui.py --shots <test>` saves screenshots to `tests/ui/shots/`.
    For any visual change, view at least phone portrait (390x844), phone landscape (844x390) and a
-   laptop (1600x900), and each tab (Master, Called, Cards, Winners). Read the screenshots; don't assume.
-7. **Update the docs** that describe what changed (README user-facing text, WALKTHROUGH internals,
+   laptop (1600x900), and each tab (Master, Called, Cards, Winners), in light and Dark Mode.
+   Read the screenshots; don't assume.
+7. **Check before showing** (see below): review your own screenshots against the Design principles
+   and fix what fails. For larger changes, run the bingo-reviewer and fix its findings first.
+8. **Update the docs** that describe what changed (README user-facing text, WALKTHROUGH internals,
    CONTRIBUTING / the set-making skill if theme authors are affected). Rebuild so the skill zip updates.
-8. **Commit** with a short subject and a body listing user-visible changes. **Push the branch** and
-   give the user the compare link: `https://github.com/bh-automates/BingoGenerator/compare/main...<branch>?expand=1`.
-9. **Report** in plain language: what changed for the caller and players, what you fixed along the way,
-   which checks ran, and what only a real device can confirm (see Limits). Send screenshots of
-   visual changes.
+9. **Commit** with a short subject and a body listing user-visible changes and a **Calls I made**
+   list. **Push the branch** and give the user the compare link:
+   `https://github.com/bh-automates/BingoGenerator/compare/main...<branch>?expand=1`.
+10. **Report** in plain language: what changed for the caller and players, what you fixed along the
+   way, **Calls I made** (one line each, so the user can veto in one pass), which checks ran, and
+   what only a real device can confirm (see Limits). Send screenshots of visual changes: only the
+   sizes and modes that changed, combined into one side-by-side image when there are several.
+
+## Making your own calls
+
+The owner wants fewer rounds. Make reasonable decisions yourself and list them, rather than asking
+about each one or shipping one tweak at a time.
+
+**Decide and note** (don't ask): spacing, sizes, colors from the existing tokens, copy wording,
+which free key to bind and where it goes in the ? list, edge-case behavior, how a new setting
+behaves while Game Setup is open, test design and doc wording. Put each under "Calls I made".
+
+**Ask first** (all questions in one go, before building): removing or renaming something the
+caller can see; changing the layout structure (the three screen-shape layouts, the tab order, what
+sits in the top bar); anything players see on their phones or on printed cards; new dependencies;
+changes to saved data that old data might not survive. For a big redesign, mock up 2–3 options
+side by side on one design canvas and ask then.
+
+**When goals conflict**, rank them in this order:
+1. It works at a real party: a phone in one hand, kids around, maybe offline.
+2. It's readable from across the room on a TV.
+3. Nothing moves or jumps.
+4. It looks premium and consistent with what exists.
+5. It takes fewer taps.
+If it's still a tie, pick the option closest to what already exists.
+
+**Briefs and batches.** The owner may send a brief in the `docs/BRIEF.md` format. Fill any missing
+field from this skill. With no Checkpoint given, build directly unless something on the Ask-first
+list applies. Do a whole batch on one branch with one test-and-screenshot pass at the end, not one
+push per item. If items are large and unrelated, say how you split them. When asked for options,
+show them side by side in one canvas or one image, not one after another.
+
+## Design principles
+
+These came from many rounds of revisions. Apply them to new features without being told.
+
+- **Stability:** nothing shifts when content changes. Long text shrinks to fit on one line rather
+  than wrapping. Fixed slots keep their space when empty (dashed placeholders). Fixed-height areas,
+  like the fun fact's two lines, never grow and push things down.
+- **Every on/off setting gets the full set:** a switch row in the right Controls section, a key in
+  the right ? group, the short on-screen note ("Dark Mode On"), a saved setting through `store`,
+  and a decided behavior while Game Setup is open.
+- **Menus and pop-ups:** while one is open, anything that calls or changes the game (Space, N, Z, X,
+  A, Q, tab keys) waits, but view and settings keys still work. Every pop-up joins the `moveIn`,
+  Esc and full-screen lists, and has a Dark Mode look.
+- **Dark Mode covers every surface,** new ones included. Check it in the screenshots.
+- **Open state:** a top-bar button whose menu is open turns black, with a white outline in Dark Mode.
+- **Destructive actions take two taps.** No key skips the confirm.
+- **Never take over unasked:** no automatic full screen, interrupting pop-ups off by default, and
+  nothing read aloud but the call.
+- **Phones first:** nothing needs hover or a keyboard, and tap targets are comfortably finger-sized.
+  Laptops and TVs get the extras (names on the board, key hints) where there's room.
+- **Labels by width:** icons only on phones and screens 1100 px wide or less; icon and label above that.
+- **The letter's color carries meaning:** called items use their letter's tint the same way
+  everywhere (Master, Called, recent calls, player cards, card maps), with the faint check.
+- **One primary button per screen.**
+
+## Check before showing
+
+The owner should see a finished round, not a first draft. Before sending screenshots or the compare
+link, go through your screenshots at all three sizes, in light and Dark Mode, against the Design
+principles: overlaps, wrapping, things that moved, missing dark styles, cut-off text, scrollbars.
+Fix what fails and look again. For larger changes (several areas, a new pop-up, a layout change),
+run the bingo-reviewer and fix its findings before reporting.
 
 ## Rules learned the hard way
 
@@ -127,6 +198,12 @@ Screenshots (`--shots`) come from a second run of the same test in the same prof
 state (calls, settings) can be doubled in the picture; CSS transitions may not finish under headless
 virtual time (a button can look un-toggled); and a page scrolled by the test can render blank. To
 photograph something low on the page, hide the sections above it in the test instead of scrolling.
+
+## Independent review
+
+For larger changes, have a separate agent review the branch without seeing how it was written: in
+Claude Code, the repo's `.claude/agents/bingo-reviewer.md` does this (runs the tests, reads the diff
+against these rules and the Design principles, reports findings, edits nothing).
 
 ## Limits — say these, don't hide them
 

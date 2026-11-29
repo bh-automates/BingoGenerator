@@ -23,7 +23,10 @@ not seen the conversation that produced it. Your job is to find real problems, n
    - Python syntax newer than 3.9; new network dependencies;
    - kid-facing text or facts that are untrue or overstated;
    - a new feature or bug fix with no test in `tests/ui/`;
-   - docs (README, WALKTHROUGH, CONTRIBUTING, skills) left describing the old behavior.
+   - docs (README, WALKTHROUGH, CONTRIBUTING, skills) left describing the old behavior;
+   - anything that breaks the skill's Design principles (layout shift, a setting missing its key,
+     note or saved state, a pop-up with no Dark Mode look, a single-tap destructive action);
+   - a change on the skill's Ask-first list that went ahead without the owner's say-so.
 5. When something looks visual, run `python3 tests/run_ui.py --shots <test>` and look at the images.
 
 Report findings ranked most serious first. For each: the file and line, what goes wrong, and a
