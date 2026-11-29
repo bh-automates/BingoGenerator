@@ -267,7 +267,8 @@ def write_index():
             fn = _slug(name) + ".svg"
             with open(os.path.join(sdir, fn), "w") as f:
                 f.write(t.icon_svg(name, "color").replace('class="ico" ', ""))
-            words.append({"word": name, "letter_if_fixed": name[0].upper() if name[0].upper() in LETTERS else None,
+            pinned = next((L for L in LETTERS if name in (t.columns or {}).get(L, [])), None)
+            words.append({"word": name, "letter_if_fixed": pinned or (name[0].upper() if name[0].upper() in LETTERS else None),
                           "svg": f"library/{slug}/svg/{fn}"})
         gens, games = [], []
         gdir = os.path.join(t.dir, "generations")

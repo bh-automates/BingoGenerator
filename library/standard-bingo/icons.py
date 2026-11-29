@@ -25,7 +25,8 @@ _digits = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_digits)
 GLYPHS, HEIGHT = _digits.GLYPHS, _digits.HEIGHT
 
-# column colors (match theme.json look.letter_colors): (fill, dark)
+# column colors (theme.json drawing.palette): (fill, dark). look.letter_colors uses a darker I
+# orange (#E8890C) so the I letter text stays readable on white.
 COL = {"B": ("#D63A3A", "#9E2323"), "I": ("#F29A1F", "#C26E0C"), "N": ("#3E9A4A", "#276B31"),
        "G": ("#2F78C4", "#1D5290"), "O": ("#8A4FB8", "#5F3285")}
 INK, W, GOLD = "#2B2B2B", "#FFFFFF", "#FFCF3F"

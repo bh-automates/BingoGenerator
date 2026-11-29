@@ -33,6 +33,22 @@ async function test(t) {
        G.columns.B.join() === '1,2,3,4,5,6,7' && G.columns.I[0] === '16' && G.columns.O.join() === '61,62,63,64,65,66,67',
        JSON.stringify(G.columns));
 
+  // filled numbers clip with url(#id): every copy on the page must point at a clip shape that is
+  // actually rendered (the page holds many copies; a hidden first copy doesn't clip)
+  for (const style of ['fireworks', 'seasons']) {
+    await show(pick(style));
+    await present();
+    for (let i = 0; i < 3; i++) { $('sNext').click(); await wait(300); }
+    const users = [...document.querySelectorAll('#sNow [clip-path], #sPrev [clip-path]')];
+    const bad = users.filter(el => {
+      const id = (el.getAttribute('clip-path').match(/url\(#([^)]+)\)/) || [])[1];
+      const cp = id && document.getElementById(id);
+      return !cp || !el.closest('svg').contains(cp);
+    });
+    t.ok(style + ': called numbers clip with their own copy', users.length > 0 && bad.length === 0, users.length + ' clipped, ' + bad.length + ' borrowed');
+    $('reset').click(); $('reset').click(); await wait(50);
+  }
+
   // a few real calls with the ball set, for the screenshots: the call shows a number picture
   await show(pick('ball'));
   await present();
