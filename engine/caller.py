@@ -287,6 +287,7 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
 .mini{display:grid;grid-template-columns:repeat(5,1fr);margin-top:10px;border:2px solid var(--ink);max-width:340px}
 .mini div{aspect-ratio:1;overflow:hidden;min-width:0;border:1px solid #bbb;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9px;text-align:center;padding:2px}
 .mini div svg{width:62%;height:62%}
+.mini.nolabels div svg{width:84%;height:84%}
 .mini .lh{aspect-ratio:auto;font-family:Bitter,Georgia,serif;font-weight:900;font-size:18px;color:#fff;border:none;padding:2px 0}
 .mini .hit{background:color-mix(in srgb,var(--inner) 22%,white)}
 .mini .win{background:color-mix(in srgb,var(--outer) 30%,white)}
@@ -516,7 +517,7 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
 .s-card .mini div{font-size:clamp(9px,1.3vh,14px)}
 .s-card .mini .lh{font-size:clamp(18px,3vh,32px)}
 .s-card .verdict{font-size:clamp(15px,1.6vw,22px);justify-content:center;text-align:center}
-@media (orientation:landscape) and (max-height:520px){.s-card .mini{width:min(56vh,60vw)}.s-card .mini div{font-size:8px}.s-card .mini div svg{width:72%;height:72%}}
+@media (orientation:landscape) and (max-height:520px){.s-card .mini{width:min(56vh,60vw)}.s-card .mini div{font-size:8px}.s-card .mini div svg{width:72%;height:72%}.s-card .mini.nolabels div svg{width:86%;height:86%}}
 .s-cg div[data-no],.s-wl li[data-no]{cursor:pointer}
 /* Called board with many pictures per letter: in landscape the board takes half the screen */
 @media (orientation:landscape){
@@ -1191,10 +1192,14 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
 /* Cards: count line; Called: the calls, newest first */
 .s-cgc{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--smuted)}
 .s-cgc .star{display:inline-block;width:11px;height:11px;background:var(--outer);-webkit-mask:var(--star) center/contain no-repeat;mask:var(--star) center/contain no-repeat}
-.s-cl{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
-.s-cl span{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 10px 0 4px;border-radius:10px;background:color-mix(in srgb,var(--c) 12%,var(--sface));color:var(--sink);font-size:14px;font-weight:600}
+.s-cl{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;padding:5px 0 0 5px}
+.s-cl span{position:relative;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 10px 0 4px;border-radius:10px;background:color-mix(in srgb,var(--c) 12%,var(--sface));color:var(--sink);font-size:14px;font-weight:600}
 .s-cl svg{width:32px;height:32px;flex:0 0 auto}
-.s-cl b{font-family:Bitter,Georgia,serif;font-weight:900;color:var(--c)}
+.s-cl b{position:absolute;left:-5px;top:-5px;min-width:16px;height:16px;padding:0 3px;border-radius:5px;background:var(--c);color:#fff;
+  font:900 11px/16px Bitter,Georgia,serif;text-align:center;box-shadow:0 0 0 1.5px var(--sface)}
+/* names off (numbers): the letter sits inside the pill, before the picture, like the call itself */
+.s-cl span.in{padding-left:5px;gap:5px}
+.s-cl span.in b{position:static;flex:0 0 auto;width:24px;height:24px;padding:0;border-radius:6px;font:900 15px/24px Bitter,Georgia,serif;box-shadow:none}
 .s-cl small{font-size:11px;color:var(--smuted);font-weight:500}
 .stage.dark .s-cl span{background:color-mix(in srgb,var(--c) 26%,var(--sface))}
 .stage.dark .s-cl b{color:#fff}
@@ -1203,6 +1208,7 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
 .s-mb.named .h{height:34px;font-size:20px;border-radius:8px}
 .s-mb.named .t{flex-direction:column;gap:2px;padding:2px 4px;cursor:pointer;border-radius:10px}
 .s-mb.named .t svg{width:auto!important;height:58%!important;max-width:70%}
+.s-mb.named.nolabels .t svg{height:80%!important;max-width:86%}
 .s-mb.named .t .nm{position:relative;z-index:1;font-size:12px;font-weight:500;line-height:1.1;text-align:center;color:var(--sink)}
 .s-mb.named .t:not(.on) svg{opacity:1;filter:none}
 .s-mb.named .t.last{box-shadow:inset 0 0 0 2px var(--c)}
@@ -2271,7 +2277,8 @@ function renderStageStatus() {
   } else if (sView === 'called') {
     box.innerHTML = called.length
       ? '<p class="s-cgc">Newest first · ' + called.length + ' of ' + ALL.length + ' called</p><div class="s-cl">' + called.map((nm, i) => [nm, i]).reverse().map(([nm, i]) =>
-          '<span style="--c:' + G.letter_colors[letterOf[nm]] + '">' + (T.icons[nm] || '') + '<b>' + letterOf[nm] + '</b>' + esc(nm) + '<small>#' + (i + 1) + '</small></span>').join('') + '</div>'
+          '<span' + (G.labels === false ? ' class="in"' : '') + ' style="--c:' + G.letter_colors[letterOf[nm]] + '" title="' + esc(letterOf[nm] + ' ' + nm) + '"><b>' + letterOf[nm] + '</b>' + (T.icons[nm] || '') +
+          (G.labels === false ? '' : esc(nm)) + '<small>#' + (i + 1) + '</small></span>').join('') + '</div>'
       : '<p class="s-note">Nothing called yet</p>';
   } else if (sView === 'board') {
     // Room for names (laptops, TVs): tiles show the picture with its name, and a click marks or
@@ -2280,11 +2287,11 @@ function renderStageStatus() {
       const k0 = Math.max(...G.letters.map(L => G.columns[L].length)), gw = (W - 16) / 5, th = Math.floor(Math.min((H - 34 - 4 - (k0 - 1) * 4) / k0, 96));
       if (gw >= 88 && th >= 58) {
         $('stage').classList.remove('wide-board');
-        let h = '<div class="s-mb named" style="grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:34px">' +
+        let h = '<div class="s-mb named' + (G.labels === false ? ' nolabels' : '') + '" style="grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:34px">' +
           G.letters.map(L => '<div class="h" style="background:' + G.letter_colors[L] + '">' + L + '</div>').join('');
         for (let r = 0; r < k0; r++) G.letters.forEach(L => { const name = G.columns[L][r];
           h += name ? '<div class="t' + (cs.has(name) ? ' on' : '') + (name === called[called.length - 1] ? ' last' : '') + '" role="button" tabindex="0" style="--c:' + G.letter_colors[L] + ';height:' + th + 'px" data-l="' + L + '" data-name="' + esc(name) + '" aria-pressed="' + cs.has(name) + '">' +
-            (T.icons[name] || '') + '<span class="nm">' + esc(name) + '</span></div>' : '<div style="height:' + th + 'px"></div>'; });
+            (T.icons[name] || '') + (G.labels === false ? '' : '<span class="nm">' + esc(name) + '</span>') + '</div>' : '<div style="height:' + th + 'px"></div>'; });
         box.innerHTML = h + '</div>';
         return;
       }
@@ -2649,10 +2656,11 @@ function cardView(no) {
   const card = G.cards[no - 1];
   if (!card) return {mini: '', verdict: 'Card #' + (no || '?') + " isn't in this set (1–" + G.cards.length + ').', color: ''};
   const {hit, met, winCells} = evalCard(card);
-  let html = '<div class="mini">' + G.letters.map(L => '<div class="lh" style="background:' + G.letter_colors[L] + '">' + L + '</div>').join('');
+  const noNames = G.labels === false;   // names off (e.g. numbers): the picture is enough
+  let html = '<div class="mini' + (noNames ? ' nolabels' : '') + '">' + G.letters.map(L => '<div class="lh" style="background:' + G.letter_colors[L] + '">' + L + '</div>').join('');
   card.forEach((n, i) => {
     const cls = (winCells.has(i) ? 'win' : hit[i] ? 'hit' : '') + (n === null ? ' free' : '');
-    html += '<div class="' + cls + '" style="--c:' + G.letter_colors[G.letters[i % G.letters.length]] + '">' + (n === null ? esc(G.free_top) : (T.icons[n] || '') + '<span>' + esc(n) + '</span>') + '</div>';
+    html += '<div class="' + cls + '" style="--c:' + G.letter_colors[G.letters[i % G.letters.length]] + '">' + (n === null ? esc(G.free_top) : (T.icons[n] || '') + (noNames ? '' : '<span>' + esc(n) + '</span>')) + '</div>';
   });
   html += '</div>';
   const marked = hit.filter(Boolean).length;
