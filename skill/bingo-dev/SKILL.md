@@ -112,6 +112,18 @@ These came from many rounds of revisions. Apply them to new features without bei
   (a reference card). What must match is behavior: a key opens and closes it, Esc closes it,
   closing Controls or Game Setup puts focus on the Controls button, and
   **Space still calls** afterwards. No dropdown arrows on top-bar buttons.
+- **Line things up with what's already there:** a control that floats on its own (the eye with the
+  panel hidden) aligns to the nearest existing edge (the last top-bar button's right edge), and text
+  in a bar shares the buttons' centre line. Measure it in a test, don't eyeball it.
+- **Hidden collapses by default.** Unless the owner says otherwise, hiding something gives its space
+  back (the layout re-centres) and leaves only the control that brings it back, never an empty box.
+  The other states are deliberate choices the owner asks for, each with its own space rule:
+  - *collapsed / hidden*: gone, space given back (the eye hiding the tabs panel);
+  - *invisible / placeholder*: not shown but its space is kept, so nothing jumps (the dashed empty
+    recent-call slots, the fixed two-line fun-fact box);
+  - *off / disabled*: still shown in place, dimmed and inactive (Undo before the first call).
+  If a request doesn't say which, collapse. If collapsing would make things jump during play
+  (see Stability), say so and ask which state is wanted rather than picking silently.
 - **A lean top bar:** only ⌨, Controls and Full Screen. Anything new goes inside Controls
   (a setting row, or a full-width button at the bottom like Game Setup), not into the top bar.
 - **Dark Mode covers every surface,** new ones included. Check it in the screenshots.
