@@ -274,18 +274,18 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   sound file to load. It plays with the banner only when a call creates a new
   winner.
 - **Presenter header and start screen:** `showScene()` puts the theme scene in
-  the normal top bar's thumbnail and twice in the presenter header (`.sl`, and
-  a mirrored `.sr` whose SVG ids get a `-r` suffix so its gradients don't
-  clash), under a white wash so the title reads. `renderStageStatus()` writes
+  the normal top bar's thumbnail and at the left of the presenter header
+  (`.sl`; its SVG ids get a `-p` suffix so they don't clash with the
+  thumbnail's), under a white wash so the title reads. `renderStageStatus()` writes
   the called / bingos pills into `#sCountTop`. With no calls, `renderStage()`
-  draws the start screen: the player QR (`QR.svg(playerLink())`), the card
+  draws the start screen (redrawn when Win With changes): the player QR (`QR.svg(playerLink())`), the card
   range and the ticked patterns, and `#sNextL` reads "Call First Picture".
 - **Bingo moment:** `announceWinners()` calls `showBingoMoment(no)` while
   presenting (the toast otherwise). It reuses the `#sCard` pop-up with a
   `.bingo` class (confetti, big BINGO!, "Card #N · pattern", Back to Calling),
-  so Esc and full-screen handling are the same as the card map. If auto-call
+  so Esc and full-screen handling are the same as the card map. Ties name the other cards in the title (`bingoTie`). If auto-call
   was running it pauses (`bingoPaused`) and `hideStageCard()` resumes it.
-  Keyboard shortcuts are ignored while it's open.
+  Keyboard shortcuts (including F) are ignored while it's open; Esc closes it.
 - **Dark Presenter:** `#sDark` (saved as `bingo-caller:stageDark`) toggles
   `.stage.dark`, which swaps the presenter's own tokens (`--sface`, `--sline`,
   `--sink`, `--smuted`, `--schip`) and dims the header scene with a wash.

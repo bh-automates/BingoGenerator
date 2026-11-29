@@ -8,7 +8,10 @@ async function test(t) {
   t.ok('start screen shows', !!$('sNow').querySelector('.s-start') && $('sNextL').textContent === 'Call First Picture', $('sNextL').textContent);
   t.ok('header has the count pill', /0 \/ \d+ called/.test($('sCountTop').textContent), $('sCountTop').textContent);
   t.ok('header pills fit beside the buttons', overlaps(['sCountTop', 'sCtl']) === 0 && overlaps(['sCountTop', 'sExit']) === 0);
-  t.ok('scene band in the header', $('sTop').querySelectorAll('.scene').length === 2 || !window.__dbg.T.scenes.length);
+  t.ok('scene band in the header', $('sTop').querySelectorAll('.scene').length === 1 || !window.__dbg.T.scenes.length);
+  $('winX').click(); await wait(50);
+  t.ok('start screen follows Win With', /X/.test($('sNow').textContent), $('sNow').textContent);
+  $('winX').click(); await wait(50);
   $('chime').checked = false;
   $('sNext').click(); await wait(100);
   t.ok('call shows a halo and letter badge', !!$('sNow').querySelector('.s-halo svg') && !!$('sNow').querySelector('.s-call .lb'));
@@ -21,14 +24,24 @@ async function test(t) {
   if (open) {
     t.ok('bingo moment pauses auto-call', $('sPause').getAttribute('aria-pressed') === 'true');
     t.ok('bingo moment names the card', /Card #\d+/.test($('sCardT').textContent), $('sCardT').textContent);
-    $('sCardBack').click(); await wait(50);
-    t.ok('Back to Calling closes and resumes', $('sCard').hidden && $('sPause').getAttribute('aria-pressed') === 'false');
+    const n0 = count(); key('n'); key('z'); key('f'); await wait(50);
+    t.ok('shortcuts wait during the bingo moment', count() === n0 && !$('stage').hidden && !$('sCard').hidden);
+    const card = $('sCard').querySelector('.s-card-in');
+    t.ok('BINGO! and × are in view', inView($('sCardX')) && card.scrollTop === 0);
+    $('sDark').checked = true; $('sDark').dispatchEvent(new Event('change'));
+    t.ok('card text readable in Dark Presenter', getComputedStyle($('sCardT')).color === 'rgb(30, 30, 34)', getComputedStyle($('sCardT')).color);
+    $('sDark').checked = false; $('sDark').dispatchEvent(new Event('change'));
+    key('Escape'); await wait(50);
+    t.ok('Esc closes it, stays presenting and resumes', $('sCard').hidden && !$('stage').hidden && $('sPause').getAttribute('aria-pressed') === 'false');
   }
   $('auto').checked = false; $('auto').dispatchEvent(new Event('change'));
   // dark presenter, remembered
   $('sDark').checked = true; $('sDark').dispatchEvent(new Event('change'));
   t.ok('dark presenter', $('stage').classList.contains('dark') && getComputedStyle($('stage')).backgroundColor === 'rgb(17, 18, 22)');
   t.ok('dark is remembered', localStorage.getItem('bingo-caller:stageDark') === 'true');
+  key('?'); await wait(50);
+  t.ok('help readable in Dark Presenter', getComputedStyle($('help').querySelector('h3')).color === 'rgb(30, 30, 34)');
+  key('Escape'); await wait(50);
   $('sDark').checked = false; $('sDark').dispatchEvent(new Event('change'));
   // Show on Presenter from Check a Card
   $('sExit').click(); await wait(100);

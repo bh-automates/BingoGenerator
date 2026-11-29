@@ -237,13 +237,13 @@ main{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:18
 .i{width:1.15em;height:1.15em;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* Buttons: one filled primary action, outlined secondary, quiet ghost */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);background:#fff;border:1.5px solid #c6c6d0;border-radius:10px;padding:9px 14px;cursor:pointer;min-height:44px;text-decoration:none;line-height:1.2;transition:background .15s,border-color .15s,color .15s}
-.btn:hover{background:#f4f4f7;border-color:#8b8b97}
+@media (hover:hover){.btn:hover{background:#f4f4f7;border-color:#8b8b97}}
 .btn:active{transform:translateY(1px)}
 .btn.primary{background:var(--inner);border-color:var(--inner);color:#fff;font-size:19px;font-weight:700;width:100%;padding:14px;box-shadow:0 3px 0 color-mix(in srgb,var(--inner) 65%,black)}
-.btn.primary:hover{background:color-mix(in srgb,var(--inner) 88%,white);border-color:var(--inner)}
+@media (hover:hover){.btn.primary:hover{background:color-mix(in srgb,var(--inner) 88%,white);border-color:var(--inner)}}
 .btn.primary:active{box-shadow:0 1px 0 color-mix(in srgb,var(--inner) 65%,black);transform:translateY(2px)}
 .btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
-.btn.ghost:hover{background:#ececf1;color:var(--ink)}
+@media (hover:hover){.btn.ghost:hover{background:#ececf1;color:var(--ink)}}
 .btn.warn{color:var(--outer);border-color:color-mix(in srgb,var(--outer) 40%,white)}
 .rl{display:inline-grid}.rl > span{grid-area:1/1;text-align:center}
 #reset .rb,#reset.armed .ra,#pClear .rb,#pClear.armed .ra{visibility:hidden}#reset.armed .rb,#pClear.armed .rb{visibility:visible}
@@ -253,7 +253,7 @@ main{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:18
   .pausebtn:not(:disabled):not(.on):hover{background:#fdeaea;border-color:#c62828;color:#b71c1c}
   .pausebtn.on:not(:disabled):hover{background:#e6f4e8;border-color:#2e7d32;color:#1b5e20}
 }
-.btn.warn:hover{background:color-mix(in srgb,var(--outer) 7%,white);border-color:var(--outer)}
+@media (hover:hover){.btn.warn:hover{background:color-mix(in srgb,var(--outer) 7%,white);border-color:var(--outer)}}
 .btn.round{width:40px;height:40px;min-height:40px;padding:0;border-radius:999px}
 .btn:disabled,.btn:disabled:hover{opacity:.4;cursor:default;background:#fff;border-color:#c6c6d0;transform:none}
 .btn:focus-visible,select:focus-visible,input:focus-visible,.tile:focus-visible{outline:3px solid var(--inner);outline-offset:2px}
@@ -295,7 +295,7 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
 .cg-head #cgCount{text-transform:none;letter-spacing:0;font-size:13px}
 .cardgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:4px}
 .cardgrid button{font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:#fff;border:1.5px solid #cfcfd8;border-radius:6px;min-height:34px;padding:0;cursor:pointer}
-.cardgrid button:hover{border-color:var(--ink)}
+@media (hover:hover){.cardgrid button:hover{border-color:var(--ink)}}
 .cardgrid button.win{background:var(--outer);border-color:var(--outer);color:#fff}
 .cardgrid button.win::after,.star{content:"";display:inline-block;width:10px;height:10px;margin-left:3px;vertical-align:0;background:currentColor;-webkit-mask:var(--star) center/contain no-repeat;mask:var(--star) center/contain no-repeat}
 .cardgrid button.sel{outline:3px solid var(--inner);outline-offset:1px}
@@ -331,7 +331,7 @@ main > section:first-child{display:flex;flex-direction:column;gap:14px}
 /* winners log */
 .winlog{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:220px;overflow:auto}
 .winlog li{display:flex;align-items:center;gap:8px;font-size:14px;padding:6px 8px;border-radius:8px;background:#f6f6f9;cursor:pointer}
-.winlog li:hover{background:#ececf1}
+@media (hover:hover){.winlog li:hover{background:#ececf1}}
 .winlog .callno{font-weight:700;color:var(--muted);font-size:12px;min-width:58px}
 .winlog .card{font-weight:700;color:var(--outer)}
 .winlog .tie{margin-left:auto;font-size:11px;font-weight:700;color:#6e4b00;background:#fff4d9;border:1px solid #e8c879;border-radius:99px;padding:1px 7px}
@@ -523,7 +523,7 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
 .s-mb2{display:flex;align-items:flex-start}
 .s-tip{position:fixed;z-index:9;pointer-events:none;background:rgba(30,30,30,.85);color:#fff;font-weight:700;font-size:15px;padding:5px 10px;border-radius:8px;white-space:nowrap;transform:translate(-50%,calc(-100% - 6px));box-shadow:0 4px 12px rgba(0,0,0,.2)}
 .s-tip b{font-family:Bitter,Georgia,serif;font-weight:900;margin-right:4px}
-.s-cg div[data-no]:hover{border-color:var(--ink)}
+@media (hover:hover){.s-cg div[data-no]:hover{border-color:var(--ink)}}
 .toast,.snack{text-shadow:0 1px 2px rgba(0,0,0,.45)}
 /* portrait (phones, tablets upright): the bingo banner sits top left and the "Called" note top right,
    both see-through so the screen behind stays visible; Undo lives next to Call next instead */
@@ -638,7 +638,6 @@ body.player{background:#f3f3f7;padding:0}
    (.btn.round / .btn.iconbtn). Same font, weight, corners and focus ring everywhere. */
 body{background:var(--bg);font-feature-settings:"cv11","ss01"}
 .btn{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:14px;font-weight:600;gap:8px;box-shadow:none;transition:background .15s,border-color .15s,color .15s,transform .05s}
-.btn:hover{background:var(--surface);border-color:var(--line)}
 @media (hover:hover){.btn:hover{background:#F4F2EE;border-color:#D6D2CA}}
 .btn:active{background:#ECE9E3;transform:translateY(1px)}
 .btn.primary{min-height:52px;border-radius:12px;background:var(--inner);border-color:var(--inner);color:#fff;font-size:17px;font-weight:600;padding:0 18px;box-shadow:0 1px 0 rgba(0,0,0,.08)}
@@ -827,10 +826,9 @@ input.switch:focus-visible{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 5px #2E6
 /* ===================== Premium UI: presenter ===================== */
 .stage{background:var(--bg);--sface:#FFFFFF;--sline:var(--line);--sink:var(--ink);--smuted:var(--muted);--schip:var(--chip)}
 .stage .s-top{border-bottom:3px solid var(--outer);background:color-mix(in srgb,var(--inner) 9%,white)}
-.stage .s-top .scene.sl,.stage .s-top .scene.sr{position:absolute;inset:auto;top:0;bottom:0;height:100%;width:auto;aspect-ratio:500/188}
+.stage .s-top .scene.sl{position:absolute;inset:auto;top:0;bottom:0;height:100%;width:auto;aspect-ratio:500/188}
 .stage .s-top .scene.sl{left:0}
-.stage .s-top .scene.sr{right:0;left:auto;transform:scaleX(-1)}
-.stage .s-top::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.7) 28%,rgba(255,255,255,.7) 72%,rgba(255,255,255,0));pointer-events:none}
+.stage .s-top::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.7) 28%,rgba(255,255,255,.7));pointer-events:none}
 .stage .s-top .words,.stage .s-top .s-tools{z-index:1}
 .stage .s-top .words{text-shadow:0 0 8px #fff,0 0 16px #fff,0 0 24px #fff;gap:6px}
 .stage .s-tools span{font-family:inherit;font-size:inherit;font-weight:inherit;color:inherit}
@@ -928,6 +926,7 @@ input.switch:focus-visible{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 5px #2E6
 .stage.dark .s-qr{box-shadow:none}
 .stage.dark .s-mb .t.on{background:color-mix(in srgb,var(--c) 30%,#1B1C21)}
 .stage.dark .s-mb .t.on::after{opacity:.35}
+.stage.dark .s-mb .t:not(.on) svg{opacity:.5}
 .stage.dark .s-cg div.win{background:var(--outer);border-color:var(--outer);color:#fff}
 .stage.dark .s-wl .callno{color:var(--smuted)}
 /* phones and short screens */
@@ -992,6 +991,12 @@ body.player{background:var(--bg)}
   .info .panel{padding:16px}
   .pl-row{gap:12px}
 }
+
+/* review fixes: pop-ups stay light cards in Dark Presenter, so give them dark text */
+.stage.dark .help .card,.stage.dark .s-card-in,.stage.dark .s-drawer,.stage.dark .qrbig{color:var(--ink)}
+.s-drawer .gbtns .kh{display:none}
+.s-drawer .gbtns .btn{white-space:nowrap}
+@media (max-height:520px){.s-card.bingo .s-bigb{font-size:40px}.s-card.bingo #sCardT{font-size:16px;margin:4px 0}}
 </style></head>
 <body>
 <section class="player" id="player" hidden aria-label="Your bingo card">
@@ -1021,7 +1026,7 @@ body.player{background:var(--bg)}
     <button class="btn" id="infoBtn" type="button" aria-expanded="false" aria-controls="info" aria-label="Game Setup" title="Game Setup (I)">{{i:gear}}<span class="blbl">Game Setup</span></button>
   </div>
 </header>
-<section class="info" id="info" hidden aria-label="Game setup">
+<section class="info" id="info" hidden aria-label="Game Setup">
   <button class="btn ghost round closex" id="infoX" type="button" aria-label="Close Game Setup">{{i:x}}</button>
   <div class="info-in">
     <div class="panel print">
@@ -1039,7 +1044,7 @@ body.player{background:var(--bg)}
       <div class="pl-row">
         <div class="pl-qr" id="plQr" role="button" tabindex="0" title="Show this QR code big" aria-label="Show the player QR code big"></div>
         <div>
-          <div class="note" id="plNote" style="margin:0">Players scan this to open a card from this set on their phone. They tap pictures as you call them, and their phone shows BINGO when they win, using your Win with choices.</div>
+          <div class="note" id="plNote" style="margin:0">Players scan this to open a card from this set on their phone. They tap pictures as you call them, and their phone shows BINGO when they win, using your Win With choices.</div>
           <div class="pl-btns"><button class="btn" id="plBig" type="button">{{i:qr}}Show Big</button><button class="btn" id="plCopy" type="button">{{i:copy}}Copy Link</button><button class="btn" id="plShare" type="button" hidden>{{i:share}}Share</button></div>
         </div>
       </div>
@@ -1077,14 +1082,14 @@ body.player{background:var(--bg)}
       </details>
     </div>
     <div class="panel about">
-      <h2 style="margin-top:0">About these games</h2>
+      <h2 style="margin-top:0">About These Games</h2>
       <p class="src" id="source"></p>
       <div id="openWrap" hidden>
         <p class="note">Have a set that isn’t listed? Load its <b>game.json</b> — yours, or one someone shared.</p>
         <button class="btn" id="openBtn" type="button">{{i:upload}}Open Game File…</button>
         <input type="file" id="file" accept=".json,application/json" hidden>
       </div>
-      <p class="note"><b>Tips:</b> Spacebar (or N) calls the next picture · press <b>?</b> for all keyboard shortcuts · <b>F</b> opens Presenter mode for a TV or projector (Esc exits) · click any picture on the board to mark it by hand · New game needs two taps (or press Q twice) · choose Line, Four Corners and/or Cover All under Game settings; the Winners list shows who won first.</p>
+      <p class="note"><b>Tips:</b> Spacebar (or N) calls the next picture · press <b>?</b> for all keyboard shortcuts · <b>F</b> opens Presenter Mode for a TV or projector (Esc exits) · click any picture on the board to mark it by hand · New Game needs two taps (or press Q twice) · choose one or more patterns under Game Settings → Win With; the Winners list shows who won first.</p>
       <button class="btn" id="infoClose" type="button" style="margin-top:6px">Done</button>
     </div>
   </div>
@@ -1185,17 +1190,17 @@ body.player{background:var(--bg)}
 </div>
 <div class="snack" id="snack" role="status"><span id="snackText"></span></div>
 <div class="mbar" id="mbar"><button class="btn primary" id="mNext" type="button">Call Next</button><button class="pausebtn btn iconbtn" id="mPause" type="button" aria-label="Pause auto-call" disabled>{{i:pause}}</button><button class="btn iconbtn" id="mUndo" type="button" aria-label="Undo Last Call">{{i:undo}}</button></div>
-<div class="help" id="help" hidden role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
+<div class="help" id="help" hidden role="dialog" aria-modal="true" aria-label="Keyboard Shortcuts">
   <div class="card">
     <button class="btn ghost round closex" id="helpX" type="button" aria-label="Close">{{i:x}}</button>
-    <h3>Keyboard shortcuts</h3>
+    <h3>Keyboard Shortcuts</h3>
     <table>
       <tr><td><kbd>Space</kbd> or <kbd>N</kbd></td><td>Call the next picture</td></tr>
       <tr><td><kbd>Z</kbd></td><td>Undo the last call</td></tr>
-      <tr><td><kbd>P</kbd></td><td>Pause / resume auto-call</td></tr>
-      <tr><td><kbd>Q</kbd></td><td>New game (asks first; Q again clears)</td></tr>
-      <tr><td><kbd>F</kbd></td><td>Presenter mode (TV / projector)</td></tr>
-      <tr><td><kbd>I</kbd></td><td>Game setup (set, printing, info)</td></tr>
+      <tr><td><kbd>P</kbd></td><td>Pause / Resume Auto-Call</td></tr>
+      <tr><td><kbd>Q</kbd></td><td>New Game (asks first; Q again clears)</td></tr>
+      <tr><td><kbd>F</kbd></td><td>Presenter Mode (TV / projector)</td></tr>
+      <tr><td><kbd>I</kbd></td><td>Game Setup (set, printing, info)</td></tr>
       <tr><td><kbd>?</kbd></td><td>This list</td></tr>
       <tr><td><kbd>Esc</kbd></td><td>Close presenter, panels and this list</td></tr>
     </table>
@@ -1204,12 +1209,12 @@ body.player{background:var(--bg)}
 <div class="help" id="clearAsk" hidden role="alertdialog" aria-modal="true" aria-labelledby="clearAskT">
   <div class="card">
     <button class="btn ghost round closex" id="clearAskX" type="button" aria-label="Close">{{i:x}}</button>
-    <h3 id="clearAskT">Clear the boards?</h3>
+    <h3 id="clearAskT">Clear the Boards?</h3>
     <p style="margin:0 0 14px;color:var(--muted);font-size:15px">This clears every call and starts a new game. Press <kbd>Q</kbd> again, or:</p>
     <div class="row"><button class="btn warn" id="clearAskGo" type="button" style="background:var(--outer);border-color:var(--outer);color:#fff">{{i:restart}}Clear Boards</button><button class="btn" id="clearAskNo" type="button">Cancel</button></div>
   </div>
 </div>
-<div class="stage" id="stage" hidden role="dialog" aria-label="Presenter mode">
+<div class="stage" id="stage" hidden role="dialog" aria-label="Presenter Mode">
   <div class="s-top" id="sTop">
     <div class="words"><div class="ttl"><h1 id="sT"></h1><span id="sSt"></span></div><div class="s-hcount" id="sCountTop"></div></div>
     <div class="s-tools">
@@ -1219,7 +1224,7 @@ body.player{background:var(--bg)}
     </div>
   </div>
   <div class="s-drawer" id="sDrawer" hidden>
-    <button class="btn ghost round dx" id="sDrawerX" type="button" aria-label="Close controls" title="Close controls">{{i:x}}</button>
+    <button class="btn ghost round dx" id="sDrawerX" type="button" aria-label="Close Controls" title="Close Controls">{{i:x}}</button>
     <div class="dcol"><h3>Call Settings</h3><div id="dCall"></div></div>
     <div class="dcol"><h3>Game Settings</h3><div id="dGame"></div></div>
   </div>
@@ -1231,11 +1236,11 @@ body.player{background:var(--bg)}
     </div>
   </div>
   <div class="s-tip" id="sTip" hidden></div>
-  <div class="s-card" id="sCard" hidden role="dialog" aria-modal="true" aria-labelledby="sCardT"><div class="confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="s-card-in"><button class="btn ghost round closex" id="sCardX" type="button" aria-label="Close this card">{{i:x}}</button><div class="s-bigb" aria-hidden="true">BINGO!</div><h3 id="sCardT"></h3><div id="sCardMini"></div><div class="verdict" id="sCardV"></div><button class="btn primary" id="sCardBack" type="button">Back to Calling</button></div></div>
+  <div class="s-card" id="sCard" hidden role="dialog" aria-modal="true" aria-labelledby="sCardT"><div class="confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="s-card-in"><button class="btn ghost round closex" id="sCardX" type="button" aria-label="Close This Card">{{i:x}}</button><div class="s-bigb" aria-hidden="true">BINGO!</div><h3 id="sCardT"></h3><div id="sCardMini"></div><div class="verdict" id="sCardV"></div><button class="btn primary" id="sCardBack" type="button">Back to Calling</button></div></div>
   <div class="s-bar">
     <button class="btn primary" id="sNext" type="button"><span id="sNextL">Call Next</span> <span class="kh">Space</span></button>
-    <button class="pausebtn btn iconbtn" id="sPause" type="button" hidden aria-label="Pause auto-call" title="Pause / resume auto-call (P)">{{i:pause}}</button>
-    <button class="btn iconbtn" id="sUndo" type="button" aria-label="Undo last call" title="Undo last call (Z)">{{i:undo}}</button>
+    <button class="pausebtn btn iconbtn" id="sPause" type="button" hidden aria-label="Pause Auto-Call" title="Pause / Resume Auto-Call (P)">{{i:pause}}</button>
+    <button class="btn iconbtn" id="sUndo" type="button" aria-label="Undo Last Call" title="Undo Last Call (Z)">{{i:undo}}</button>
     <div class="countdown" id="sCd" hidden><div class="track"><div class="fill"></div></div><span class="cdText"></span></div>
   </div>
 </div>
@@ -1266,8 +1271,8 @@ function showScene() {
   // the presenter header shows the same scene as a band behind the title
   const top = $('sTop');
   top.querySelectorAll('.scene').forEach(x => x.remove());
-  if (T.scenes && T.scenes.length) { const sc = T.scenes[sceneIx % T.scenes.length];
-    top.insertAdjacentHTML('afterbegin', sc.replace('class="scene"', 'class="scene sl"') + sc.replace('class="scene"', 'class="scene sr"').replace(/id="([^"]+)"/g, 'id="$1-r"').replace(/url\(#([^)]+)\)/g, 'url(#$1-r)').replace(/href="#([^"]+)"/g, 'href="#$1-r"')); }
+  if (T.scenes && T.scenes.length) top.insertAdjacentHTML('afterbegin', T.scenes[sceneIx % T.scenes.length].replace('class="scene"', 'class="scene sl"')
+    .replace(/id="([^"]+)"/g, 'id="$1-p"').replace(/url\(#([^)]+)\)/g, 'url(#$1-p)').replace(/href="#([^"]+)"/g, 'href="#$1-p"'));   // own ids: the top bar has the same scene
 }
 
 // The pictures and header scenes for one game, in that game's art style.
@@ -1464,7 +1469,7 @@ function drawCountdown() {
     el.classList.toggle('paused', paused);
     const left = nextAt ? Math.max(0, nextAt - Date.now()) : 0;
     el.querySelector('.fill').style.width = paused ? '100%' : (100 - left / period * 100) + '%';
-    el.querySelector('.cdText').textContent = paused ? 'Auto-call paused' : 'Next call in ' + Math.ceil(left / 1000) + 's';
+    el.querySelector('.cdText').textContent = paused ? 'Auto-Call Paused' : 'Next call in ' + Math.ceil(left / 1000) + 's';
   });
   $('sPause').hidden = !on; $('pause').disabled = $('mPause').disabled = !on;
   if (on && !paused && nextAt) requestAnimationFrame(drawCountdown);
@@ -1472,7 +1477,7 @@ function drawCountdown() {
 function setPaused(p) {
   paused = p;
   ['pause', 'sPause', 'mPause'].forEach(id => { $(id).classList.toggle('on', p); $(id).setAttribute('aria-pressed', p); $(id).innerHTML = ic(p ? 'play' : 'pause');
-    $(id).setAttribute('aria-label', p ? 'Resume auto-call' : 'Pause auto-call'); });
+    $(id).setAttribute('aria-label', p ? 'Resume Auto-Call' : 'Pause Auto-Call'); });
   runTimer();
 }
 // Keep the screen awake while presenting or auto-calling: browsers pause a page once the
@@ -1515,7 +1520,7 @@ function snack(html) { $('snackText').innerHTML = html; $('snack').classList.add
 function hideSnack() { $('snack').classList.remove('show'); }
 $('reset').onclick = () => {      // two taps: pop-up confirm dialogs are blocked in some viewers
   // Both labels sit in the same spot (the wider one sets the width), so the button never moves.
-  const arm = on => { $('reset').classList.toggle('armed', on); $('reset').setAttribute('aria-label', on ? 'Clear boards? Tap again to confirm' : 'New game'); };
+  const arm = on => { $('reset').classList.toggle('armed', on); $('reset').setAttribute('aria-label', on ? 'Clear Boards? Tap again to confirm' : 'New Game'); };
   if (!armed) { arm(true); armed = setTimeout(() => { armed = null; arm(false); }, 3000); return; }
   clearTimeout(armed); armed = null; arm(false);
   newGame();
@@ -1679,16 +1684,20 @@ function renderStageStatus() {
 // Presenter: tap a card number (All cards) or a winner to pop up that card's bingo map.
 var sCardNo = 0;
 let bingoPaused = false;
-function showBingoMoment(no) {
-  showStageCard(no); $('sCard').classList.add('bingo');
+let bingoTie = [];
+function showBingoMoment(nos) {
+  bingoTie = nos.slice(1);
+  $('sCard').classList.add('bingo'); showStageCard(nos[0], true);
   if ($('auto').checked && !paused) { bingoPaused = true; setPaused(true); }
-  $('sCardBack').focus();
+  $('sCard').querySelector('.s-card-in').scrollTop = 0;
+  $('sCardBack').focus({preventScroll: true});
 }
 function showStageCard(no, keepFocus) {
   if (!keepFocus) $('sCard').classList.remove('bingo');
   sCardNo = no; const v = cardView(no);
   const w = $('sCard').classList.contains('bingo') && winLog().find(x => x.no === no);
-  $('sCardT').textContent = 'Card #' + no + (w ? ' · ' + w.met.join(' + ') : ''); $('sCardMini').innerHTML = v.mini;
+  $('sCardT').textContent = 'Card #' + no + (w ? ' · ' + w.met.join(' + ') : '') +
+    (w && bingoTie.length ? ' · tie with ' + (bingoTie.length === 1 ? 'Card ' : 'Cards ') + bingoTie.join(', ') : ''); $('sCardMini').innerHTML = v.mini;
   $('sCardV').innerHTML = v.verdict; $('sCardV').style.color = v.color; $('sCard').hidden = false; if (!keepFocus) $('sCardX').focus();
 }
 function hideStageCard() {
@@ -1801,6 +1810,7 @@ document.addEventListener('keydown', e => {
   // e.defaultPrevented: Esc already closed a pop-up (help, Clear the boards?), so stay in presenter mode
   if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || !$('help').hidden || !$('clearAsk').hidden) return;
   if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  if (!$('sCard').hidden && $('sCard').classList.contains('bingo') && e.key !== 'Escape') return;   // bingo moment: Back to Calling first
   if (e.key === 'f' || e.key === 'F') { e.preventDefault(); setStage($('stage').hidden); }
   else if (e.key === 'Escape' && !$('stage').hidden) setStage(false);
 });
@@ -1827,7 +1837,7 @@ const SHAPES = [['winCorners', 'corners', 'Four Corners', CORNERS], ['winX', 'x'
                 ['winFrame', 'frame', 'a Picture Frame', FRAME], ['winAll', 'cover', 'Cover All', ALL25]];
 const WIN_IDS = ['winLine', 'winCorners', 'winX', 'winPlus', 'winFrame', 'winAll'];
 const savedWins = store.get('bingo-caller:wins', {winLine: true});
-WIN_IDS.forEach(id => { $(id).checked = !!savedWins[id]; $(id).onchange = () => { store.set('bingo-caller:wins', Object.fromEntries(WIN_IDS.map(k => [k, $(k).checked]))); $('cardno').value ? check() : renderCardGrid(false); renderPlayerQr(); }; });
+WIN_IDS.forEach(id => { $(id).checked = !!savedWins[id]; $(id).onchange = () => { store.set('bingo-caller:wins', Object.fromEntries(WIN_IDS.map(k => [k, $(k).checked]))); $('cardno').value ? check() : renderCardGrid(false); renderPlayerQr(); renderStage(); }; });
 // Does a card win under the ticked conditions? Returns what it met and which squares.
 function evalCard(card, calledSet) {
   const cs = calledSet || new Set(called);
@@ -1859,7 +1869,7 @@ function renderCardGrid(flashNew) {
   if (flashNew && fresh.length) announceWinners(fresh);
   renderStageStatus();
   const n = winners.size;
-  $('cgCount').innerHTML = !WIN_IDS.some(id => $(id).checked) ? '' : n ? n + (n === 1 ? ' card has' : ' cards have') + ' bingo <span class="star"></span>' : 'no bingos yet';
+  $('cgCount').innerHTML = !WIN_IDS.some(id => $(id).checked) ? '' : n ? n + (n === 1 ? ' card has' : ' cards have') + ' bingo <span class="star"></span>' : 'No bingos yet';
   $('bingoPill').hidden = !(n && WIN_IDS.some(id => $(id).checked));
   $('bingoPill').innerHTML = ic('trophy') + n + (n === 1 ? ' bingo' : ' bingos');
 }
@@ -1918,7 +1928,7 @@ function announceWinners(nos) {
   const log = winLog(), info = no => (log.find(w => w.no === no) || {met: []}).met.join(' + ');
   const txt = nos.length === 1 ? 'BINGO! Card ' + nos[0] + ' — ' + esc(info(nos[0]))
                                : 'BINGO! Cards ' + nos.join(', ') + ' (tie)';
-  if (!$('stage').hidden) showBingoMoment(nos[0]);   // presenter: the big bingo moment
+  if (!$('stage').hidden) showBingoMoment(nos);   // presenter: the big bingo moment
   else toast(ic('trophy') + '<span>' + txt + '</span>');
   chime();
 }
@@ -1960,7 +1970,7 @@ function cardView(no) {
   });
   html += '</div>';
   const marked = hit.filter(Boolean).length;
-  if (!WIN_IDS.some(id => $(id).checked)) return {mini: html, verdict: 'Tick at least one win condition in Game settings.', color: ''};
+  if (!WIN_IDS.some(id => $(id).checked)) return {mini: html, verdict: 'Pick at least one pattern in Game Settings → Win With.', color: ''};
   return {mini: html, color: met.length ? G.colors.frame_outer : '',
           verdict: met.length ? ic('check-circle') + '<span>BINGO! Card #' + no + ' has ' + esc(met.join(' + ')) + '.</span>'
                               : '<span>No bingo yet — ' + marked + ' of 25 squares marked.</span>'};
