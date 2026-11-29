@@ -53,7 +53,10 @@ request**). `docs/WALKTHROUGH.md` explains how icons, scenes and settings work.
 **Pictures**
 - 100×100 canvas, simple and bold, readable at about 0.6 inch.
 - One consistent drawing style per theme, written down in `theme.json` →
-  `drawing.style`.
+  `drawing.style`. A theme may offer several complete looks of the same pictures
+  (`STYLES` in `icons.py`, picked by a preset's `style`, like Standard Bingo's
+  plain, ball, fireworks and seasons); each look stays consistent on its own.
+- No `stroke-dasharray` or `opacity` in pictures (they bloat the PDFs); use solid tints.
 - Only the theme's own palette.
 - No copyrighted characters, logos or brands.
 - Make similar subjects clearly different from each other.
@@ -61,7 +64,8 @@ request**). `docs/WALKTHROUGH.md` explains how icons, scenes and settings work.
 **Fun facts**
 - Add five short, true, kid-friendly facts per picture under `facts` in
   `theme.json`, as a list (`"Reindeer": ["Both male and female reindeer grow antlers.", …]`).
-  The caller shows the next one each round.
+  The caller shows the next one each round. Themes whose pictures aren't things
+  (Standard Bingo's numbers) can leave facts out.
   Keep each under about 90 characters. Faith pictures can use a Bible
   reference. Facts show under the picture on the caller screen and are never read aloud.
 

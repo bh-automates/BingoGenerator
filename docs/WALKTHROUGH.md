@@ -34,7 +34,12 @@ The **engine** (`engine/`) is generic and never mentions Christmas. A
   (frame, title and letter colors, fonts), the **drawing** notes (style
   description, palette, outline color and width, so new icons match), the
   scenes to rotate, and **presets**: named picture lists in priority order.
-- `icons.py` — `ICONS = {"Name": "<svg markup>"}`.
+  Optional: **`columns`** (`{"B": [...], "I": [...], ...}`) pins every picture to
+  its column, like 75-ball bingo (Standard Bingo); a preset's **`style`** picks
+  one of the theme's drawing styles.
+- `icons.py` — `ICONS = {"Name": "<svg markup>"}`, and optionally
+  `STYLES = {"style": {same names: markup}}` when one theme is drawn several ways
+  (Standard Bingo draws "1"…"75" as plain numerals, balls, fireworks and seasons).
 - `scenes.py` — `SCENES = {"name": function}` (optional).
 - `generations/<name>/` — a saved run: `settings.json` holds every option,
   the exact picture list and column plan, plus the PDFs. Rebuild it with
@@ -98,6 +103,11 @@ I["Candle"] = f'''
    empty slots left to right, B first and O last, so B gets the earliest names.
 4. If `alpha`, each column is then sorted A–Z. That's why "Bells" sits between
    "Angel" and "Candle".
+
+**Fixed columns**, `fixed_columns(columns, per_letter)`: when `theme.json` has
+`columns`, the plan is simply the first `per_letter` of each column in listed
+order (B 1–8, I 16–23 … for 8 per letter), and `fix_letters` / `alpha` don't
+apply. `generate.plan()` picks between the two.
 
 **Cards**, `make_cards(groups, count, free_space, seed)`: for each card, pick
 5 random pictures from each column (4 from N when there's a FREE space). A card
@@ -451,9 +461,11 @@ recreates the printed set. Change `card_seed` to get a fresh set.
 - **Fun facts:** `G.facts[name]` is a list; `factFor()` shows item
   `factRound % length`. `factRound` is saved with the set's calls and goes up
   by one with every New game.
-- **Pictures per art style:** each theme's pictures are stored per finish
-  (`themes[slug].art[finish]`) and `themeArt(g)` picks the game's own, so two
-  sets of one theme in different styles each look like their PDFs.
+- **Pictures per art style:** each theme's pictures are stored per finish, plus
+  the drawing style for themes drawn several ways (`themes[slug].art[key]`, key
+  `color` or `ball/color`: `art_key()` in Python, `artKey(g)` in the page), and
+  `themeArt(g)` picks the game's own, so two sets of one theme in different
+  styles each look like their PDFs even though their pictures share names.
 - **Game Setup panel** (`#info`, the gear button at the bottom of Controls): Theme/Version pickers,
   "Use as an app" (online caller only), printing, make-your-own and about.
   It opens by itself when no set has been picked before
@@ -567,6 +579,13 @@ that a given card doesn't have, so games last longer.
   - Run `build --theme easter --sample`.
 - **New icon:** add `ICONS["Name"] = f'''...'''` (or `I["Name"]` in the Christmas
   pack) using the theme's palette, drawn back to front. Keep it readable at 0.6".
+- **One theme, several drawing styles:** in `icons.py` define
+  `STYLES = {"plain": {...}, "ball": {...}}` with the same names in each, set
+  `ICONS` to the default one, and give each preset a `"style"`. Ids inside a
+  picture (clip paths) must include the style so two styles never clash.
+- **Keep PDFs small:** Chrome turns `stroke-dasharray` and `opacity` inside
+  pictures into heavy PDF content (a dotted ring made a 30-card set 14 MB instead
+  of 3.4 MB). Use solid strokes and pre-mixed tints instead.
 - **New scene:** a function returning SVG on a 500×188 canvas. Keep the
   middle third clear and the colors pale, then add it to `SCENES` and to
   `theme.json` → `scenes`.
