@@ -1,5 +1,7 @@
 # Change brief
 
+(Starting a whole new app instead? Use [PRODUCT_BRIEF.md](PRODUCT_BRIEF.md).)
+
 Copy this into a new chat to hand Claude a batch of changes in one go. Leave any line blank and
 Claude fills it from the bingo-dev skill's rules and Design principles. Its decisions come back
 as a "Calls I made" list you can veto in one reply.

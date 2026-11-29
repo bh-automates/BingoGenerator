@@ -180,7 +180,7 @@ python3 tests/run_ui.py --shots       # also save screenshots to tests/ui/shots/
 
 Tests live in `tests/ui/*.js` (one file per area); add one for every feature or bug fix. They need Google Chrome or Chromium and Node; the QR check also uses `pip install opencv-python-headless`.
 
-**With Claude:** add `skill/bingo-dev/SKILL.md` as a skill so development follows the same routine. In Claude Code, `.claude/agents/bingo-reviewer.md` adds a reviewer that runs the tests and checks a branch against the rules with fresh eyes, without editing anything (ask: "have the bingo-reviewer review this branch"). `CLAUDE.md` holds the owner's standing preferences, and [docs/BRIEF.md](docs/BRIEF.md) is a template for handing Claude a whole batch of changes at once.
+**With Claude:** add `skill/bingo-dev/SKILL.md` as a skill so development follows the same routine. In Claude Code, `.claude/agents/bingo-reviewer.md` adds a reviewer that runs the tests and checks a branch against the rules with fresh eyes, without editing anything (ask: "have the bingo-reviewer review this branch"). `CLAUDE.md` holds the owner's standing preferences, [docs/BRIEF.md](docs/BRIEF.md) is a template for handing Claude a whole batch of changes at once, and [docs/PRODUCT_BRIEF.md](docs/PRODUCT_BRIEF.md) is one for starting a whole app in one go ([filled in for this caller](docs/PRODUCT_BRIEF_BINGO.md)).
 
 ## Contributing
 
