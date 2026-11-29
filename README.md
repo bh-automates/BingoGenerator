@@ -90,14 +90,15 @@ N 31–45, G 46–60, O 61–75, each drawn in its column's color. Smaller games
 of each column (8 per letter: B 1–8, I 16–23 …), so a number always keeps its column. The caller
 reads calls as "B … seven". Build any look at any size, e.g.
 `python3 generate.py build --theme standard-bingo --preset fireworks --per-letter 10 --no-labels --save-as 2026-12-05-fireworks-10`
-(`--no-labels`: the number is already the picture).
+(`--no-labels`: the number is already the picture). With fixed columns, `--icons`, `fix_letters`,
+`alpha` and `column_seed` don't change the plan.
 
 To add a theme, either ask Claude (with the skill) to make one or run `new-theme`
 and draw the icons yourself. See `docs/WALKTHROUGH.md`.
 
 ## The database
 
-- **`library/index.json`:** lists every theme with its words, which letter each word anchors (if any), the path to each picture's `.svg` file, its presets, and every saved set with its column plan and file paths.
+- **`library/index.json`:** lists every theme with its words, which letter each word anchors (if any), the path to each picture's `.svg` file, its presets, and every saved set with its column plan and file paths. Themes drawn several ways also list their `styles` (the `svg/` files show the default drawing), and themes with pinned columns list `columns`.
 - **`game.json`** in each saved set: the full game. It has the column plan, all 25 squares of every card (`null` = FREE), and the pictures and header scenes themselves (`assets`). It's self-contained: any caller page can open it with **Open Game File…**, even for a theme the page has never seen.
 
 Both are rebuilt automatically when a set is saved with `--save-as`.
