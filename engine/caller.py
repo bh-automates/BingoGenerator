@@ -45,6 +45,8 @@ UI_ICONS = {
     "install": '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>',
     "search": '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     "present": '<rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8 20.5h8M12 16.5v4"/>',
+    "full": '<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',
+    "full-exit": '<path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/>',
     "present-x": '<rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8 20.5h8M12 16.5v4M9.5 7.75l5 5M14.5 7.75l-5 5"/>',
     "trophy": '<path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5.5h3V7a3 3 0 0 1-3 3M7 5.5H4V7a3 3 0 0 0 3 3"/>',
     "sliders": '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
@@ -384,7 +386,6 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
 .s-drawer label{font-size:15px;display:flex;align-items:center;gap:6px}
 .s-drawer .row{margin-top:8px}
 .s-drawer .voice{margin-top:8px}
-.s-drawer .secbody[hidden]{display:block!important}     /* show settings here even if collapsed in the normal view */
 /* presenter side panel: all-cards status or winners */
 .s-seg{display:flex;border:1.5px solid #c6c6d0;border-radius:10px;overflow:hidden;align-self:flex-start;max-width:100%}
 .s-seg button{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -783,7 +784,6 @@ input.switch:focus-visible{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 5px #2E6
 .mini .free::after{content:none}
 .verdict{padding:10px 12px;border-radius:12px;background:var(--bg);font-weight:600}
 .verdict.won{background:#FBE7EA;font-weight:700}
-#showOnStage{margin-top:10px}
 /* snackbar / banners / help keep the system look */
 .help .card{border-radius:20px;padding:24px;max-width:460px}
 .help h3{font-size:22px;font-weight:700;margin:0 0 12px}
@@ -1095,6 +1095,96 @@ body.player{background:var(--bg)}
   .s-pv{border-radius:8px}
   .s-pv b{left:-4px;top:-4px;min-width:14px;height:14px;font-size:10px;line-height:14px;padding:0 2px;border-radius:4px}
 }
+
+/* ===================== One screen for every device ===================== */
+/* the caller IS the old presenter screen: the separate normal view is gone (its board, card grid and
+   checker stay in the page, hidden, as the source of truth for marks and wins) */
+body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{display:none!important}
+.stage .s-top .s-tools{gap:8px}
+@media (max-width:1100px),(max-height:520px){.stage .s-tools .lbl,.stage .s-tools .chev{display:none}.stage .s-tools .btn{width:44px;padding:0;justify-content:center}}
+/* wider tabs panel so the tab names always fit */
+@media (orientation:landscape){.stage{--sidew:minmax(360px,42vw)}}
+@media (orientation:landscape) and (max-height:520px){.stage{--sidew:minmax(300px,50vw)}}
+@media (orientation:landscape){.stage .s-halo{width:min(50vh,34vw);height:min(50vh,34vw)}}
+.s-seg{flex:1 1 auto;display:flex}
+.s-seg button,.s-seg button + button{flex:1 1 0;padding:6px 10px;text-overflow:clip}
+@media (max-width:420px),(max-height:520px){.s-seg button,.s-seg button + button{padding:4px 6px;font-size:13px}}
+/* Controls: Call Settings and Game Settings fold up with the arrow on the right */
+.s-drawer h3{margin:0}
+.s-drawer h3 .tog{width:100%;min-height:44px;flex-direction:row-reverse;justify-content:space-between;font-size:16px;font-weight:700;color:var(--ink)}
+.s-drawer .dcol{border-bottom:1px solid var(--line2);padding-bottom:6px}
+/* Game Setup opens over the screen, below the top bar */
+.stage #info{position:absolute;left:0;right:0;top:var(--stop,80px);bottom:0;z-index:7;overflow:auto;border-bottom:0;margin:0}
+/* recent calls: always 4 slots, empty ones dashed, so nothing shifts as the game starts */
+.s-pv.empty{background:transparent!important;border:1.5px dashed var(--sline)!important}
+@media (orientation:portrait){
+  .stage .s-recent{--pv:min(56px,12vw,calc((30vh - 18px) / 4))}
+  .stage .s-recent,.stage.view-board .s-recent{display:flex}
+  .stage.view-board .s-recent{height:min(22vh,52vw);--pv:min(44px,10vw,calc((22vh - 18px) / 4))}
+}
+@media (orientation:portrait) and (min-width:601px){.stage .s-recent{--pv:min(80px,9vw,calc((30vh - 30px) / 4))}}
+@media (orientation:landscape){
+  .stage .s-recent,.stage.view-board .s-recent{display:flex}
+  .stage .s-recent{gap:10px;--pv:min(84px,calc((min(50vh,34vw) - 30px) / 4))}
+}
+@media (orientation:landscape) and (max-height:520px){.stage .s-recent{gap:5px;--pv:calc((min(46vh,30vw) - 15px) / 4)}}
+/* Cards: count line; Called: the calls, newest first */
+.s-cgc{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--smuted)}
+.s-cgc .star{display:inline-block;width:11px;height:11px;background:var(--outer);-webkit-mask:var(--star) center/contain no-repeat;mask:var(--star) center/contain no-repeat}
+.s-cl{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.s-cl span{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 10px 0 4px;border-radius:10px;background:color-mix(in srgb,var(--c) 12%,var(--sface));color:var(--sink);font-size:14px;font-weight:600}
+.s-cl svg{width:32px;height:32px;flex:0 0 auto}
+.s-cl b{font-family:Bitter,Georgia,serif;font-weight:900;color:var(--c)}
+.s-cl small{font-size:11px;color:var(--smuted);font-weight:500}
+.stage.dark .s-cl span{background:color-mix(in srgb,var(--c) 26%,var(--sface))}
+.stage.dark .s-cl b{color:#fff}
+/* Master with names */
+.s-mb.named{display:grid;gap:4px;width:100%}
+.s-mb.named .h{height:34px;font-size:20px;border-radius:8px}
+.s-mb.named .t{flex-direction:column;gap:2px;padding:2px 4px;cursor:pointer;border-radius:10px}
+.s-mb.named .t svg{width:auto!important;height:58%!important;max-width:70%}
+.s-mb.named .t .nm{position:relative;z-index:1;font-size:12px;font-weight:500;line-height:1.1;text-align:center;color:var(--sink)}
+.s-mb.named .t:not(.on) svg{opacity:1;filter:none}
+.s-mb.named .t.last{box-shadow:inset 0 0 0 2px var(--c)}
+.s-mb.named .t:focus-visible{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 5px #2E6DA4}
+@media (hover:hover){.s-mb.named .t:hover{border-color:var(--c)}}
+.s-mb .t[data-name]{cursor:pointer}
+/* picture tip: name plus a Mark / Unmark button */
+.s-tip{pointer-events:auto;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:12px;background:rgba(30,30,34,.94)}
+.s-tip[hidden]{display:none}
+.s-tip .tipmark{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px;border:0;border-radius:8px;background:#fff;color:#1E1E22;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.s-tip .tipmark .i{width:14px;height:14px}
+/* Dark Mode covers everything: Controls, Game Setup */
+.stage.dark .s-drawer,.stage.dark #info{background:#1B1C21;border-color:#2C2D34;color:var(--sink)}
+.stage.dark #info{background:#111216}
+.stage.dark #info .panel{background:#1B1C21;border-color:#2C2D34;color:var(--sink)}
+.stage.dark .s-drawer h3 .tog,.stage.dark .sname,.stage.dark #info h2,.stage.dark .wins label.ptile{color:var(--sink)}
+.stage.dark .shint,.stage.dark #info .note,.stage.dark .sublbl,.stage.dark .field .lbl{color:var(--smuted)}
+.stage.dark .srow{border-top-color:#2C2D34}
+.stage.dark .s-drawer .dcol{border-bottom-color:#2C2D34}
+.stage.dark .chip,.stage.dark .spick,.stage.dark .voice,.stage.dark .qsecs button{background:#24252B;border-color:#3A3B42;color:var(--sink)}
+.stage.dark .qsecs button[aria-pressed=true]{background:var(--inner);border-color:var(--inner);color:#fff}
+.stage.dark .wins label.ptile{background:#24252B;border-color:#3A3B42}
+.stage.dark .wins label.ptile:has(input:checked){background:#3A1A22;border-color:var(--outer)}
+.stage.dark .wins .pat rect{fill:#3A3B42}.stage.dark .wins .pat rect.on{fill:#8E8A94}
+.stage.dark input.switch:not(:checked){background:#3A3B42}
+.stage.dark .s-drawer .btn:not(.primary),.stage.dark #info .btn:not(.primary){background:#24252B;border-color:#3A3B42;color:var(--sink)}
+.stage.dark .s-drawer .btn.warn{color:#FF9BAC;border-color:#6A2A36}
+.stage.dark select,.stage.dark #info select{background:#24252B;border-color:#3A3B42;color:var(--sink)}
+.stage.dark #info a{color:#9CC3E8}
+
+/* top bar: title left, after the scene; buttons right; never overlapping */
+.stage .s-top .words{padding:0 500px 0 calc(3vw + min(18vw,260px));align-items:flex-start}
+.stage .s-top .ttl,.stage .s-hcount{justify-content:flex-start!important}
+@media (min-width:601px) and (min-height:521px){.stage .s-top h1{font-size:clamp(24px,2.6vw,44px)}.stage .s-top .ttl span{font-size:clamp(17px,1.75vw,30px)}}
+@media (max-width:1100px){.stage .s-top .words{padding-right:236px}}
+@media (max-width:600px),(max-height:520px){.stage .s-top .words{padding-left:3vw}}
+@media (max-width:600px){.stage .s-top .words{padding-right:172px;padding-left:12px}.stage .s-hcount .pbar{display:none}.stage .s-top h1{font-size:min(22px,5.4vw)}.stage .s-top .ttl span{font-size:min(15px,3.7vw)}.stage .s-top .ttl > *{flex:0 0 auto}}
+@media (orientation:landscape) and (max-height:520px){.stage .s-top .words{padding-right:240px}}
+
+.stage .s-call{white-space:nowrap;max-width:100%;overflow:hidden}
+.stage .s-call > span{flex:0 0 auto}
+.stage.dark input[type=range]{accent-color:var(--inner);color-scheme:dark}
 </style></head>
 <body>
 <section class="player" id="player" hidden aria-label="Your bingo card">
@@ -1124,7 +1214,7 @@ body.player{background:var(--bg)}
     <button class="btn" id="infoBtn" type="button" aria-expanded="false" aria-controls="info" aria-label="Game Setup" title="Game Setup (I)">{{i:gear}}<span class="blbl">Game Setup</span></button>
   </div>
 </header>
-<section class="info" id="info" hidden aria-label="Game Setup">
+<section class="info" id="info" hidden role="dialog" aria-label="Game Setup">
   <button class="btn ghost round closex" id="infoX" type="button" aria-label="Close Game Setup">{{i:x}}</button>
   <div class="info-in">
     <div class="panel print">
@@ -1187,7 +1277,7 @@ body.player{background:var(--bg)}
         <button class="btn" id="openBtn" type="button">{{i:upload}}Open Game File…</button>
         <input type="file" id="file" accept=".json,application/json" hidden>
       </div>
-      <p class="note"><b>Tips:</b> Spacebar (or N) calls the next picture · press <b>?</b> for all keyboard shortcuts · <b>F</b> opens Presenter Mode for a TV or projector (Esc exits) · click any picture on the board to mark it by hand · New Game needs two taps (or press Q twice) · choose one or more patterns under Game Settings → Win With; the Winners list shows who won first.</p>
+      <p class="note"><b>Tips:</b> Spacebar (or N) calls the next picture · press <b>?</b> for all keyboard shortcuts · <b>F</b> or the Full Screen button fills the screen for a TV or projector (Esc leaves it) · on the Master tab, click a picture (or tap it, then Mark) to mark it by hand · New Game needs two taps (or press Q twice) · choose one or more patterns under Controls → Game Settings → Win With; the Winners tab shows who won first.</p>
       <button class="btn" id="infoClose" type="button" style="margin-top:6px">Done</button>
     </div>
   </div>
@@ -1230,7 +1320,7 @@ body.player{background:var(--bg)}
           <label>Pause Between Letter and Picture<span class="rng"><input type="range" id="gap" min="0.2" max="1.5" step="0.1" value="0.5"><span id="gapV">0.5 s</span></span></label>
           <div><button class="btn sm" id="voiceTest" type="button">{{i:volume}}Test Voice</button></div>
         </div>
-        <label class="srow" id="factsLine"><span class="stext"><span class="sname">Fun Facts</span><span class="shint">Shown in presenter mode, never read aloud</span></span><input type="checkbox" class="switch" id="showFacts" checked></label>
+        <label class="srow" id="factsLine"><span class="stext"><span class="sname">Fun Facts</span><span class="shint">Shown under the picture, never read aloud</span></span><input type="checkbox" class="switch" id="showFacts" checked></label>
         <label class="srow"><span class="stext"><span class="sname">Chime on Bingo</span><span class="shint">Sound and banner when a card wins</span></span><input type="checkbox" class="switch" id="chime" checked></label>
       </div>
     </div>
@@ -1246,9 +1336,9 @@ body.player{background:var(--bg)}
           <label class="ptile" title="The outside edge"><input type="checkbox" id="winFrame">{{p:frame}}<span>Picture Frame</span></label>
           <label class="ptile" title="Every square"><input type="checkbox" id="winAll">{{p:cover}}<span>Cover All</span></label>
         </div>
-        <label class="srow presenter-only"><span class="stext"><span class="sname">Show Bingo Count</span><span class="shint">In the presenter header</span></span><input type="checkbox" class="switch" id="sShowCount" checked></label>
+        <label class="srow presenter-only"><span class="stext"><span class="sname">Show Bingo Count</span><span class="shint">The bingos pill in the top bar</span></span><input type="checkbox" class="switch" id="sShowCount" checked></label>
         <label class="srow presenter-only"><span class="stext"><span class="sname">Bingo Pop-Up</span><span class="shint">Confetti and the winning card fill the screen; off shows a small banner</span></span><input type="checkbox" class="switch" id="sBingoPop"></label>
-        <label class="srow presenter-only"><span class="stext"><span class="sname">Dark Presenter</span><span class="shint">Easier on the eyes on a TV in a dim room</span></span><input type="checkbox" class="switch" id="sDark"></label>
+        <label class="srow presenter-only"><span class="stext"><span class="sname">Dark Mode</span><span class="shint">Easier on the eyes in a dim room or on a TV</span></span><input type="checkbox" class="switch" id="sDark"></label>
         <div class="presenter-only d-players"><button class="btn" id="dQr" type="button">{{i:qr}}Player Cards QR Code</button></div>
         <div class="row gbtns">
           <button class="btn" id="undo" type="button">{{i:undo}}Undo Last Call <span class="kh">Z</span></button>
@@ -1270,7 +1360,7 @@ body.player{background:var(--bg)}
         <ol class="winlog" id="winlog"></ol>
       </div>
       <div class="row" style="margin-top:8px"><label for="cardno">Card #</label><input id="cardno" type="number" min="1"><button class="btn" id="check" type="button">Check Card</button></div>
-      <div class="checkout" id="checkOut" hidden><button class="btn round closex" id="checkX" type="button" aria-label="Close This Card">{{i:x}}</button><div id="mini"></div><div class="verdict" id="verdict"></div><button class="btn" id="showOnStage" type="button" hidden>{{i:present}}Show on Presenter</button></div>
+      <div class="checkout" id="checkOut" hidden><button class="btn round closex" id="checkX" type="button" aria-label="Close This Card">{{i:x}}</button><div id="mini"></div><div class="verdict" id="verdict"></div></div>
       </div>
     </div>
 
@@ -1298,10 +1388,10 @@ body.player{background:var(--bg)}
       <tr><td><kbd>Z</kbd></td><td>Undo the last call</td></tr>
       <tr><td><kbd>P</kbd></td><td>Pause / Resume Auto-Call</td></tr>
       <tr><td><kbd>Q</kbd></td><td>New Game (asks first; Q again clears)</td></tr>
-      <tr><td><kbd>F</kbd></td><td>Presenter Mode (TV / projector)</td></tr>
+      <tr><td><kbd>F</kbd></td><td>Full Screen (TV / projector)</td></tr>
       <tr><td><kbd>I</kbd></td><td>Game Setup (set, printing, info)</td></tr>
       <tr><td><kbd>?</kbd></td><td>This list</td></tr>
-      <tr><td><kbd>Esc</kbd></td><td>Close presenter, panels and this list</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Close a pop-up, Controls or Game Setup; leave Full Screen</td></tr>
     </table>
   </div>
 </div>
@@ -1313,25 +1403,26 @@ body.player{background:var(--bg)}
     <div class="row"><button class="btn warn" id="clearAskGo" type="button" style="background:var(--outer);border-color:var(--outer);color:#fff">{{i:restart}}Clear Boards</button><button class="btn" id="clearAskNo" type="button">Cancel</button></div>
   </div>
 </div>
-<div class="stage" id="stage" hidden role="dialog" aria-label="Presenter Mode">
+<div class="stage" id="stage" hidden aria-label="Bingo caller">
   <div class="s-top" id="sTop">
     <div class="words"><div class="ttl"><h1 id="sT"></h1><span id="sSt"></span></div><div class="s-hcount" id="sCountTop"></div></div>
     <div class="s-tools">
       <button class="btn ghost round" id="sHelp" type="button" aria-label="Keyboard Shortcuts" title="Keyboard Shortcuts (?)">{{i:keyboard}}</button>
       <button class="btn" id="sCtl" type="button" aria-expanded="false" aria-controls="sDrawer">{{i:sliders}}<span class="lbl">Controls</span> <span class="chev">▾</span></button>
-      <button class="btn ghost" id="sExit" type="button" aria-label="Exit Presenter" title="Exit Presenter (Esc)">{{i:present-x}}<span class="lbl">Exit</span></button>
+      <button class="btn" id="sSetup" type="button" aria-expanded="false" aria-controls="info" aria-label="Game Setup" title="Game Setup (I)">{{i:gear}}<span class="lbl">Game Setup</span></button>
+      <button class="btn" id="sFull" type="button" aria-label="Full Screen" title="Full Screen (F)">{{i:full}}<span class="lbl">Full Screen</span></button>
     </div>
   </div>
   <div class="s-drawer" id="sDrawer" hidden>
     <button class="btn ghost round dx" id="sDrawerX" type="button" aria-label="Close Controls" title="Close Controls">{{i:x}}</button>
-    <div class="dcol"><h3>Call Settings</h3><div id="dCall"></div></div>
-    <div class="dcol"><h3>Game Settings</h3><div id="dGame"></div></div>
+    <div class="dcol"><h3><button type="button" class="tog" data-sec="call" aria-expanded="true"><span class="tri"></span>Call Settings</button></h3><div id="dCall"></div></div>
+    <div class="dcol"><h3><button type="button" class="tog" data-sec="game" aria-expanded="true"><span class="tri"></span>Game Settings</button></h3><div id="dGame"></div></div>
   </div>
   <div class="s-main">
     <div class="s-now" id="sNow"></div>
     <div class="s-recent" id="sRecent" aria-label="Recent calls"></div>
     <div class="s-side"><h3>Last Called</h3><div id="sPrev"></div><div class="s-count" id="sCount"></div>
-      <div class="s-tabs"><div class="s-seg" role="group" aria-label="Show"><button type="button" id="sViewCards" aria-pressed="true">All Cards</button><button type="button" id="sViewWins" aria-pressed="false">Winners</button><button type="button" id="sViewBoard" aria-pressed="false">Called</button></div><button type="button" class="eye" id="sEye" aria-pressed="true" aria-label="Hide this panel" title="Show / hide this panel">{{i:eye}}</button></div>
+      <div class="s-tabs"><div class="s-seg" role="group" aria-label="Show"><button type="button" id="sViewBoard" aria-pressed="false">Master</button><button type="button" id="sViewCalled" aria-pressed="false">Called</button><button type="button" id="sViewCards" aria-pressed="true">Cards</button><button type="button" id="sViewWins" aria-pressed="false">Winners</button></div><button type="button" class="eye" id="sEye" aria-pressed="true" aria-label="Hide this panel" title="Show / hide this panel">{{i:eye}}</button></div>
       <div class="s-status" id="sStatus"></div>
     </div>
   </div>
@@ -1529,7 +1620,6 @@ function render(announce) {
     if (announce) {
       say(L, last);
       $('live').textContent = L + ', ' + last + '. ' + called.length + ' of ' + ALL.length + ' called.';
-      snack('Called <b style="color:#ffd77a">' + L + '</b> ' + esc(last));
     }
   } else {
     $('bigwrap').innerHTML = ''; $('bigwrap').classList.remove('on');
@@ -1584,7 +1674,7 @@ function setPaused(p) {
 // screen goes dark, so calls can't continue with the screen off.
 let wakeLock = null;
 async function updateWakeLock() {
-  const want = !$('stage').hidden || ($('auto').checked && !paused) || document.body.classList.contains('player');
+  const want = !!document.fullscreenElement || ($('auto').checked && !paused) || document.body.classList.contains('player');
   try {
     if (want && !wakeLock && document.visibilityState === 'visible' && navigator.wakeLock) {
       wakeLock = await navigator.wakeLock.request('screen');
@@ -1630,9 +1720,8 @@ function newGame() {
   stopAuto(); called = []; prevWinners = new Set(); $('toast').classList.remove('show');
   sceneIx = (sceneIx + 1) % Math.max(1, T.scenes.length); factRound++; save(); showScene();
   $('mini').innerHTML = ''; $('verdict').textContent = ''; $('cardno').value = ''; render(false);
-  if (!$('stage').hidden) { lastNewGame = Date.now(); setDrawer(false); renderStage(); if (!document.fullscreenElement) goFullscreen(); $('sNext').focus(); }
+  if (!$('stage').hidden) { setDrawer(false); renderStage(); $('sNext').focus(); }
 }
-let lastNewGame = 0;   // some phones drop full screen while the boards clear: stay in presenter mode
 // Q asks first; Q again (or Clear Boards) clears. x, Cancel or Esc closes.
 function setClearAsk(open) { $('clearAsk').hidden = !open; if (open) $('clearAskGo').focus(); }
 $('clearAskGo').onclick = newGame;
@@ -1648,6 +1737,8 @@ document.addEventListener('keydown', e => {
   const tag = e.target.tagName;
   if (['INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) return;
   const k = e.key;
+  if (e.defaultPrevented && k !== 'Escape') return;   // a button or tile already used this key
+  if (!$('info').hidden && !['Escape', '?', 'i', 'I'].includes(k)) return;   // nothing is called behind Game Setup
   if (k === 'Escape') { if (!$('clearAsk').hidden) { setClearAsk(false); e.preventDefault(); } else if (!$('help').hidden) { setHelp(false); e.preventDefault(); } return; }
   if (!$('clearAsk').hidden) { if (k === 'q' || k === 'Q') { e.preventDefault(); newGame(); } return; }
   if (!$('help').hidden && k !== '?') return;
@@ -1669,6 +1760,13 @@ function factFor(name) {
 }
 // Fun fact: a fixed two-line box under the name, so the picture never changes size. A long fact
 // shrinks until it fits two lines; a short one sits centered in the box.
+// The picture name stays on one line: a long name ("Star of Bethlehem" on a phone) shrinks to fit.
+function fitName() {
+  const el = $('sNow').querySelector('.s-call'); if (!el) return;
+  el.style.fontSize = '';
+  let fs = parseFloat(getComputedStyle(el).fontSize);
+  while (el.scrollWidth > el.clientWidth + 1 && fs > 16) { fs -= 1; el.style.fontSize = fs + 'px'; }
+}
 function fitFact() {
   const box = $('sNow').querySelector('.s-fact'), sp = box && box.firstChild; if (!sp) return;
   sp.style.fontSize = '';
@@ -1684,10 +1782,15 @@ function placeRecent() {
   const h = halo.getBoundingClientRect(), b = r.getBoundingClientRect();
   r.style.marginTop = Math.max(0, h.top + h.height / 2 - b.top - b.height / 2) + 'px';
 }
-window.addEventListener('resize', () => { if (!$('stage').hidden) { fitFact(); placeRecent(); } });
+window.addEventListener('resize', () => { if (!$('stage').hidden) { fitName(); fitFact(); placeRecent(); } });
+// Fonts and the first layout settle after start-up: size everything again once they have.
+const resettle = () => { if (!$('stage').hidden && G) renderStage(); };
+window.addEventListener('load', resettle);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(resettle);
 function renderStage() {
   if ($('stage').hidden) return;
   const last = called[called.length - 1];
+  $('sRecent').hidden = !called.length;   // the start screen (QR code) has no recent calls
   $('sT').textContent = G.title; $('sSt').textContent = G.subtitle;
   if (last) {
     const L = letterOf[last];
@@ -1705,21 +1808,25 @@ function renderStage() {
       (wins.length ? '<div class="s-startp">Win with <b>' + esc(wins.join(' · ')) + '</b></div>' : '') + '</div></div>';
   }
   $('sNextL').textContent = called.length ? 'Call Next' : 'Call First Picture';
-  fitFact();
-  placeRecent();
-  // portrait: up to 5 earlier calls as picture chips beside the big picture, tinted with the letter
-  // colour and with the letter in the corner
-  $('sRecent').innerHTML = called.slice(-6, -1).reverse().map(n => '<div class="s-pv" style="--c:' + G.letter_colors[letterOf[n]] + '" title="' + letterOf[n] + ' ' + esc(n) + '">' +
-    '<b>' + letterOf[n] + '</b>' + (T.icons[n] || '') + '</div>').join('');
+  fitName(); fitFact();
+  // the 4 calls before this one, beside the big picture: tinted with the letter colour, letter in the
+  // corner; always 4 slots (empty ones dashed) so nothing moves as the game starts
+  const prev = called.slice(-5, -1).reverse();   // the 4 calls before this one, newest first
+  $('sRecent').innerHTML = [0, 1, 2, 3].map(i => { const n = prev[i];
+    return n ? '<div class="s-pv" style="--c:' + G.letter_colors[letterOf[n]] + '" title="' + letterOf[n] + ' ' + esc(n) + '"><b>' + letterOf[n] + '</b>' + (T.icons[n] || '') + '</div>'
+             : '<div class="s-pv empty" aria-hidden="true"></div>'; }).join('');
   $('sPrev').innerHTML = called.slice(-5, -1).reverse().map(n => '<div class="s-prev">' + (T.icons[n] || '') +
     '<span><b style="color:' + tc(letterOf[n]) + '">' + letterOf[n] + '</b> ' + esc(n) + '</span></div>').join('');
   $('sNext').disabled = called.length === ALL.length;
+  placeRecent(); requestAnimationFrame(placeRecent);
   renderStageStatus();
 }
-// Side panel tabs (choices remembered):
-//   All cards - every card number; bingos in red with a star. Sized to fit, no scrollbar.
-//   Winners   - each card's first bingo, in order, ties flagged.
-//   Called    - a mini master board, called pictures checked off. Sized to fit.
+// Side panel tabs (choices remembered): Master, Called, Cards, Winners.
+//   Master  - the master board: names where there's room (click marks by hand), else pictures with a
+//             tap tip and a Mark button. Sized to fit.
+//   Called  - every call so far, newest first, with its call number.
+//   Cards   - every card number; bingos in red with a star. Sized to fit, no scrollbar.
+//   Winners - each card's first bingo, in order, ties flagged.
 //   Eye       - show / hide the panel.
 let sView = store.get('bingo-caller:stageView', 'cards');
 let sShow = store.get('bingo-caller:stageShow', true);
@@ -1745,7 +1852,7 @@ function renderStageStatus() {
     (anyCond && $('sShowCount').checked ? ' · <span class="bingos">' + (n ? n + (n === 1 ? ' card has' : ' cards have') + ' bingo' : 'no bingos yet') + '</span>' : '');
   $('sCountTop').innerHTML = '<span class="pill">' + called.length + ' / ' + ALL.length + ' called<span class="pbar"><span style="width:' + (called.length / ALL.length * 100) + '%"></span></span></span>' +
     (anyCond && $('sShowCount').checked ? '<span class="pill' + (n ? ' red' : '') + '">' + (n ? ic('trophy') + n + (n === 1 ? ' bingo' : ' bingos') : 'No bingos yet') + '</span>' : '');
-  [['sViewCards', 'cards'], ['sViewWins', 'wins'], ['sViewBoard', 'board']].forEach(([id, v]) => $(id).setAttribute('aria-pressed', sShow && sView === v));
+  [['sViewCards', 'cards'], ['sViewWins', 'wins'], ['sViewBoard', 'board'], ['sViewCalled', 'called']].forEach(([id, v]) => $(id).setAttribute('aria-pressed', sShow && sView === v));
   $('sEye').setAttribute('aria-pressed', sShow); $('sEye').innerHTML = ic(sShow ? 'eye' : 'eye-off');
   $('sEye').setAttribute('aria-label', sShow ? 'Hide this panel' : 'Show this panel');
   const box = $('sStatus');
@@ -1753,17 +1860,38 @@ function renderStageStatus() {
   $('stage').classList.toggle('view-board', sShow && sView === 'board');
   if (!(sShow && sView === 'board')) $('stage').classList.remove('wide-board');
   box.hidden = !sShow; if (!sShow) return;
-  box.classList.toggle('scroll', sView === 'wins');
+  box.classList.toggle('scroll', sView === 'wins' || sView === 'called');
   const W = box.clientWidth, H = box.clientHeight, gap = 5;
   if (sView === 'cards') {
-    const f = fitCells(G.cards.length, W, H, gap);
+    const cline = anyCond ? '<p class="s-cgc">' + (n ? n + (n === 1 ? ' card has' : ' cards have') + ' bingo <span class="star"></span>' : 'No bingos yet') + ' · tap a card to see its map</p>' : '';
+    const f = fitCells(G.cards.length, W, H - (cline ? 28 : 0), gap);
     if (f.size < 22) { f.size = 22; f.cols = Math.max(1, Math.floor((W + gap) / (22 + gap))); box.classList.add('scroll'); }   // tiny screens: readable + scroll
-    box.innerHTML = '<div class="s-cg" style="grid-template-columns:repeat(' + f.cols + ',' + f.size + 'px)">' +
+    box.innerHTML = cline + '<div class="s-cg" style="grid-template-columns:repeat(' + f.cols + ',' + f.size + 'px)">' +
       G.cards.map((card, i) => {
         const win = anyCond && evalCard(card, cs).met.length > 0;
         return '<div role="button" tabindex="0" data-no="' + (i + 1) + '" aria-label="Card ' + (i + 1) + '" class="' + (win ? 'win' : '') + '" style="height:' + f.size + 'px;font-size:' + Math.max(11, Math.round(f.size * 0.36)) + 'px">' + (i + 1) + '</div>';
       }).join('') + '</div>' + (anyCond ? '' : '<p class="s-note">No win condition ticked</p>');
+  } else if (sView === 'called') {
+    box.innerHTML = called.length
+      ? '<p class="s-cgc">Newest first · ' + called.length + ' of ' + ALL.length + ' called</p><div class="s-cl">' + called.map((nm, i) => [nm, i]).reverse().map(([nm, i]) =>
+          '<span style="--c:' + G.letter_colors[letterOf[nm]] + '">' + (T.icons[nm] || '') + '<b>' + letterOf[nm] + '</b>' + esc(nm) + '<small>#' + (i + 1) + '</small></span>').join('') + '</div>'
+      : '<p class="s-note">Nothing called yet</p>';
   } else if (sView === 'board') {
+    // Room for names (laptops, TVs): tiles show the picture with its name, and a click marks or
+    // unmarks it by hand. Otherwise pictures only; a tap shows the name with a Mark button.
+    {
+      const k0 = Math.max(...G.letters.map(L => G.columns[L].length)), gw = (W - 16) / 5, th = Math.floor(Math.min((H - 34 - 4 - (k0 - 1) * 4) / k0, 96));
+      if (gw >= 88 && th >= 58) {
+        $('stage').classList.remove('wide-board');
+        let h = '<div class="s-mb named" style="grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:34px">' +
+          G.letters.map(L => '<div class="h" style="background:' + G.letter_colors[L] + '">' + L + '</div>').join('');
+        for (let r = 0; r < k0; r++) G.letters.forEach(L => { const name = G.columns[L][r];
+          h += name ? '<div class="t' + (cs.has(name) ? ' on' : '') + (name === called[called.length - 1] ? ' last' : '') + '" role="button" tabindex="0" style="--c:' + G.letter_colors[L] + ';height:' + th + 'px" data-l="' + L + '" data-name="' + esc(name) + '" aria-pressed="' + cs.has(name) + '">' +
+            (T.icons[name] || '') + '<span class="nm">' + esc(name) + '</span></div>' : '<div style="height:' + th + 'px"></div>'; });
+        box.innerHTML = h + '</div>';
+        return;
+      }
+    }
     // Letters across the top (like the master sheet), or down the side when that gives bigger
     // pictures - e.g. a phone on its side, where height is scarce.
     const k = Math.max(...G.letters.map(L => G.columns[L].length)), g2 = 4, half = Math.ceil(k / 2), split = 14;
@@ -1807,7 +1935,7 @@ function renderStageStatus() {
       : '<p class="s-note">' + (anyCond ? 'No winners yet' : 'No win condition ticked') + '</p>';
   }
 }
-// Presenter: tap a card number (All cards) or a winner to pop up that card's bingo map.
+// Tap a card number (Cards) or a winner (Winners) to pop up that card's bingo map.
 var sCardNo = 0;
 let bingoPaused = false;
 let bingoTie = [];
@@ -1832,20 +1960,25 @@ function hideStageCard() {
 }
 $('sStatus').addEventListener('click', e => {
   const t = e.target.closest('[data-no]'); if (t) { showStageCard(+t.dataset.no); return; }
-  const p = e.target.closest('.t[data-name]'); if (p) showTip(p);
+  const p = e.target.closest('.t[data-name]'); if (!p) return;
+  if (p.closest('.named')) tiles[p.dataset.name].click(); else showTip(p);
 });
 // Called board: tap a picture to see its letter and name for a moment.
 let tipTimer = null;
 function showTip(el) {
   const r = el.getBoundingClientRect(), tip = $('sTip');
-  tip.innerHTML = '<b style="color:color-mix(in srgb,' + G.letter_colors[el.dataset.l] + ' 55%, white)">' + el.dataset.l + '</b>' + esc(el.dataset.name);
+  const on = called.includes(el.dataset.name); tip.dataset.name = el.dataset.name;
+  tip.innerHTML = '<b style="color:color-mix(in srgb,' + G.letter_colors[el.dataset.l] + ' 55%, white)">' + el.dataset.l + '</b>' + esc(el.dataset.name) +
+    '<button type="button" class="tipmark">' + ic('check') + (on ? 'Unmark' : 'Mark') + '</button>';
   tip.hidden = false;
   const half = tip.offsetWidth / 2 + 6, x = Math.min(Math.max(r.left + r.width / 2, half), innerWidth - half);
   tip.style.left = x + 'px'; tip.style.top = Math.max(r.top, tip.offsetHeight + 12) + 'px';
-  clearTimeout(tipTimer); tipTimer = setTimeout(() => { tip.hidden = true; }, 2200);
+  clearTimeout(tipTimer); tipTimer = setTimeout(() => { tip.hidden = true; }, 4000);
 }
+$('sTip').addEventListener('click', e => { if (e.target.closest('.tipmark')) { const n = $('sTip').dataset.name; $('sTip').hidden = true; if (tiles[n]) tiles[n].click(); } });
 window.addEventListener('resize', () => { $('sTip').hidden = true; if ($('stage').classList.contains('wide-board')) { $('stage').classList.remove('wide-board'); renderStageStatus(); } });
-$('sStatus').addEventListener('keydown', e => { const t = e.target.closest('[data-no]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); showStageCard(+t.dataset.no); } });
+$('sStatus').addEventListener('keydown', e => { const m = e.target.closest('.named .t[data-name]'); if (m && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); tiles[m.dataset.name].click(); return; }
+  const t = e.target.closest('[data-no]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); showStageCard(+t.dataset.no); } });
 $('sCardX').onclick = $('sCardBack').onclick = () => { hideStageCard(); if (!$('stage').hidden) $('sNext').focus(); };
 $('sCard').onclick = e => { if (e.target === $('sCard')) hideStageCard(); };   // tap outside the card
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sCard').hidden) { e.stopImmediatePropagation(); e.preventDefault(); hideStageCard(); } }, true);
@@ -1853,6 +1986,7 @@ const pickView = v => { sView = v; sShow = true; store.set('bingo-caller:stageVi
 $('sViewCards').onclick = () => pickView('cards');
 $('sViewWins').onclick = () => pickView('wins');
 $('sViewBoard').onclick = () => pickView('board');
+$('sViewCalled').onclick = () => pickView('called');
 $('sEye').onclick = () => { sShow = !sShow; store.set('bingo-caller:stageShow', sShow); renderStageStatus(); };
 // Re-fit when the window or panel changes size (e.g. the Controls drawer opens).
 let fitQueued = false;
@@ -1863,9 +1997,9 @@ if ('ResizeObserver' in window) new ResizeObserver(() => { if (fitQueued) return
 const moved = [];
 function moveIn(el, dest) { if (!el) return; const ph = document.createComment('ph'); el.parentNode.insertBefore(ph, el); dest.appendChild(el); moved.push([el, ph]); }
 function moveBack() { while (moved.length) { const [el, ph] = moved.pop(); ph.parentNode.insertBefore(el, ph); ph.remove(); } }
-function setDrawer(open) { $('sDrawer').hidden = !open; $('sCtl').setAttribute('aria-expanded', open); }
+function setDrawer(open) { $('sDrawer').hidden = !open; $('sCtl').setAttribute('aria-expanded', open); if (open && !$('info').hidden) setInfo(false); }
 $('sCtl').onclick = () => setDrawer($('sDrawer').hidden);
-// Esc closes the Controls drawer (or a picture-name tip) first, without leaving presenter mode.
+// Esc closes the Controls drawer (or a picture-name tip).
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || $('stage').hidden || !$('help').hidden || !$('clearAsk').hidden || !$('qrBig').hidden || !$('sCard').hidden) return;
   if (!$('sDrawer').hidden) { e.stopImmediatePropagation(); e.preventDefault(); setDrawer(false); $('sCtl').focus(); }
@@ -1888,14 +2022,14 @@ function setStage(open) {
   if (open) {
     moveIn($('callBody'), $('dCall')); moveIn($('gameBody'), $('dGame'));
     // full screen shows only the presenter element, so pop-ups move inside it while presenting
-    ['toast', 'snack', 'help', 'clearAsk', 'qrBig'].forEach(id => moveIn($(id), $('stage')));
+    ['toast', 'snack', 'help', 'clearAsk', 'qrBig', 'info'].forEach(id => moveIn($(id), $('stage')));
     setDrawer(false);
     document.body.classList.add('presenting');
     renderStage(); drawCountdown();
     requestAnimationFrame(() => { document.body.style.setProperty('--sbar', document.querySelector('.s-bar').offsetHeight + 'px');
                                   document.body.style.setProperty('--stop', ($('sTop').offsetHeight + 6) + 'px'); });
-    goFullscreen();
-    $('sNext').focus();
+    if ($('info').hidden) $('sNext').focus();
+    requestAnimationFrame(() => { if (!$('stage').hidden) renderStage(); });
   } else {
     moveBack();
     document.body.classList.remove('presenting');
@@ -1903,31 +2037,37 @@ function setStage(open) {
     try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {}
     $('stageBtn').focus();
   }
-  try { sessionStorage.setItem('bingo-caller:presenting', open ? '1' : ''); } catch (e) {}   // survives a reload
   updateWakeLock();
 }
 function goFullscreen() { try { const p = $('stage').requestFullscreen && $('stage').requestFullscreen(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
-// Back from a dark screen: full screen was dropped, so the next tap on the presenter restores it.
-$('stage').addEventListener('pointerdown', () => { if (!document.fullscreenElement && document.fullscreenEnabled) goFullscreen(); });
-$('stageBtn').onclick = () => setStage(true);
-// With the Controls drawer open, the header × closes the drawer first (like Esc); a second tap exits.
-$('sExit').onclick = () => { if (!$('sDrawer').hidden) { setDrawer(false); $('sCtl').focus(); return; } setStage(false); };
+// Full Screen: the same screen without the browser around it (F toggles). Esc leaves it.
+function toggleFull() {
+  if (document.fullscreenElement) { try { document.exitFullscreen().catch(() => {}); } catch (e) {} }
+  else goFullscreen();
+}
+function showFullBtn() {
+  const on = !!document.fullscreenElement;
+  $('sFull').innerHTML = ic(on ? 'full-exit' : 'full') + '<span class="lbl">' + (on ? 'Exit Full Screen' : 'Full Screen') + '</span>';
+  $('sFull').setAttribute('aria-label', on ? 'Exit Full Screen' : 'Full Screen');
+  $('sFull').hidden = !document.fullscreenEnabled;   // e.g. iPhone Safari has no full screen for pages
+}
+showFullBtn();
+$('sFull').onclick = toggleFull;
+$('sSetup').onclick = () => setInfo($('info').hidden);
 $('sNext').onclick = next;
-// Leaving full screen (e.g. Esc) closes presenter mode - but not when the screen just went
-// dark or the app was switched away, which also drops full screen on phones.
+// Leaving full screen (Esc, the button, a dark phone screen) closes any open pop-up too: the
+// browser may take the Esc itself, so the page never sees it.
 document.addEventListener('fullscreenchange', () => {
-  if (document.fullscreenElement || $('stage').hidden) return;
-  if (document.visibilityState !== 'visible' || Date.now() - lastVisChange < 2000) return;
-  // In full screen the browser takes Esc for itself. If that Esc was meant to close a pop-up,
-  // close it and stay in presenter mode (the next tap brings full screen back).
-  if (closePresenterPopups() || Date.now() - lastPopupEsc < 800 || Date.now() - lastNewGame < 2000) return;
-  setStage(false);
+  showFullBtn(); updateWakeLock();
+  // In full screen the browser takes Esc for itself: if a pop-up was open, close it too.
+  if (!document.fullscreenElement) closePresenterPopups();
 });
 let lastPopupEsc = 0;
 // window capture runs before every other key handler: note when Esc lands while a pop-up is open
-window.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('stage').hidden && (['sCard', 'qrBig', 'clearAsk', 'help', 'sDrawer'].some(id => !$(id).hidden))) lastPopupEsc = Date.now(); }, true);
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('stage').hidden && (['sCard', 'qrBig', 'clearAsk', 'help', 'sDrawer', 'info'].some(id => !$(id).hidden))) lastPopupEsc = Date.now(); }, true);
 function closePresenterPopups() {
-  const open = ['sCard', 'qrBig', 'clearAsk', 'help', 'sDrawer'].filter(id => !$(id).hidden);
+  const open = ['sCard', 'qrBig', 'clearAsk', 'help', 'sDrawer', 'info'].filter(id => !$(id).hidden);
+  if (!$('info').hidden) setInfo(false);
   if (!$('sCard').hidden) hideStageCard();
   if (!$('qrBig').hidden) showQrBig(false);
   if (!$('clearAsk').hidden) setClearAsk(false);
@@ -1936,19 +2076,21 @@ function closePresenterPopups() {
   return open.length > 0;
 }
 document.addEventListener('keydown', e => {
-  // e.defaultPrevented: Esc already closed a pop-up (help, Clear the boards?), so stay in presenter mode
+  // e.defaultPrevented: another handler already used this key (e.g. Esc closed a pop-up)
   if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || !$('help').hidden || !$('clearAsk').hidden) return;
   if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
   if (!$('sCard').hidden && $('sCard').classList.contains('bingo') && e.key !== 'Escape') return;   // bingo moment: Back to Calling first
-  if (e.key === 'f' || e.key === 'F') { e.preventDefault(); setStage($('stage').hidden); }
-  else if (e.key === 'Escape' && !$('stage').hidden) setStage(false);
+  if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleFull(); }
 });
 
 // Game setup panel: which set is loaded, printing and info (kept off the calling screen)
-function setInfo(open, quiet) { $('info').hidden = !open; $('infoBtn').setAttribute('aria-expanded', open); if (open && !quiet) $('info').scrollIntoView({block: 'nearest'}); }
+function setInfo(open, quiet) { $('info').hidden = !open; $('infoBtn').setAttribute('aria-expanded', open); $('sSetup').setAttribute('aria-expanded', open); if (open) setDrawer(false); if (open && !quiet) $('infoX').focus(); }
 $('infoBtn').onclick = () => setInfo($('info').hidden);
-$('infoClose').onclick = $('infoX').onclick = () => { setInfo(false); $('infoBtn').focus(); };
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('info').hidden) setInfo(false); });
+$('infoClose').onclick = $('infoX').onclick = () => { setInfo(false); $('sSetup').focus(); };
+document.addEventListener('keydown', e => {   // Esc closes Game Setup when it's the top layer
+  if (e.key !== 'Escape' || $('info').hidden || e.defaultPrevented || ['help', 'clearAsk', 'qrBig', 'sCard'].some(id => !$(id).hidden)) return;
+  e.preventDefault(); setInfo(false); $('sSetup').focus();
+});
 
 // card checker. Win conditions (any combination):
 //   Line         - any of the 12 lines: 5 rows, 5 columns, 2 diagonals
@@ -2063,7 +2205,7 @@ function announceWinners(nos) {
 }
 $('chime').checked = store.get('bingo-caller:chime', true);
 $('chime').onchange = () => store.set('bingo-caller:chime', $('chime').checked);
-// Fun facts show under the picture name in presenter mode only, and are never read aloud.
+// Fun facts show under the picture name, and are never read aloud.
 $('showFacts').checked = store.get('bingo-caller:facts', true);
 $('showFacts').onchange = () => { store.set('bingo-caller:facts', $('showFacts').checked); renderStage(); };
 
@@ -2109,13 +2251,9 @@ function check() {
   renderCardGrid(false);
   $('checkOut').hidden = false;
   $('mini').innerHTML = v.mini; $('verdict').innerHTML = v.verdict; $('verdict').style.color = v.color;
-  const no = parseInt($('cardno').value, 10), card = G.cards[no - 1];
-  $('showOnStage').hidden = !(card && evalCard(card).met.length);   // a winning card: show it to the room
 }
-// Show on Presenter: open presenter mode with this card's bingo map up, for everyone to see.
-$('showOnStage').onclick = () => { const no = parseInt($('cardno').value, 10); setStage(true); showStageCard(no); };
 // Close the checked card (the x, or tapping the same card number again).
-function clearCheck() { $('cardno').value = ''; $('checkOut').hidden = true; $('showOnStage').hidden = true; $('mini').innerHTML = $('verdict').innerHTML = ''; renderCardGrid(false); }
+function clearCheck() { $('cardno').value = ''; $('checkOut').hidden = true; $('mini').innerHTML = $('verdict').innerHTML = ''; renderCardGrid(false); }
 $('checkX').onclick = clearCheck;
 $('check').onclick = check;
 $('cardno').addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
@@ -2320,7 +2458,7 @@ if (DATA.library) {
   $('fixed').hidden = false;
   load(DATA.games[0]);
 }
-try { if (sessionStorage.getItem('bingo-caller:presenting') === '1') setStage(true); } catch (e) {}
+setStage(true);   // one screen for every device; Full Screen is a button, not a separate mode
 }
 }
 </script>

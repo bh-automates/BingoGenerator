@@ -16,11 +16,11 @@ async function test(t) {
   t.ok(phone ? 'no header scene on phones' : 'header scene on big screens', phone ? !sc || !visible(sc) : !!sc && visible(sc));
   {
     const rc = [...$('sRecent').children], halo = $('sNow').querySelector('.s-halo').getBoundingClientRect(), side = document.querySelector('.s-side').getBoundingClientRect();
-    t.ok('5 recent calls beside the picture', rc.length === 5 && rc.every(visible) && rc.every(inView), rc.length);
+    t.ok('4 recent calls beside the picture', rc.length === 4 && rc.every(visible) && rc.every(inView), rc.length);
     t.ok('recent calls clear of the picture', rc.every(c => c.getBoundingClientRect().left >= halo.right - 2));
     if (innerWidth > innerHeight) {
       t.ok('recent calls left of the tabs panel', rc.every(c => c.getBoundingClientRect().right <= side.left + 1), Math.round(rc[0].getBoundingClientRect().right) + ' / ' + Math.round(side.left));
-      const mid = (rc[0].getBoundingClientRect().top + rc[4].getBoundingClientRect().bottom) / 2;
+      const mid = (rc[0].getBoundingClientRect().top + rc[3].getBoundingClientRect().bottom) / 2;
       // (headless windows lose ~130px of height to browser UI; when the picture overflows its row there, skip)
       if (halo.top >= $('sNow').getBoundingClientRect().top) t.ok('recent calls centred on the picture', Math.abs(mid - (halo.top + halo.height / 2)) < 12, Math.round(mid) + ' / ' + Math.round(halo.top + halo.height / 2));
       t.ok('no Last Called list in the panel', !visible($('sPrev')));
@@ -28,11 +28,11 @@ async function test(t) {
   }
   if (innerWidth <= 600 && innerHeight > innerWidth) {
     const rc = [...$('sRecent').children], halo = $('sNow').querySelector('.s-halo').getBoundingClientRect();
-    t.ok('up to 5 recent calls beside the picture', rc.length === 5 && rc.every(visible), rc.length);
+    t.ok('4 recent call slots beside the picture', rc.length === 4 && rc.every(visible), rc.length);
     t.ok('recent calls run down the right side', new Set(rc.map(c => Math.round(c.getBoundingClientRect().left))).size === 1 &&
       rc[0].getBoundingClientRect().left > innerWidth / 2 && rc.every((c, i) => !i || c.getBoundingClientRect().top > rc[i - 1].getBoundingClientRect().top));
     t.ok('recent calls clear of the big picture', rc.every(c => c.getBoundingClientRect().left >= halo.right - 2), Math.round(halo.right) + ' / ' + Math.round(rc[0].getBoundingClientRect().left));
-    t.ok('recent calls show their letter', rc.every(c => /^[A-Z]$/.test(c.querySelector('b').textContent)));
+    t.ok('recent calls show their letter', rc.filter(c => !c.classList.contains('empty')).every(c => /^[A-Z]$/.test(c.querySelector('b').textContent)));
     t.ok('recent calls in view', rc.every(inView));
     t.ok('tabs stay clear of the bottom bar', $('sViewCards').getBoundingClientRect().bottom <= document.querySelector('.s-bar').getBoundingClientRect().top);
   }
@@ -45,8 +45,10 @@ async function test(t) {
   $('reset').click(); $('reset').click(); await wait(100);
   t.ok('New Game stays in presenter mode', !$('stage').hidden && count() === 0);
   t.ok('New Game closes Controls, back to the calling screen', $('sDrawer').hidden);
-  $('sCtl').click(); await wait(50); $('sExit').click(); await wait(50);
-  t.ok('header × closes Controls first', $('sDrawer').hidden && !$('stage').hidden);
+  $('sCtl').click(); await wait(50); $('sSetup').click(); await wait(50);
+  t.ok('Game Setup opens over the screen and closes Controls', $('sDrawer').hidden && !$('info').hidden && $('stage').contains($('info')) && inView($('infoX')));
+  $('infoX').click(); await wait(50);
+  t.ok('Game Setup closes', $('info').hidden);
   $('sDrawerX').click(); $('sNext').click(); key('q'); await wait(50); $('clearAskGo').click(); await wait(100);
   t.ok('Clear Boards stays in presenter mode', !$('stage').hidden && count() === 0);
 }

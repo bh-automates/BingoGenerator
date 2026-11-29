@@ -18,7 +18,7 @@ const overlaps = ids => {
   return n;
 };
 const fits = el => el.scrollHeight <= el.clientHeight + 1;                    // no scrollbar needed
-async function present() { $('info').hidden = true; $('stageBtn').click(); await wait(150); }
+async function present() { $('info').hidden = true; await wait(150); }   // the caller screen is always open now
 async function setup() { await wait(300); $('info').hidden = true; try { speechSynthesis.cancel(); } catch (e) {} $('speak').checked = false; }
 
 async function runTest(fn) {
