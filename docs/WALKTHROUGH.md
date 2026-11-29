@@ -339,6 +339,13 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   focus back to the Controls button); only a button inside an open menu or pop-up
   (`#sDrawer`, `#info`, `#help`, `#sCard`, `#qrBig`, `#clearAsk`) keeps Space
   for itself.
+- **Short landscape (phone on its side, browser bar showing):** `fitHalo()`
+  measures the room left in `#sNow` after the name and fun-fact box (both fixed
+  heights that never shrink) and, if the picture's CSS size doesn't fit, sets
+  the halo to what does (60 px at least). In landscape the recent-calls chips
+  (`--pv`) shrink to match, so the column stays centred on the picture. It runs
+  in `renderStage()` and on resize; the size depends only on the screen, so it
+  doesn't change from call to call.
 - **Hold Undo for New Game:** `#sUndo` starts `holdStart()` on `pointerdown`
   (mouse and pen) or `touchstart` (fingers); after
   `HOLD_MS` (3 s) it opens `setClearAsk(true)`, the same prompt as Q. While
