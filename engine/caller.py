@@ -1401,6 +1401,7 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
       <tr><td><kbd>Q</kbd></td><td>New Game (asks first; Q again clears)</td></tr>
       <tr><td><kbd>W</kbd></td><td>Controls (settings)</td></tr>
       <tr><td><kbd>E</kbd></td><td>Game Setup (set, printing, info)</td></tr>
+      <tr><td><kbd>R</kbd></td><td>Player Cards QR Code (big, for the room to scan)</td></tr>
       <tr><td><kbd>?</kbd> or <kbd>/</kbd></td><td>This list</td></tr>
       <tr><td><kbd>Esc</kbd></td><td>Close a pop-up, Controls or Game Setup; leave Full Screen</td></tr>
       <tr class="kgrp"><th colspan="2">Calling</th></tr>
@@ -1774,6 +1775,7 @@ document.addEventListener('keydown', e => {
   else if (k === 'q' || k === 'Q') { e.preventDefault(); setClearAsk(true); }
   else if (lk === 'x') { if ($('auto').checked) { e.preventDefault(); setPaused(!paused); flash(paused ? 'Auto-Call Paused' : 'Auto-Call Resumed'); } }
   else if (lk === 'e') { e.preventDefault(); setInfo($('info').hidden); }
+  else if (lk === 'r') { if (playerLink()) { e.preventDefault(); showQrBig($('qrBig').hidden); } }
   else if (lk === 's') { e.preventDefault(); flipSwitch('showFacts', 'Fun Facts'); }
   else if (lk === 'a') { e.preventDefault(); flipSwitch('auto', 'Auto-Call'); }
   else if (lk === 'v') { e.preventDefault(); flipSwitch('speak', 'Read Calls Aloud'); }

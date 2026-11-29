@@ -34,9 +34,10 @@ async function test(t) {
   key('a'); key('d'); key('s'); t.ok('toggles wait behind Game Setup', !$('auto').checked && !$('stage').classList.contains('dark') && $('showFacts').checked);
   key('e'); t.ok('E closes Game Setup', $('info').hidden);
   key('i'); key('g'); t.ok('I and G no longer open Game Setup', $('info').hidden);
+  key('r'); t.ok('R shows the big QR code', !$('qrBig').hidden && !!$('qrBigCode').querySelector('svg')); key('r'); t.ok('R again closes it', $('qrBig').hidden);
   key('/'); t.ok('/ opens the list too', !$('help').hidden); key('/'); t.ok('/ closes it', $('help').hidden);
   const calling = [...$('help').querySelectorAll('tr')]; const ci = calling.findIndex(r => /Calling/.test(r.textContent)), pi = calling.findIndex(r => /Bingo Pop-Up/.test(r.textContent));
   t.ok('Bingo Pop-Up is in the Calling group', ci > 0 && pi > ci);
   const rows = [...$('help').querySelectorAll('kbd')].map(k => k.textContent).join(' ');
-  t.ok('the ? list shows the new keys', ['V', 'X', 'W', 'E', 'A', 'B', 'C', 'P', 'S', 'D'].every(k => rows.split(' ').includes(k)), rows);
+  t.ok('the ? list shows the new keys', ['V', 'X', 'W', 'E', 'R', 'A', 'B', 'C', 'P', 'S', 'D'].every(k => rows.split(' ').includes(k)), rows);
 }
