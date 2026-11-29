@@ -169,6 +169,10 @@ run the bingo-reviewer and fix its findings before reporting.
   `fullscreen_esc` fakes full screen to test this; only a real laptop confirms Keyboard Lock.
 
 **Layout**
+- Text in a row of buttons centres by its letters: `text-box:trim-both cap alphabetic` and
+  `align-items:center`, never a shared baseline with smaller text. Check it in pixels, not boxes.
+- Short landscape must work down to 568 px wide (smallest phones): `header_countdown` checks the
+  countdown, Call Next and the header at 568–932 px, and the laptop header at 577–1080 px tall.
 - Every screen shape: portrait, landscape, and short landscape (`max-height:520px`, phones on their
   side). The tabs panel is sized by script to fit with no scrollbar (`fitCells`, the Master board's
   named grid or three picture layouts). Anything added under the current call (like fun facts) takes height from the panel:

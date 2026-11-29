@@ -1281,6 +1281,48 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
 .stage.dark .s-top .scene.sl{filter:none;opacity:.7}
 .stage.dark .s-top .scene.sl *{fill:none!important;stroke:#B9B7C2!important;stroke-width:1.1px!important;vector-effect:non-scaling-stroke}
 .stage.dark .s-top .scene.sl [fill^="url(#sky"],.stage.dark .s-top .scene.sl defs *{stroke:none!important}   /* no box round the sky */
+/* Header on laptops and TVs: the title and the pills set the height (never less than 12% of the
+   screen), so the pills never run into the red line on a short laptop screen. */
+@media (orientation:landscape) and (min-height:521px){
+  .stage .s-top{height:auto;min-height:clamp(72px,12vh,130px);padding:10px 0;display:flex;flex-direction:column;justify-content:center}
+  .stage .s-top .words{height:auto}
+  .stage .s-top h1{line-height:1.1;font-size:clamp(26px,min(4vw,6.5vh),52px)}
+  .stage .s-top .ttl span{font-size:clamp(18px,min(2.6vw,4.2vh),34px)}
+}
+/* Phone on its side: the countdown stays inside the left column, words under the bar. */
+@media (orientation:landscape) and (max-height:520px){
+  .stage .s-bar{min-width:0}
+  .stage .s-bar .countdown{flex:1 1 0;min-width:0;max-width:340px;flex-direction:column;align-items:stretch;gap:3px}
+  .stage .s-bar .countdown .track{flex:0 0 6px;width:100%}
+  .stage .s-bar .countdown .cdText{font-size:12px;line-height:1.2;text-align:center;overflow:hidden;text-overflow:ellipsis}
+  .stage .s-top .ttl{align-items:center}   /* title, subtitle, pills and buttons share one centre line */
+  .stage .s-top .ttl>*,.stage .s-hcount{flex-shrink:0}   /* overflow is measured and shrunk by fitTop() */
+  .stage .s-top .words{padding-right:calc(var(--toolsw,160px) + 2vw + 14px)}   /* only the room the buttons use */
+  .stage .s-bar .kh{display:none}            /* key hints give their room to the countdown here */
+  .stage .s-bar .btn.primary{min-width:120px}
+  .stage .s-bar .countdown{min-width:84px}
+  /* Tabs size to their names ("Winners" needs more than "Cards"), so all four fit unclipped */
+  .s-seg button,.s-seg button + button{flex:1 1 auto;padding:4px 5px;font-size:12px}
+  .stage .s-bar{justify-content:safe center}   /* if it ever overflows, never off the left edge */
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:700px){   /* small phones */
+  .stage .s-bar{gap:6px}
+  .stage .s-bar .btn.primary{min-width:0;padding-left:10px;padding-right:10px;white-space:nowrap;flex:0 0 auto}
+  .stage .s-bar .btn.iconbtn{width:40px;min-width:40px}
+  .stage .s-bar .countdown{min-width:60px}
+  .stage .s-bar .countdown .cdText{font-size:11px}
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:600px){   /* the very smallest phones */
+  .stage .s-bar .btn.primary{font-size:15px}
+  .s-seg button,.s-seg button + button{font-size:11px;padding:4px 4px}
+  .stage .s-bar .countdown{min-width:48px}
+}
+/* Header text is centred by its letters, not its line box: Lora leaves more room above its capitals
+   than below the baseline, which put the title about 1.5 px above the buttons' centre line. Trimming
+   the box to cap height and baseline centres what you see. (Older browsers keep the old look.) */
+@supports (text-box: trim-both cap alphabetic){
+  .stage .s-top h1,.stage .s-top .ttl span,.stage .s-hcount .pt{text-box:trim-both cap alphabetic}
+}
 </style></head>
 <body>
 <section class="player" id="player" hidden aria-label="Your bingo card">
@@ -1809,6 +1851,9 @@ function runTimer() {
   }
   drawCountdown(); updateWakeLock();
 }
+const SHORT_LAND = matchMedia('(orientation:landscape) and (max-height:520px)');
+const TINY_LAND = matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:600px)');
+SHORT_LAND.addEventListener('change', () => drawCountdown()); TINY_LAND.addEventListener('change', () => drawCountdown());
 function drawCountdown() {
   const on = $('auto').checked;
   ['cd', 'sCd'].forEach(id => {
@@ -1816,7 +1861,9 @@ function drawCountdown() {
     el.classList.toggle('paused', paused);
     const left = nextAt ? Math.max(0, nextAt - Date.now()) : 0;
     el.querySelector('.fill').style.width = paused ? '100%' : (100 - left / period * 100) + '%';
-    el.querySelector('.cdText').textContent = paused ? 'Auto-Call Paused' : 'Next call in ' + Math.ceil(left / 1000) + 's';
+    const short = SHORT_LAND.matches;   // a phone on its side: the words sit under the bar, so keep them short
+    const tiny = short && TINY_LAND.matches;   // the smallest phones: just the seconds under the bar
+    el.querySelector('.cdText').textContent = paused ? (short ? 'Paused' : 'Auto-Call Paused') : (tiny ? '' : short ? 'Next in ' : 'Next call in ') + Math.ceil(left / 1000) + 's';
   });
   $('sPause').hidden = !on; $('sNext').classList.toggle('autoon', on); $('pause').disabled = $('mPause').disabled = !on;
   if (on && !paused && nextAt) requestAnimationFrame(drawCountdown);
@@ -2040,6 +2087,18 @@ function fitName() {
   let fs = parseFloat(getComputedStyle(el).fontSize);
   while (el.scrollWidth > el.clientWidth + 1 && fs > 16) { fs -= 1; el.style.fontSize = fs + 'px'; }
 }
+// Phone on its side: the title, subtitle and pills share one row beside the buttons. When they don't
+// fit (a small phone), the title and subtitle shrink together instead of running into each other.
+function fitTop() {
+  const w = document.querySelector('.stage .s-top .words'), h = document.querySelector('.stage .s-top h1'), sp = document.querySelector('.stage .s-top .ttl span');
+  if (!w || !h) return;
+  h.style.fontSize = ''; if (sp) sp.style.fontSize = '';
+  if (!SHORT_LAND.matches) return;
+  const tools = document.querySelector('.stage .s-tools');   // the row stops where the buttons start
+  if (tools) document.querySelector('.stage .s-top').style.setProperty('--toolsw', tools.offsetWidth + 'px');
+  let f = parseFloat(getComputedStyle(h).fontSize); const r = sp ? parseFloat(getComputedStyle(sp).fontSize) / f : 0;
+  while (w.scrollWidth > w.clientWidth + 1 && f > 15) { f -= 1; h.style.fontSize = f + 'px'; if (sp) sp.style.fontSize = (f * r).toFixed(1) + 'px'; }
+}
 function fitFact() {
   const box = $('sNow').querySelector('.s-fact'), sp = box && box.firstChild; if (!sp) return;
   sp.style.fontSize = '';
@@ -2094,7 +2153,7 @@ function placeRecent() {
   const h = halo.getBoundingClientRect(), b = r.getBoundingClientRect();
   r.style.marginTop = Math.max(0, h.top + h.height / 2 - b.top - b.height / 2) + 'px';
 }
-window.addEventListener('resize', () => { if (!$('stage').hidden) { fitName(); fitFact(); fitHalo(); placeRecent(); } });
+window.addEventListener('resize', () => { if (!$('stage').hidden) { fitTop(); fitName(); fitFact(); fitHalo(); placeRecent(); } });
 // Fonts and the first layout settle after start-up: size everything again once they have.
 const resettle = () => { if (!$('stage').hidden && G) renderStage(); };
 window.addEventListener('load', resettle);
@@ -2121,7 +2180,7 @@ function renderStage() {
   }
   $('sNextL').textContent = called.length ? 'Call Next' : 'Call First Picture';
   $('sNext').setAttribute('aria-label', $('sNextL').textContent + ($('auto').checked ? ', hold to stop Auto-Call' : ', hold for Auto-Call'));
-  fitName(); fitFact(); fitHalo();
+  fitTop(); fitName(); fitFact(); fitHalo();
   // the 4 calls before this one, beside the big picture: tinted with the letter colour, letter in the
   // corner; always 4 slots (empty ones dashed) so nothing moves as the game starts
   const prev = called.slice(-5, -1).reverse();   // the 4 calls before this one, newest first
@@ -2163,8 +2222,8 @@ function renderStageStatus() {
   if (anyCond) G.cards.forEach(card => { if (evalCard(card, cs).met.length) n++; });
   $('sCount').innerHTML = called.length + ' of ' + ALL.length + ' called' +
     (anyCond && $('sShowCount').checked ? ' · <span class="bingos">' + (n ? n + (n === 1 ? ' card has' : ' cards have') + ' bingo' : 'no bingos yet') + '</span>' : '');
-  $('sCountTop').innerHTML = '<span class="pill">' + called.length + ' / ' + ALL.length + ' called<span class="pbar"><span style="width:' + (called.length / ALL.length * 100) + '%"></span></span></span>' +
-    (anyCond && $('sShowCount').checked ? '<span class="pill' + (n ? ' red' : '') + '">' + (n ? ic('trophy') + n + (n === 1 ? ' bingo' : ' bingos') : 'No bingos yet') + '</span>' : '');
+  $('sCountTop').innerHTML = '<span class="pill"><span class="pt">' + called.length + ' / ' + ALL.length + ' called</span><span class="pbar"><span style="width:' + (called.length / ALL.length * 100) + '%"></span></span></span>' +
+    (anyCond && $('sShowCount').checked ? '<span class="pill' + (n ? ' red' : '') + '">' + (n ? ic('trophy') + '<span class="pt">' + n + (n === 1 ? ' bingo' : ' bingos') + '</span>' : '<span class="pt">No bingos yet</span>') + '</span>' : '');
   [['sViewCards', 'cards'], ['sViewWins', 'wins'], ['sViewBoard', 'board'], ['sViewCalled', 'called']].forEach(([id, v]) => $(id).setAttribute('aria-pressed', sShow && sView === v));
   $('sEye').setAttribute('aria-pressed', sShow); $('sEye').innerHTML = ic(sShow ? 'eye' : 'eye-off');
   $('sEye').setAttribute('aria-label', sShow ? 'Hide this panel' : 'Show this panel');

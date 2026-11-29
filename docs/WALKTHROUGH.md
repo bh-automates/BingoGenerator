@@ -287,7 +287,27 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   fitting whenever the panel is shown or hidden.
 - **Countdown:** auto-call schedules one call at a time with `setTimeout` and
   records when the next is due (`nextAt`). `drawCountdown()` animates the bar
-  with `requestAnimationFrame` until then.
+  with `requestAnimationFrame` until then. On a phone on its side
+  (`SHORT_LAND`, the `max-height:520px` landscape query) it writes the short
+  words ("Next in 6s", "Paused"); the CSS there stacks the words under the bar,
+  lets the countdown shrink to a minimum (84 px, 60 px at 700 px wide or less)
+  instead of overflowing into the panel, and hides the key hints in the bar.
+  At 700 px wide or less the bar's buttons tighten; at 600 px or less
+  (`TINY_LAND`) Call Next's text is 15px and the words are just the seconds
+  ("6s"), so the smallest phones (568 px) still fit. The tabs there size to
+  their names (`flex:1 1 auto`, smaller padding) instead of equal widths, so
+  "Winners" is never clipped.
+- **Top bar, phone on its side:** `fitTop()` sets `--toolsw` to the buttons'
+  width (the title row stops just before them) and, when the title, subtitle
+  and pills still don't fit, shrinks the title and subtitle together. Title,
+  subtitle and pills are centred on the buttons' line (`align-items:center`,
+  not baseline), and `text-box:trim-both cap alphabetic` trims each text box to
+  cap height and baseline, so they centre by their letters whatever the font's
+  line metrics (browsers without `text-box` keep the line-box centring).
+- **Top bar, laptops and TVs:** the height is a minimum
+  (`clamp(72px,12vh,130px)`) with 10 px padding, not a fixed height, so a short
+  laptop screen grows it just enough to keep the pills clear of the red line;
+  the title's size is also capped by the screen's height (`6.5vh`).
 - **Winners log (`winLog()`):** for each card, it notes the call number on
   which each square was called. Each pattern finishes on the latest call
   among its squares, and the card's first win is the earliest of those across
