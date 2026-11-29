@@ -45,6 +45,7 @@ UI_ICONS = {
     "install": '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>',
     "search": '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     "present": '<rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8 20.5h8M12 16.5v4"/>',
+    "present-x": '<rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8 20.5h8M12 16.5v4M9.5 7.75l5 5M14.5 7.75l-5 5"/>',
     "trophy": '<path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5.5h3V7a3 3 0 0 1-3 3M7 5.5H4V7a3 3 0 0 0 3 3"/>',
     "sliders": '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
     "volume": '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
@@ -1055,6 +1056,26 @@ body.player{background:var(--bg)}
 .stage.dark .s-card-in .btn:not(.primary),.stage.dark .help .btn:not(.primary):not(.danger){background:#24252B;border-color:#3A3B42;color:var(--sink)}
 .stage.dark .help .btn.warn{color:#FF9BAC;border-color:#6A2A36}
 .stage.dark .s-prev b,.stage.dark .s-wl .card{filter:brightness(1.9) saturate(1.1)}   /* dark letter colours on dark chips */
+
+/* ===================== Recent calls beside the picture (portrait) ===================== */
+.s-recent{display:none}
+@media (orientation:portrait){
+  .stage .s-recent{display:flex;flex-direction:column;justify-content:center;gap:6px;grid-row:1;grid-column:1;justify-self:end;align-self:start;z-index:1;
+    height:min(30vh,66vw);min-height:0;
+    --pv:min(48px,11vw,5.4vh)}
+  .stage .s-recent:empty,.stage.view-board .s-recent{display:none}
+  .stage .s-now{grid-row:1;grid-column:1}.stage .s-side{grid-row:2;grid-column:1}
+  .stage .s-side h3,.stage #sPrev{display:none!important}
+  .s-pv{position:relative;width:var(--pv);height:var(--pv);border-radius:10px;background:color-mix(in srgb,var(--c) 18%,var(--sface));
+    border:1.5px solid color-mix(in srgb,var(--c) 45%,transparent);display:flex;align-items:center;justify-content:center}
+  .s-pv svg{width:74%;height:74%}
+  .s-pv b{position:absolute;left:-5px;top:-5px;min-width:16px;height:16px;padding:0 3px;border-radius:5px;background:var(--c);color:#fff;
+    font:900 11px/16px Bitter,Georgia,serif;text-align:center;box-shadow:0 0 0 1.5px var(--sface)}
+  .stage.dark .s-pv{background:color-mix(in srgb,var(--c) 30%,var(--sface))}
+}
+/* tablet portrait: title left-aligned so it never runs under the header buttons */
+@media (orientation:portrait) and (min-width:521px){.stage .s-top .words{padding:0 290px 0 3vw;align-items:flex-start}.stage .s-top .ttl{justify-content:flex-start}.stage .s-hcount{justify-content:flex-start}}
+@media (orientation:portrait) and (min-width:601px){.stage .s-recent{--pv:min(72px,8vw,6vh);gap:10px}.s-pv b{font-size:14px;height:20px;line-height:20px;min-width:20px}}
 </style></head>
 <body>
 <section class="player" id="player" hidden aria-label="Your bingo card">
@@ -1279,7 +1300,7 @@ body.player{background:var(--bg)}
     <div class="s-tools">
       <button class="btn ghost round" id="sHelp" type="button" aria-label="Keyboard Shortcuts" title="Keyboard Shortcuts (?)">{{i:keyboard}}</button>
       <button class="btn" id="sCtl" type="button" aria-expanded="false" aria-controls="sDrawer">{{i:sliders}}<span class="lbl">Controls</span> <span class="chev">▾</span></button>
-      <button class="btn ghost" id="sExit" type="button" aria-label="Exit Presenter">{{i:x}}<span class="lbl">Exit</span></button>
+      <button class="btn ghost" id="sExit" type="button" aria-label="Exit Presenter" title="Exit Presenter (Esc)">{{i:present-x}}<span class="lbl">Exit</span></button>
     </div>
   </div>
   <div class="s-drawer" id="sDrawer" hidden>
@@ -1289,6 +1310,7 @@ body.player{background:var(--bg)}
   </div>
   <div class="s-main">
     <div class="s-now" id="sNow"></div>
+    <div class="s-recent" id="sRecent" aria-label="Recent calls"></div>
     <div class="s-side"><h3>Last Called</h3><div id="sPrev"></div><div class="s-count" id="sCount"></div>
       <div class="s-tabs"><div class="s-seg" role="group" aria-label="Show"><button type="button" id="sViewCards" aria-pressed="true">All Cards</button><button type="button" id="sViewWins" aria-pressed="false">Winners</button><button type="button" id="sViewBoard" aria-pressed="false">Called</button></div><button type="button" class="eye" id="sEye" aria-pressed="true" aria-label="Hide this panel" title="Show / hide this panel">{{i:eye}}</button></div>
       <div class="s-status" id="sStatus"></div>
@@ -1656,6 +1678,10 @@ function renderStage() {
   }
   $('sNextL').textContent = called.length ? 'Call Next' : 'Call First Picture';
   fitFact();
+  // portrait: up to 5 earlier calls as picture chips beside the big picture, tinted with the letter
+  // colour and with the letter in the corner
+  $('sRecent').innerHTML = called.slice(-6, -1).reverse().map(n => '<div class="s-pv" style="--c:' + G.letter_colors[letterOf[n]] + '" title="' + letterOf[n] + ' ' + esc(n) + '">' +
+    '<b>' + letterOf[n] + '</b>' + (T.icons[n] || '') + '</div>').join('');
   $('sPrev').innerHTML = called.slice(-5, -1).reverse().map(n => '<div class="s-prev">' + (T.icons[n] || '') +
     '<span><b style="color:' + tc(letterOf[n]) + '">' + letterOf[n] + '</b> ' + esc(n) + '</span></div>').join('');
   $('sNext').disabled = called.length === ALL.length;
