@@ -129,6 +129,7 @@ These came from many rounds of revisions. Apply them to new features without bei
 - **Dark Mode covers every surface,** new ones included. Check it in the screenshots.
 - **Controls:** the frame (`#sDrawer`) holds the close button and the Game Setup gear, pinned top right
   on every screen; the settings scroll inside `#sDrawerBody`, which carries the padding.
+  Controls is never shorter than those two buttons (`min-height`), even with both sections folded.
 - **Open state:** the Controls button turns black while Controls is open, with a white outline in Dark Mode.
 - **Destructive actions take two taps.** No key skips the confirm.
 - **Never take over unasked:** no automatic full screen, interrupting pop-ups off by default, and

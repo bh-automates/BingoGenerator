@@ -1144,7 +1144,8 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
    Controls scrolls (phones), so it's always in sight. It opens the full Game Setup page. */
 /* Controls: the frame stays put and holds the close button and the Game Setup gear (top right, on every
    screen); the settings scroll inside .dbody. Padding lives on .dbody, so the frame has none. */
-.s-drawer{display:flex;flex-direction:column;overflow:hidden;padding:0!important}
+.s-drawer{display:flex;flex-direction:column;overflow:hidden;padding:0!important;
+  min-height:104px}   /* never shorter than the close button + Game Setup gear (8 + 40 + 8 + 40 + 8), even with both sections folded */
 .s-drawer .dbody{flex:1 1 auto;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
   gap:12px 26px;padding:18px 60px 18px 22px;align-items:start}
 @media (orientation:landscape) and (max-height:520px){.stage .s-drawer .dbody{padding-top:8px;padding-bottom:8px}}
@@ -1493,7 +1494,9 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
           <div><button class="btn sm" id="voiceTest" type="button">{{i:volume}}Test Voice</button></div>
         </div>
         <label class="srow" id="factsLine"><span class="stext"><span class="sname">Fun Facts</span><span class="shint">Shown under the picture, never read aloud</span></span><input type="checkbox" class="switch" id="showFacts" checked></label>
+        <label class="srow presenter-only"><span class="stext"><span class="sname">Show Bingo Count</span><span class="shint">The bingos pill in the top bar</span></span><input type="checkbox" class="switch" id="sShowCount" checked></label>
         <label class="srow"><span class="stext"><span class="sname">Chime on Bingo</span><span class="shint">Sound and banner when a card wins</span></span><input type="checkbox" class="switch" id="chime" checked></label>
+        <label class="srow presenter-only"><span class="stext"><span class="sname">Bingo Pop-Up</span><span class="shint">Confetti and the winning card fill the screen; off shows a small banner</span></span><input type="checkbox" class="switch" id="sBingoPop"></label>
       </div>
     </div>
     <div class="panel sect">
@@ -1508,8 +1511,6 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
           <label class="ptile" title="The outside edge"><input type="checkbox" id="winFrame">{{p:frame}}<span>Picture Frame</span></label>
           <label class="ptile" title="Every square"><input type="checkbox" id="winAll">{{p:cover}}<span>Cover All</span></label>
         </div>
-        <label class="srow presenter-only"><span class="stext"><span class="sname">Show Bingo Count</span><span class="shint">The bingos pill in the top bar</span></span><input type="checkbox" class="switch" id="sShowCount" checked></label>
-        <label class="srow presenter-only"><span class="stext"><span class="sname">Bingo Pop-Up</span><span class="shint">Confetti and the winning card fill the screen; off shows a small banner</span></span><input type="checkbox" class="switch" id="sBingoPop"></label>
         <label class="srow presenter-only"><span class="stext"><span class="sname">Dark Mode</span><span class="shint">Easier on the eyes in a dim room or on a TV</span></span><input type="checkbox" class="switch" id="sDark"></label>
         <div class="presenter-only d-players"><button class="btn" id="dQr" type="button">{{i:qr}}Player Cards QR Code</button></div>
         <div class="row gbtns">
