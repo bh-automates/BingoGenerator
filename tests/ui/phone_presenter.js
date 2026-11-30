@@ -42,7 +42,7 @@ async function test(t) {
   $('sCtl').click(); await wait(100);
   if (innerHeight <= 520) {
     const d = $('sDrawer').getBoundingClientRect();
-    t.ok('Controls fill the left half', d.left <= 1 && Math.abs(d.width - innerWidth / 2) < 4 && d.bottom >= innerHeight - 1, JSON.stringify(d));
+    t.ok('Controls fill the width under the header (two columns)', d.left <= 1 && d.right >= innerWidth - 1 && d.bottom >= innerHeight - 1, JSON.stringify(d));
   }
   // New Game from the drawer (two taps) keeps presenter mode
   $('reset').click(); $('reset').click(); await wait(100);

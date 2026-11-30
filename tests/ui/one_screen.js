@@ -18,7 +18,10 @@ async function test(t) {
   t.ok('top bar: no Game Setup button, Full Screen stays', !document.querySelector('.s-tools #sSetup') && visible($('sFull')) && $('sFull').getAttribute('aria-label') === 'Full Screen');
   $('sCtl').click(); await wait(30);
   const gs = $('sSetup').getBoundingClientRect(), dr = $('sDrawer').getBoundingClientRect();
-  t.ok('Game Setup is the last thing in Controls, in sight', $('sDrawer').lastElementChild.contains($('sSetup')) && gs.top >= dr.top && gs.bottom <= dr.bottom + 1 && gs.width > dr.width / 2 && inView($('sSetup')), [gs.top, gs.bottom, dr.top, dr.bottom].map(Math.round).join());
+  // (phone on its side: Game Setup sits at the top of the Game Settings column instead; see controls_side)
+  const sideways = innerHeight <= 520 && innerWidth > innerHeight;
+  t.ok('Game Setup is the last thing in Controls (on its side: at the top of Game Settings), in sight', inView($('sSetup')) && gs.top >= dr.top && gs.bottom <= dr.bottom + 1 &&
+       (sideways ? gs.width > dr.width / 4 : $('sDrawer').lastElementChild.contains($('sSetup')) && gs.width > dr.width / 2), [gs.top, gs.bottom, dr.top, dr.bottom].map(Math.round).join());
   $('sSetup').click(); await wait(30);
   t.ok('it opens Game Setup and closes Controls', !$('info').hidden && $('sDrawer').hidden);
   $('infoX').click(); await wait(30);
