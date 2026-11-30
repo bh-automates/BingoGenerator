@@ -189,7 +189,9 @@ run the bingo-reviewer and fix its findings before reporting.
   tall). `phone_side_fit` covers these sizes.
 - Short landscape (≤520 px): when the recent-call chips would be under twice their letter badge,
   `sizeRecentTall()` lets the column run from the picture's top to the bottom of the name (no longer
-  centred on the picture), never wider than the room beside them. If the Master board's pictures would
+  centred on the picture), never wider than the room beside the picture. Its size depends only on the
+  screen, never on the called name (that made chips jump between calls); the name line is kept clear of
+  the column and shrinks instead. If the Master board's pictures would
   still be under 16 px with the half-width panel, it takes 60% (`wider-board`) before scrolling.
 - Buttons whose label changes keep their width: stack both labels in one grid cell (see `#reset .rl`).
 - `[hidden]` must win over component `display` rules; `presenter-only` uses `!important` for this reason.

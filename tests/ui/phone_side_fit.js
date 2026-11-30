@@ -32,4 +32,20 @@ async function test(t) {
   const others = ['#sNow .s-halo', '#sNow .s-call', '#sNext'].map(q => document.querySelector(q).getBoundingClientRect());
   t.ok('recent chips overlap nothing', chips.every(c => others.every(o => !hit(c.getBoundingClientRect(), o))), sz);
   t.ok('recent chips stay on screen', rr.bottom <= innerHeight && rr.top >= 0, sz);
+
+  // a theme with names of every length: the chips never move or resize from call to call, and a
+  // long name never runs under them
+  $('reset').click(); $('reset').click(); await wait(50);
+  $('themeSel').value = 'christmas'; $('themeSel').onchange(); await wait(50);
+  $('sNext').click(); await wait(250);
+  const slot = () => { const b = r.children[0].getBoundingClientRect(); return [b.left, b.top, b.width].map(Math.round).join(); };
+  const seen = new Set(), clash = [];
+  for (let i = 0; i < 10; i++) {
+    $('sNext').click(); await wait(250);
+    seen.add(slot());
+    const c = document.querySelector('#sNow .s-call span').getBoundingClientRect();
+    if ([...r.children].some(ch => hit(ch.getBoundingClientRect(), c))) clash.push(document.querySelector('#sNow .s-call span').textContent);
+  }
+  t.ok('recent chips never move or resize between calls', seen.size === 1, sz + ' ' + [...seen].join(' / '));
+  t.ok('a long name never runs under the recent chips', !clash.length, sz + ' ' + clash.join(', '));
 }
