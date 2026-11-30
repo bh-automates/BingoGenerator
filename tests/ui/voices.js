@@ -48,9 +48,21 @@ async function test(t) {
   spoken.length = 0; $('voiceTest').click(); await wait(2200);
   t.ok('Test Voice speaks with the selected voice', spoken.length === 2 && spoken.every(u => u.voice === full[1]), spoken.map(u => u.voice && u.voice.name).join(','));
   t.ok('the choice is remembered', JSON.parse(localStorage.getItem('bingo-caller:voice3')).voice === 'v:Daniel:en-GB');
-  // A device that names no default voice: no voice is set, so the browser uses its own
-  list = full.map(v => Object.assign({}, v, {default: false}));
+  // Android: Chrome marks the first voice in its list as default, whatever its language. Device
+  // Default uses the device's own English instead (en-US here), recommended voices first.
+  const want = ([...(navigator.languages || []), navigator.language].find(l => /^en/i.test(l || '')) || 'en-US').replace('_', '-').toLowerCase();
+  const wantV = V('Android ' + want, want), otherEn = V('Android en-GB', want === 'en-gb' ? 'en-AU' : 'en-GB');
+  list = [V('Bengali', 'bn-IN', {default: true}), V('Català', 'ca-ES'), otherEn, wantV, V('Deutsch', 'de-DE')];
   $('voiceSel').value = ''; $('voiceSel').dispatchEvent(new Event('change'));
   spoken.length = 0; $('voiceTest').click(); await wait(2200);
-  t.ok('with no named default, the browser picks its own voice (none forced)', spoken.length === 2 && spoken.every(u => !u.voice && !u.lang), spoken.map(u => String(u.voice)).join(','));
+  t.ok('Device Default speaks English in the device\'s own region, not the first voice marked default', spoken.length === 2 && spoken.every(u => u.voice === wantV),
+       want + ': ' + spoken.map(u => u.voice && u.voice.name).join(','));
+  // no voice in the device's own region: any English voice
+  list = [V('Bengali', 'bn-IN', {default: true}), otherEn, V('Deutsch', 'de-DE')];
+  spoken.length = 0; $('voiceTest').click(); await wait(2200);
+  t.ok('without that region, Device Default uses any English voice', spoken.length === 2 && spoken.every(u => u.voice === otherEn), spoken.map(u => u.voice && u.voice.name).join(','));
+  // A device with no English voice and no named default: no voice is set, so the browser uses its own
+  list = [V('Bengali', 'bn-IN'), V('Deutsch', 'de-DE')];
+  spoken.length = 0; $('voiceTest').click(); await wait(2200);
+  t.ok('with no English voice and no named default, the browser picks its own voice (none forced)', spoken.length === 2 && spoken.every(u => !u.voice && !u.lang), spoken.map(u => String(u.voice)).join(','));
 }

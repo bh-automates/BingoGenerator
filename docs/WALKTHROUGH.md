@@ -388,9 +388,13 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   `#voiceNote` says how many voices are on the device and how many are
   streamed. `currentVoice()` takes the chosen voice from a fresh `getVoices()`
   list (some browsers ignore a voice object from an older list); a voice that's
-  gone falls back to Device Default, which is the device's named default voice
-  (not a streamed one) or, if it names none, no voice at all so the browser
-  uses its own. The choice, speed and pause are saved under
+  gone falls back to Device Default, `deviceVoice()`: an English voice on the
+  device (not streamed) in the device's own English (`navigator.language`, en-US
+  if the device isn't set to English), then any English, each preferring the
+  voice marked default, then the recommended ones. Android's Chrome marks the
+  first voice in its list (any language) as default, so that flag alone can't be
+  trusted. With no English voice: the voice marked default, or none so the
+  browser uses its own. The choice, speed and pause are saved under
   `bingo-caller:voice3`; speed and pause carry over from the older keys, the
   voice choice doesn't, so everyone starts on Device Default.
 - **Keyboard:** one `keydown` handler. It ignores keys while you're typing in
