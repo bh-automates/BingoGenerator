@@ -1049,10 +1049,21 @@ body.player{background:var(--bg)}
   .stage .s-prev svg,.stage.status-on .s-prev svg{width:40px;height:40px}
   .stage.status-on #sPrev .s-prev:nth-child(n+3){display:flex}
 }
-/* phone on its side: Controls fill the left half, full height */
+/* the close button (and, on a phone on its side, a Game Setup gear under it) */
+.s-drawer .dtools{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:8px;z-index:2}
+.s-drawer .dtools .dx{position:static}
+.s-drawer .dgear{display:none}
+/* phone on its side: Controls fill the width under the header, Call Settings and Game Settings side by
+   side; the Game Setup link sits at the top of Game Settings and scrolls with it; the close button and
+   a Game Setup gear stay put in a slim column on the right while the settings scroll */
 @media (orientation:landscape) and (max-height:520px){
-  .stage .s-drawer{left:0;right:auto;top:var(--stop,60px);bottom:0;width:50vw;max-height:none;border-radius:0 16px 0 0;
-    grid-template-columns:minmax(0,1fr);padding:10px 48px 12px 14px;gap:4px}
+  .stage .s-drawer{left:0;right:0;top:var(--stop,60px);bottom:0;width:auto;max-height:none;border-radius:0;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;grid-template-rows:auto 1fr;padding:10px 10px 12px 14px;gap:4px 18px;align-items:start}
+  .stage .s-drawer .dcol:has(#dCall){grid-column:1;grid-row:1 / span 2}
+  .stage .s-drawer .dcol:has(#dGame){grid-column:2;grid-row:2}
+  .stage .s-drawer .dsetup{grid-column:2;grid-row:1;position:static;padding:0 0 4px}
+  .stage .s-drawer .dtools{position:sticky;top:0;right:auto;grid-column:3;grid-row:1 / span 2;align-self:start}
+  .stage .s-drawer .dgear{display:inline-flex}
 }
 
 /* ===================== Layout fixes ===================== */
@@ -1601,7 +1612,7 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
     </div>
   </div>
   <div class="s-drawer" id="sDrawer" hidden>
-    <button class="btn ghost round dx" id="sDrawerX" type="button" aria-label="Close Controls" title="Close Controls">{{i:x}}</button>
+    <div class="dtools"><button class="btn ghost round dx" id="sDrawerX" type="button" aria-label="Close Controls" title="Close Controls">{{i:x}}</button><button class="btn ghost round dgear" id="sSetupG" type="button" aria-controls="info" aria-label="Game Setup" title="Game Setup (E)">{{i:gear}}</button></div>
     <div class="dcol"><h3><button type="button" class="tog" data-sec="call" aria-expanded="true"><span class="tri"></span>Call Settings</button></h3><div id="dCall"></div></div>
     <div class="dcol"><h3><button type="button" class="tog" data-sec="game" aria-expanded="true"><span class="tri"></span>Game Settings</button></h3><div id="dGame"></div></div>
     <div class="dsetup"><button class="btn" id="sSetup" type="button" aria-expanded="false" aria-controls="info" title="Game Setup (E)">{{i:gear}}<span class="dsl">Game Setup</span><span class="go" aria-hidden="true">›</span></button></div>
@@ -2533,7 +2544,7 @@ function showFullBtn() {
 }
 showFullBtn();
 $('sFull').onclick = toggleFull;
-$('sSetup').onclick = () => setInfo($('info').hidden);
+$('sSetup').onclick = $('sSetupG').onclick = () => setInfo($('info').hidden);
 $('sNext').onclick = () => { if (nHeld) { nHeld = false; return; } next(); };
 // Leaving full screen (Esc, the button, a dark phone screen) closes any open pop-up too: the
 // browser may take the Esc itself, so the page never sees it.
