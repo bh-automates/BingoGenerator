@@ -474,7 +474,7 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   `color` or `ball/color`: `art_key()` in Python, `artKey(g)` in the page), and
   `themeArt(g)` picks the game's own, so two sets of one theme in different
   styles each look like their PDFs even though their pictures share names.
-- **Game Setup panel** (`#info`, the gear button at the bottom of Controls): Theme/Version pickers,
+- **Game Setup panel** (`#info`, the gear under Controls' close button or the last button in Game Settings): Theme/Version pickers,
   "Use as an app" (online caller only), printing, make-your-own and about.
   It opens by itself when no set has been picked before
   (`bingo-caller:last` is empty).
