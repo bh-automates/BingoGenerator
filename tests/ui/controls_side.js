@@ -20,6 +20,17 @@ async function test(t) {
   if (body.scrollHeight > body.clientHeight + 4) t.ok('settings scroll', body.scrollTop > 0, sz);
   t.ok('close button and gear stay put while scrolling', Math.abs(r($('sDrawerX')).top - x0.top) < 1 && Math.abs(r($('sSetupG')).top - g0.top) < 1, sz);
   t.ok('the scrolled settings never run under the close button and gear', r(body).right - parseFloat(getComputedStyle(body).paddingRight) <= x0.left + 1, sz);
+  // Call Settings order: ... Show Bingo Count, Chime on Bingo, Bingo Pop-Up
+  const ids = [...$('dCall').querySelectorAll('input.switch')].map(i => i.id), ci = ids.indexOf('chime');
+  t.ok('Show Bingo Count, Chime on Bingo, Bingo Pop-Up in a row in Call Settings', ci > 0 && ids[ci - 1] === 'sShowCount' && ids[ci + 1] === 'sBingoPop' &&
+       !$('dGame').querySelector('#sShowCount, #sBingoPop'), ids.join(','));
+  // both sections folded: Controls is still tall enough for the close button and the gear
+  const togs = [...document.querySelectorAll('#sDrawer .tog')];
+  togs.forEach(b => { if (b.getAttribute('aria-expanded') === 'true') b.click(); }); await wait(60);
+  const df = r(d), gf = r($('sSetupG'));
+  t.ok('both sections folded: the close button and gear still fit inside Controls', gf.bottom <= df.bottom - 4 && r($('sDrawerX')).top >= df.top,
+       sz + ' gear bottom ' + Math.round(gf.bottom) + ' / Controls bottom ' + Math.round(df.bottom));
+  togs.forEach(b => b.click()); await wait(60);
   // Game Setup folds away with Game Settings
   const tog = document.querySelector('#sDrawer .tog[data-sec=game]');
   tog.click(); await wait(50);
