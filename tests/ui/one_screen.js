@@ -18,10 +18,10 @@ async function test(t) {
   t.ok('top bar: no Game Setup button, Full Screen stays', !document.querySelector('.s-tools #sSetup') && visible($('sFull')) && $('sFull').getAttribute('aria-label') === 'Full Screen');
   $('sCtl').click(); await wait(30);
   const gs = $('sSetup').getBoundingClientRect(), dr = $('sDrawer').getBoundingClientRect();
-  // (phone on its side: Game Setup sits at the top of the Game Settings column instead; see controls_side)
-  const sideways = innerHeight <= 520 && innerWidth > innerHeight;
-  t.ok('Game Setup is the last thing in Controls (on its side: at the top of Game Settings), in sight', inView($('sSetup')) && gs.top >= dr.top && gs.bottom <= dr.bottom + 1 &&
-       (sideways ? gs.width > dr.width / 4 : $('sDrawer').lastElementChild.contains($('sSetup')) && gs.width > dr.width / 2), [gs.top, gs.bottom, dr.top, dr.bottom].map(Math.round).join());
+  // Game Setup: the gear under the close button (always in sight) and the last button in Game Settings
+  const gg = $('sSetupG').getBoundingClientRect();
+  t.ok('Game Setup gear in sight in Controls, and Game Setup ends Game Settings', inView($('sSetupG')) && gg.top >= dr.top && gg.bottom <= dr.bottom &&
+       $('dGame').lastElementChild.contains($('sSetup')), [gg.top, gg.bottom, dr.top, dr.bottom].map(Math.round).join());
   $('sSetup').click(); await wait(30);
   t.ok('it opens Game Setup and closes Controls', !$('info').hidden && $('sDrawer').hidden);
   $('infoX').click(); await wait(30);
@@ -89,7 +89,8 @@ async function test(t) {
   $('sDark').checked = true; $('sDark').dispatchEvent(new Event('change'));
   $('sCtl').click(); await wait(30);
   t.ok('Controls dark in Dark Mode', getComputedStyle($('sDrawer')).backgroundColor === 'rgb(27, 28, 33)');
-  t.ok('the Game Setup strip in Controls is dark too', getComputedStyle($('sSetup').parentNode).backgroundColor === 'rgb(27, 28, 33)');
+  t.ok('the Game Setup button and gear in Controls are dark too', ['sSetup', 'sSetupG', 'sDrawerX'].every(id => getComputedStyle($(id)).backgroundColor === 'rgb(36, 37, 43)'),
+       ['sSetup', 'sSetupG', 'sDrawerX'].map(id => getComputedStyle($(id)).backgroundColor).join(' '));
   $('sSetup').click(); await wait(30);
   t.ok('Game Setup dark in Dark Mode', getComputedStyle($('info')).backgroundColor === 'rgb(17, 18, 22)');
   $('infoX').click(); $('sDark').checked = false; $('sDark').dispatchEvent(new Event('change'));

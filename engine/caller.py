@@ -1052,18 +1052,10 @@ body.player{background:var(--bg)}
 /* the close button (and, on a phone on its side, a Game Setup gear under it) */
 .s-drawer .dtools{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:8px;z-index:2}
 .s-drawer .dtools .dx{position:static}
-.s-drawer .dgear{display:none}
-/* phone on its side: Controls fill the width under the header, Call Settings and Game Settings side by
-   side; the Game Setup link sits at the top of Game Settings and scrolls with it; the close button and
-   a Game Setup gear stay put in a slim column on the right while the settings scroll */
+/* phone on its side: Controls fill the width under the header, Call Settings and Game Settings side by side */
 @media (orientation:landscape) and (max-height:520px){
-  .stage .s-drawer{left:0;right:0;top:var(--stop,60px);bottom:0;width:auto;max-height:none;border-radius:0;
-    grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;grid-template-rows:auto 1fr;padding:10px 10px 12px 14px;gap:4px 18px;align-items:start}
-  .stage .s-drawer .dcol:has(#dCall){grid-column:1;grid-row:1 / span 2}
-  .stage .s-drawer .dcol:has(#dGame){grid-column:2;grid-row:2}
-  .stage .s-drawer .dsetup{grid-column:2;grid-row:1;position:static;padding:0 0 4px}
-  .stage .s-drawer .dtools{position:sticky;top:0;right:auto;grid-column:3;grid-row:1 / span 2;align-self:start}
-  .stage .s-drawer .dgear{display:inline-flex}
+  .stage .s-drawer{left:0;right:0;top:var(--stop,60px);bottom:0;width:auto;max-height:none;border-radius:0}
+  .stage .s-drawer .dbody{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding-left:14px;gap:4px 18px}
 }
 
 /* ===================== Layout fixes ===================== */
@@ -1150,12 +1142,12 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
 .s-drawer .dcol{border-bottom:1px solid var(--line2);padding-bottom:6px}
 /* Game Setup: a full-width button at the bottom of Controls, pinned to the bottom edge when
    Controls scrolls (phones), so it's always in sight. It opens the full Game Setup page. */
-.stage .s-drawer{padding-bottom:0}   /* the strip below carries the bottom spacing, so nothing shows under it */
-.s-drawer .dsetup{grid-column:1/-1;position:sticky;bottom:0;z-index:1;background:var(--surface);padding:8px 0 14px}
-.s-drawer .dsetup .btn{width:100%;min-height:44px;justify-content:flex-start;gap:10px;font-size:16px;font-weight:700}
-.s-drawer .dsetup .dsl{flex:1;text-align:left}
-.s-drawer .dsetup .go{font-size:22px;line-height:1;color:var(--muted)}
-.stage.dark .s-drawer .dsetup{background:#1B1C21}
+/* Controls: the frame stays put and holds the close button and the Game Setup gear (top right, on every
+   screen); the settings scroll inside .dbody. Padding lives on .dbody, so the frame has none. */
+.s-drawer{display:flex;flex-direction:column;overflow:hidden;padding:0!important}
+.s-drawer .dbody{flex:1 1 auto;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:12px 26px;padding:18px 60px 18px 22px;align-items:start}
+@media (orientation:landscape) and (max-height:520px){.stage .s-drawer .dbody{padding-top:8px;padding-bottom:8px}}
 /* Game Setup opens over the screen, below the top bar */
 .stage #info{position:absolute;left:0;right:0;top:var(--stop,80px);bottom:0;z-index:7;overflow:auto;border-bottom:0;margin:0}
 /* Game Setup: one type scale for all three panels (the Game Setup column set the standard)
@@ -1524,6 +1516,7 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
           <button class="btn" id="undo" type="button">{{i:undo}}Undo Last Call <span class="kh">Z</span></button>
           <button class="btn warn" id="reset" type="button" aria-label="New Game">{{i:restart}}<span class="rl"><span class="ra">New Game</span><span class="rb">Clear Boards?</span></span> <span class="kh">Q</span></button>
         </div>
+        <div class="presenter-only d-players d-setup"><button class="btn" id="sSetup" type="button" aria-expanded="false" aria-controls="info" title="Game Setup (E)">{{i:gear}}Game Setup</button></div>
       </div>
     </div>
     <div class="panel sect">
@@ -1613,9 +1606,10 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
   </div>
   <div class="s-drawer" id="sDrawer" hidden>
     <div class="dtools"><button class="btn ghost round dx" id="sDrawerX" type="button" aria-label="Close Controls" title="Close Controls">{{i:x}}</button><button class="btn ghost round dgear" id="sSetupG" type="button" aria-controls="info" aria-label="Game Setup" title="Game Setup (E)">{{i:gear}}</button></div>
+    <div class="dbody" id="sDrawerBody">
     <div class="dcol"><h3><button type="button" class="tog" data-sec="call" aria-expanded="true"><span class="tri"></span>Call Settings</button></h3><div id="dCall"></div></div>
     <div class="dcol"><h3><button type="button" class="tog" data-sec="game" aria-expanded="true"><span class="tri"></span>Game Settings</button></h3><div id="dGame"></div></div>
-    <div class="dsetup"><button class="btn" id="sSetup" type="button" aria-expanded="false" aria-controls="info" title="Game Setup (E)">{{i:gear}}<span class="dsl">Game Setup</span><span class="go" aria-hidden="true">›</span></button></div>
+    </div>
   </div>
   <div class="s-main">
     <div class="s-now" id="sNow"></div>

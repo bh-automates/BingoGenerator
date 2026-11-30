@@ -1,24 +1,33 @@
-// Controls on a phone on its side: Call Settings and Game Settings side by side; the Game Setup link
-// sits at the top of the Game Settings column and scrolls with it; the close button and a Game Setup
-// gear under it stay put while the settings scroll, and the gear opens Game Setup. Elsewhere the gear
-// is hidden and the layout is as before. (Page = window - 143: 332 and 270 px tall.)
-// sizes: 867x475 667x413 1600x900
+// Controls on every screen: the close button and the Game Setup gear under it sit top right and stay
+// put while the settings scroll; Game Setup is also the last button in Game Settings (after Undo and
+// New Game) and folds away with that section; both open Game Setup. On a phone on its side Call
+// Settings and Game Settings sit side by side. (Page = window - 143: 332 and 270 px tall.)
+// sizes: 867x475 667x413 390x844 1600x900
 async function test(t) {
   await setup(); await present();
   $('sCtl').click(); await wait(150);
-  const d = $('sDrawer'), r = el => el.getBoundingClientRect();
-  if (innerHeight > 520) { t.ok('laptop: no extra gear in Controls', !visible($('sSetupG'))); return; }
-  const call = $('dCall').closest('.dcol'), game = $('dGame').closest('.dcol'), setupBar = $('sSetup').closest('.dsetup');
-  t.ok('Call Settings and Game Settings side by side', r(call).right <= r(game).left && Math.abs(r(call).top - r(setupBar).top) < 4,
-       [r(call).left, r(call).right, r(game).left, r(call).top, r(setupBar).top].map(Math.round).join());
-  t.ok('Game Setup link sits at the top of the Game Settings column', r(setupBar).bottom <= r(game).top + 1 && Math.abs(r(setupBar).left - r(game).left) < 2);
-  const x0 = r($('sDrawerX')), g0 = r($('sSetupG')), s0 = r(setupBar).top;
-  t.ok('the gear sits under the close button', visible($('sSetupG')) && g0.top >= x0.bottom && Math.abs(g0.left - x0.left) < 2);
-  d.scrollTop = d.scrollHeight; await wait(50);
-  t.ok('settings scroll', d.scrollTop > 0, d.scrollTop + '/' + d.scrollHeight);
-  t.ok('close button and gear stay put while scrolling', Math.abs(r($('sDrawerX')).top - x0.top) < 1 && Math.abs(r($('sSetupG')).top - g0.top) < 1,
-       [x0.top, r($('sDrawerX')).top, g0.top, r($('sSetupG')).top].map(Math.round).join());
-  t.ok('the Game Setup link scrolls with the settings', r(setupBar).top < s0 - 5);
+  const d = $('sDrawer'), body = $('sDrawerBody'), r = el => el.getBoundingClientRect(), sz = innerWidth + 'x' + innerHeight;
+  const x0 = r($('sDrawerX')), g0 = r($('sSetupG')), dr = r(d);
+  t.ok('close button top right of Controls', Math.abs(x0.top - dr.top - 8) < 2 && Math.abs(dr.right - x0.right - 8) < 2, sz + ' ' + [x0.top, dr.top, x0.right, dr.right].map(Math.round).join());
+  t.ok('the gear sits under the close button', visible($('sSetupG')) && g0.top >= x0.bottom && Math.abs(g0.left - x0.left) < 2, sz);
+  const last = $('dGame').lastElementChild;
+  t.ok('Game Setup is the last button in Game Settings', last.contains($('sSetup')) && !!$('sSetup').closest('#dGame'));
+  if (innerWidth > innerHeight && innerHeight <= 520) {
+    const call = $('dCall').closest('.dcol'), game = $('dGame').closest('.dcol');
+    t.ok('on its side: Call Settings and Game Settings side by side', r(call).right <= r(game).left && Math.abs(r(call).top - r(game).top) < 4, sz);
+  }
+  body.scrollTop = body.scrollHeight; await wait(50);
+  if (body.scrollHeight > body.clientHeight + 4) t.ok('settings scroll', body.scrollTop > 0, sz);
+  t.ok('close button and gear stay put while scrolling', Math.abs(r($('sDrawerX')).top - x0.top) < 1 && Math.abs(r($('sSetupG')).top - g0.top) < 1, sz);
+  t.ok('the scrolled settings never run under the close button and gear', r(body).right - parseFloat(getComputedStyle(body).paddingRight) <= x0.left + 1, sz);
+  // Game Setup folds away with Game Settings
+  const tog = document.querySelector('#sDrawer .tog[data-sec=game]');
+  tog.click(); await wait(50);
+  t.ok('Game Setup folds away with Game Settings', !visible($('sSetup')));
+  tog.click(); await wait(50);
   $('sSetupG').click(); await wait(100);
   t.ok('the gear opens Game Setup and closes Controls', !$('info').hidden && d.hidden);
+  $('info').hidden = true; $('sCtl').click(); await wait(100);
+  $('sSetup').scrollIntoView(); $('sSetup').click(); await wait(100);
+  t.ok('the Game Setup button opens Game Setup too', !$('info').hidden && d.hidden);
 }
