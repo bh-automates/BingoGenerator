@@ -216,7 +216,9 @@ run the bingo-reviewer and fix its findings before reporting.
 - Voices load late and piecemeal on phones (iPhones often fire no `voiceschanged`): keep re-reading
   `getVoices()` (poll, first tap, opening Voice), never let a refill shrink the list, and speak with a
   voice from a fresh `getVoices()` list, or the browser quietly uses the last voice. Device Default
-  (the device's own voice) stays first and the default, so the game works if no voice loads.
+  (the device's own voice) stays first and the default, so the game works if no voice loads. It means
+  an English voice in the device's own English (`deviceVoice()`): Android's Chrome marks the first
+  voice in its list, any language, as `default`, so never trust that flag alone.
   Streamed voices (`localService === false`, Chrome's "Google …") can silently fall back to the
   device voice and no check can detect it: keep them last and labelled, never the default. The `voices` test
   fakes `getVoices`, `speak` and `SpeechSynthesisUtterance` and first clears the list with

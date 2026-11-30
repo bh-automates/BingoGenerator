@@ -139,7 +139,7 @@ Both are rebuilt automatically when a set is saved with `--save-as`.
   - **Call Settings:** Auto-Call and its timing, Read Calls Aloud and **Voice**, **Fun Facts** and **Chime on Bingo**.
   - **Game Settings:** **Win With** as six picture tiles (pick one or more; on by default: Line), **Show Bingo Count** (the bingos pill), **Bingo Pop-Up**, **Dark Mode**, **Player Cards QR Code**, **Undo Last Call** and **New Game**.
 - **Voice** (next to Read Calls Aloud) opens voice settings: the voice, the speed, and the pause between the letter and the picture name. **Test Voice** plays a sample, and your choices are remembered. The list is curated for clear calling:
-  - **Device Default (always works)** is at the top and is the default: the phone's or computer's own voice, which plays every time, offline too.
+  - **Device Default (always works)** is at the top and is the default: an English voice on the phone or computer itself, in the device's own English (US English on a US phone), which plays every time, offline too. (Android's Chrome often marks the first voice in its list, in any language, as the default, so the caller doesn't rely on that.)
   - **Recommended (clear):** Samantha, Tessa and Daniel (and Google US English where it's on the device), when the device has them.
   - **Other English voices** and **Other languages** on the device follow.
   - **Google Streamed Voices (not always available)** come last. Chrome streams these from Google, and when that fails (offline, or a hiccup) the browser quietly plays its own voice instead, so you may hear Samantha. Pick one only if it plays when you press **Test Voice**.

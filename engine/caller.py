@@ -1610,7 +1610,7 @@ body.presenting > header.topbar,body.presenting > main,body.presenting .mbar{dis
     <div class="s-now" id="sNow"></div>
     <div class="s-recent" id="sRecent" aria-label="Recent calls"></div>
     <div class="s-side"><h3>Last Called</h3><div id="sPrev"></div><div class="s-count" id="sCount"></div>
-      <div class="s-tabs"><div class="s-seg" role="group" aria-label="Show"><button type="button" id="sViewBoard" aria-pressed="false">Master</button><button type="button" id="sViewCalled" aria-pressed="false">Called</button><button type="button" id="sViewCards" aria-pressed="true">Cards</button><button type="button" id="sViewWins" aria-pressed="false">Winners</button></div><button type="button" class="eye" id="sEye" aria-pressed="true" aria-label="Hide this panel" title="Show / hide this panel">{{i:eye}}</button></div>
+      <div class="s-tabs"><div class="s-seg" role="group" aria-label="Show"><button type="button" id="sViewBoard" aria-pressed="true">Master</button><button type="button" id="sViewCalled" aria-pressed="false">Called</button><button type="button" id="sViewCards" aria-pressed="false">Cards</button><button type="button" id="sViewWins" aria-pressed="false">Winners</button></div><button type="button" class="eye" id="sEye" aria-pressed="true" aria-label="Hide this panel" title="Show / hide this panel">{{i:eye}}</button></div>
       <div class="s-status" id="sStatus"></div>
     </div>
   </div>
@@ -1791,12 +1791,24 @@ function fillVoices() {
     local.length + ' on this device' + (remote.length ? ' · ' + remote.length + ' streamed' : '');
 }
 // The voice to speak with, taken from a fresh list (some browsers ignore a voice object from an older
-// list). A voice that's gone falls back to Device Default. Device Default is the device's own default
-// voice when the browser names one, otherwise no voice at all, so the browser uses its own.
+// list). A voice that's gone falls back to Device Default.
+// Device Default: the calls are English words, and Android's Chrome often marks the first voice in its
+// list (any language) as the default. So it's an English voice on the device, in this order: the
+// device's own English (navigator.language, e.g. en-US; en-US when the device isn't set to English),
+// then any English; within each, the voice marked default first, then the recommended ones. With no
+// English voice at all it's the voice the browser marks default, or none, so the browser uses its own.
+const normLang = l => String(l || '').replace('_', '-').toLowerCase();
+const wantLang = () => normLang([...(navigator.languages || []), navigator.language].find(l => /^en/i.test(l || '')) || 'en-US');
+function deviceVoice(all) {
+  const local = all.filter(x => !streamed(x)), want = wantLang();
+  const best = list => list.slice().sort((a, b) => (b.default ? 1 : 0) - (a.default ? 1 : 0) || recRank(a) - recRank(b))[0];
+  return best(local.filter(x => normLang(x.lang) === want)) || best(local.filter(x => normLang(x.lang).startsWith('en'))) ||
+    local.find(x => x.default) || null;
+}
 function currentVoice() {
   const val = $('voiceSel').value, all = speechSynthesis.getVoices();
   const v = val && all.find(x => x.voiceURI === val);
-  return v || all.find(x => x.default && !streamed(x)) || null;
+  return v || deviceVoice(all);
 }
 function saveVoice() { store.set('bingo-caller:voice3', vs); }
 $('rate').value = vs.rate; $('rateV').textContent = (+vs.rate).toFixed(2).replace(/0$/, '') + '×';
@@ -2263,7 +2275,7 @@ function renderStage() {
 //   Cards   - every card number; bingos in red with a star. Sized to fit, no scrollbar.
 //   Winners - each card's first bingo, in order, ties flagged.
 //   Eye       - show / hide the panel.
-let sView = store.get('bingo-caller:stageView', 'cards');
+let sView = store.get('bingo-caller:stageView', 'board');   // first run: tab 1 (Master), so a new caller sees the game
 let sShow = store.get('bingo-caller:stageShow', true);
 // Biggest square cells that fit n items in a W x H box.
 function fitCells(n, W, H, gap) {
