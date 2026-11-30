@@ -9,8 +9,9 @@ Two steps:
      alpha:       fill the remaining slots in A-Z order, left to right (B column
                   gets the earliest names, O the latest), then sort each column A-Z.
                   When off, the pool is shuffled and columns keep that random order.
-   A theme can instead pin pictures to columns (theme.json "columns"); then
-   fixed_columns() takes the first `per_letter` of each and the rules above don't apply.
+   A preset can instead set categories per column (theme.json "categories"); then
+   category_columns() takes the first `per_letter` of each category, in listed order,
+   and the rules above don't apply.
 2. make_cards() - each card picks 5 pictures from each column at random
    (4 from N when there's a FREE space). Cards are checked so no two match.
 """
@@ -51,15 +52,16 @@ def plan_columns(pool, per_letter, fix_letters=True, alpha=True, seed=2026):
     return groups
 
 
-def fixed_columns(columns, per_letter):
-    """For themes that pin each picture to a column (like 75-ball bingo: B 1-15, I 16-30 ...):
-    take the first `per_letter` of each column in its listed order. Smaller games use the
-    lowest of each range, so a picture always keeps its own column."""
-    short = [L for L in LETTERS if len(columns.get(L, [])) < per_letter]
+def category_columns(categories, per_letter):
+    """Categories per column (Food under B, Animals under I ... or 75-ball numbers: B 1-15,
+    I 16-30 ...): each column takes the first `per_letter` pictures of its own category, in
+    listed order, so smaller games use the top of each list and a picture keeps its column.
+    categories: {"B": {"name": ..., "pictures": [...]}, ...} as Theme.categories() returns."""
+    short = [L for L in LETTERS if len(categories.get(L, {}).get("pictures", [])) < per_letter]
     if short:
-        raise ValueError(f"{per_letter} per letter needs {per_letter} pictures in every column, "
+        raise ValueError(f"{per_letter} per letter needs {per_letter} pictures in every category, "
                          f"but {', '.join(short)} {'has' if len(short) == 1 else 'have'} fewer")
-    return {L: list(columns[L][:per_letter]) for L in LETTERS}
+    return {L: list(categories[L]["pictures"][:per_letter]) for L in LETTERS}
 
 
 def make_cards(groups, count, free_space=True, seed=1225):

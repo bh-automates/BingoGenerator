@@ -180,17 +180,24 @@ h1{{font-family:'__TITLE_FONT__',serif;color:__SUBTITLE_COLOR__;font-size:24pt;m
 .ccard{{border-top:none;border-bottom:1.2px dashed #999;background:color-mix(in srgb, var(--c) 11%, white)}}
 .ccard .t b{{font-size:{lb_call}pt;line-height:1.05}}
 .chk svg{{display:block;width:100%;height:100%;overflow:visible}}
+.h .cn{{font-family:'Fira Sans',sans-serif;font-size:8.5pt;font-weight:500;line-height:1.1;padding-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 """
     check = ('<svg viewBox="0 0 20 20"><path d="M3.5 10.5 L8 15 L16.5 4.5" fill="none" stroke="#1E7B3A" '
              'stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+    cats = cfg.get("_categories") or {}
+
+    def cat(L):   # category name under the letter (categories per column only)
+        name = cats.get(L, {}).get("name")
+        return f'<div class="cn">{name}</div>' if name else ""
+
     master = cut = ""
     for L in LETTERS:
         c = lc[L]
         rows = "".join(f'<div class="row">{theme.icon_svg(n, finish, cfg.get("style"))}<div class="t"><b>{L}</b>{n}</div><div class="box"></div></div>' for n in groups[L])
-        master += f'<div class="col" style="--c:{c}"><div class="h">{L}</div>{rows}</div>'
+        master += f'<div class="col" style="--c:{c}"><div class="h">{L}{cat(L)}</div>{rows}</div>'
         crow = "".join(f'<div class="row ccard">{theme.icon_svg(n, finish, cfg.get("style"))}<div class="t"><b>{L}</b>{n}</div><div class="box chk">{check}</div></div>' for n in groups[L])
-        cut += f'<div class="ccol" style="--c:{c}"><div class="h">{L}</div>{crow}</div>'
-    order = ("in column order" if theme.columns else "listed A–Z" if cfg["alpha"] else "in random order")
+        cut += f'<div class="ccol" style="--c:{c}"><div class="h">{L}{cat(L)}</div>{crow}</div>'
+    order = ("in category order" if cfg.get("_categories") else "listed A–Z" if cfg["alpha"] else "in random order")
     free = " The N column has a FREE space on every card." if cfg["free_space"] else ""
     pages = [
         f'''<div class="page"><div class="pad"><h1>Caller's Master Sheet</h1>

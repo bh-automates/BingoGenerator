@@ -33,7 +33,7 @@ If a theme already fits the request, offer the cheapest path before drawing anyt
 - **Remix:** another preset, finish, orientation, difficulty or text, using the existing pictures.
 - **Extend:** draw only the few new pictures the user wants and add them to a preset.
 - **Number bingo:** `standard-bingo` is classic 75-ball bingo with the numbers 1–75 as pictures,
-  pinned to their columns (`theme.json` → `columns`) and drawn four ways (presets `classic`, `ball`,
+  with categories per column (B 1–15 … O 61–75, in each preset's `categories`) and drawn four ways (presets `classic`, `ball`,
   `fireworks`, `seasons`, each picking a `style`). Any size from 5 to 15 per letter uses the lowest
   numbers of each column. Build with `--no-labels`, since the number is the picture.
 
@@ -83,8 +83,16 @@ Ask with AskUserQuestion, in short rounds. Recommend defaults, but the user deci
 - **Colors** for the frame, title and letters.
 
 **Round 3: Plan and quantity**
-- **Letter-fixing on/off:** pictures starting with B/I/N/G/O go in that column. Extras beyond the column size are assigned randomly.
-- **A–Z plan on/off:** the rest fill A–Z left to right, and each column is sorted A–Z.
+- **Column plan.** Offer the default first; categories per column is an option, never the default:
+  - **Letter lock + A–Z (default):** pictures starting with B/I/N/G/O go in that column (extras beyond
+    the column size are picked at random), the rest fill A–Z left to right, and each column is sorted A–Z.
+    Ask the two switches separately if the user wants: letter-fixing on/off, A–Z on/off (off = random).
+  - **Categories per column:** each column is one category (e.g. B Treats, I Animals, N Nativity,
+    G Decorations, O Toys), so players know where to look. If chosen, agree five category names
+    (optional; they print under each letter on the caller's master sheet and calling cards) and fill
+    each with at least as many pictures as the chosen per-letter count, best first: smaller games take
+    the top of each list. A picture can only be in one category. Letter-fixing and A–Z don't apply.
+    Number bingo is this plan with unnamed categories (B 1–15 …).
 - **Number of cards:** one per player plus spares (default 30). More cards means more ties.
 - **Name for the saved set,** e.g. `2026-12-01-classroom-40-cards`.
 
@@ -98,7 +106,13 @@ Ask with AskUserQuestion, in short rounds. Recommend defaults, but the user deci
 - **Scenes:** 500x188 canvas, pale colors, the middle third kept clear for the title.
 - **List the pictures in a preset** in `theme.json`, in priority order.
 - **One theme drawn several ways** (same names, different looks): define `STYLES` in `icons.py` and
-  give each preset a `style`. **Pinned columns** (like real bingo numbers): `columns` in `theme.json`.
+  give each preset a `style`.
+- **Categories per column** (only if chosen in Round 3): give the preset `"categories"` instead of
+  (or as well as) `"icons"`:
+  `"categories": {"B": {"name": "Treats", "pictures": ["Candy Cane", …]}, "I": {…}, "N": {…}, "G": {…}, "O": {…}}`.
+  The name is optional (`"B": ["1", "2", …]` works too). Each column then takes the first `per_letter`
+  pictures of its category in listed order; `generate.py list` shows the categories, and
+  `check_library` checks all five letters are there, no picture is in two, and all are drawn.
 - **Keep PDFs small:** no `stroke-dasharray` or `opacity` in pictures; use solid strokes and tints.
 - **Write five fun facts for every picture** under `facts` in `theme.json`, as a list (the caller shows the next one each round): each a true, kid-friendly line, under about 90 characters, with a Bible reference for faith pictures. Only include facts you're confident are accurate; leave a picture out rather than guess. The caller shows them under the picture (never read aloud).
 - **Check:** render a contact sheet (each icon at about 180px with its name, via headless Chrome `--screenshot`), look at it, and fix clipping, overflow or unclear pictures.

@@ -41,16 +41,22 @@ for slug in list_themes():
         if style and style not in t.styles:
             fail(f"{slug} preset '{pname}' uses drawing style '{style}', which icons.py doesn't define")
             continue
-        missing = [n for n in p.get("icons", []) if n not in t.style_icons(style)]
+        missing = [n for n in (p.get("icons") or []) if n not in t.style_icons(style)]
         if missing:
             fail(f"{slug} preset '{pname}' lists pictures that aren't drawn: {missing}")
-    if t.columns:
-        listed = [n for L in LETTERS for n in t.columns.get(L, [])]
+    for pname, p in t.meta.get("presets", {}).items():
+        cats = t.categories(p)
+        if not cats:
+            continue
+        if sorted(cats) != sorted(LETTERS):
+            fail(f"{slug} preset '{pname}': categories must cover exactly B, I, N, G and O")
+        listed = [n for c in cats.values() for n in c["pictures"]]
         if len(listed) != len(set(listed)):
-            fail(f"{slug}: a picture is in more than one fixed column")
+            fail(f"{slug} preset '{pname}': a picture is in more than one category")
+        drawn = t.style_icons(p.get("style"))
         for n in listed:
-            if n not in t.icons:
-                fail(f"{slug}: fixed column picture '{n}' isn't drawn")
+            if n not in drawn:
+                fail(f"{slug} preset '{pname}': category picture '{n}' isn't drawn")
     for style in [None] + list(t.styles):
         for name in t.style_icons(style):
             try:

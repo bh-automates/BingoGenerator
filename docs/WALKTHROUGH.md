@@ -34,9 +34,10 @@ The **engine** (`engine/`) is generic and never mentions Christmas. A
   (frame, title and letter colors, fonts), the **drawing** notes (style
   description, palette, outline color and width, so new icons match), the
   scenes to rotate, and **presets**: named picture lists in priority order.
-  Optional: **`columns`** (`{"B": [...], "I": [...], ...}`) pins every picture to
-  its column, like 75-ball bingo (Standard Bingo); a preset's **`style`** picks
-  one of the theme's drawing styles.
+  Optional per preset: **`categories`** per column
+  (`{"B": {"name": "Treats", "pictures": [...]}, ...}`, the name optional) puts each
+  column's own pictures under it, like 75-ball bingo's B 1–15 (Standard Bingo) or
+  themed columns; **`style`** picks one of the theme's drawing styles.
 - `icons.py` — `ICONS = {"Name": "<svg markup>"}`, and optionally
   `STYLES = {"style": {same names: markup}}` when one theme is drawn several ways
   (Standard Bingo draws "1"…"75" as plain numerals, balls, fireworks and seasons).
@@ -104,10 +105,13 @@ I["Candle"] = f'''
 4. If `alpha`, each column is then sorted A–Z. That's why "Bells" sits between
    "Angel" and "Candle".
 
-**Fixed columns**, `fixed_columns(columns, per_letter)`: when `theme.json` has
-`columns`, the plan is simply the first `per_letter` of each column in listed
-order (B 1–8, I 16–23 … for 8 per letter), and `fix_letters` / `alpha` don't
-apply. `generate.plan()` picks between the two.
+**Categories per column**, `category_columns(categories, per_letter)`: when the
+preset has `categories` (`Theme.categories()` reads them), the plan is simply the
+first `per_letter` of each category in listed order (B 1–8, I 16–23 … for 8 per
+letter), and `fix_letters` / `alpha` don't apply. `generate.plan()` picks between
+the two. Category names print under each letter on the caller's sheets and travel
+in `game.json` → `categories`. They're part of the preset, not a saved setting, so
+a saved set rebuilds from its preset like its picture list does.
 
 **Cards**, `make_cards(groups, count, free_space, seed)`: for each card, pick
 5 random pictures from each column (4 from N when there's a FREE space). A card

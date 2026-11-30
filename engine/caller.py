@@ -105,6 +105,8 @@ def game_data(cfg, theme, groups, cards, set_name=None, files=None):
         # facts may be one string or a list (one per round); always stored as a list
         "facts": {n: (f if isinstance(f, list) else [f]) for n in names
                   for f in [theme.meta.get("facts", {}).get(n)] if f},
+        # category names per column (categories per column only; empty when none)
+        "categories": {L: v["name"] for L, v in (cfg.get("_categories") or {}).items() if v["name"]},
         "finish": cfg["finish"], "style": cfg.get("style"), "scenes": list(cfg["scenes"]) if cfg["header_picture"] else [],
         "letters": list(LETTERS), "letter_colors": look["letter_colors"],
         "colors": {k: look[k] for k in ("frame_outer", "frame_inner", "title_color", "subtitle_color",
