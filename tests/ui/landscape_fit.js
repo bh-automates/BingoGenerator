@@ -11,7 +11,10 @@ async function test(t) {
     const fb = f ? f.getBoundingClientRect().bottom : cr.bottom, rr = $('sRecent').getBoundingClientRect(), top = $('sTop').getBoundingClientRect().bottom;
     t.ok(label + ': picture, name and fact stack above Call Next (' + innerHeight + 'px tall)', hr.top >= top && hr.bottom <= cr.top + 2 && cr.height > 20 && fb <= br.top + 1,
       [hr.top, hr.bottom, cr.top, cr.bottom, fb, br.top].map(Math.round).join());
-    t.ok(label + ': recent calls stay below the top bar, beside the picture', rr.top >= top + 2 && rr.height <= hr.height + 2, [rr.top, top, rr.height, hr.height].map(Math.round).join());
+    // short landscape: the column may run from the picture's top down to the bottom of the name
+    // (so the chips can be twice their letter badge); otherwise it stays within the picture's height
+    const tall = innerHeight <= 520 && rr.top >= hr.top - 2 && rr.bottom <= cr.bottom + 2;
+    t.ok(label + ': recent calls stay below the top bar, beside the picture', rr.top >= top + 2 && (rr.height <= hr.height + 2 || tall), [rr.top, top, rr.height, hr.height, cr.bottom].map(Math.round).join());
   };
   for (let i = 0; i < 6; i++) { $('sNext').click(); await wait(60); } await wait(200);
   await check('fun facts on');

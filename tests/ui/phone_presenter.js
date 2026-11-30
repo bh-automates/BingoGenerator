@@ -22,7 +22,10 @@ async function test(t) {
       t.ok('recent calls left of the tabs panel', rc.every(c => c.getBoundingClientRect().right <= side.left + 1), Math.round(rc[0].getBoundingClientRect().right) + ' / ' + Math.round(side.left));
       const mid = (rc[0].getBoundingClientRect().top + rc[3].getBoundingClientRect().bottom) / 2;
       // (headless windows lose ~130px of height to browser UI; when the picture overflows its row there, skip)
-      if (halo.top >= $('sNow').getBoundingClientRect().top) t.ok('recent calls centred on the picture', Math.abs(mid - (halo.top + halo.height / 2)) < 12, Math.round(mid) + ' / ' + Math.round(halo.top + halo.height / 2));
+      // short landscape may instead run the column from the picture's top to the name's bottom
+      const callB = document.querySelector('#sNow .s-call').getBoundingClientRect().bottom, top0 = rc[0].getBoundingClientRect().top;
+      const tall = innerHeight <= 520 && Math.abs(top0 - halo.top) < 3 && rc[3].getBoundingClientRect().bottom <= callB + 2;
+      if (halo.top >= $('sNow').getBoundingClientRect().top) t.ok('recent calls centred on the picture (or, short landscape, running down to the name)', Math.abs(mid - (halo.top + halo.height / 2)) < 12 || tall, Math.round(mid) + ' / ' + Math.round(halo.top + halo.height / 2));
       t.ok('no Last Called list in the panel', !visible($('sPrev')));
     }
   }
