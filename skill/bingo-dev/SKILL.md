@@ -182,7 +182,15 @@ run the bingo-reviewer and fix its findings before reporting.
 - The call area (picture, name, fun fact) must fit above Call Next at every real height, including a
   phone on its side with the browser bar showing (~300–360 px page). `fitHalo()` shrinks the
   picture (and the recent-calls chips) to the room left; the name and fact boxes never shrink
-  (`flex:0 0 auto`). Check with `landscape_fit`.
+  (`flex:0 0 auto`). Check with `landscape_fit`. A set without fun facts keeps no fact box.
+- Real phones on their side have less room than the browser window: model the system bars. The
+  owner's OnePlus 12R in Chrome (915x412) loses ~24 (status), ~56 (address bar) and ~48 for the
+  3-button navigation (on the side: ~867 wide, ~835 with the camera cutout; or at the bottom: ~284
+  tall). `phone_side_fit` covers these sizes.
+- Short landscape (≤520 px): when the recent-call chips would be under twice their letter badge,
+  `sizeRecentTall()` lets the column run from the picture's top to the bottom of the name (no longer
+  centred on the picture), never wider than the room beside them. If the Master board's pictures would
+  still be under 16 px with the half-width panel, it takes 60% (`wider-board`) before scrolling.
 - Buttons whose label changes keep their width: stack both labels in one grid cell (see `#reset .rl`).
 - `[hidden]` must win over component `display` rules; `presenter-only` uses `!important` for this reason.
 - Changing text or layout for one screen shape can break another: phone portrait, phone landscape,

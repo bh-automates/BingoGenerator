@@ -524,6 +524,7 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
 /* Called board with many pictures per letter: in landscape the board takes half the screen */
 @media (orientation:landscape){
   .stage.wide-board{--sidew:minmax(0,48vw)!important}
+  .stage.wide-board.wider-board{--sidew:minmax(0,60vw)!important}
   .stage.wide-board .s-now svg{width:min(40vh,26vw);height:min(40vh,26vw)}
   .stage.wide-board .s-call{font-size:clamp(24px,3.6vw,64px)}
 }
@@ -2150,14 +2151,14 @@ function fitHalo() {
   let rest = 0;
   for (const el of now.children) if (el !== halo) { const m = getComputedStyle(el); rest += el.offsetHeight + parseFloat(m.marginTop) + parseFloat(m.marginBottom); }
   const fit = Math.floor(room - rest), r = $('sRecent');
-  r.style.removeProperty('--pv');
+  r.style.removeProperty('--pv'); r.dataset.fitpv = '';
   if (fit < halo.offsetHeight) {
     const size = Math.max(60, fit);
     halo.style.width = halo.style.height = size + 'px';
     // the recent-calls column beside it shrinks to match, so it stays centred on the picture
     if (matchMedia('(orientation:landscape)').matches) {
       const gap = parseFloat(getComputedStyle(r).rowGap) || 0, pv = Math.floor((size - 3 * gap) / 4);
-      if (r.firstElementChild && r.firstElementChild.offsetHeight > pv) r.style.setProperty('--pv', pv + 'px');
+      if (r.firstElementChild && r.firstElementChild.offsetHeight > pv) { r.style.setProperty('--pv', pv + 'px'); r.dataset.fitpv = pv; }
     }
   }
 }
@@ -2183,8 +2184,29 @@ function placeRecent() {
   if (!halo || !r.offsetHeight || !land) return;
   // tabs panel hidden in landscape: the call is centred, so the column sits just right of the picture
   if (land && !sShow) { const h0 = halo.getBoundingClientRect(), b0 = r.getBoundingClientRect(); r.style.marginLeft = Math.max(0, h0.right + 14 - b0.left) + 'px'; }
+  if (innerHeight <= 520 && sizeRecentTall(r, halo)) return;
   const h = halo.getBoundingClientRect(), b = r.getBoundingClientRect();
   r.style.marginTop = Math.max(0, h.top + h.height / 2 - b.top - b.height / 2) + 'px';
+}
+// Short landscape (a phone on its side): the recent-calls column may run from the top of the picture
+// down to the bottom of the called name instead of staying centred on the picture, so each chip's
+// picture can be at least twice its letter badge. Never wider than the room right of the picture and
+// the name. Returns false (keep the centred column) when the picture alone already gives that size.
+function sizeRecentTall(r, halo) {
+  const call = $('sNow').querySelector('.s-call'), first = r.firstElementChild; if (!call || !first) return false;
+  if (r.dataset.fitpv) r.style.setProperty('--pv', r.dataset.fitpv + 'px'); else r.style.removeProperty('--pv');   // start from fitHalo's size
+  const gap = parseFloat(getComputedStyle(r).rowGap) || 0, badge = first.querySelector('b'), bw = badge ? badge.offsetWidth : 14;
+  const need = Math.ceil(2 * bw / 0.74);                    // chip size whose picture (74%) is 2x the badge
+  if (first.offsetHeight >= need) return false;
+  const h = halo.getBoundingClientRect(), c = call.getBoundingClientRect(), b = r.getBoundingClientRect();
+  const span = c.bottom - h.top;
+  const side = b.right - Math.max(h.right, c.right) - 8;   // room right of the picture and the name
+  const pv = Math.floor(Math.min(64, (span - 3 * gap) / 4, side));
+  if (pv <= first.offsetHeight) return false;
+  r.style.setProperty('--pv', pv + 'px');
+  const b2 = r.getBoundingClientRect();
+  r.style.marginTop = Math.max(0, h.top - b2.top) + 'px';   // top of the column level with the picture's top
+  return true;
 }
 window.addEventListener('resize', () => { if (!$('stage').hidden) { fitTop(); fitName(); fitFact(); fitHalo(); placeRecent(); } });
 // Fonts and the first layout settle after start-up: size everything again once they have.
@@ -2200,7 +2222,7 @@ function renderStage() {
     const L = letterOf[last];
     $('sNow').innerHTML = '<div class="s-halo" style="--c:' + G.letter_colors[L] + '">' + (T.icons[last] || '').replace('class="ico"', 'class="pop"') + '</div>' +
       '<div class="s-call"><b class="lb" style="background:' + G.letter_colors[L] + '">' + L + '</b><span>' + esc(last) + '</span></div>' +
-      ($('showFacts').checked ? '<div class="s-fact"><span>' + esc(factFor(last) || '') + '</span></div>' : '');
+      ($('showFacts').checked && G.facts && Object.keys(G.facts).length ? '<div class="s-fact"><span>' + esc(factFor(last) || '') + '</span></div>' : '');
   } else {
     // Start screen: how to join on a phone, which cards are in play, how to win
     const link = playerLink(), builtIn = !/\(opened\)$/.test(G.label || '');
@@ -2263,7 +2285,7 @@ function renderStageStatus() {
   const box = $('sStatus');
   $('stage').classList.toggle('status-on', sShow);
   $('stage').classList.toggle('view-board', sShow && sView === 'board');
-  if (!(sShow && sView === 'board')) $('stage').classList.remove('wide-board');
+  if (!(sShow && sView === 'board')) $('stage').classList.remove('wide-board', 'wider-board');
   box.hidden = !sShow; if (!sShow) return;
   box.classList.toggle('scroll', sView === 'wins' || sView === 'called');
   const W = box.clientWidth, H = box.clientHeight, gap = 5;
@@ -2288,7 +2310,7 @@ function renderStageStatus() {
     {
       const k0 = Math.max(...G.letters.map(L => G.columns[L].length)), gw = (W - 16) / 5, th = Math.floor(Math.min((H - 34 - 4 - (k0 - 1) * 4) / k0, 96));
       if (gw >= 88 && th >= 58) {
-        $('stage').classList.remove('wide-board');
+        $('stage').classList.remove('wide-board', 'wider-board');
         let h = '<div class="s-mb named' + (G.labels === false ? ' nolabels' : '') + '" style="grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:34px">' +
           G.letters.map(L => '<div class="h" style="background:' + G.letter_colors[L] + '">' + L + '</div>').join('');
         for (let r = 0; r < k0; r++) G.letters.forEach(L => { const name = G.columns[L][r];
@@ -2318,6 +2340,9 @@ function renderStageStatus() {
     // Small pictures on a landscape screen: give the board half the width and draw again at
     // the new size. Window resizes start the choice over.
     if (size < 34 && !$('stage').classList.contains('wide-board') && matchMedia('(orientation:landscape)').matches) { $('stage').classList.add('wide-board'); return renderStageStatus(); }
+    // Still too small (a short phone on its side, browser and system bars showing): give the board
+    // more of the width before falling back to scrolling.
+    if (size < 16 && $('stage').classList.contains('wide-board') && !$('stage').classList.contains('wider-board')) { $('stage').classList.add('wider-board'); return renderStageStatus(); }
     if (size < 16) { size = 16; box.classList.add('scroll'); }   // tiny screens: readable + scroll
     let head = Math.round(size * 0.7);
     const tile = (L, r) => { const name = G.columns[L][r];
@@ -2402,7 +2427,7 @@ function showTip(el) {
   clearTimeout(tipTimer); tipTimer = setTimeout(() => { tip.hidden = true; }, 4000);
 }
 $('sTip').addEventListener('click', e => { if (e.target.closest('.tipmark')) { const n = $('sTip').dataset.name; $('sTip').hidden = true; if (tiles[n]) tiles[n].click(); } });
-window.addEventListener('resize', () => { $('sTip').hidden = true; if ($('stage').classList.contains('wide-board')) { $('stage').classList.remove('wide-board'); renderStageStatus(); } });
+window.addEventListener('resize', () => { $('sTip').hidden = true; if ($('stage').classList.contains('wide-board')) { $('stage').classList.remove('wide-board', 'wider-board'); renderStageStatus(); } });
 $('sStatus').addEventListener('keydown', e => { const m = e.target.closest('.named .t[data-name]'); if (m && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); tiles[m.dataset.name].click(); return; }
   const t = e.target.closest('[data-no]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); showStageCard(+t.dataset.no); } });
 $('sCardX').onclick = $('sCardBack').onclick = () => { hideStageCard(); if (!$('stage').hidden) $('sNext').focus(); };
