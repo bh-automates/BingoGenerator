@@ -31,7 +31,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
 from engine.theme import Theme, list_themes, LIBRARY          # noqa: E402
 from engine.svgkit import FINISHES                             # noqa: E402
-from engine.planner import plan_columns, fixed_columns, make_cards, LETTERS   # noqa: E402
+from engine.planner import plan_columns, category_columns, make_cards, LETTERS   # noqa: E402
 from engine.pages import cards_html, legend_html               # noqa: E402
 from engine.pdf import html_to_pdf                             # noqa: E402
 from engine.caller import game_data, caller_html, app_icon_svg # noqa: E402
@@ -78,8 +78,11 @@ def resolve(cfg):
             cfg[key] = text.get(key) or fallback[key]
     if cfg["scenes"] is None:
         cfg["scenes"] = preset.get("scenes", theme.meta.get("scenes", []))
+    # categories per column (optional, per preset): not a saved setting, it comes with the preset
+    cfg["_categories"] = theme.categories(preset)
     if not cfg["icons"]:
-        cfg["icons"] = preset["icons"]
+        cfg["icons"] = preset.get("icons") or (
+            [n for L in LETTERS for n in cfg["_categories"][L]["pictures"]] if cfg["_categories"] else [])
     if cfg["style"] is None:
         cfg["style"] = preset.get("style")
     if cfg["style"] and cfg["style"] not in theme.styles:
@@ -99,9 +102,9 @@ def resolve(cfg):
 
 
 def plan(cfg, theme):
-    """The column plan: the theme's fixed columns if it has them, otherwise the usual rules."""
-    if theme.columns:
-        return fixed_columns(theme.columns, cfg["per_letter"])
+    """The column plan: the preset's categories per column if it has them, otherwise the usual rules."""
+    if cfg.get("_categories"):
+        return category_columns(cfg["_categories"], cfg["per_letter"])
     return plan_columns(cfg["icons"], cfg["per_letter"], cfg["fix_letters"], cfg["alpha"], cfg["column_seed"])
 
 
@@ -141,7 +144,7 @@ def build(cfg, sample=False, save_as=None, out=None, html_only=False):
     files["caller"] = os.path.join(folder, f"caller{tag}.html")
 
     record = {k: cfg[k] for k in DEFAULTS}
-    record["icons"] = ([n for L in LETTERS for n in groups[L]] if theme.columns
+    record["icons"] = ([n for L in LETTERS for n in groups[L]] if cfg.get("_categories")
                        else cfg["icons"][:5 * cfg["per_letter"]])
     record["columns"] = groups
     record["created"] = datetime.date.today().isoformat()
@@ -166,10 +169,14 @@ def cmd_list(_args):
         print(f"\n{slug}: {t.meta.get('name', slug)} - {len(t.icons)} icons, scenes: {', '.join(t.scenes) or 'none'}")
         if t.styles:
             print(f"   drawing styles: {', '.join(t.styles)}")
-        if t.columns:
-            print("   fixed columns: " + ", ".join(f"{L} {t.columns[L][0]}-{t.columns[L][-1]}" for L in LETTERS))
+
         for name, p in t.meta.get("presets", {}).items():
-            print(f"   preset {name}: {p.get('label', '')} ({len(p['icons'])} icons)")
+            cats = t.categories(p)
+            n = len(p["icons"]) if p.get("icons") else sum(len(c["pictures"]) for c in (cats or {}).values())
+            print(f"   preset {name}: {p.get('label', '')} ({n} icons)")
+            if cats:
+                print("      categories per column: " + ", ".join(
+                    f"{L} {c['name'] or (c['pictures'][0] + '-' + c['pictures'][-1])}" for L, c in cats.items()))
         gdir = os.path.join(t.dir, "generations")
         if os.path.isdir(gdir):
             for g in sorted(os.listdir(gdir)):
@@ -277,7 +284,8 @@ def write_index():
             fn = _slug(name) + ".svg"
             with open(os.path.join(sdir, fn), "w") as f:
                 f.write(t.icon_svg(name, "color").replace('class="ico" ', ""))
-            pinned = next((L for L in LETTERS if name in (t.columns or {}).get(L, [])), None)
+            pinned = next((L for p in t.meta.get("presets", {}).values() for L, c in (t.categories(p) or {}).items()
+                           if name in c["pictures"]), None)
             words.append({"word": name, "letter_if_fixed": pinned or (name[0].upper() if name[0].upper() in LETTERS else None),
                           "svg": f"library/{slug}/svg/{fn}"})
         gens, games = [], []
@@ -298,8 +306,10 @@ def write_index():
             "slug": slug, "name": t.meta.get("name", slug), "description": t.meta.get("description", ""),
             "drawing_style": t.meta.get("drawing", {}).get("style", ""),
             "scenes": list(t.scenes), "words": words,
-            "presets": {k: v["icons"] for k, v in t.meta.get("presets", {}).items()},
-            "styles": list(t.styles), "columns": t.columns,
+            "presets": {k: v.get("icons") or [n for c in t.categories(v).values() for n in c["pictures"]]
+                        for k, v in t.meta.get("presets", {}).items()},
+            "styles": list(t.styles),
+            "categories": {k: t.categories(v) for k, v in t.meta.get("presets", {}).items() if t.categories(v)},
             "generations": gens,
         })
         if games:

@@ -2,7 +2,7 @@
 
 Every picture is a number. Names are "1" ... "75", so the caller reads them aloud as
 "B ... seven" and shows them as numbers. Columns are fixed like real 75-ball bingo
-(theme.json "columns": B 1-15, I 16-30, N 31-45, G 46-60, O 61-75), and each number is
+(each preset's "categories" per column in theme.json: B 1-15, I 16-30, N 31-45, G 46-60, O 61-75), and each number is
 drawn in its column's color, so a number looks the same at every game size.
 
 Drawing styles (a preset picks one with "style"):

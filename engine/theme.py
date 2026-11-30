@@ -52,8 +52,7 @@ class Theme:
         self.icons = mod.ICONS
         # optional drawing styles: the same picture names drawn differently, picked by a preset's "style"
         self.styles = getattr(mod, "STYLES", {})
-        # optional fixed columns: {"B": [...], ...} pins each picture to its column (75-ball style)
-        self.columns = self.meta.get("columns")
+
         sp = os.path.join(self.dir, "scenes.py")
         self.scenes = _load_module(sp, f"theme_{slug}_scenes").SCENES if os.path.isfile(sp) else {}
         draw = self.meta.get("drawing", {})
@@ -67,6 +66,20 @@ class Theme:
         if name not in presets:
             raise SystemExit(f"Theme '{self.slug}' has no preset '{name}'. Presets: {', '.join(presets)}")
         return name, presets[name]
+
+    def categories(self, preset):
+        """A preset's categories per column, or None. In theme.json a preset may set
+        "categories": {"B": {"name": "Food", "pictures": [...]}, ...} (the name is optional, so
+        {"B": [...]} works too). Each column then holds only its own category's pictures, in
+        listed order, instead of the letter-lock / A-Z plan. Returns {L: {"name", "pictures"}}."""
+        cats = preset.get("categories")
+        if not cats:
+            return None
+        out = {}
+        for L, c in cats.items():
+            c = {"pictures": c} if isinstance(c, list) else c
+            out[L] = {"name": c.get("name") or "", "pictures": list(c.get("pictures", []))}
+        return out
 
     def look(self):
         return {**NEUTRAL_LOOK, **self.meta.get("look", {})}
