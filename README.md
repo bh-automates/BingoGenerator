@@ -56,7 +56,7 @@ python3 generate.py new-theme easter --name "Easter"      # start a new theme pa
 generate.py            command line: list / build / export / new-theme / caller / index
 index.html             the online caller (library of every saved set) - installable app
 manifest.webmanifest, sw.js, app/   install-as-app files (icon, offline support)
-tests/check_library.py checks every theme and saved set (runs on every pull request)
+tests/check.py runs the checks (fast, or `full` on every pull request)
 .github/workflows/     automatic checks and rebuilds
 bingo.json             this repo's GitHub address (used for links in the caller app)
 engine/                generic - knows nothing about any theme
@@ -197,14 +197,17 @@ If the rebuild can't push, set **Settings → Actions → General → Workflow p
 
 ## Developing
 
-Changing the app or engine? Read **`skill/bingo-dev/SKILL.md`** first: the routine (branch, change, test, look, document), the map of the code, and the rules this project learned the hard way (full screen, Esc, touch, layout, printed cards).
+Changing the app or engine? Read **`skill/bingo-dev/SKILL.md`** first: the routine (branch, change, test, look, document), the map of the code, a checklist of the rules this project learned the hard way (full screen, Esc, touch, layout, printed cards), and recipes for common changes. The long explanations are in `skill/bingo-dev/references/`.
 
 ```bash
-python3 tests/run_ui.py               # rebuild, then run every browser test
-python3 tests/run_ui.py layout esc    # only some tests
-python3 tests/run_ui.py --shots       # also save screenshots to tests/ui/shots/
-python3 tests/run_ui.py sw            # only the offline worker (sw.js), in Node
+python3 tests/check.py                # fast check after each edit (~10 s): rebuild, syntax, library, smoke browser tests
+python3 tests/check.py layout facts   # the fast check plus these browser tests
+python3 tests/check.py full           # everything, before you push (~2-3 min)
+python3 tests/run_ui.py --shots layout   # screenshots of a test to tests/ui/shots/
+python3 tests/snapshot.py capture DIR    # render every sheet and caller screen, to compare before/after a refactor
 ```
+
+Each check prints one line when everything passes and only the failures otherwise. Generated files (`index.html`, every `caller.html`, `library/index.json`, `svg/`, `sw.js`) are rebuilt by GitHub after a merge, so branches don't commit them.
 
 Tests live in `tests/ui/*.js` (one file per area); add one for every feature or bug fix. They need Google Chrome or Chromium and Node; the QR check also uses `pip install opencv-python-headless`.
 

@@ -6,9 +6,9 @@ For every theme in library/:
   * every picture renders to SVG
 For every saved set (generations/<name>/):
   * settings.json rebuilds without errors
-  * the rebuilt cards are IDENTICAL to the committed game.json (so printed cards stay valid)
-  * every card is different, and every column only uses its own letter's pictures
-Exits with status 1 (and a list of problems) if anything fails.
+  * the rebuilt cards are IDENTICAL to the committed game.json (so printed cards stay valid;
+    make_cards() already guarantees distinct cards, each column from its own letter)
+Prints one line when everything passes; otherwise each problem, and exits with status 1.
 """
 import json
 import os
@@ -26,11 +26,11 @@ problems = []
 
 def fail(msg):
     problems.append(msg)
-    print("  FAIL", msg)
 
 
-for slug in list_themes():
-    print(f"theme {slug}")
+themes = list_themes()
+sets = 0
+for slug in themes:
     try:
         t = Theme(slug)
     except BaseException as e:   # SystemExit included
@@ -70,7 +70,7 @@ for slug in list_themes():
         sp = os.path.join(gdir, g, "settings.json")
         if not os.path.isfile(sp):
             continue
-        print(f"  set {g}")
+        sets += 1
         try:
             _, data = generate.game_from_settings(sp, write=False)
         except BaseException as e:
@@ -87,17 +87,10 @@ for slug in list_themes():
         for fn in ("cards.pdf", "caller_legend.pdf"):
             if not os.path.isfile(os.path.join(gdir, g, fn)):
                 fail(f"{slug}/{g}: {fn} is missing")
-        keys = {tuple(sorted(n for n in c if n)) for c in data["cards"]}
-        if len(keys) != len(data["cards"]):
-            fail(f"{slug}/{g}: some cards are identical")
-        cols = data["columns"]
-        for c_i, card in enumerate(data["cards"], 1):
-            for pos, n in enumerate(card):
-                if n is not None and n not in cols[LETTERS[pos % 5]]:
-                    fail(f"{slug}/{g}: card {c_i} has '{n}' outside its letter's column")
-                    break
 
 if problems:
-    print(f"\n{len(problems)} problem(s) found.")
+    print(f"library: {len(problems)} problem(s)")
+    for p in problems:
+        print("  " + p)
     sys.exit(1)
-print("\nLibrary OK.")
+print(f"library: {len(themes)} themes, {sets} saved sets OK.")

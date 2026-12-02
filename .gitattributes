@@ -1,0 +1,9 @@
+# Made by `python3 generate.py index` (the checks run it) and rebuilt and committed by CI after each
+# merge to main. Never edit them by hand or commit them from a branch. Diffs skip the big ones.
+index.html linguist-generated -diff
+library/index.json linguist-generated -diff
+library/*/generations/*/caller.html linguist-generated -diff
+library/*/svg/*.svg linguist-generated -diff
+sw.js linguist-generated
+manifest.webmanifest linguist-generated
+skill/*.zip linguist-generated

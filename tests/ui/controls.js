@@ -18,5 +18,5 @@ async function test(t) {
   togs[1].click(); await wait(30);
   t.ok('Game Settings expands again', getComputedStyle($('gameBody')).display !== 'none');
   t.ok('"Show Bingo Count" shows', getComputedStyle($('sShowCount').closest('label')).display !== 'none');
-  t.ok('old separate view is gone', !visible(document.querySelector('main')) && !visible(document.querySelector('header.topbar')));
+  t.ok('old separate view is gone', !document.querySelector('main') && !document.querySelector('header.topbar') && !$('mbar'));
 }

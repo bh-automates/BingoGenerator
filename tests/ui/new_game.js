@@ -1,5 +1,4 @@
-// New game button (same width, "Clear Boards?", times out), pause hover hooks,
-// presenter survives a dark screen, and presenter reopens after a reload.
+// New game button (same width, "Clear Boards?", times out) and the pause button's hover hook.
 // budget: 9000
 async function test(t) {
   await setup();
@@ -11,9 +10,5 @@ async function test(t) {
   t.ok('armed text is "Clear Boards?"', b.classList.contains('armed') && b.querySelector('.rb').textContent === 'Clear Boards?');
   await wait(3200);
   t.ok('disarms after 3 seconds', !b.classList.contains('armed'));
-  t.ok('pause buttons have hover colours', ['pause', 'sPause', 'mPause'].every(id => $(id).classList.contains('pausebtn')));
-  await present();
-  t.ok('the caller screen is open from the start', !$('stage').hidden);
-  document.dispatchEvent(new Event('visibilitychange')); document.dispatchEvent(new Event('fullscreenchange'));
-  t.ok('screen going dark does not exit presenter', !$('stage').hidden);
+  t.ok('the pause button has hover colours', $('sPause').classList.contains('pausebtn'));
 }

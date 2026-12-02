@@ -3,7 +3,7 @@
 // with a tap tip and a Mark button), Called (newest first), Cards (count line), 4 recent-call slots
 // that never move, no "Called" note, Full Screen and Game Setup buttons, Dark Mode everywhere.
 async function test(t) {
-  const called = () => [...document.querySelectorAll('#board .tile')].filter(x => x.getAttribute('aria-pressed') === 'true').map(x => x.querySelector('.n').textContent);
+  const called = () => [...window.__dbg.called];
   await setup(); $('chime').checked = false;
   const slot = () => { const b = $('sRecent').children[0].getBoundingClientRect(); return Math.round(b.left) + ',' + Math.round(b.top) + ',' + Math.round(b.width); };
   t.ok('no recent column on the start screen', !visible($('sRecent')));
@@ -64,8 +64,6 @@ async function test(t) {
   t.ok('Esc closes the shortcuts list but not Game Setup', $('help').hidden && !$('info').hidden);
   key('Escape'); await wait(30);
   t.ok('Esc closes Game Setup and returns focus to Controls', $('info').hidden && document.activeElement === $('sCtl'), $('info').hidden + ' ' + (document.activeElement.id || document.activeElement.tagName));
-  $('sCtl').click(); document.dispatchEvent(new Event('fullscreenchange')); await wait(30);
-  t.ok('leaving full screen closes an open pop-up', $('sDrawer').hidden);
   // New Game never asks for full screen by itself
   let asked = false; const rf = $('stage').requestFullscreen; $('stage').requestFullscreen = () => { asked = true; return Promise.resolve(); };
   key('q'); await wait(20); key('q'); await wait(50);

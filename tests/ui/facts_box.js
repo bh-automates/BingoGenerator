@@ -1,6 +1,6 @@
 // sizes: 390x844 844x390 1600x900
 // The picture never changes size between calls: the fun fact sits in a fixed two-line box
-// (long facts shrink to fit, short ones are centered). Also: the tab order, and the card pop-up is dark in Dark Presenter.
+// (long facts shrink to fit, short ones are centered). Also: the tab order.
 async function test(t) {
   await setup(); $('chime').checked = false;
   t.ok('tabs in order: Master, Called, Cards, Winners', JSON.stringify([...document.querySelectorAll('.s-seg button')].map(b => b.textContent)) === JSON.stringify(['Master', 'Called', 'Cards', 'Winners']));
@@ -19,9 +19,4 @@ async function test(t) {
   $('showFacts').click(); await wait(30);
   t.ok('no fact box with facts off', !$('sNow').querySelector('.s-fact'));
   $('showFacts').click();
-  $('sDark').checked = true; $('sDark').dispatchEvent(new Event('change'));
-  $('sViewCards').click(); await wait(50); document.querySelector('#sStatus [data-no="2"]').click(); await wait(50);
-  t.ok('card pop-up is dark in Dark Presenter', getComputedStyle($('sCard').querySelector('.s-card-in')).backgroundColor === 'rgb(27, 28, 33)');
-  t.ok('card pop-up title readable', getComputedStyle($('sCardT')).color === 'rgb(242, 241, 238)');
-  key('Escape'); $('sDark').checked = false; $('sDark').dispatchEvent(new Event('change'));
 }

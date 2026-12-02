@@ -1,14 +1,7 @@
-// Check a card (open, tap again or x to close) and the presenter card pop-up from
-// All cards and Winners (live update, Esc and tap-outside close it).
+// The card pop-up from Cards and Winners (live update, Esc and tap-outside close it).
 async function test(t) {
   await setup();
   callFirst(12);
-  document.querySelector('#cardgrid button[data-no="3"]').click();
-  t.ok('tapping a card number shows its map', !$('checkOut').hidden && !!$('mini').innerHTML);
-  document.querySelector('#cardgrid button[data-no="3"]').click();
-  t.ok('tapping the same number again closes it', $('checkOut').hidden && $('cardno').value === '');
-  document.querySelector('#cardgrid button[data-no="5"]').click(); $('checkX').click();
-  t.ok('x closes the card', $('checkOut').hidden);
   await present(); $('sViewCards').click(); await wait(100);
   document.querySelector('#sStatus [data-no="4"]').click();
   t.ok('presenter: card number opens its map', !$('sCard').hidden && $('sCardT').textContent === 'Card #4');
