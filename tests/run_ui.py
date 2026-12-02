@@ -5,6 +5,7 @@
     python3 tests/run_ui.py --no-build   # test the index.html that's already there
     python3 tests/run_ui.py layout esc   # only tests whose file name contains these words
     python3 tests/run_ui.py --shots      # also save a screenshot per test and size to tests/ui/shots/
+    python3 tests/run_ui.py -v           # a line per test and size (default: one summary line, plus failures)
 
 How it works: each tests/ui/*.js file defines `async function test(t)`. The runner copies
 index.html, adds tests/ui/harness.js and the test, opens it in a fresh Chrome profile at each
@@ -19,7 +20,7 @@ Header lines a test can set (in its first comment block):
 
 Needs Google Chrome or Chromium (set CHROME=/path/to/chrome if it isn't found) and Node.
 """
-import glob, html, json, os, re, shutil, subprocess, sys, tempfile
+import glob, html, json, os, re, shutil, subprocess, sys, tempfile, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UI = os.path.join(ROOT, "tests", "ui")
@@ -49,7 +50,26 @@ def build_page(test_src, harness):
     return page[:j] + "<script>\n" + harness + "\n" + test_src + "\nrunTest(test);\n</script>\n" + page[j:]
 
 
-def run_chrome(chrome, url, size, budget, shot=None):
+TEST_CHROME = 143   # px of the window that headless Chrome keeps for itself when the tests were written
+
+
+def chrome_offset(chrome):
+    """How many px of the window this Chrome keeps for itself (143 when the tests were written; other
+    versions differ). Measured once per Chrome version and cached, so sizes mean the same page everywhere."""
+    ver = subprocess.run([chrome, "--version"], capture_output=True, text=True).stdout.strip()
+    cache = os.path.join(tempfile.gettempdir(), "bingo-ui-offset-" + re.sub(r"\W+", "_", ver) + ".txt")
+    if os.path.isfile(cache):
+        return int(open(cache).read())
+    page = os.path.join(tempfile.mkdtemp(prefix="bingo-probe-"), "p.html")
+    open(page, "w").write("<body><script>document.body.setAttribute('data-h', innerHeight)</script></body>")
+    out = run_chrome(chrome, "file://" + page, "800x900", 1000, raw=True)
+    m = re.search(r'data-h="(\d+)"', out)
+    off = 900 - int(m.group(1)) if m else TEST_CHROME
+    open(cache, "w").write(str(off))
+    return off
+
+
+def run_chrome(chrome, url, size, budget, shot=None, raw=False):
     prof = tempfile.mkdtemp(prefix="bingo-ui-")
     try:
         base = [chrome, "--headless", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--mute-audio",
@@ -59,6 +79,8 @@ def run_chrome(chrome, url, size, budget, shot=None):
             subprocess.run(base + [f"--screenshot={shot}", url], capture_output=True, timeout=120)
     finally:
         shutil.rmtree(prof, ignore_errors=True)
+    if raw:
+        return out
     m = re.search(r'data-test-result="([^"]*)"', out)
     if not m:
         return [{"name": "page finished the test", "ok": False, "detail": "no result (the test crashed or ran out of time)"}]
@@ -97,13 +119,28 @@ def qr_check():
 
 
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    args = [a for a in sys.argv[1:] if not a.startswith("-")]
+    verbose = "-v" in sys.argv
+    t0, runs = time.time(), 0
+
+    def report(name, size, res):
+        nonlocal failed, total
+        bad = [r for r in res if not r["ok"]]
+        total += len(res)
+        failed += len(bad)
+        if bad or verbose:
+            print(f"{'PASS' if not bad else 'FAIL'}  {name:<18} {size:<10} {len(res) - len(bad)}/{len(res)}")
+        for r in bad:
+            print(f"        x {r['name']}: {r.get('detail', '')}")
+
     if "--no-build" not in sys.argv:
         subprocess.run([sys.executable, os.path.join(ROOT, "generate.py"), "index"], check=True, stdout=subprocess.DEVNULL)
     shots = "--shots" in sys.argv
     if shots:
         os.makedirs(os.path.join(UI, "shots"), exist_ok=True)
     chrome = find_chrome()
+    extra = chrome_offset(chrome) - TEST_CHROME     # >0: this Chrome keeps more; grow the window to match
+    fix = lambda size: size if not extra else (lambda w, h: f"{w}x{int(h) + extra}")(*size.split("x"))
     harness = open(os.path.join(UI, "harness.js"), encoding="utf-8").read()
     files = sorted(f for f in glob.glob(os.path.join(UI, "*.js")) if not f.endswith("harness.js"))
     if args:
@@ -119,36 +156,22 @@ def main():
             url = "file://" + page + header(src, "query", "")
             for size in header(src, "sizes", "1300x900").split():
                 shot = os.path.join(UI, "shots", f"{name}-{size}.png") if shots else None
-                res = run_chrome(chrome, url, size, int(header(src, "budget", "9000")), shot)
-                bad = [r for r in res if not r["ok"]]
-                total += len(res)
-                failed += len(bad)
-                print(f"{'PASS' if not bad else 'FAIL'}  {name:<18} {size:<10} {len(res) - len(bad)}/{len(res)}")
-                for r in bad:
-                    print(f"        x {r['name']}: {r.get('detail', '')}")
+                report(name, size, run_chrome(chrome, url, fix(size), int(header(src, "budget", "9000")), shot))
+                runs += 1
         if not args or any("qr" in a for a in args):
             res = qr_check()
             if res is None:
-                print("SKIP  qr                 (pip install opencv-python-headless to decode QR codes)")
+                print("SKIP  qr (pip install opencv-python-headless to decode QR codes)")
             else:
-                bad = [r for r in res if not r["ok"]]
-                total += len(res)
-                failed += len(bad)
-                print(f"{'PASS' if not bad else 'FAIL'}  {'qr':<18} {'node':<10} {len(res) - len(bad)}/{len(res)}")
-                for r in bad:
-                    print(f"        x {r['name']}: {r['detail']}")
+                report("qr", "node", res)
         if not args or any(a == "sw" for a in args):     # the offline worker, in Node with a fake network
             res = json.loads(subprocess.run(["node", os.path.join(ROOT, "tests", "sw_check.js")],
                                             capture_output=True, text=True, check=True, timeout=60).stdout)
-            bad = [r for r in res if not r["ok"]]
-            total += len(res)
-            failed += len(bad)
-            print(f"{'PASS' if not bad else 'FAIL'}  {'sw':<18} {'node':<10} {len(res) - len(bad)}/{len(res)}")
-            for r in bad:
-                print(f"        x {r['name']}: {r['detail']}")
+            report("sw", "node", res)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
-    print(f"\n{total - failed}/{total} checks passed" + (f", {failed} FAILED" if failed else ""))
+    print(f"ui: {total - failed}/{total} checks passed" + (f", {failed} FAILED" if failed else "") +
+          f" ({len(files)} tests, {runs} browser runs, {time.time() - t0:.0f}s)")
     sys.exit(1 if failed else 0)
 
 

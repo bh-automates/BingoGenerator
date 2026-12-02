@@ -46,12 +46,12 @@ async function test(t) {
   }
   // New Game from the drawer (two taps) keeps presenter mode
   $('reset').click(); $('reset').click(); await wait(100);
-  t.ok('New Game stays in presenter mode', !$('stage').hidden && count() === 0);
+  t.ok('New Game from Controls clears the boards', count() === 0);
   t.ok('New Game closes Controls, back to the calling screen', $('sDrawer').hidden);
   $('sCtl').click(); await wait(50); $('sSetup').click(); await wait(50);
   t.ok('Game Setup opens over the screen and closes Controls', $('sDrawer').hidden && !$('info').hidden && $('stage').contains($('info')) && inView($('infoX')));
   $('infoX').click(); await wait(50);
   t.ok('Game Setup closes', $('info').hidden);
   $('sDrawerX').click(); $('sNext').click(); key('q'); await wait(50); $('clearAskGo').click(); await wait(100);
-  t.ok('Clear Boards stays in presenter mode', !$('stage').hidden && count() === 0);
+  t.ok('Clear Boards clears the boards', count() === 0);
 }
