@@ -27,16 +27,42 @@ def run(cmd):
     return p.returncode, (p.stdout + p.stderr).strip()
 
 
+def same_quote_fstrings(src):
+    """Lines with a string inside an f-string that reuses an enclosing f-string's quote, e.g. f"{"a"}":
+    fine from Python 3.12 but a syntax error before. (On 3.11 and older, ast.parse already rejects it.)"""
+    import io, tokenize
+    if not hasattr(tokenize, "FSTRING_START"):
+        return []
+    quote = lambda tok: tok.lstrip("rRbBuUfF")[:3] if tok.lstrip("rRbBuUfF")[:3] in ('"""', "'''") else tok.lstrip("rRbBuUfF")[:1]
+    open_q, lines = [], []
+    try:
+        for t in tokenize.generate_tokens(io.StringIO(src).readline):
+            if t.type in (tokenize.STRING, tokenize.FSTRING_START) and open_q and quote(t.string) in open_q:
+                lines.append(t.start[0])
+            if t.type == tokenize.FSTRING_START:
+                open_q.append(quote(t.string))
+            elif t.type == tokenize.FSTRING_END and open_q:
+                open_q.pop()
+    except (tokenize.TokenError, SyntaxError):
+        pass
+    return lines
+
+
 def py39():
-    """Every Python file parses as Python 3.9 (the oldest version the engine supports)."""
+    """Every Python file parses as Python 3.9 (the oldest version the engine supports). ast with
+    feature_version catches newer grammar (match, except*, type parameters); nested same-quote
+    f-strings are checked separately. Not caught: `int | None` annotations evaluated at runtime."""
     bad = []
     for f in ["generate.py"] + glob.glob(os.path.join(ROOT, "engine", "*.py")) + glob.glob(os.path.join(ROOT, "tests", "*.py")) \
             + glob.glob(os.path.join(ROOT, "library", "*", "*.py")):
         path = os.path.join(ROOT, f)
+        src = open(path, encoding="utf-8").read()
         try:
-            ast.parse(open(path, encoding="utf-8").read(), filename=f, feature_version=(3, 9))
+            ast.parse(src, filename=f, feature_version=(3, 9))
         except SyntaxError as e:
             bad.append(f"{os.path.relpath(path, ROOT)}:{e.lineno}: {e.msg} (must run on Python 3.9)")
+        for n in same_quote_fstrings(src):
+            bad.append(f"{os.path.relpath(path, ROOT)}:{n}: a string inside an f-string reuses its quote (needs Python 3.12; use the other quote)")
     return bad
 
 
@@ -68,27 +94,32 @@ def main():
     t0 = time.time()
     steps = []
 
-    rc, out = run([sys.executable, "generate.py", "index"])
-    if rc:
-        print("FAIL rebuild (python3 generate.py index):\n" + out[-2000:])
-        sys.exit(1)
-    for name, fn in (("python 3.9", py39), ("page js", js_syntax)):
-        bad = fn()
-        if bad:
-            print(f"FAIL {name}:\n  " + "\n  ".join(bad))
-            sys.exit(1)
-    steps.append("static")
+    # The library check runs first, against the committed game.json files, before anything is rebuilt.
     rc, out = run([sys.executable, "tests/check_library.py"])
     if rc:
         print(out)
         sys.exit(1)
-    steps.append(out.split(":", 1)[-1].strip().rstrip("."))
+    library = out.split(":", 1)[-1].strip().rstrip(".")
+    bad = py39()
+    if bad:
+        print("FAIL python 3.9:\n  " + "\n  ".join(bad))
+        sys.exit(1)
+    rc, out = run([sys.executable, "generate.py", "index"])
+    if rc:
+        print("FAIL rebuild (python3 generate.py index):\n" + out[-2000:])
+        sys.exit(1)
+    bad = js_syntax()
+    if bad:
+        print("FAIL page js:\n  " + "\n  ".join(bad))
+        sys.exit(1)
+    steps += ["static", library]
     ui = ([] if full else sorted(set(SMOKE + tests)))
     rc, out = run([sys.executable, "tests/run_ui.py", "--no-build"] + ui)
     if rc:
         print(out)
         sys.exit(1)
-    steps.append(out.split(":", 1)[-1].strip())
+    steps.append(out.splitlines()[-1].split(":", 1)[-1].strip())
+    steps += [line.strip() for line in out.splitlines() if line.startswith("SKIP")]   # e.g. no OpenCV for the QR check
     print(f"{'FULL' if full else 'FAST'} ok in {time.time() - t0:.0f}s: " + "; ".join(steps))
 
 

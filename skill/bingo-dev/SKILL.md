@@ -53,7 +53,7 @@ loosen a check to make it pass.
    (`https://github.com/bh-automates/BingoGenerator/compare/main...<branch>?expand=1`):
    ```
    git add -A && git reset -q -- index.html sw.js manifest.webmanifest library/index.json \
-     skill/picture-bingo-generator.zip 'library/*/generations/*/caller.html' 'library/*/svg'
+     skill/picture-bingo-generator.zip 'library/*/generations/*/caller.html' 'library/*/svg/*'
    ```
    The body lists user-visible changes and **Calls I made**.
 10. **Report** in plain language: what changed for the caller and players, fixes along the way,

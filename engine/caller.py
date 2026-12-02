@@ -1110,8 +1110,7 @@ body.player{background:var(--bg)}
 }
 
 /* ===================== One screen for every device ===================== */
-/* the caller IS the old presenter screen: the separate normal view is gone (its board, card grid and
-   checker stay in the page, hidden, as the source of truth for marks and wins) */
+/* the caller is one screen (#stage) for every device; there is no separate normal view */
 
 .stage .s-top .s-tools{gap:8px}
 @media (max-width:1100px),(max-height:520px){.stage .s-tools .lbl{display:none}.stage .s-tools .btn{width:44px;padding:0;justify-content:center}}
@@ -2452,7 +2451,7 @@ document.addEventListener('keydown', e => {
 });
 
 // Game setup panel: which set is loaded, printing and info (kept off the calling screen)
-function setInfo(open, quiet) { $('info').hidden = !open; $('sSetup').setAttribute('aria-expanded', open); if (open) setDrawer(false); if (open && !quiet) $('infoX').focus(); }
+function setInfo(open, quiet) { $('info').hidden = !open; $('sSetup').setAttribute('aria-expanded', open); if (open) setDrawer(false); if (open && !quiet) $('infoX').focus(); if (!open) fileError(''); }
 // Closing Game Setup returns to the calling screen with focus on Controls (where its button lives).
 $('infoClose').onclick = $('infoX').onclick = () => { setInfo(false); $('sCtl').focus(); };
 document.addEventListener('keydown', e => {   // Esc closes Game Setup when it's the top layer

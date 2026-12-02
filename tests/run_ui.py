@@ -107,6 +107,9 @@ def main():
     harness = open(os.path.join(UI, "harness.js"), encoding="utf-8").read()
     files = sorted(f for f in glob.glob(os.path.join(UI, "*.js")) if not f.endswith("harness.js"))
     if args:
+        unknown = [a for a in args if a not in ("qr", "sw") and not any(a in os.path.basename(f) for f in files)]
+        if unknown:   # a misspelled name must not pass by running nothing
+            sys.exit(f"ui: no test matches {', '.join(unknown)} (tests are named after tests/ui/*.js)")
         files = [f for f in files if any(a in os.path.basename(f) for a in args)]
     failed = total = 0
     tmp = tempfile.mkdtemp(prefix="bingo-pages-")

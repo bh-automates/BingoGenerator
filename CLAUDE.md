@@ -16,9 +16,10 @@ changes, and which calls to make yourself versus ask about; the long explanation
   `Claude-Session:` line for the current chat.
 - **Checks:** `python3 tests/check.py` (fast) after each edit; `python3 tests/check.py full` must
   pass before pushing. Both print one line when everything passes.
-- **Screenshots:** `python3 tests/run_ui.py --shots <test>`, only at the sizes and modes a change
-  touches (phone portrait 390x844, phone landscape 844x390, laptop 1600x900; light and Dark).
-  Review them yourself first; send visual changes.
+- **Screenshots:** only at the sizes and modes a change touches (phone portrait 390x844, phone
+  landscape 844x390, laptop 1600x900; light and Dark). `python3 tests/run_ui.py --shots <test>`
+  shoots at the sizes the test lists; `python3 tests/snapshot.py capture DIR` shoots every tab and
+  pop-up at exactly those three. Review them yourself first; send visual changes.
 - **Generated files** (`index.html`, `caller.html`, `game.json`, `sw.js`, `manifest.webmanifest`,
   `library/index.json`, `library/*/svg/`, `skill/*.zip`): never hand-edit them, and don't commit
   them from a branch (CI rebuilds them after a merge). A new saved set's own `settings.json`,
