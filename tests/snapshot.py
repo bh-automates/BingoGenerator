@@ -28,7 +28,6 @@ sys.path.insert(0, ROOT)
 def capture(out):
     import generate
     from engine.pages import cards_html, legend_html
-    from engine.planner import make_cards
     from engine.pdf import html_to_pdf, find_browser
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out)
@@ -38,12 +37,7 @@ def capture(out):
         for sp in sorted(glob.glob(os.path.join(ROOT, "library", "*", "generations", "*", "settings.json"))):
             tag = os.path.basename(os.path.dirname(sp))
             with open(sp) as f:
-                saved = json.load(f)
-            cfg = dict(generate.DEFAULTS)
-            cfg.update({k: v for k, v in saved.items() if k in generate.DEFAULTS})
-            cfg, theme = generate.resolve(cfg)
-            groups = generate.plan(cfg, theme)
-            cards = make_cards(groups, cfg["cards"], cfg["free_space"], cfg["card_seed"])
+                cfg, theme, groups, cards = generate.make_set(generate.settings_cfg(json.load(f)))
             _, data = generate.game_from_settings(sp, write=False)
             with open(os.path.join(out, f"{tag}.game.json"), "w") as f:
                 json.dump(data, f, indent=1, sort_keys=True)
