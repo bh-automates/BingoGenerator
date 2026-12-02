@@ -22,9 +22,12 @@ def find_browser():
 def html_to_pdf(html_path, pdf_path):
     browser = find_browser()
     if browser:
-        subprocess.run([browser, "--headless", "--no-sandbox", "--disable-gpu", "--no-pdf-header-footer",
-                        f"--print-to-pdf={os.path.abspath(pdf_path)}", os.path.abspath(html_path)],
-                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:   # a stuck Chrome must not hang a build
+            subprocess.run([browser, "--headless", "--no-sandbox", "--disable-gpu", "--no-pdf-header-footer",
+                            f"--print-to-pdf={os.path.abspath(pdf_path)}", os.path.abspath(html_path)],
+                           check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=300)
+        except subprocess.TimeoutExpired:
+            raise RuntimeError(f"Chrome took over 5 minutes printing {html_path} - close other Chrome windows and try again.")
         return pdf_path
     try:  # fallback: Playwright, if installed (pip install playwright && playwright install chromium)
         from playwright.sync_api import sync_playwright

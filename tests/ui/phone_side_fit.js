@@ -1,11 +1,11 @@
 // A phone on its side, not full screen, with the browser and system bars showing. Modeled on a
 // OnePlus 12R in Chrome (915x412 before bars): status bar ~24, address bar ~56, and the 3-button
 // navigation bar (~48) on the side (867 wide, or 835 with the camera cutout) or along the bottom
-// (284 tall); plus smaller phones. Page size = window - 143 (see Tests in the bingo-dev skill).
+// (284 tall); plus smaller phones. Sizes are page sizes.
 // With 15 per letter: the Master board fits with no scrolling; the recent-call chips' pictures are
 // at least twice their letter badge and don't overlap the picture, the name or Call Next; and a
 // set without fun facts keeps no empty fact box.
-// sizes: 867x475 835x475 915x427 867x443 844x443 740x433 667x413
+// sizes: 867x332 835x332 915x284 867x300 844x300 740x290 667x270
 // budget: 9000
 async function test(t) {
   await setup();

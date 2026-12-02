@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """The two checks. Each prints one line when everything passes, and only what failed otherwise.
 
-    python3 tests/check.py                  # FAST, after each edit (~10 s): rebuild, Python 3.9 syntax,
+    python3 tests/check.py                  # FAST, after each edit (~5 s): rebuild, Python 3.9 syntax,
                                             #   the page's JavaScript parses, library check, smoke browser tests
     python3 tests/check.py layout facts     # FAST plus these browser tests (every size they list)
-    python3 tests/check.py full             # FULL, before saying a change is done (~2-3 min):
+    python3 tests/check.py full             # FULL, before saying a change is done (~1 min):
                                             #   rebuild, static checks, library check, every browser test, QR, sw.js
 
 Exit status 0 = pass. The underlying scripts still work on their own (add -v to run_ui.py for a line per run).

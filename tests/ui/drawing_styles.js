@@ -1,7 +1,7 @@
 // Drawing styles: one theme drawn several ways (Standard Bingo: classic, ball, fireworks, seasons).
 // Each saved set must show its own drawings, even though every style uses the same names ("7"),
 // and fixed columns keep B 1-15, I 16-30 ... with smaller games using the lowest of each range.
-// sizes: 390x844 844x390 1600x900
+// sizes: 390x701 844x247 1600x757
 // budget: 12000
 async function test(t) {
   await setup();
@@ -39,7 +39,7 @@ async function test(t) {
     await show(pick(style));
     await present();
     for (let i = 0; i < 3; i++) { $('sNext').click(); await wait(300); }
-    const users = [...document.querySelectorAll('#sNow [clip-path], #sPrev [clip-path]')];
+    const users = [...document.querySelectorAll('#sNow [clip-path], #sRecent [clip-path]')];
     const bad = users.filter(el => {
       const id = (el.getAttribute('clip-path').match(/url\(#([^)]+)\)/) || [])[1];
       const cp = id && document.getElementById(id);

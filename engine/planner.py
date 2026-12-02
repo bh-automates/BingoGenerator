@@ -16,14 +16,64 @@ Two steps:
    (4 from N when there's a FREE space). Cards are checked so no two match.
 """
 import random
+from math import ceil, comb, log
 
 LETTERS = "BINGO"
+
+
+# Printed cards must never change, but Python only promises that random() repeats across versions;
+# shuffle() and sample() may change. These are frozen copies of CPython 3.9-3.13's algorithms, built
+# on getrandbits() (the Mersenne Twister, unchanged for decades). check_library proves every saved set
+# still rebuilds to exactly its printed cards.
+def _below(rng, n):
+    """A random int in [0, n), as random.Random._randbelow_with_getrandbits."""
+    if not n:
+        return 0
+    k = n.bit_length()
+    r = rng.getrandbits(k)
+    while r >= n:
+        r = rng.getrandbits(k)
+    return r
+
+
+def _shuffle(rng, x):
+    """As random.Random.shuffle(x)."""
+    for i in reversed(range(1, len(x))):
+        j = _below(rng, i + 1)
+        x[i], x[j] = x[j], x[i]
+
+
+def _sample(rng, population, k):
+    """As random.Random.sample(population, k)."""
+    n = len(population)
+    if not 0 <= k <= n:
+        raise ValueError("Sample larger than population or is negative")
+    result = [None] * k
+    setsize = 21
+    if k > 5:
+        setsize += 4 ** ceil(log(k * 3, 4))
+    if n <= setsize:
+        pool = list(population)
+        for i in range(k):
+            j = _below(rng, n - i)
+            result[i] = pool[j]
+            pool[j] = pool[n - i - 1]
+    else:
+        selected = set()
+        for i in range(k):
+            j = _below(rng, n)
+            while j in selected:
+                j = _below(rng, n)
+            selected.add(j)
+            result[i] = population[j]
+    return result
 
 
 def plan_columns(pool, per_letter, fix_letters=True, alpha=True, seed=2026):
     need = len(LETTERS) * per_letter
     if len(pool) < need:
-        raise ValueError(f"{per_letter} per letter needs {need} icons, but only {len(pool)} are available")
+        raise ValueError(f"{per_letter} per letter needs {need} icons, but only {len(pool)} are available. "
+                         "Draw more icons or lower --per-letter.")
     pool = list(pool[:need])
     rng = random.Random(seed)
     groups = {L: [] for L in LETTERS}
@@ -32,7 +82,7 @@ def plan_columns(pool, per_letter, fix_letters=True, alpha=True, seed=2026):
         by_letter = {L: [n for n in pool if n[0].upper() == L] for L in LETTERS}
         for L, matches in by_letter.items():
             if len(matches) > per_letter:          # too many for one column: random ones stay
-                rng.shuffle(matches)
+                _shuffle(rng, matches)
             groups[L] = matches[:per_letter]
         placed = {n for g in groups.values() for n in g}
         rest = [n for n in pool if n not in placed]
@@ -41,7 +91,7 @@ def plan_columns(pool, per_letter, fix_letters=True, alpha=True, seed=2026):
     if alpha:
         rest = sorted(rest, key=str.lower)
     else:
-        rng.shuffle(rest)
+        _shuffle(rng, rest)
     rest.reverse()                                  # pop() hands them out in order
     for L in LETTERS:
         while len(groups[L]) < per_letter:
@@ -60,18 +110,31 @@ def category_columns(categories, per_letter):
     short = [L for L in LETTERS if len(categories.get(L, {}).get("pictures", [])) < per_letter]
     if short:
         raise ValueError(f"{per_letter} per letter needs {per_letter} pictures in every category, "
-                         f"but {', '.join(short)} {'has' if len(short) == 1 else 'have'} fewer")
+                         f"but {', '.join(short)} {'has' if len(short) == 1 else 'have'} fewer. "
+                         "Add pictures to those categories or lower --per-letter.")
     return {L: list(categories[L]["pictures"][:per_letter]) for L in LETTERS}
 
 
+def max_cards(groups, free_space=True):
+    """How many different cards the columns allow (cards that differ only in order count as the same)."""
+    n = 1
+    for L in LETTERS:
+        n *= comb(len(groups[L]), 4 if (L == "N" and free_space) else 5)
+    return n
+
+
 def make_cards(groups, count, free_space=True, seed=1225):
+    most = max_cards(groups, free_space)
+    if count > most:
+        raise ValueError(f"these columns allow only {most} different cards, and {count} were asked for. "
+                         "Raise --per-letter or make fewer cards.")
     rng = random.Random(seed)
     seen, cards, tries = set(), [], 0
     while len(cards) < count:
         tries += 1
         if tries > count * 1000:
             raise ValueError("couldn't make that many different cards - add pictures or make fewer cards")
-        cols = {L: rng.sample(groups[L], 4 if (L == "N" and free_space) else 5) for L in LETTERS}
+        cols = {L: _sample(rng, groups[L], 4 if (L == "N" and free_space) else 5) for L in LETTERS}
         key = tuple(tuple(sorted(cols[L])) for L in LETTERS)
         if key not in seen:
             seen.add(key)

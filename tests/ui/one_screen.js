@@ -1,4 +1,4 @@
-// sizes: 390x844 844x390 1440x900
+// sizes: 390x701 844x247 1440x757
 // One screen for every device: Master (names where there's room, click to mark; otherwise pictures
 // with a tap tip and a Mark button), Called (newest first), Cards (count line), 4 recent-call slots
 // that never move, no "Called" note, Full Screen and Game Setup buttons, Dark Mode everywhere.

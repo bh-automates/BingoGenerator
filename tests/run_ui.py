@@ -8,19 +8,21 @@
     python3 tests/run_ui.py -v           # a line per test and size (default: one summary line, plus failures)
 
 How it works: each tests/ui/*.js file defines `async function test(t)`. The runner copies
-index.html, adds tests/ui/harness.js and the test, opens it in a fresh Chrome profile at each
-screen size the test asks for, and reads the results the page writes back. A test checks its
-own results with t.ok(name, condition, detail). The QR check runs engine/qr.js in Node and
-decodes the codes with OpenCV (skipped if OpenCV isn't installed).
+index.html, adds tests/ui/harness.js and the test, and tests/ui_driver.js opens it in one headless
+Chrome: each test and size in its own fresh browser context (clean storage), with a page of exactly
+that size, on Chrome's virtual clock (waits take no real time), several at once. It reads the
+results the page writes back. A test checks its own results with t.ok(name, condition, detail).
+The QR check runs engine/qr.js in Node and decodes the codes with OpenCV (skipped if OpenCV isn't
+installed).
 
 Header lines a test can set (in its first comment block):
-    // sizes: 390x844 844x390 1600x900     (default: 1300x900)
+    // sizes: 390x701 844x247 1600x757     (page sizes in CSS px; default: 1300x757)
     // query: ?play=...                     (page URL query, e.g. player mode)
-    // budget: 8000                         (ms of page time to allow; default 9000)
+    // budget: 8000                         (ms of virtual page time to allow; default 9000)
 
 Needs Google Chrome or Chromium (set CHROME=/path/to/chrome if it isn't found) and Node.
 """
-import glob, html, json, os, re, shutil, subprocess, sys, tempfile, time
+import glob, json, os, re, shutil, subprocess, sys, tempfile, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UI = os.path.join(ROOT, "tests", "ui")
@@ -48,43 +50,6 @@ def build_page(test_src, harness):
     page = page[:e + 1] + "window.__dbg = {get G() { return G; }, get T() { return T; }, get called() { return called; }, toggle: n => toggleCall(n), rss: () => renderStageStatus(), resetVoices: () => { voices = []; fillVoices.ids = undefined; document.getElementById('voiceSel').innerHTML = ''; fillVoices(); }};\n" + page[e + 1:]
     j = page.rindex("</body>")
     return page[:j] + "<script>\n" + harness + "\n" + test_src + "\nrunTest(test);\n</script>\n" + page[j:]
-
-
-TEST_CHROME = 143   # px of the window that headless Chrome keeps for itself when the tests were written
-
-
-def chrome_offset(chrome):
-    """How many px of the window this Chrome keeps for itself (143 when the tests were written; other
-    versions differ). Measured once per Chrome version and cached, so sizes mean the same page everywhere."""
-    ver = subprocess.run([chrome, "--version"], capture_output=True, text=True).stdout.strip()
-    cache = os.path.join(tempfile.gettempdir(), "bingo-ui-offset-" + re.sub(r"\W+", "_", ver) + ".txt")
-    if os.path.isfile(cache):
-        return int(open(cache).read())
-    page = os.path.join(tempfile.mkdtemp(prefix="bingo-probe-"), "p.html")
-    open(page, "w").write("<body><script>document.body.setAttribute('data-h', innerHeight)</script></body>")
-    out = run_chrome(chrome, "file://" + page, "800x900", 1000, raw=True)
-    m = re.search(r'data-h="(\d+)"', out)
-    off = 900 - int(m.group(1)) if m else TEST_CHROME
-    open(cache, "w").write(str(off))
-    return off
-
-
-def run_chrome(chrome, url, size, budget, shot=None, raw=False):
-    prof = tempfile.mkdtemp(prefix="bingo-ui-")
-    try:
-        base = [chrome, "--headless", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--mute-audio",
-                f"--user-data-dir={prof}", f"--window-size={size.replace('x', ',')}", f"--virtual-time-budget={budget}"]
-        out = subprocess.run(base + ["--dump-dom", url], capture_output=True, text=True, timeout=120).stdout
-        if shot:
-            subprocess.run(base + [f"--screenshot={shot}", url], capture_output=True, timeout=120)
-    finally:
-        shutil.rmtree(prof, ignore_errors=True)
-    if raw:
-        return out
-    m = re.search(r'data-test-result="([^"]*)"', out)
-    if not m:
-        return [{"name": "page finished the test", "ok": False, "detail": "no result (the test crashed or ran out of time)"}]
-    return json.loads(html.unescape(m.group(1)))
 
 
 def qr_check():
@@ -139,8 +104,6 @@ def main():
     if shots:
         os.makedirs(os.path.join(UI, "shots"), exist_ok=True)
     chrome = find_chrome()
-    extra = chrome_offset(chrome) - TEST_CHROME     # >0: this Chrome keeps more; grow the window to match
-    fix = lambda size: size if not extra else (lambda w, h: f"{w}x{int(h) + extra}")(*size.split("x"))
     harness = open(os.path.join(UI, "harness.js"), encoding="utf-8").read()
     files = sorted(f for f in glob.glob(os.path.join(UI, "*.js")) if not f.endswith("harness.js"))
     if args:
@@ -148,15 +111,32 @@ def main():
     failed = total = 0
     tmp = tempfile.mkdtemp(prefix="bingo-pages-")
     try:
+        jobs = []
         for f in files:
             src = open(f, encoding="utf-8").read()
             name = os.path.basename(f)[:-3]
             page = os.path.join(tmp, name + ".html")
             open(page, "w", encoding="utf-8").write(build_page(src, harness))
             url = "file://" + page + header(src, "query", "")
-            for size in header(src, "sizes", "1300x900").split():
-                shot = os.path.join(UI, "shots", f"{name}-{size}.png") if shots else None
-                report(name, size, run_chrome(chrome, url, fix(size), int(header(src, "budget", "9000")), shot))
+            for size in header(src, "sizes", "1300x757").split():
+                w, h = (int(x) for x in size.split("x"))
+                jobs.append({"id": len(jobs), "name": name, "size": size, "url": url, "w": w, "h": h,
+                             "budget": int(header(src, "budget", "9000")),
+                             "shot": os.path.join(UI, "shots", f"{name}-{size}.png") if shots else None})
+        if jobs:
+            with open(os.path.join(tmp, "jobs.json"), "w") as fh:
+                json.dump(jobs, fh)
+            par = os.environ.get("UI_PARALLEL") or str(min(6, max(2, (os.cpu_count() or 2))))
+            p = subprocess.run(["node", os.path.join(ROOT, "tests", "ui_driver.js"), chrome, os.path.join(tmp, "jobs.json"), par],
+                               capture_output=True, text=True, timeout=1800)
+            if p.returncode:
+                sys.exit("ui: the browser driver failed: " + (p.stderr or p.stdout)[-1500:])
+            outs = {r["id"]: r["out"] for r in json.loads(p.stdout)}
+            for job in jobs:
+                out = outs.get(job["id"])
+                res = json.loads(out) if out else [{"name": "page finished the test", "ok": False,
+                                                    "detail": "no result (the test crashed or ran out of time)"}]
+                report(job["name"], job["size"], res)
                 runs += 1
         if not args or any("qr" in a for a in args):
             res = qr_check()

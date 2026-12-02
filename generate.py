@@ -21,9 +21,12 @@ a --config file, then command-line flags. Run `build --help` for every option.
 """
 import argparse
 import datetime
+import hashlib
 import json
 import os
+import re
 import shutil
+import subprocess
 import sys
 import zipfile
 
@@ -35,10 +38,6 @@ from engine.planner import plan_columns, category_columns, make_cards, LETTERS  
 from engine.pages import cards_html, legend_html               # noqa: E402
 from engine.pdf import html_to_pdf                             # noqa: E402
 from engine.caller import game_data, caller_html, app_icon_svg # noqa: E402
-import hashlib                                                 # noqa: E402
-import shutil as _shutil                                       # noqa: E402
-import subprocess as _subprocess                               # noqa: E402
-import re                                                      # noqa: E402
 
 DEFAULTS = {
     "theme": None,              # required: a folder in library/
@@ -47,7 +46,7 @@ DEFAULTS = {
     "style": None,              # drawing style, for themes drawn several ways (None = preset's)
     "orientation": "landscape", # landscape (tall cards, square cells) | portrait (wide cards)
     "finish": "color",          # color | pastel | grayscale | coloring | sketch
-    "per_letter": 8,            # difficulty: pictures per letter, 5-15 (7-12 picture bingo; 15 = full 75-ball bingo)
+    "per_letter": 8,            # difficulty: pictures per letter, 6-15 (7-12 picture bingo; 15 = full 75-ball bingo)
     "cards": 30,
     "header": True,             # title text on each card
     "header_picture": True,     # scene behind the title (if the theme has scenes)
@@ -96,8 +95,9 @@ def resolve(cfg):
         raise SystemExit(f"Unknown scenes {bad}; theme has: {list(theme.scenes)}")
     if cfg["finish"] not in FINISHES:
         raise SystemExit(f"finish must be one of {FINISHES}")
-    if not 5 <= cfg["per_letter"] <= 15:
-        raise SystemExit("per_letter must be between 5 and 15 (15 = full 75-ball bingo)")
+    if not 6 <= cfg["per_letter"] <= 15:
+        # 5 per letter would put the same pictures on every card (each column uses 5 of its 5)
+        raise SystemExit("per_letter must be between 6 and 15 (15 = full 75-ball bingo)")
     return cfg, theme
 
 
@@ -108,13 +108,30 @@ def plan(cfg, theme):
     return plan_columns(cfg["icons"], cfg["per_letter"], cfg["fix_letters"], cfg["alpha"], cfg["column_seed"])
 
 
-def build(cfg, sample=False, save_as=None, out=None, html_only=False):
+def settings_cfg(saved):
+    """A settings dict (e.g. a saved set's settings.json) on top of DEFAULTS; unknown keys are ignored."""
+    cfg = dict(DEFAULTS)
+    cfg.update({k: v for k, v in saved.items() if k in DEFAULTS})
+    return cfg
+
+
+def make_set(cfg, count=None):
+    """Settings -> (cfg, theme, groups, cards): the column plan and every card. Same settings, same cards."""
     cfg, theme = resolve(cfg)
     try:
         groups = plan(cfg, theme)
-        cards = make_cards(groups, 2 if sample else cfg["cards"], cfg["free_space"], cfg["card_seed"])
+        cards = make_cards(groups, cfg["cards"] if count is None else count, cfg["free_space"], cfg["card_seed"])
     except ValueError as e:
-        raise SystemExit(f"{e}. Draw more icons or lower --per-letter.")
+        raise SystemExit(str(e))
+    return cfg, theme, groups, cards
+
+
+def build(cfg, sample=False, save_as=None, out=None, html_only=False, force=False):
+    cfg, theme, groups, cards = make_set(cfg, 2 if sample else None)
+    if save_as and not sample and not force and os.path.exists(os.path.join(theme.dir, "generations", save_as, "settings.json")):
+        # its cards may already be printed: replacing them would stop the app matching those cards
+        raise SystemExit(f"library/{theme.slug}/generations/{save_as}/ already exists. Its cards may already be printed, "
+                         "so pick a new name (or add --force to replace it on purpose).")
 
     if save_as and not sample:
         folder = os.path.join(theme.dir, "generations", save_as)
@@ -188,15 +205,14 @@ def cmd_build(args):
     cfg = dict(DEFAULTS)
     if args.config:
         with open(args.config) as f:
-            saved = json.load(f)
-        cfg.update({k: v for k, v in saved.items() if k in DEFAULTS})
+            cfg = settings_cfg(json.load(f))
     for k in DEFAULTS:
         v = getattr(args, k, None)
         if v is not None:
             cfg[k] = v
     if not cfg["theme"]:
         raise SystemExit("Pick a theme with --theme (see `generate.py list`) or give --config")
-    build(cfg, sample=args.sample, save_as=args.save_as, out=args.out, html_only=args.html_only)
+    build(cfg, sample=args.sample, save_as=args.save_as, out=args.out, html_only=args.html_only, force=args.force)
 
 
 def set_files(folder):
@@ -212,7 +228,6 @@ def set_files(folder):
 def repo_source():
     """Where the games come from, shown in the caller's Source line: bingo.json's "repo"
     (or else the git remote, as a web link) + today's date."""
-    import subprocess
     repo = None
     cfg_path = os.path.join(ROOT, "bingo.json")
     if os.path.isfile(cfg_path):
@@ -244,12 +259,7 @@ def game_from_settings(settings_path, write=True):
     """Rebuild a saved set's game data from its settings.json (deterministic: same seeds -> same cards).
     Writes game.json + caller.html next to it. Returns (theme, data)."""
     with open(settings_path) as f:
-        saved = json.load(f)
-    cfg = dict(DEFAULTS)
-    cfg.update({k: v for k, v in saved.items() if k in DEFAULTS})
-    cfg, theme = resolve(cfg)
-    groups = plan(cfg, theme)
-    cards = make_cards(groups, cfg["cards"], cfg["free_space"], cfg["card_seed"])
+        cfg, theme, groups, cards = make_set(settings_cfg(json.load(f)))
     folder = os.path.dirname(os.path.abspath(settings_path))
     files = set_files(folder)
     data = game_data(cfg, theme, groups, cards, os.path.basename(folder), files)
@@ -334,11 +344,11 @@ def write_app_files(version):
         with open(os.path.join(app, name), "w") as f:
             f.write(app_icon_svg(maskable))
     # PNG icons need a rasteriser; if none is installed the committed PNGs are kept as they are.
-    rsvg = _shutil.which("rsvg-convert")
+    rsvg = shutil.which("rsvg-convert")
     if rsvg:
         for out, src, size in (("icon-192.png", "icon.svg", 192), ("icon-512.png", "icon.svg", 512),
                                ("icon-maskable-512.png", "icon-maskable.svg", 512), ("apple-touch-icon.png", "icon-maskable.svg", 180)):
-            _subprocess.run([rsvg, "-w", str(size), "-h", str(size), "-o", os.path.join(app, out), os.path.join(app, src)], check=True)
+            subprocess.run([rsvg, "-w", str(size), "-h", str(size), "-o", os.path.join(app, out), os.path.join(app, src)], check=True)
     manifest = {
         "id": "./", "name": "Picture Bingo Caller", "short_name": "Bingo Caller",
         "description": "Call picture bingo games: random calls, read-aloud, master board and card checker.",
@@ -545,7 +555,8 @@ def main(argv=None):
         b.add_argument("--" + k.replace("_", "-"), dest=k)
     b.add_argument("--card-seed", dest="card_seed", type=int)
     b.add_argument("--column-seed", dest="column_seed", type=int)
-    b.add_argument("--save-as", dest="save_as", help="save to library/<theme>/generations/NAME/")
+    b.add_argument("--save-as", dest="save_as", help="save to library/<theme>/generations/NAME/ (a new name; see --force)")
+    b.add_argument("--force", action="store_true", help="with --save-as: replace a saved set that already exists")
     b.add_argument("--out", help="output folder (default output/<theme>/)")
     b.add_argument("--sample", action="store_true", help="1 sheet of cards + legend")
     b.add_argument("--html-only", dest="html_only", action="store_true", help="skip PDF printing")

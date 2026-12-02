@@ -1,8 +1,8 @@
 // Controls on every screen: the close button and the Game Setup gear under it sit top right and stay
 // put while the settings scroll; Game Setup is also the last button in Game Settings (after Undo and
 // New Game) and folds away with that section; both open Game Setup. On a phone on its side Call
-// Settings and Game Settings sit side by side. (Page = window - 143: 332 and 270 px tall.)
-// sizes: 867x475 667x413 390x844 1600x900
+// Settings and Game Settings sit side by side. (Sizes are page sizes: 332 and 270 px tall.)
+// sizes: 867x332 667x270 390x701 1600x757
 async function test(t) {
   await setup(); await present();
   $('sCtl').click(); await wait(150);

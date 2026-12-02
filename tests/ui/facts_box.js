@@ -1,4 +1,4 @@
-// sizes: 390x844 844x390 1600x900
+// sizes: 390x701 844x247 1600x757
 // The picture never changes size between calls: the fun fact sits in a fixed two-line box
 // (long facts shrink to fit, short ones are centered). Also: the tab order.
 async function test(t) {

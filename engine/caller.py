@@ -369,11 +369,10 @@ h2{font-size:15px;margin:16px 0 4px;color:var(--muted);text-transform:uppercase;
 .stage .s-wait{font-size:clamp(28px,4vw,60px);color:var(--muted);font-weight:600}
 .stage .s-side{display:flex;flex-direction:column;gap:1.2vh;min-height:0;overflow:hidden}
 
-.stage .s-side h3{margin:0;font-size:clamp(14px,1.4vw,20px);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-.stage .s-prev{display:flex;align-items:center;gap:12px;background:#f6f6f9;border-radius:12px;padding:8px 12px;font-size:clamp(16px,1.6vw,26px);font-weight:600}
-.stage .s-prev svg{width:clamp(36px,4vw,64px);height:clamp(36px,4vw,64px);flex:0 0 auto}
-.stage .s-prev b{font-family:Bitter,Georgia,serif;font-weight:900}
-.stage .s-count{font-size:clamp(16px,1.6vw,24px);font-weight:700;color:var(--muted)}
+
+
+
+
 .stage .s-bar{display:flex;align-items:center;gap:12px;padding:12px 3vw;border-top:1px solid var(--line);background:#fafafb}
 .stage .s-bar .btn.primary{width:auto;min-width:220px}
 .stage .s-bar .countdown{flex:1;margin:0;max-width:420px}
@@ -419,13 +418,12 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
 .s-cg div.win{background:var(--outer);border-color:var(--outer);color:#fff}
 .s-cg div.win::after{content:"";display:inline-block;width:9px;height:9px;margin-left:2px;background:currentColor;-webkit-mask:var(--star) center/contain no-repeat;mask:var(--star) center/contain no-repeat}
 .s-note{font-size:clamp(13px,1.1vw,16px);color:var(--muted);margin:6px 0 0;font-weight:600}
-.s-count .bingos{color:var(--outer);white-space:nowrap}
+
 /* while the status panel is showing, "Last called" is compact (3 items) to give it room */
-.stage.status-on .s-prev{padding:5px 10px;font-size:clamp(14px,1.3vw,21px);gap:10px}
-.stage.status-on .s-prev svg{width:clamp(28px,2.6vw,44px);height:clamp(28px,2.6vw,44px)}
-.stage.status-on #sPrev .s-prev:nth-child(n+4){display:none}
-#sPrev{display:flex;flex-direction:column;gap:6px}
-.stage.view-board .s-side h3,.stage.view-board #sPrev{display:none}   /* the Called board already shows every call */
+
+
+
+
 .s-wl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
 .s-wl li{display:flex;align-items:center;gap:10px;background:#f6f6f9;border-radius:10px;padding:7px 10px;font-size:clamp(14px,1.3vw,20px)}
 .s-wl .callno{font-weight:700;color:var(--muted);font-size:.8em;min-width:4.6em}
@@ -437,10 +435,9 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
   .stage .s-now svg{width:min(34vh,72vw);height:min(34vh,72vw)}
   .stage .s-call{font-size:clamp(30px,8.5vw,84px)}
   .stage .s-side{border-top:1px solid var(--line);padding-top:1.5vh}
-  .stage .s-side h3{display:none}
-  .stage #sPrev{flex-direction:row;flex-wrap:wrap;gap:6px}
-  .stage.status-on #sPrev .s-prev:nth-child(n+3){display:none}
-  .stage .s-prev{flex:1 1 40%;min-width:0}
+  
+  
+  
   .stage .s-bar{flex-wrap:wrap;gap:8px 10px;padding:10px 4vw calc(10px + env(safe-area-inset-bottom))}
   .stage .s-bar .btn.primary{flex:1 1 auto;min-width:0}
   .stage .s-bar .countdown{flex:1 1 100%;min-width:0;max-width:none;order:3}
@@ -448,7 +445,7 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
   .stage .s-top{height:auto;min-height:clamp(64px,9vh,120px);padding:6px 0}
   .stage .s-top .words{padding:0 120px}
   .stage .s-hcount{display:block}
-  .stage #sCount{display:none}
+  
   .stage .s-drawer{right:2vw;left:2vw;width:auto}
   .stage.view-board .s-now svg{width:min(24vh,56vw);height:min(24vh,56vw)}   /* Called board needs the room */
   .stage.view-board .s-call{font-size:clamp(26px,7vw,72px)}
@@ -469,7 +466,6 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
   .stage .s-main{padding:1vh 3vw;gap:2vw;grid-template-columns:minmax(0,1fr) minmax(270px,36vw)}
   .stage .s-now svg{width:min(42vh,30vw);height:min(42vh,30vw)}
   .stage .s-call{font-size:clamp(26px,4.6vw,48px);margin-top:0}
-  .stage .s-side h3,.stage #sPrev{display:none}
   .stage .s-bar{padding:6px 3vw calc(6px + env(safe-area-inset-bottom));gap:8px}
   .stage .s-bar .btn{min-height:40px;padding:6px 12px}
   .stage .s-bar .btn.primary{min-width:160px;padding:8px 14px;font-size:17px}
@@ -477,7 +473,7 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
   .stage .s-drawer{padding-top:8px;padding-bottom:8px}
   .stage .s-hcount{display:block;font-size:12px}   /* count moves up into the header */
   .stage .s-top .words{gap:0}
-  .stage #sCount{display:none}
+  
   .stage .s-side{gap:6px}
 }
 /* Presenter, landscape: the status panel runs the full height on the right and the call controls sit
@@ -840,13 +836,12 @@ input.switch:focus-visible{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 5px #2E6
 .stage .s-top .words,.stage .s-top .s-tools{z-index:1}
 .stage .s-top .words{text-shadow:0 0 8px #fff,0 0 16px #fff,0 0 24px #fff;gap:6px}
 .stage .s-tools span{font-family:inherit;font-size:inherit;font-weight:inherit;color:inherit}
-.stage .s-side h3:has(+ #sPrev:empty){display:none}
 .stage .s-hcount span{font-family:Inter,system-ui,sans-serif;font-weight:600;font-size:inherit;color:inherit}
 .stage .s-hcount{display:flex!important;gap:8px;justify-content:center;flex-wrap:wrap;text-shadow:none}
 .stage .s-hcount .pill{background:rgba(255,255,255,.88);box-shadow:0 1px 2px rgba(0,0,0,.08);height:32px;font-size:14px}
 .stage .s-hcount .pill.red{background:#FBE7EA}
 .stage .s-hcount .pbar{width:56px}
-.stage #sCount{display:none!important}
+
 .stage .s-tools .btn{background:rgba(255,255,255,.9);border-color:rgba(0,0,0,.1);backdrop-filter:blur(4px)}
 .stage .s-tools #sCtl[aria-expanded=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .stage .s-main{padding:2vh 3vw}
@@ -867,8 +862,7 @@ input.switch:focus-visible{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 5px #2E6
 .s-startp b{color:var(--sink)}
 /* side panel: a card with tabs and a separate eye */
 .stage .s-side{background:var(--sface);border:1px solid var(--sline);border-radius:20px;padding:16px;margin:0}
-.stage .s-side h3{color:var(--smuted);font-size:clamp(12px,1vw,15px)}
-.stage .s-prev{background:var(--schip);color:var(--sink)}
+
 .s-tabs{display:flex;align-items:center;gap:8px;max-width:100%}
 .s-seg{border:0;background:var(--schip);border-radius:10px;padding:3px;gap:2px;min-width:0;flex:0 1 auto}
 .s-seg button,.s-seg button + button{border:0;border-radius:8px;background:transparent;color:var(--smuted);min-height:34px;padding:6px 14px}
@@ -1042,13 +1036,7 @@ body.player{background:var(--bg)}
   
 }
 /* phone portrait presenter: "Last Called" as picture chips only, so the tabs keep their room */
-@media (orientation:portrait) and (max-width:600px){
-  .stage #sPrev{flex-wrap:nowrap;gap:6px}
-  .stage .s-prev,.stage.status-on .s-prev{flex:0 0 auto;padding:4px;gap:0;border-radius:10px}
-  .stage .s-prev span{display:none}
-  .stage .s-prev svg,.stage.status-on .s-prev svg{width:40px;height:40px}
-  .stage.status-on #sPrev .s-prev:nth-child(n+3){display:flex}
-}
+
 /* the close button (and, on a phone on its side, a Game Setup gear under it) */
 .s-drawer .dtools{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:8px;z-index:2}
 .s-drawer .dtools .dx{position:static}
@@ -1082,7 +1070,7 @@ body.player{background:var(--bg)}
 .stage.dark .help kbd{background:#24252B;border-color:#3A3B42;color:var(--sink)}
 .stage.dark .s-card-in .btn:not(.primary),.stage.dark .help .btn:not(.primary):not(.danger){background:#24252B;border-color:#3A3B42;color:var(--sink)}
 .stage.dark .help .btn.warn{color:#FF9BAC;border-color:#6A2A36}
-.stage.dark .s-prev b,.stage.dark .s-wl .card{filter:brightness(1.9) saturate(1.1)}   /* dark letter colours on dark chips */
+.stage.dark .s-wl .card{filter:brightness(1.9) saturate(1.1)}   /* dark letter colours on dark chips */
 
 /* ===================== Recent calls beside the picture (portrait) ===================== */
 .s-recent{display:none}
@@ -1092,7 +1080,6 @@ body.player{background:var(--bg)}
     --pv:min(48px,11vw,5.4vh)}
   .stage .s-recent:empty,.stage.view-board .s-recent{display:none}
   .stage .s-now{grid-row:1;grid-column:1}.stage .s-side{grid-row:2;grid-column:1}
-  .stage .s-side h3,.stage #sPrev{display:none!important}
   .s-pv{position:relative;width:var(--pv);height:var(--pv);border-radius:10px;background:color-mix(in srgb,var(--c) 18%,var(--sface));
     border:1.5px solid color-mix(in srgb,var(--c) 45%,transparent);display:flex;align-items:center;justify-content:center}
   .s-pv svg{width:74%;height:74%}
@@ -1109,7 +1096,6 @@ body.player{background:var(--bg)}
   .stage .s-recent{display:flex;flex-direction:column;justify-content:center;gap:8px;grid-column:1;grid-row:2;justify-self:end;align-self:start;
     z-index:1;margin-right:1vw;--pv:min(72px,calc((min(52vh,42vw) - 32px) / 5))}
   .stage .s-recent:empty,.stage.view-board .s-recent{display:none}
-  .stage .s-side h3,.stage #sPrev{display:none!important}
   .s-pv{position:relative;width:var(--pv);height:var(--pv);border-radius:12px;background:color-mix(in srgb,var(--c) 18%,var(--sface));
     border:1.5px solid color-mix(in srgb,var(--c) 45%,transparent);display:flex;align-items:center;justify-content:center}
   .s-pv svg{width:74%;height:74%}
@@ -1159,6 +1145,8 @@ body.player{background:var(--bg)}
 #info .note,#info .note li,#info .src{font-size:13px;line-height:1.5;color:var(--muted);margin:0 0 8px}
 #info .note b,#info .note i{color:var(--ink)}
 #info .note b{font-weight:600}
+#info .ferr{font-size:13px;line-height:1.5;font-weight:600;color:#B00D27;margin:8px 0 0}
+.stage.dark #info .ferr{color:#FF9BAC}
 #info ol.note,#info ul.note{padding-left:20px}
 #info .note li{margin:0 0 4px}
 #info a:not(.btn){color:var(--inner);font-weight:600}
@@ -1435,7 +1423,7 @@ body.player{background:var(--bg)}
   <div class="s-main">
     <div class="s-now" id="sNow"></div>
     <div class="s-recent" id="sRecent" aria-label="Recent calls"></div>
-    <div class="s-side"><h3>Last Called</h3><div id="sPrev"></div><div class="s-count" id="sCount"></div>
+    <div class="s-side">
       <div class="s-tabs"><div class="s-seg" role="group" aria-label="Show"><button type="button" id="sViewBoard" aria-pressed="true">Master</button><button type="button" id="sViewCalled" aria-pressed="false">Called</button><button type="button" id="sViewCards" aria-pressed="false">Cards</button><button type="button" id="sViewWins" aria-pressed="false">Winners</button></div><button type="button" class="eye" id="sEye" aria-pressed="true" aria-label="Hide this panel" title="Show / hide this panel">{{i:eye}}</button></div>
       <div class="s-status" id="sStatus"></div>
     </div>
@@ -1563,6 +1551,7 @@ body.player{background:var(--bg)}
         <p class="note">Have a set that isn’t listed? Load its <b>game.json</b>: yours, or one someone shared.</p>
         <button class="btn" id="openBtn" type="button">{{i:upload}}Open Game File…</button>
         <input type="file" id="file" accept=".json,application/json" hidden>
+        <p class="ferr" id="fileErr" role="alert" hidden></p>
       </div>
       <h2>Tips</h2>
       <ul class="note tips">
@@ -2172,8 +2161,6 @@ function renderStage() {
   $('sRecent').innerHTML = [0, 1, 2, 3].map(i => { const n = prev[i];
     return n ? '<div class="s-pv" style="--c:' + G.letter_colors[letterOf[n]] + '" title="' + letterOf[n] + ' ' + esc(n) + '"><b>' + letterOf[n] + '</b>' + (T.icons[n] || '') + '</div>'
              : '<div class="s-pv empty" aria-hidden="true"></div>'; }).join('');
-  $('sPrev').innerHTML = called.slice(-5, -1).reverse().map(n => '<div class="s-prev">' + (T.icons[n] || '') +
-    '<span><b style="color:' + tc(letterOf[n]) + '">' + letterOf[n] + '</b> ' + esc(n) + '</span></div>').join('');
   $('sNext').disabled = called.length === ALL.length;
   placeRecent(); requestAnimationFrame(() => { fitHalo(); placeRecent(); });
   renderStageStatus();
@@ -2205,8 +2192,6 @@ function renderStageStatus() {
   // "# called · # cards have bingo" on one line
   let n = 0;
   if (anyCond) G.cards.forEach(card => { if (evalCard(card, cs).met.length) n++; });
-  $('sCount').innerHTML = called.length + ' of ' + ALL.length + ' called' +
-    (anyCond && $('sShowCount').checked ? ' · <span class="bingos">' + (n ? n + (n === 1 ? ' card has' : ' cards have') + ' bingo' : 'no bingos yet') + '</span>' : '');
   $('sCountTop').innerHTML = '<span class="pill"><span class="pt">' + called.length + ' / ' + ALL.length + ' called</span><span class="pbar"><span style="width:' + (called.length / ALL.length * 100) + '%"></span></span></span>' +
     (anyCond && $('sShowCount').checked ? '<span class="pill' + (n ? ' red' : '') + '">' + (n ? ic('trophy') + '<span class="pt">' + n + (n === 1 ? ' bingo' : ' bingos') + '</span>' : '<span class="pt">No bingos yet</span>') + '</span>' : '');
   [['sViewCards', 'cards'], ['sViewWins', 'wins'], ['sViewBoard', 'board'], ['sViewCalled', 'called']].forEach(([id, v]) => $(id).setAttribute('aria-pressed', sShow && sView === v));
@@ -2507,6 +2492,7 @@ function evalCard(card, calledSet) {
 }
 
 // Which cards have bingo after each call; new winners get the chime and the bingo moment.
+// Callers redraw the screen afterwards (renderStage), which draws the tabs panel once.
 let prevWinners = new Set();
 function updateWinners(flashNew) {
   if (!G) return;
@@ -2515,7 +2501,6 @@ function updateWinners(flashNew) {
   const fresh = [...winners].filter(no => !prevWinners.has(no));
   prevWinners = winners;
   if (flashNew && fresh.length) announceWinners(fresh);
-  renderStageStatus();
 }
 // Winners log: for each card, the call number on which it FIRST won (under the ticked
 // conditions). Worked out from the call order, so it stays right after undo or changes.
@@ -2524,6 +2509,9 @@ function winLog() {
   const pats = [];
   if ($('winLine').checked) LINES.forEach(l => pats.push(['Line', l]));
   if ($('winCorners').checked) pats.push(['Four Corners', CORNERS]);
+  if ($('winX').checked) pats.push(['X', X5]);
+  if ($('winPlus').checked) pats.push(['Plus', PLUS]);
+  if ($('winFrame').checked) pats.push(['Picture Frame', FRAME]);
   if ($('winAll').checked) pats.push(['Cover All', ALL25]);
   const out = [];
   G.cards.forEach((card, i) => {
@@ -2628,8 +2616,11 @@ function fillSets(themeSlug, pickId) {
 // so sets from any theme (or anyone) can be loaded.
 $('openWrap').hidden = false;
 $('openBtn').onclick = () => $('file').click();
+// A file that can't be used says why under the button and leaves Game Setup open to try another.
+function fileError(msg) { $('fileErr').textContent = msg; $('fileErr').hidden = !msg; if (msg) $('file').value = ''; }
 $('file').onchange = async () => {
   const f = $('file').files[0]; if (!f) return;
+  fileError('');
   try {
     const g = JSON.parse(await f.text());
     if (!g.columns || !g.cards || !g.letters) throw new Error('not a game.json');
@@ -2645,7 +2636,7 @@ $('file').onchange = async () => {
     }
     const art = themeArt(g);
     if (!DATA.themes[g.theme] || g.letters.some(L => (g.columns[L] || []).some(n => !art.icons[n]))) {
-      setInfo(false); return;
+      fileError('That file is missing some pictures. Rebuild it with the latest generator, or open its own caller.html.'); return;
     }
     g.id = g.id || (g.theme + '/' + f.name); g.label = (g.label || f.name) + ' (opened)';
     if (!DATA.library) { DATA.library = true; $('fixed').hidden = true; $('pick').hidden = false;
@@ -2654,7 +2645,7 @@ $('file').onchange = async () => {
       $('themeSel').onchange = () => fillSets($('themeSel').value);
       $('setSel').onchange = () => load(DATA.games.find(x => x.id === $('setSel').value)); }
     DATA.games.push(g); $('themeSel').value = g.theme; fillSets(g.theme, g.id); setInfo(false);
-  } catch (e) { setInfo(false); }
+  } catch (e) { fileError('Couldn’t read that file. Choose a game.json from a saved set.'); }
   $('file').value = '';
 };
 

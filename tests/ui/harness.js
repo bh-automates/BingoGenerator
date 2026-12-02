@@ -2,6 +2,7 @@
 // A test is `async function test(t)`; call t.ok(name, condition, detail) for each check.
 const $ = id => document.getElementById(id);
 const wait = ms => new Promise(r => setTimeout(r, ms));
+const until = async (cond, ms = 2000) => { for (let t = 0; t < ms && !cond(); t += 20) await wait(20); return !!cond(); };   // wait for something async (a file read)
 const key = (k, target = document) => target.dispatchEvent(new KeyboardEvent('keydown', {key: k, bubbles: true, cancelable: true}));
 const boardNames = () => { const G = window.__dbg.G; return G.letters.flatMap(L => G.columns[L]); };   // master board order
 const callFirst = n => boardNames().slice(0, n).forEach(x => window.__dbg.toggle(x));  // mark (by hand) the first n pictures

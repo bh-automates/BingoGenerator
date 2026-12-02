@@ -1,8 +1,8 @@
 // Phones on their side: the countdown stays in the left column with short words under its bar,
 // Call Next stays on one line, and the header's title, subtitle, pills and buttons share one centre
 // line without running into each other. Laptops and TVs: the pills never touch the header's line.
-// (Real page heights: each size is the window, 143 px taller than the page.)
-// sizes: 568x463 640x503 667x518 740x503 844x533 932x573 844x676 1280x720 1366x793 1440x943 1536x860 1600x1043 1920x1223
+// (Sizes are page sizes.)
+// sizes: 568x320 640x360 667x375 740x360 844x390 932x430 844x533 1280x577 1366x650 1440x800 1536x717 1600x900 1920x1080
 // budget: 9000
 async function test(t) {
   await setup(); await present();

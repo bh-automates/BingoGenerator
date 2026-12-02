@@ -37,7 +37,7 @@ python3 generate.py new-theme easter --name "Easter"      # start a new theme pa
 | `--style` | a drawing style, for themes drawn several ways (Standard Bingo: `plain`, `ball`, `fireworks`, `seasons`) | the preset's |
 | `--orientation` | `landscape` (tall cards, square cells, name under picture) · `portrait` (wide cards) | landscape |
 | `--finish` | `color` · `pastel` · `grayscale` · `coloring` (coloring page) · `sketch` (hand-drawn wobble) | color |
-| `--per-letter` | difficulty: 5–15 pictures per letter (7–8 quick, 9–12 standard, 13–15 full bingo; 15 = 75-ball) | 8 |
+| `--per-letter` | difficulty: 6–15 pictures per letter (7–8 quick, 9–12 standard, 13–15 full bingo; 15 = 75-ball) | 8 |
 | `--cards` | how many cards | 30 |
 | `--header / --no-header` | title on each card | on |
 | `--header-picture / --no-header-picture` | light scene behind the title | on |
@@ -47,7 +47,7 @@ python3 generate.py new-theme easter --name "Easter"      # start a new theme pa
 | `--free-space / --no-free-space` | FREE center square | on |
 | `--title --subtitle --free-top --free-bottom` | card text | from the theme (if unset: theme name + "Picture Bingo", and plain "FREE") |
 | `--card-seed` | change to get a new set of cards with the same plan | 1225 |
-| `--save-as NAME` | keep this run in `library/<theme>/generations/NAME/` | — |
+| `--save-as NAME` | keep this run in `library/<theme>/generations/NAME/` (refuses an existing set, whose cards may be printed; `--force` replaces it) | — |
 | `--sample` | 1 sheet of cards + legend | — |
 
 ## How it's organized
@@ -200,16 +200,16 @@ If the rebuild can't push, set **Settings → Actions → General → Workflow p
 Changing the app or engine? Read **`skill/bingo-dev/SKILL.md`** first: the routine (branch, change, test, look, document), the map of the code, a checklist of the rules this project learned the hard way (full screen, Esc, touch, layout, printed cards), and recipes for common changes. The long explanations are in `skill/bingo-dev/references/`.
 
 ```bash
-python3 tests/check.py                # fast check after each edit (~10 s): rebuild, syntax, library, smoke browser tests
+python3 tests/check.py                # fast check after each edit (~5 s): rebuild, syntax, library, smoke browser tests
 python3 tests/check.py layout facts   # the fast check plus these browser tests
-python3 tests/check.py full           # everything, before you push (~2-3 min)
+python3 tests/check.py full           # everything, before you push (~1 min)
 python3 tests/run_ui.py --shots layout   # screenshots of a test to tests/ui/shots/
 python3 tests/snapshot.py capture DIR    # render every sheet and caller screen, to compare before/after a refactor
 ```
 
 Each check prints one line when everything passes and only the failures otherwise. Generated files (`index.html`, every `caller.html`, `library/index.json`, `svg/`, `sw.js`) are rebuilt by GitHub after a merge, so branches don't commit them.
 
-Tests live in `tests/ui/*.js` (one file per area); add one for every feature or bug fix. They need Google Chrome or Chromium and Node; the QR check also uses `pip install opencv-python-headless`.
+Tests live in `tests/ui/*.js` (one file per area); add one for every feature or bug fix. They need Google Chrome or Chromium and Node 22 or newer; the QR check also uses `pip install opencv-python-headless`.
 
 **With Claude:** add `skill/bingo-dev/SKILL.md` as a skill so development follows the same routine. In Claude Code, `.claude/agents/bingo-reviewer.md` adds a reviewer that runs the tests and checks a branch against the rules with fresh eyes, without editing anything (ask: "have the bingo-reviewer review this branch"). `CLAUDE.md` holds the owner's standing preferences, [docs/BRIEF.md](docs/BRIEF.md) is a template for handing Claude a whole batch of changes at once, and [docs/PRODUCT_BRIEF.md](docs/PRODUCT_BRIEF.md) is one for starting a whole app in one go ([filled in for this caller](docs/PRODUCT_BRIEF_BINGO.md)).
 

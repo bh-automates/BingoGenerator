@@ -6,32 +6,31 @@ must not change output.
 ## Browser tests
 
 `tests/ui/<name>.js` defines `async function test(t)` and checks with `t.ok(name, condition, detail)`.
-Header lines (first comment block): `// sizes: 390x844 1600x900`, `// query: ?play=...`,
-`// budget: 9000` (ms of page time; default 9000; default size 1300x900).
+Header lines (first comment block): `// sizes: 390x701 1600x757`, `// query: ?play=...`,
+`// budget: 9000` (ms of virtual page time; default 9000; default size 1300x757).
 
 Helpers from `tests/ui/harness.js`: `$`, `wait`, `key`, `setup()`, `present()`, `boardNames()`,
 `callFirst(n)`, `callNames([...])`, `count()`, `visible`, `inView`, `overlaps([...ids])`, `fits(el)`.
 `window.__dbg.G` / `.T` give the loaded game and pictures, `.called` the calls so far,
 `.toggle(name)` marks by hand, `.rss()` redraws the tabs panel, `.resetVoices()` empties the voice list.
 
-- Each run uses a fresh browser profile. Write the check so it would have failed before your fix.
+- Each test and size runs in a fresh browser context (clean storage). Write the check so it would
+  have failed before your fix. Wait for something asynchronous (a file read) with `until(cond)`,
+  not a fixed `wait()`.
 - `callFirst()` / `callNames()` mark by hand and leave the start screen showing. Make calls with
   `$('sNext').click()` when the call area matters.
-- **Sizes are windows, and the page is 143 px shorter** (headless `--dump-dom` keeps browser
-  chrome; 143 px is how much the Chrome the tests were written on kept). So `844x390` tests an
-  844x247 page; to test a real height H, list `WxH+143` (e.g. `844x463` for a 320 px page) and put
-  `innerHeight` in the detail. `run_ui.py` measures the Chrome it runs and corrects for any other
-  offset, so sizes mean the same page on every Chrome version.
-- Cost is per file × size (one Chrome launch each), not per `t.ok`. Add checks to an existing test
-  of the same area rather than a new file, and list only the sizes the behavior depends on.
+- **Sizes are exact page sizes** in CSS px (`tests/ui_driver.js` sets the page to that size in one
+  headless Chrome, on its virtual clock, several tests at once). A phone on its side with the
+  browser bar showing is about `844x320`; upright, about `390x701`. Older tests list the page heights
+  they were written for (701, 247, 757: the old 143 px browser-chrome offset taken off).
+- Cost is per file × size, not per `t.ok`. Add checks to an existing test of the same area rather
+  than a new file, and list only the sizes the behavior depends on. Needs Node 22+ (built-in WebSocket).
 
 ## Screenshots
 
 `python3 tests/run_ui.py --shots <test>` saves one picture per size of the test's end state to
-`tests/ui/shots/`. They come from a second run of the same test in the same profile, so saved state
-(calls, settings) can be doubled in the picture; CSS transitions may not finish under headless
-virtual time (a button can look un-toggled); and a page scrolled by the test can render blank. To
-photograph something low on the page, hide the sections above it instead of scrolling.
+`tests/ui/shots/`, at exactly the page size, after animations finish. A page scrolled by the test
+can render blank: to photograph something low on the page, hide the sections above it instead.
 
 Look only at what the change touches: the sizes (390x844, 844x390, 1600x900) and modes (light,
 Dark) where it shows. To see every tab and pop-up at once, `tests/snapshot.py capture DIR` saves

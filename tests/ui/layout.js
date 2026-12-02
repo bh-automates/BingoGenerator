@@ -1,6 +1,6 @@
 // The caller screen at every screen shape: nothing overlaps, nothing is off screen,
 // and the All cards and Called panels fit without a scrollbar (drawer open or closed).
-// sizes: 390x844 844x390 932x430 820x1180 1180x820 1600x900 1920x1080
+// sizes: 390x701 844x247 932x287 820x1037 1180x677 1600x757 1920x937
 async function test(t) {
   await setup();
   $('winCorners').checked = true; $('winCorners').onchange();

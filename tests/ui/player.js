@@ -1,7 +1,7 @@
 // Player card: matches the printed card's pictures, marks and un-marks, shows BINGO under the
 // link's patterns, saves marks, and caller shortcuts are off.
 // query: ?play=christmas%2F2026-11-27-christ-centered-30-cards&win=line,x&card=7
-// sizes: 390x844
+// sizes: 390x701
 async function test(t) {
   await wait(400);
   const G = window.__dbg.G;

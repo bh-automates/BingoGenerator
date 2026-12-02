@@ -1,6 +1,6 @@
 // Hold Call Next for 3 seconds: Auto-Call on (or off when it's running). A tap is a normal call,
 // a finished hold doesn't also call, the button says so on a second line and never changes size.
-// sizes: 390x844 844x390 844x463 1600x900
+// sizes: 390x701 844x247 844x320 1600x757
 // budget: 26000
 async function test(t) {
   await setup(); await present();

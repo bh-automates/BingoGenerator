@@ -1,6 +1,6 @@
 // Called board with 8, 10, 12 and 15 pictures per letter: pictures stay at least 16px and the
 // panel never scrolls; tapping a picture shows its name.
-// sizes: 390x844 844x390 932x430 1180x820 1920x1080
+// sizes: 390x701 844x247 932x287 1180x677 1920x937
 async function test(t) {
   await setup();
   callFirst(14);

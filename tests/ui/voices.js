@@ -3,7 +3,7 @@
 // "Google …" voices, which can silently fall back to the device voice) sit last in a labelled group.
 // Voices that arrive late (phones, often with no "voiceschanged" event) still fill the list, and Test
 // Voice speaks with exactly the voice the list shows.
-// sizes: 1300x900
+// sizes: 1300x757
 // budget: 20000
 async function test(t) {
   await setup();
