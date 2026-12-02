@@ -17,5 +17,14 @@ async function test(t) {
   t.ok('the terminal command wraps between words, not off the edge', cmd.scrollWidth <= cmd.clientWidth + 1 && cmd.querySelectorAll('span').length >= 10);
   t.ok('print buttons are not link-colored', getComputedStyle(document.querySelector('#printBtns a.btn')).color !== getComputedStyle($('skillZip')).color);
   t.ok('tips are a list', document.querySelectorAll('#info .tips li').length === 5);
+  // a file that can't be used says why under Open Game File, and Game Setup stays open
+  const pick = async (text, name) => { const dt = new DataTransfer(); dt.items.add(new File([text], name)); $('file').files = dt.files;
+    $('file').dispatchEvent(new Event('change')); await wait(80); };
+  $('openWrap').hidden = false;
+  await pick('{not json', 'broken.json');
+  t.ok('a broken file says so and Game Setup stays open', !$('info').hidden && visible($('fileErr')) && /Couldn.t read that file/.test($('fileErr').textContent), $('fileErr').textContent);
+  await pick(JSON.stringify({theme: 'nope', letters: ['B'], columns: {B: ['Ghost']}, cards: [[]]}), 'other.json');
+  t.ok('a file with missing pictures says so', !$('info').hidden && /missing some pictures/.test($('fileErr').textContent), $('fileErr').textContent);
+  t.ok('the message is in the warning red at body size', getComputedStyle($('fileErr')).color === 'rgb(176, 13, 39)' && getComputedStyle($('fileErr')).fontSize === '13px');
   $('info').hidden = true;
 }

@@ -16,6 +16,7 @@ Two steps:
    (4 from N when there's a FREE space). Cards are checked so no two match.
 """
 import random
+from math import comb
 
 LETTERS = "BINGO"
 
@@ -23,7 +24,8 @@ LETTERS = "BINGO"
 def plan_columns(pool, per_letter, fix_letters=True, alpha=True, seed=2026):
     need = len(LETTERS) * per_letter
     if len(pool) < need:
-        raise ValueError(f"{per_letter} per letter needs {need} icons, but only {len(pool)} are available")
+        raise ValueError(f"{per_letter} per letter needs {need} icons, but only {len(pool)} are available. "
+                         "Draw more icons or lower --per-letter.")
     pool = list(pool[:need])
     rng = random.Random(seed)
     groups = {L: [] for L in LETTERS}
@@ -60,11 +62,24 @@ def category_columns(categories, per_letter):
     short = [L for L in LETTERS if len(categories.get(L, {}).get("pictures", [])) < per_letter]
     if short:
         raise ValueError(f"{per_letter} per letter needs {per_letter} pictures in every category, "
-                         f"but {', '.join(short)} {'has' if len(short) == 1 else 'have'} fewer")
+                         f"but {', '.join(short)} {'has' if len(short) == 1 else 'have'} fewer. "
+                         "Add pictures to those categories or lower --per-letter.")
     return {L: list(categories[L]["pictures"][:per_letter]) for L in LETTERS}
 
 
+def max_cards(groups, free_space=True):
+    """How many different cards the columns allow (cards that differ only in order count as the same)."""
+    n = 1
+    for L in LETTERS:
+        n *= comb(len(groups[L]), 4 if (L == "N" and free_space) else 5)
+    return n
+
+
 def make_cards(groups, count, free_space=True, seed=1225):
+    most = max_cards(groups, free_space)
+    if count > most:
+        raise ValueError(f"these columns allow only {most} different cards, and {count} were asked for. "
+                         "Raise --per-letter or make fewer cards.")
     rng = random.Random(seed)
     seen, cards, tries = set(), [], 0
     while len(cards) < count:

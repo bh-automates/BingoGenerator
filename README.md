@@ -37,7 +37,7 @@ python3 generate.py new-theme easter --name "Easter"      # start a new theme pa
 | `--style` | a drawing style, for themes drawn several ways (Standard Bingo: `plain`, `ball`, `fireworks`, `seasons`) | the preset's |
 | `--orientation` | `landscape` (tall cards, square cells, name under picture) · `portrait` (wide cards) | landscape |
 | `--finish` | `color` · `pastel` · `grayscale` · `coloring` (coloring page) · `sketch` (hand-drawn wobble) | color |
-| `--per-letter` | difficulty: 5–15 pictures per letter (7–8 quick, 9–12 standard, 13–15 full bingo; 15 = 75-ball) | 8 |
+| `--per-letter` | difficulty: 6–15 pictures per letter (7–8 quick, 9–12 standard, 13–15 full bingo; 15 = 75-ball) | 8 |
 | `--cards` | how many cards | 30 |
 | `--header / --no-header` | title on each card | on |
 | `--header-picture / --no-header-picture` | light scene behind the title | on |
@@ -47,7 +47,7 @@ python3 generate.py new-theme easter --name "Easter"      # start a new theme pa
 | `--free-space / --no-free-space` | FREE center square | on |
 | `--title --subtitle --free-top --free-bottom` | card text | from the theme (if unset: theme name + "Picture Bingo", and plain "FREE") |
 | `--card-seed` | change to get a new set of cards with the same plan | 1225 |
-| `--save-as NAME` | keep this run in `library/<theme>/generations/NAME/` | — |
+| `--save-as NAME` | keep this run in `library/<theme>/generations/NAME/` (refuses an existing set, whose cards may be printed; `--force` replaces it) | — |
 | `--sample` | 1 sheet of cards + legend | — |
 
 ## How it's organized

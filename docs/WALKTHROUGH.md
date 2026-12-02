@@ -146,7 +146,7 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   `text-shadow` glow keeps the title readable. Scenes rotate by card number
   (`scenes[(num-1) % len(scenes)]`).
 - **Legend:** both pages use the same grid, so the calling cards line up over
-  the master sheet. Row height is `min(0.98in, 8.55in / per_letter)`, so 5–15
+  the master sheet. Row height is `min(0.98in, 8.55in / per_letter)`, so 6–15
   rows always fit on one page. From 13 per letter up, the pictures take a
   larger share of each short row and the letters get a little smaller. Calling cards get a light tint with
   `color-mix(in srgb, <letter color> 11%, white)` and a pre-drawn checkmark.

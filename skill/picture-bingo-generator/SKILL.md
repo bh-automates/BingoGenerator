@@ -34,7 +34,7 @@ If a theme already fits the request, offer the cheapest path before drawing anyt
 - **Extend:** draw only the few new pictures the user wants and add them to a preset.
 - **Number bingo:** `standard-bingo` is classic 75-ball bingo with the numbers 1–75 as pictures,
   with categories per column (B 1–15 … O 61–75, in each preset's `categories`) and drawn four ways (presets `classic`, `ball`,
-  `fireworks`, `seasons`, each picking a `style`). Any size from 5 to 15 per letter uses the lowest
+  `fireworks`, `seasons`, each picking a `style`). Any size from 6 to 15 per letter uses the lowest
   numbers of each column. Build with `--no-labels`, since the number is the picture.
 
 ## 2. Setup interview (new theme or remix)
@@ -62,7 +62,7 @@ Ask with AskUserQuestion, in short rounds. Recommend defaults, but the user deci
      - Standard: **10** (recommended), 9, 11, 12
      - Full bingo: **15** (recommended, true 75-ball), 13, 14
 
-     The user can type any number from 5 to 15 via "Other".
+     The user can type any number from 6 to 15 via "Other".
 
   The number of pictures needed is **5 × that number**. Draw exactly that many; no extras "just in case". If a saved theme has fewer pictures than the chosen level needs (e.g. Christmas has 60, Full bingo needs 75), offer to draw the missing ones in the theme's style and add them to a preset.
 - **Picture list.** Brainstorm before drawing:

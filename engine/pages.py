@@ -156,7 +156,7 @@ def cards_html(cfg, theme, cards):
 def legend_html(cfg, theme, groups):
     k, finish = cfg["per_letter"], cfg["finish"]
     lc = theme.look()["letter_colors"]
-    row_in = min(0.98, 8.55 / k)                 # rows shrink so 5-15 per letter fit on one page
+    row_in = min(0.98, 8.55 / k)                 # rows shrink so 6-15 per letter fit on one page
     ico_in = round(row_in * (0.57 if k <= 12 else 0.68), 3)   # full bingo: icon takes more of the short row
     rt = 10 if k <= 9 else 9 if k <= 12 else 8.5
     lb_master, lb_call = (13, 17) if k <= 12 else (11, 13)   # letter size on master sheet / calling cards

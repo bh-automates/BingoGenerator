@@ -1159,6 +1159,8 @@ body.player{background:var(--bg)}
 #info .note,#info .note li,#info .src{font-size:13px;line-height:1.5;color:var(--muted);margin:0 0 8px}
 #info .note b,#info .note i{color:var(--ink)}
 #info .note b{font-weight:600}
+#info .ferr{font-size:13px;line-height:1.5;font-weight:600;color:#B00D27;margin:8px 0 0}
+.stage.dark #info .ferr{color:#FF9BAC}
 #info ol.note,#info ul.note{padding-left:20px}
 #info .note li{margin:0 0 4px}
 #info a:not(.btn){color:var(--inner);font-weight:600}
@@ -1563,6 +1565,7 @@ body.player{background:var(--bg)}
         <p class="note">Have a set that isn’t listed? Load its <b>game.json</b>: yours, or one someone shared.</p>
         <button class="btn" id="openBtn" type="button">{{i:upload}}Open Game File…</button>
         <input type="file" id="file" accept=".json,application/json" hidden>
+        <p class="ferr" id="fileErr" role="alert" hidden></p>
       </div>
       <h2>Tips</h2>
       <ul class="note tips">
@@ -2524,6 +2527,9 @@ function winLog() {
   const pats = [];
   if ($('winLine').checked) LINES.forEach(l => pats.push(['Line', l]));
   if ($('winCorners').checked) pats.push(['Four Corners', CORNERS]);
+  if ($('winX').checked) pats.push(['X', X5]);
+  if ($('winPlus').checked) pats.push(['Plus', PLUS]);
+  if ($('winFrame').checked) pats.push(['Picture Frame', FRAME]);
   if ($('winAll').checked) pats.push(['Cover All', ALL25]);
   const out = [];
   G.cards.forEach((card, i) => {
@@ -2628,8 +2634,11 @@ function fillSets(themeSlug, pickId) {
 // so sets from any theme (or anyone) can be loaded.
 $('openWrap').hidden = false;
 $('openBtn').onclick = () => $('file').click();
+// A file that can't be used says why under the button and leaves Game Setup open to try another.
+function fileError(msg) { $('fileErr').textContent = msg; $('fileErr').hidden = !msg; if (msg) $('file').value = ''; }
 $('file').onchange = async () => {
   const f = $('file').files[0]; if (!f) return;
+  fileError('');
   try {
     const g = JSON.parse(await f.text());
     if (!g.columns || !g.cards || !g.letters) throw new Error('not a game.json');
@@ -2645,7 +2654,7 @@ $('file').onchange = async () => {
     }
     const art = themeArt(g);
     if (!DATA.themes[g.theme] || g.letters.some(L => (g.columns[L] || []).some(n => !art.icons[n]))) {
-      setInfo(false); return;
+      fileError('That file is missing some pictures. Rebuild it with the latest generator, or open its own caller.html.'); return;
     }
     g.id = g.id || (g.theme + '/' + f.name); g.label = (g.label || f.name) + ' (opened)';
     if (!DATA.library) { DATA.library = true; $('fixed').hidden = true; $('pick').hidden = false;
@@ -2654,7 +2663,7 @@ $('file').onchange = async () => {
       $('themeSel').onchange = () => fillSets($('themeSel').value);
       $('setSel').onchange = () => load(DATA.games.find(x => x.id === $('setSel').value)); }
     DATA.games.push(g); $('themeSel').value = g.theme; fillSets(g.theme, g.id); setInfo(false);
-  } catch (e) { setInfo(false); }
+  } catch (e) { fileError('Couldn’t read that file. Choose a game.json from a saved set.'); }
   $('file').value = '';
 };
 
