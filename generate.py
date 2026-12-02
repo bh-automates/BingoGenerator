@@ -257,14 +257,22 @@ def app_version():
 
 def game_from_settings(settings_path, write=True):
     """Rebuild a saved set's game data from its settings.json (deterministic: same seeds -> same cards).
-    Writes game.json + caller.html next to it. Returns (theme, data)."""
+    Writes game.json + caller.html next to it. Returns (theme, data). Refuses to write if the rebuilt
+    cards differ from the set's committed game.json: those cards may already be printed."""
     with open(settings_path) as f:
         cfg, theme, groups, cards = make_set(settings_cfg(json.load(f)))
     folder = os.path.dirname(os.path.abspath(settings_path))
     files = set_files(folder)
     data = game_data(cfg, theme, groups, cards, os.path.basename(folder), files)
     if write:
-        with open(os.path.join(folder, "game.json"), "w") as f:
+        gp = os.path.join(folder, "game.json")
+        if os.path.isfile(gp):
+            with open(gp) as f:
+                if json.load(f).get("cards") != data["cards"]:
+                    raise SystemExit(f"{os.path.relpath(folder, ROOT)}: the rebuilt cards differ from its game.json, so printed "
+                                     "cards would no longer match. Nothing was written. Undo the change to the planner, seeds "
+                                     "or pictures (or save the new cards as a new set).")
+        with open(gp, "w") as f:
             json.dump(data, f, indent=1)
         with open(os.path.join(folder, "caller.html"), "w") as f:
             f.write(caller_html([(theme, [data])], source=repo_source(), page_dir=files["folder"]))

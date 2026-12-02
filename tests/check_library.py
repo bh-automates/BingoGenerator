@@ -17,7 +17,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from engine.theme import Theme, list_themes      # noqa: E402
+from engine.theme import Theme, list_themes, LIBRARY   # noqa: E402
 from engine.planner import LETTERS               # noqa: E402
 import generate                                  # noqa: E402
 
@@ -87,6 +87,30 @@ for slug in themes:
         for fn in ("cards.pdf", "caller_legend.pdf"):
             if not os.path.isfile(os.path.join(gdir, g, fn)):
                 fail(f"{slug}/{g}: {fn} is missing")
+
+# The rebuild itself must refuse to change a saved set's cards (generate.py index runs it on every
+# build, so it must never quietly rewrite a game.json): copy one set, change the planner, expect a refusal.
+import shutil, tempfile                          # noqa: E402
+import glob                                      # noqa: E402
+saved = sorted(os.path.dirname(p) for p in glob.glob(os.path.join(LIBRARY, "*", "generations", "*", "settings.json")))
+if saved:
+    tmp = tempfile.mkdtemp(prefix="bingo-guard-")
+    try:
+        copy = os.path.join(tmp, "set")
+        shutil.copytree(saved[0], copy)
+        before = open(os.path.join(copy, "game.json"), "rb").read()
+        real = generate.make_cards
+        generate.make_cards = lambda *a, **k: [{L: c[L][::-1] for L in c} for c in real(*a, **k)]   # every column reversed
+        try:
+            generate.game_from_settings(os.path.join(copy, "settings.json"))
+            fail("generate.py index would rewrite a saved set's game.json with different cards (it must refuse)")
+        except SystemExit:
+            if open(os.path.join(copy, "game.json"), "rb").read() != before:
+                fail("generate.py index refused to change a saved set's cards but still rewrote its game.json")
+        finally:
+            generate.make_cards = real
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 if problems:
     print(f"library: {len(problems)} problem(s)")

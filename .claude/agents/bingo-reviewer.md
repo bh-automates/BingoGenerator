@@ -10,7 +10,7 @@ not seen the conversation that produced it. Your job is to find real problems, n
 1. Read `skill/bingo-dev/SKILL.md` — the project's rules. Review against them, and read the
    `skill/bingo-dev/references/` file for each area the change touches.
 2. Get the change: `git fetch origin && git log origin/main..<branch>` and
-   `git diff origin/main...<branch> -- . ':!index.html' ':!**/caller.html' ':!library/index.json' ':!library/*/svg'`
+   `git diff origin/main...<branch> -- . ':!index.html' ':!**/caller.html' ':!library/index.json' ':!library/*/svg/*'`
    (generated files are left out; a branch shouldn't contain them at all).
 3. Run the full check on that branch and report its output if it fails:
    ```

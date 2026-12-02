@@ -68,21 +68,25 @@ def main():
     t0 = time.time()
     steps = []
 
-    rc, out = run([sys.executable, "generate.py", "index"])
-    if rc:
-        print("FAIL rebuild (python3 generate.py index):\n" + out[-2000:])
-        sys.exit(1)
-    for name, fn in (("python 3.9", py39), ("page js", js_syntax)):
-        bad = fn()
-        if bad:
-            print(f"FAIL {name}:\n  " + "\n  ".join(bad))
-            sys.exit(1)
-    steps.append("static")
+    # The library check runs first, against the committed game.json files, before anything is rebuilt.
     rc, out = run([sys.executable, "tests/check_library.py"])
     if rc:
         print(out)
         sys.exit(1)
-    steps.append(out.split(":", 1)[-1].strip().rstrip("."))
+    library = out.split(":", 1)[-1].strip().rstrip(".")
+    bad = py39()
+    if bad:
+        print("FAIL python 3.9:\n  " + "\n  ".join(bad))
+        sys.exit(1)
+    rc, out = run([sys.executable, "generate.py", "index"])
+    if rc:
+        print("FAIL rebuild (python3 generate.py index):\n" + out[-2000:])
+        sys.exit(1)
+    bad = js_syntax()
+    if bad:
+        print("FAIL page js:\n  " + "\n  ".join(bad))
+        sys.exit(1)
+    steps += ["static", library]
     ui = ([] if full else sorted(set(SMOKE + tests)))
     rc, out = run([sys.executable, "tests/run_ui.py", "--no-build"] + ui)
     if rc:
