@@ -1,8 +1,9 @@
 # BingoGenerator: start here
 
 Before changing code, load the **bingo-dev** skill. Its newest copy is `skill/bingo-dev/SKILL.md`.
-It has the routine, the code map, the rules learned so far, the Design principles, and which calls
-to make yourself versus ask about. Current behavior is described in `README.md` (for users) and
+It has the routine, the code map, a checklist of the rules learned so far, recipes for common
+changes, and which calls to make yourself versus ask about; the long explanations are in
+`skill/bingo-dev/references/`, read only for the area you're working in. Current behavior is described in `README.md` (for users) and
 `docs/WALKTHROUGH.md` (internals), so a new chat needs no long handoff, only what to do next.
 
 ## How the owner works
@@ -13,12 +14,15 @@ to make yourself versus ask about. Current behavior is described in `README.md` 
   `https://github.com/bh-automates/BingoGenerator/compare/main...<branch>?expand=1`. The owner merges.
 - **Commit messages** end with the `Co-Authored-By:` line for the model in use and the
   `Claude-Session:` line for the current chat.
-- **Before pushing,** these must all pass:
-  `python3 generate.py index`, `python3 tests/check_library.py`, `python3 tests/run_ui.py`.
-- **Screenshots:** `python3 tests/run_ui.py --shots <test>` at phone portrait (390x844), phone
-  landscape (844x390) and laptop (1600x900). Review them yourself first; send visual changes.
-- **Never hand-edit generated files:** `index.html`, `caller.html`, `game.json`, `sw.js`,
-  `manifest.webmanifest`, `library/index.json`, `skill/*.zip`.
+- **Checks:** `python3 tests/check.py` (fast) after each edit; `python3 tests/check.py full` must
+  pass before pushing. Both print one line when everything passes.
+- **Screenshots:** `python3 tests/run_ui.py --shots <test>`, only at the sizes and modes a change
+  touches (phone portrait 390x844, phone landscape 844x390, laptop 1600x900; light and Dark).
+  Review them yourself first; send visual changes.
+- **Generated files** (`index.html`, `caller.html`, `game.json`, `sw.js`, `manifest.webmanifest`,
+  `library/index.json`, `library/*/svg/`, `skill/*.zip`): never hand-edit them, and don't commit
+  them from a branch (CI rebuilds them after a merge). A new saved set's own `settings.json`,
+  `game.json` and PDFs are committed.
 - **Docs:** keep README, `docs/WALKTHROUGH.md`, `CONTRIBUTING.md` and both skills current.
 - **Real devices:** say what only a real phone, laptop or TV can confirm (real full screen, speech,
   wake lock, touch hover, QR scanning).

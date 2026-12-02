@@ -188,7 +188,8 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   copy can tell where it came from.
 - **Header scenes** go inside a centered banner. **New game** advances
   `sceneIx`, which is saved along with the calls.
-- **The card checker** marks each square that's been called (or is FREE),
+- **Card checking** (the card pop-up from Cards and Winners, and the bingo
+  detection after each call: `evalCard()`) marks each square that's been called (or is FREE),
   then tests the win conditions that are ticked:
   - **Line:** any of the 12 lines (5 rows, 5 columns, 2 diagonals).
   - **Four Corners:** squares 0, 4, 20 and 24.
@@ -229,19 +230,19 @@ recreates the printed set. Change `card_seed` to get a fresh set.
 ### The caller screen, countdown, winners log
 
 - **One screen:** the caller is the `#stage` element, opened once at start-up
-  (`setStage(true)`, the last line of the script; player mode never opens
-  it). There is no separate normal view or presenter mode any more. The old
-  page markup (`header.topbar`, `main`, `.mbar`) is still in the page but
-  hidden with `body.presenting`: its master board tiles (`tiles[name]`), card
-  grid and checker are the source of truth for marks and wins, so a hand mark
-  anywhere goes through `tiles[name].click()`.
+  (`openStage()`, the last line of the script; player mode never opens it).
+  There is no separate normal view, presenter mode or hidden old page. The
+  game state is `called` (the call order): a call goes through `next()`, a
+  hand mark on the Master tab through `toggleCall(name)`, and both end in
+  `render()`, which runs `updateWinners()` (bingo detection, chime, bingo
+  moment) and redraws the screen.
 - **Full Screen** (`#sFull`, **F**): `toggleFull()` asks for real full screen on
   `#stage` (`requestFullscreen`) or leaves it; `showFullBtn()` swaps the icon and
   label on `fullscreenchange`, and hides the button where pages can't go full
   screen (iPhone Safari). Everything that must show in full screen lives
-  inside `#stage`: `setStage(true)` moves the settings bodies into the Controls
-  drawer and the pop-ups (BINGO banner, keyboard help, Clear the Boards?, big
-  QR code) and Game Setup (`#info`) into `#stage` with `moveIn()`. On entering
+  inside `#stage` in the markup: the settings bodies in the Controls drawer,
+  and the pop-ups (BINGO banner, keyboard help, Clear the Boards?, big QR
+  code) and Game Setup (`#info`). On entering
   full screen, `navigator.keyboard.lock(['Escape'])` (Chrome, Edge) hands Esc
   to the page: the pop-up handlers close the top layer, and the F-key handler
   leaves full screen only when no pop-up is open (holding Esc still leaves at
@@ -555,13 +556,24 @@ The library caller (`index.html`) works as an installable web app:
 - **Where it's active:** only on `https://` or `localhost`. Single-set
   `caller.html` pages and artifacts aren't installable.
 
-### Automatic checks (`tests/check_library.py`, `.github/workflows/library.yml`)
+### Automatic checks (`tests/check.py`, `.github/workflows/library.yml`)
 
-The checker loads every theme and draws every picture. For each saved set it
-rebuilds the cards from `settings.json` and compares them with the committed
-`game.json`. If they differ, the printed cards would no longer match the
-caller, so the pull request fails. The workflow runs it on pull requests, and
-after a merge it runs `generate.py index` and commits the rebuilt files.
+`tests/check.py` runs everything in two tiers, printing one line when all
+passes: the fast check (default) rebuilds the generated files, parses every
+Python file as Python 3.9 and the page's JavaScript with Node, runs the
+library check and a few quick browser tests; `full` runs every browser test,
+the QR decoding and the offline-worker check too.
+
+The library check (`tests/check_library.py`) loads every theme and draws every
+picture. For each saved set it rebuilds the cards from `settings.json` and
+compares them with the committed `game.json`. If they differ, the printed
+cards would no longer match the caller, so the pull request fails. The
+workflow runs the full check on pull requests, and after a merge it commits
+the rebuilt files (branches don't commit them).
+
+`tests/snapshot.py` is for changes meant to leave output alone: it renders
+every saved set's sheets (HTML and printed PDF) and the caller in fixed
+states, and compares two captures pixel for pixel.
 
 ## 7. Options
 
