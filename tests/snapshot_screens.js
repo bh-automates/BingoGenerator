@@ -3,7 +3,7 @@
 // Talks to headless Chrome over the DevTools protocol, so each size is the exact page size (no
 // browser-chrome offset). Random calls and Math.random are seeded and animations are skipped, so
 // two runs of the same code give identical pictures.
-const {spawn} = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
+const fs = require('fs'), path = require('path'), {startChrome} = require('./chrome_start');
 const [chrome, out, ...pages] = process.argv.slice(2);
 if (typeof WebSocket === 'undefined') { console.error(`Node ${process.version} has no built-in WebSocket: this needs Node 22 or newer.`); process.exit(2); }
 const SIZES = [[390, 844], [844, 390], [1600, 900]];
@@ -62,12 +62,8 @@ async function shoot(send, url, steps, w, h, prefix) {
 }
 
 (async () => {
-  const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'bingo-snap-'));
-  const proc = spawn(chrome, ['--headless', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--mute-audio',
-    '--num-raster-threads=1', '--disable-partial-raster', '--disable-gpu-rasterization', '--remote-debugging-port=0', `--user-data-dir=${prof}`, 'about:blank'], {stdio: 'ignore'});
+  const {port, stop} = await startChrome(chrome, ['--num-raster-threads=1', '--disable-partial-raster', '--disable-gpu-rasterization']);
   try {
-    let port;
-    for (let i = 0; i < 100 && !port; i++) { await sleep(100); try { port = fs.readFileSync(path.join(prof, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch (e) {} }
     const ver = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json();
     const ws = new WebSocket(ver.webSocketDebuggerUrl);
     await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
@@ -79,5 +75,5 @@ async function shoot(send, url, steps, w, h, prefix) {
       for (const [w, h] of SIZES) await shoot(send, base, CALLER, w, h, tag);
     }
     ws.close();
-  } finally { proc.kill(); await sleep(300); fs.rmSync(prof, {recursive: true, force: true}); }
+  } finally { await stop(); }
 })().catch(e => { console.error(e.message); process.exit(1); });

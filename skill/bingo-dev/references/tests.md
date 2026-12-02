@@ -44,7 +44,7 @@ For refactors, cleanups and anything meant to leave output alone:
 
 ```
 git worktree add /tmp/before origin/main      # main as it is, beside your branch
-cp tests/snapshot.py tests/snapshot_screens.js /tmp/before/tests/
+cp tests/snapshot.py tests/snapshot_screens.js tests/chrome_start.js /tmp/before/tests/
 (cd /tmp/before && python3 tests/snapshot.py capture /tmp/snap/before)
 python3 tests/snapshot.py capture /tmp/snap/after
 python3 tests/snapshot.py compare /tmp/snap/before /tmp/snap/after

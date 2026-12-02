@@ -5,7 +5,7 @@
 // Each job gets its own browser context (fresh storage, like a fresh profile), a page of exactly
 // w x h CSS px (no browser chrome to subtract), and Chrome's virtual clock with `budget` ms, so
 // waits in tests take no real time (as --virtual-time-budget did).
-const {spawn} = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
+const fs = require('fs'), {startChrome} = require('./chrome_start');
 const [chrome, jobsFile, parallel = '4'] = process.argv.slice(2);
 if (typeof WebSocket === 'undefined') { console.error(`Node ${process.version} has no built-in WebSocket: the browser tests need Node 22 or newer.`); process.exit(2); }
 const jobs = JSON.parse(fs.readFileSync(jobsFile, 'utf8'));
@@ -52,15 +52,10 @@ async function run(c, job) {
 }
 
 (async () => {
-  const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'bingo-ui-'));
-  const proc = spawn(chrome, ['--headless', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--mute-audio',
-    '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
-    '--remote-debugging-port=0', `--user-data-dir=${prof}`, 'about:blank'], {stdio: 'ignore'});
+  const {port, stop} = await startChrome(chrome, ['--disable-background-timer-throttling', '--disable-renderer-backgrounding',
+    '--disable-backgrounding-occluded-windows']);
   const out = [];
   try {
-    let port;
-    for (let i = 0; i < 150 && !port; i++) { await sleep(100); try { port = fs.readFileSync(path.join(prof, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch (e) {} }
-    if (!port) throw new Error('Chrome did not start');
     const ver = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json();
     const c = await connect(ver.webSocketDebuggerUrl);
     const queue = jobs.slice();
@@ -70,6 +65,6 @@ async function run(c, job) {
         out.push({id: job.id, out: res}); }
     }));
     c.close();
-  } finally { proc.kill(); await sleep(300); fs.rmSync(prof, {recursive: true, force: true}); }
+  } finally { await stop(); }
   process.stdout.write(JSON.stringify(out), () => process.exit(0));
 })().catch(e => { console.error(e.message); process.exit(1); });
