@@ -45,7 +45,7 @@ def build_page(test_src, harness):
     hook = "let G = null, T = null,"
     i = page.index(hook)
     e = page.index("\n", i)
-    page = page[:e + 1] + "window.__dbg = {get G() { return G; }, get T() { return T; }, rss: () => renderStageStatus(), resetVoices: () => { voices = []; fillVoices.ids = undefined; document.getElementById('voiceSel').innerHTML = ''; fillVoices(); }};\n" + page[e + 1:]
+    page = page[:e + 1] + "window.__dbg = {get G() { return G; }, get T() { return T; }, get called() { return called; }, toggle: n => toggleCall(n), rss: () => renderStageStatus(), resetVoices: () => { voices = []; fillVoices.ids = undefined; document.getElementById('voiceSel').innerHTML = ''; fillVoices(); }};\n" + page[e + 1:]
     j = page.rindex("</body>")
     return page[:j] + "<script>\n" + harness + "\n" + test_src + "\nrunTest(test);\n</script>\n" + page[j:]
 

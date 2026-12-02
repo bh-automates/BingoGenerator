@@ -3,10 +3,10 @@
 const $ = id => document.getElementById(id);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const key = (k, target = document) => target.dispatchEvent(new KeyboardEvent('keydown', {key: k, bubbles: true, cancelable: true}));
-const tiles = () => [...document.querySelectorAll('.tile')];                 // master board pictures, in board order
-const callFirst = n => tiles().slice(0, n).forEach(x => x.click());           // mark the first n pictures as called
-const callNames = names => names.forEach(n => tiles().find(x => x.querySelector('.n').textContent === n).click());
-const count = () => parseInt($('count').textContent, 10);                     // "12 of 40 called" -> 12
+const boardNames = () => { const G = window.__dbg.G; return G.letters.flatMap(L => G.columns[L]); };   // master board order
+const callFirst = n => boardNames().slice(0, n).forEach(x => window.__dbg.toggle(x));  // mark (by hand) the first n pictures
+const callNames = names => names.forEach(n => window.__dbg.toggle(n));                // mark these pictures by hand
+const count = () => window.__dbg.called.length;                                       // how many have been called
 const visible = el => { const b = el.getBoundingClientRect(); return b.width > 0 && b.height > 0; };
 const inView = el => { const b = el.getBoundingClientRect(); return b.left >= -1 && b.top >= -1 && b.right <= innerWidth + 1 && b.bottom <= innerHeight + 1; };
 const overlaps = ids => {

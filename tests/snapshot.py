@@ -7,7 +7,8 @@
 capture renders, for every saved set: the cards and caller's sheets (master sheet + calling cards)
 as HTML, and the same pages printed to PDF and rasterised (needs pdftoppm); the set's game data;
 and screenshots of the caller app (index.html, one per-set caller.html, and a player card) in
-fixed states at 390x844, 844x390 and 1600x900, with calls seeded so runs repeat exactly.
+fixed states at 390x844, 844x390 and 1600x900, with calls seeded so runs repeat exactly. The one value left out is the app version in Game Setup's
+Source line: it is a hash of the app's code, so it changes with every code change on purpose.
 Run capture on main (or before a refactor), again after, then compare. compare writes a red
 overlay of each changed picture to B/_diff/. Use it for refactors that must not change output;
 it isn't part of the fast or full check.
@@ -29,7 +30,8 @@ def capture(out):
     from engine.pages import cards_html, legend_html
     from engine.planner import make_cards
     from engine.pdf import html_to_pdf, find_browser
-    os.makedirs(out, exist_ok=True)
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out)
     subprocess.run([sys.executable, os.path.join(ROOT, "generate.py"), "index"], check=True, stdout=subprocess.DEVNULL)
     tmp = tempfile.mkdtemp(prefix="bingo-snap-")
     try:

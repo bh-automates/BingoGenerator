@@ -5,7 +5,7 @@ async function test(t) {
   await setup();
   $('winCorners').checked = true; $('winCorners').onchange();
   callFirst(21);
-  $('auto').checked = true; $('auto').onchange(); $('pause').click();
+  $('auto').checked = true; $('auto').onchange(); $('sPause').click();
   await present();
   for (const v of ['sViewCards', 'sViewBoard']) { $(v).click(); await wait(100); t.ok(v + ' fits without scrolling', fits($('sStatus'))); }
   t.ok('bottom controls do not overlap', overlaps(['sNext', 'sPause', 'sUndo', 'sCd']) === 0);

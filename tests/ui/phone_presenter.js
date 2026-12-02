@@ -11,7 +11,6 @@ async function test(t) {
   const h1 = $('sT').getBoundingClientRect(), st = $('sSt').getBoundingClientRect();
   t.ok('title on one line', st.top >= h1.top - 2 && st.bottom <= h1.bottom + 2, h1.top + '-' + h1.bottom + ' / ' + st.top + '-' + st.bottom);
   t.ok('title clear of the buttons', overlaps(['sT', 'sCtl']) === 0 && overlaps(['sSt', 'sCtl']) === 0);
-  t.ok('top bar title on one line', $('t').closest('h1').getBoundingClientRect().height < 34);
   const sc = $('sTop').querySelector('.scene');
   t.ok(phone ? 'no header scene on phones' : 'header scene on big screens', phone ? !sc || !visible(sc) : !!sc && visible(sc));
   {

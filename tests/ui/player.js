@@ -5,7 +5,7 @@
 async function test(t) {
   await wait(400);
   const G = window.__dbg.G;
-  t.ok('player view shows, caller is hidden', !$('player').hidden && getComputedStyle(document.querySelector('main')).display === 'none');
+  t.ok('player view shows, caller is hidden', !$('player').hidden && $('stage').hidden);
   t.ok('card number from the link', $('pCardBtn').textContent.startsWith('Card #7'));
   const labels = [...document.querySelectorAll('#pCard .pc-cell')].map(c => c.getAttribute('aria-label') || 'FREE');
   const expected = G.cards[6].map((n, i) => n === null ? 'FREE' : G.letters[i % 5] + ' ' + n);

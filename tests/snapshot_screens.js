@@ -11,7 +11,10 @@ const SEED = `(() => { let s = 20261201; const r = () => { s |= 0; s = s + 0x6D2
   Math.random = r; crypto.getRandomValues = a => { for (let i = 0; i < a.length; i++) a[i] = Math.floor(r() * 4294967296); return a; };
   document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style');
     st.textContent = '*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important;caret-color:transparent!important}';
-    document.head.appendChild(st); }); })();`;
+    document.head.appendChild(st); });
+  // The app version (Game Setup's Source line) is a hash of the app's code, so it changes with any code change by design.
+  new MutationObserver(() => { const v = document.getElementById('appVer'); if (v && v.textContent !== '0000000') v.textContent = '0000000'; })
+    .observe(document, {childList: true, subtree: true}); })();`;
 // Each step: [name, code run in the page before the picture]
 const KEY = k => `document.dispatchEvent(new KeyboardEvent('keydown', {key: '${k}', bubbles: true, cancelable: true}));`;
 const CALLER = [
@@ -70,7 +73,7 @@ async function shoot(send, url, steps, w, h, prefix) {
     const send = cdp(ws);
     for (const page of pages) {
       const [file, query = ''] = page.split('?');
-      const base = 'file://' + path.resolve(file), tag = path.basename(path.dirname(path.resolve(file))) + '_' + path.basename(file, '.html');
+      const base = 'file://' + path.resolve(file), tag = path.basename(file) === 'index.html' ? 'index' : path.basename(path.dirname(path.resolve(file))) + '_' + path.basename(file, '.html');
       if (query) { await shoot(send, base + '?' + query, PLAYER, 390, 844, tag + '-play'); continue; }
       for (const [w, h] of SIZES) await shoot(send, base, CALLER, w, h, tag);
     }

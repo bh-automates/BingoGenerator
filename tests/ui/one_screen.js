@@ -3,7 +3,7 @@
 // with a tap tip and a Mark button), Called (newest first), Cards (count line), 4 recent-call slots
 // that never move, no "Called" note, Full Screen and Game Setup buttons, Dark Mode everywhere.
 async function test(t) {
-  const called = () => [...document.querySelectorAll('#board .tile')].filter(x => x.getAttribute('aria-pressed') === 'true').map(x => x.querySelector('.n').textContent);
+  const called = () => [...window.__dbg.called];
   await setup(); $('chime').checked = false;
   const slot = () => { const b = $('sRecent').children[0].getBoundingClientRect(); return Math.round(b.left) + ',' + Math.round(b.top) + ',' + Math.round(b.width); };
   t.ok('no recent column on the start screen', !visible($('sRecent')));
