@@ -749,11 +749,12 @@ input.switch:focus-visible{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 5px #2E6
 .wins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .wins label.ptile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:76px;padding:8px 4px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:600;text-align:center;cursor:pointer;line-height:1.15}
 .wins label.ptile input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
-.wins label.ptile:has(input:checked){border:2px solid var(--outer);background:color-mix(in srgb,var(--outer) 5%,white);padding:7px 3px}
+/* a picked pattern is green in every theme (not the theme's colour), so "on" always reads the same */
+.wins label.ptile:has(input:checked){border:2px solid #1E7B3A;background:#E7F4EA;padding:7px 3px}
 .wins label.ptile:has(input:focus-visible){box-shadow:0 0 0 3px #fff,0 0 0 5px #2E6DA4}
 .wins .pat{width:32px;height:32px}
 .wins .pat rect{fill:#E8E5DF}.wins .pat rect.on{fill:#8E8A94}
-.wins label.ptile:has(input:checked) .pat rect.on{fill:var(--outer)}
+.wins label.ptile:has(input:checked) .pat rect.on{fill:#1E7B3A}
 @media (hover:hover){.wins label.ptile:hover{border-color:#D6D2CA}}
 .gbtns{margin-top:16px}.gbtns .btn{flex:1}
 .d-players .btn{width:100%}
@@ -1225,7 +1226,8 @@ body.player{background:var(--bg)}
 .stage.dark .chip,.stage.dark .spick,.stage.dark .voice,.stage.dark .qsecs button{background:#24252B;border-color:#3A3B42;color:var(--sink)}
 .stage.dark .qsecs button[aria-pressed=true]{background:var(--inner);border-color:var(--inner);color:#fff}
 .stage.dark .wins label.ptile{background:#24252B;border-color:#3A3B42}
-.stage.dark .wins label.ptile:has(input:checked){background:#3A1A22;border-color:var(--outer)}
+.stage.dark .wins label.ptile:has(input:checked){background:#17301F;border-color:#45B064}
+.stage.dark .wins label.ptile:has(input:checked) .pat rect.on{fill:#45B064}
 .stage.dark .wins .pat rect{fill:#3A3B42}.stage.dark .wins .pat rect.on{fill:#8E8A94}
 .stage.dark input.switch:not(:checked){background:#3A3B42}
 .stage.dark .s-drawer .btn:not(.primary),.stage.dark #info .btn:not(.primary){background:#24252B;border-color:#3A3B42;color:var(--sink)}
