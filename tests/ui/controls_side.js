@@ -1,7 +1,7 @@
 // Controls on every screen: the close button and the Game Setup gear under it sit top right and stay
 // put while the settings scroll; Game Setup is also the last button in Game Settings (after Undo and
 // New Game) and folds away with that section; both open Game Setup. On a phone on its side Call
-// Settings and Game Settings sit side by side. (Sizes are page sizes: 332 and 270 px tall.)
+// Settings and Game Settings sit side by side. A picked Win With pattern is green in every theme. (Sizes are page sizes: 332 and 270 px tall.)
 // sizes: 867x332 667x270 390x701 1600x757
 async function test(t) {
   await setup(); await present();
@@ -41,4 +41,20 @@ async function test(t) {
   $('info').hidden = true; $('sCtl').click(); await wait(100);
   $('sSetup').scrollIntoView(); $('sSetup').click(); await wait(100);
   t.ok('the Game Setup button opens Game Setup too', !$('info').hidden && d.hidden);
+  // Win With: a picked pattern is green in every theme (not the theme's colour), light and Dark
+  $('info').hidden = true;
+  const tile = id => $(id).closest('.ptile'), css = el => getComputedStyle(el);
+  $('winLine').checked = true; $('winX').checked = false; $('winLine').onchange();
+  for (const theme of ['christmas', 'standard-bingo']) {
+    $('themeSel').value = theme; $('themeSel').onchange(); await wait(50);
+    for (const dark of [false, true]) {
+      $('sDark').checked = dark; $('sDark').dispatchEvent(new Event('change')); await wait(20);
+      const on = tile('winLine'), off = tile('winX'), lit = on.querySelector('rect.on');
+      const want = dark ? ['rgb(69, 176, 100)', 'rgb(23, 48, 31)'] : ['rgb(30, 123, 58)', 'rgb(231, 244, 234)'];
+      t.ok('Win With: picked tile is green (' + theme + (dark ? ', Dark' : '') + ')',
+           css(on).borderTopColor === want[0] && css(on).backgroundColor === want[1] && css(lit).fill === want[0] && css(off).borderTopColor !== want[0],
+           sz + ' ' + [css(on).borderTopColor, css(on).backgroundColor, css(lit).fill, css(off).borderTopColor].join(' / '));
+    }
+  }
+  $('sDark').checked = false; $('sDark').dispatchEvent(new Event('change'));
 }

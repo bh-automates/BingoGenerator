@@ -516,7 +516,9 @@ token or a button kind changes every screen.
   checkboxes, so labels, keyboard and saved state work as before) inside
   `.srow` rows with a name and a hint.
 - **Pattern tiles** (`.ptile`): the Win With checkboxes drawn as tiles; the
-  selected look uses `:has(input:checked)`.
+  selected look uses `:has(input:checked)`: a green border and pattern on a
+  light-green tile (`#1E7B3A` on `#E7F4EA`; Dark Mode `#45B064` on
+  `#17301F`), the same in every theme.
 - **Faint checks:** called squares (master board, Called board, card maps,
   player cards) get their letter's tint plus a large check at 22% opacity
   behind the picture, a CSS mask (`--ck`) in the letter's color. The card

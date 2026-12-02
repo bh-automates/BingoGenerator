@@ -48,6 +48,9 @@ These came from many rounds of revisions. Apply them to new features without bei
 - **Labels by width:** icons only on phones and screens 1100 px wide or less; icon and label above.
 - **The letter's color carries meaning:** called items use their letter's tint the same way
   everywhere (Master, Called, recent calls, player cards, card maps), with the faint check.
+- **A picked Win With pattern is green in every theme** (green border and pattern on light green;
+  brighter green on deep green in Dark Mode), never the theme's colour, so "on" always reads the same.
+  `controls_side` checks it.
 - **One primary button per screen.**
 - **One type scale per page:** in Game Setup every panel uses panel title 17px, section header 15px
   bold ink, subheader 13px bold ink, body 13px muted (bold words in ink), folds with the arrow on
