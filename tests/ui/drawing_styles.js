@@ -39,7 +39,7 @@ async function test(t) {
     await show(pick(style));
     await present();
     for (let i = 0; i < 3; i++) { $('sNext').click(); await wait(300); }
-    const users = [...document.querySelectorAll('#sNow [clip-path], #sPrev [clip-path]')];
+    const users = [...document.querySelectorAll('#sNow [clip-path], #sRecent [clip-path]')];
     const bad = users.filter(el => {
       const id = (el.getAttribute('clip-path').match(/url\(#([^)]+)\)/) || [])[1];
       const cp = id && document.getElementById(id);
