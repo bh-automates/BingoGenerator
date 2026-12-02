@@ -1,7 +1,7 @@
 // Drawing styles: one theme drawn several ways (Standard Bingo: classic, ball, fireworks, seasons).
 // Each saved set must show its own drawings, even though every style uses the same names ("7"),
 // and fixed columns keep B 1-15, I 16-30 ... with smaller games using the lowest of each range.
-// sizes: 390x844 844x390 1600x900
+// sizes: 390x701 844x247 1600x757
 // budget: 12000
 async function test(t) {
   await setup();

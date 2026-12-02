@@ -1,6 +1,6 @@
 // First run (fresh browser): Game Setup opens so the right set gets picked, and the screen behind it
 // shows tab 1 (Master), so a new caller sees what's in the game when Game Setup closes.
-// sizes: 390x844 1600x900
+// sizes: 390x701 1600x757
 async function test(t) {
   await wait(300);
   t.ok('Game Setup is open on the first run', !$('info').hidden);

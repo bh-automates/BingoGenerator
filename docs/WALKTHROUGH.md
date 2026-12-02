@@ -562,7 +562,10 @@ The library caller (`index.html`) works as an installable web app:
 passes: the fast check (default) rebuilds the generated files, parses every
 Python file as Python 3.9 and the page's JavaScript with Node, runs the
 library check and a few quick browser tests; `full` runs every browser test,
-the QR decoding and the offline-worker check too.
+the QR decoding and the offline-worker check too. The browser tests
+(`tests/run_ui.py` + `tests/ui_driver.js`) run in one headless Chrome over the
+DevTools protocol: each test and size in a fresh browser context, with a page
+of exactly that size, on Chrome's virtual clock, several at once.
 
 The library check (`tests/check_library.py`) loads every theme and draws every
 picture. For each saved set it rebuilds the cards from `settings.json` and

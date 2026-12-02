@@ -1,6 +1,6 @@
 // The header: on a phone on its side the title and pills sit on the buttons' centre line; the scene
 // fades into the header with no wash over it, and in Dark Mode it's drawn as light grey outlines only.
-// sizes: 844x533 932x573 1600x1043
+// sizes: 844x390 932x430 1600x900
 async function test(t) {
   await setup();
   const mid = el => { const b = el.getBoundingClientRect(); return (b.top + b.bottom) / 2; };

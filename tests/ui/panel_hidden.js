@@ -1,8 +1,8 @@
 // The eye hides the tabs panel completely: only the eye stays (top-right), and the picture, name and
 // fact centre on the screen. Upright phones get a bigger picture with the recent calls in a row
-// under the fact. Window sizes are ~143 px taller than the page (see bingo-dev's Tests notes):
-// these are real 1600x900 and 1920x1080 screens, a phone on its side (844x390) and upright (390x844).
-// sizes: 1600x1043 1920x1223 844x533 390x987
+// under the fact. Sizes are page sizes: 1600x900 and 1920x1080 screens, a phone on its side
+// (844x390) and upright (390x844).
+// sizes: 1600x900 1920x1080 844x390 390x844
 async function test(t) {
   await setup();
   for (let i = 0; i < 6; i++) { $('sNext').click(); await wait(60); }

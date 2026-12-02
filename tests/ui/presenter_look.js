@@ -1,4 +1,4 @@
-// sizes: 390x844 844x390 1600x900
+// sizes: 390x701 844x247 1600x757
 // budget: 15000
 // Presenter: start screen, the call's picture and letter badge, header pills, the bingo moment
 // (pauses auto-call, Back to Calling resumes it), and Dark Mode.

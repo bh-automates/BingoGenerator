@@ -14,9 +14,9 @@ other copy, and the `references/` files named below are in the repo at `skill/bi
 ## Checks
 
 ```
-python3 tests/check.py                 # FAST: after each edit (~10 s)
+python3 tests/check.py                 # FAST: after each edit (~5 s)
 python3 tests/check.py layout facts    # FAST plus these browser tests (all their sizes)
-python3 tests/check.py full            # FULL: once, before saying the work is done (~2-3 min)
+python3 tests/check.py full            # FULL: once, before saying the work is done (~1 min)
 python3 tests/run_ui.py --shots <test> # screenshots of a test's end state -> tests/ui/shots/
 ```
 

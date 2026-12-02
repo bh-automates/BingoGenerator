@@ -1,8 +1,8 @@
 // Master board, 15 per letter, phone on its side (not full screen): the board fits with no
 // overflow; near ties go to two halves rather than one long sideways row that sits a pixel or two
 // from the edge; and if a real device still spills over (rounding, safe areas), the board redraws
-// smaller or as halves.  Page heights are size - 143 (300 and 320 px pages here).
-// sizes: 667x443 844x463 932x443 932x463
+// smaller or as halves. Sizes are page sizes (300 and 320 px tall pages here).
+// sizes: 667x300 844x320 932x300 932x320
 // budget: 8000
 async function test(t) {
   await setup();

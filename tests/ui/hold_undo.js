@@ -1,6 +1,6 @@
 // Hold Undo for 3 seconds: the "Clear the Boards?" prompt (New Game on phones, which have no Q key).
 // A short press is still a normal Undo, and a finished hold doesn't also undo.
-// sizes: 390x844 1600x900
+// sizes: 390x701 1600x757
 // budget: 24000
 async function test(t) {
   await setup();

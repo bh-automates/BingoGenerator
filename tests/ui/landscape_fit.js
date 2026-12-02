@@ -1,8 +1,7 @@
 // Phone on its side without full screen (the browser bar takes height): the picture shrinks so the
 // name and the fun fact never run into Call Next, and the recent-calls column shrinks with it.
-// Window sizes are ~143 px taller than the page the test sees (see bingo-dev's Tests notes), so these
-// test real page heights of about 300, 320, 340, 360 and 390 px.
-// sizes: 740x443 844x463 844x483 932x503 844x533
+// Sizes are page sizes: real page heights of 300, 320, 340, 360 and 390 px.
+// sizes: 740x300 844x320 844x340 932x360 844x390
 async function test(t) {
   await setup();
   const check = async label => {

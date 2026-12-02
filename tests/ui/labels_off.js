@@ -2,7 +2,7 @@
 // the named Master board show pictures without the repeated name. Called pills always carry the
 // letter as a corner badge (like the recent calls), then the picture, the name and the call order;
 // with names off the letter sits inside the pill instead, before the picture. A set with names on keeps them.
-// sizes: 390x844 1600x900
+// sizes: 390x701 1600x757
 // budget: 12000
 async function test(t) {
   await setup();

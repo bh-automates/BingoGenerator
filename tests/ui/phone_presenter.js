@@ -1,4 +1,4 @@
-// sizes: 390x844 360x740 844x390 820x1180 1600x900
+// sizes: 390x701 360x597 844x247 820x1037 1600x757
 // Phone presenter polish: title on one line, no scenes on phones, the last 5 calls as lettered picture
 // chips down the right of the big picture (left of the tabs panel in landscape), Controls as a full-height left half on a phone on its side, New Game stays in presenter mode
 // and closes Controls, the header × closes Controls before exiting.
@@ -20,7 +20,7 @@ async function test(t) {
     if (innerWidth > innerHeight) {
       t.ok('recent calls left of the tabs panel', rc.every(c => c.getBoundingClientRect().right <= side.left + 1), Math.round(rc[0].getBoundingClientRect().right) + ' / ' + Math.round(side.left));
       const mid = (rc[0].getBoundingClientRect().top + rc[3].getBoundingClientRect().bottom) / 2;
-      // (headless windows lose ~130px of height to browser UI; when the picture overflows its row there, skip)
+      // (on the shortest pages the picture can overflow its row; skip the centring check there)
       // short landscape may instead run the column from the picture's top to the name's bottom
       const callB = document.querySelector('#sNow .s-call').getBoundingClientRect().bottom, top0 = rc[0].getBoundingClientRect().top;
       const tall = innerHeight <= 520 && Math.abs(top0 - halo.top) < 3 && rc[3].getBoundingClientRect().bottom <= callB + 2;

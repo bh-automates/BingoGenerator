@@ -5,6 +5,7 @@
 // two runs of the same code give identical pictures.
 const {spawn} = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 const [chrome, out, ...pages] = process.argv.slice(2);
+if (typeof WebSocket === 'undefined') { console.error(`Node ${process.version} has no built-in WebSocket: this needs Node 22 or newer.`); process.exit(2); }
 const SIZES = [[390, 844], [844, 390], [1600, 900]];
 const SEED = `(() => { let s = 20261201; const r = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s);
   t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };

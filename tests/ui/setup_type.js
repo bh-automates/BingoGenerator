@@ -1,6 +1,6 @@
 // Game Setup: all three panels (Game Setup, Make Your Own Set, About These Games) use one type
 // scale: panel titles, section headers, subheaders and body text match across panels.
-// sizes: 390x844 1600x900
+// sizes: 390x701 1600x757
 async function test(t) {
   await setup();
   $('info').hidden = false; document.querySelectorAll('#info details').forEach(d => d.open = true); await wait(50);
@@ -18,12 +18,12 @@ async function test(t) {
   t.ok('print buttons are not link-colored', getComputedStyle(document.querySelector('#printBtns a.btn')).color !== getComputedStyle($('skillZip')).color);
   t.ok('tips are a list', document.querySelectorAll('#info .tips li').length === 5);
   // a file that can't be used says why under Open Game File, and Game Setup stays open
-  const pick = async (text, name) => { const dt = new DataTransfer(); dt.items.add(new File([text], name)); $('file').files = dt.files;
-    $('file').dispatchEvent(new Event('change')); await wait(80); };
+  const pick = async (text, name, msg) => { const dt = new DataTransfer(); dt.items.add(new File([text], name)); $('file').files = dt.files;
+    $('file').dispatchEvent(new Event('change')); await until(() => msg.test($('fileErr').textContent)); };
   $('openWrap').hidden = false;
-  await pick('{not json', 'broken.json');
+  await pick('{not json', 'broken.json', /Couldn.t read/);
   t.ok('a broken file says so and Game Setup stays open', !$('info').hidden && visible($('fileErr')) && /Couldn.t read that file/.test($('fileErr').textContent), $('fileErr').textContent);
-  await pick(JSON.stringify({theme: 'nope', letters: ['B'], columns: {B: ['Ghost']}, cards: [[]]}), 'other.json');
+  await pick(JSON.stringify({theme: 'nope', letters: ['B'], columns: {B: ['Ghost']}, cards: [[]]}), 'other.json', /missing some pictures/);
   t.ok('a file with missing pictures says so', !$('info').hidden && /missing some pictures/.test($('fileErr').textContent), $('fileErr').textContent);
   t.ok('the message is in the warning red at body size', getComputedStyle($('fileErr')).color === 'rgb(176, 13, 39)' && getComputedStyle($('fileErr')).fontSize === '13px');
   $('info').hidden = true;

@@ -1,6 +1,6 @@
 // Game Setup's Source line shows the app version (a short id that changes only when the app's code
 // changes), so after a merge the caller can see whether a refresh brought the new version.
-// sizes: 1300x900
+// sizes: 1300x757
 async function test(t) {
   await setup();
   const v = $('appVer');
