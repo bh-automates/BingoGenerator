@@ -7,9 +7,9 @@ description: Develop, fix or review the BingoGenerator caller app and engine (bh
 
 The repo makes printable picture-bingo sets and a caller web app (one self-contained HTML page, one
 screen for every device, card checking, player cards on phones). Follow the routine; most bugs here
-came from skipping a step. The repo's copy of this skill (`skill/bingo-dev/SKILL.md` and its
-`references/`) wins over any other copy. `CLAUDE.md` has the owner's preferences; `docs/BRIEF.md` is
-the brief template.
+came from skipping a step. The repo's copy of this skill (`skill/bingo-dev/SKILL.md`) wins over any
+other copy, and the `references/` files named below are in the repo at `skill/bingo-dev/references/`.
+`CLAUDE.md` has the owner's preferences; `docs/BRIEF.md` is the brief template.
 
 ## Checks
 
