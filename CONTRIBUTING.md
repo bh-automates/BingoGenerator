@@ -78,8 +78,8 @@ request**). `docs/WALKTHROUGH.md` explains how icons, scenes and settings work.
 - Keep the middle third clear for the title.
 
 **Saved sets**
-- Commit the whole folder: `settings.json`, `game.json`, `cards.pdf`,
-  `caller_legend.pdf` and `caller.html`.
+- Commit `settings.json`, `game.json`, `cards.pdf` and `caller_legend.pdf`.
+  `caller.html` is rebuilt automatically after merging, so leave it out.
 - Name the folder `YYYY-MM-DD-description-N-cards`.
 
 **Leave other themes alone**

@@ -5,9 +5,10 @@ Read this before touching the planner, seeds, `game_data()`, `pages.py`, saved b
 
 ## Printed cards and saved sets
 
-- Printed cards must never change: `tests/check_library.py` compares rebuilt cards to each saved
-  `game.json`. New fields in `game_data()` are fine (sets rebuild from settings.json); changing the
-  planner, seeds or card order is not.
+- Printed cards must never change: `tests/check_library.py` (run first by the checks, before any
+  rebuild) compares rebuilt cards to each committed `game.json`, and `generate.py index` refuses to
+  write a set whose rebuilt cards differ. New fields in `game_data()` are fine (sets rebuild from
+  settings.json); changing the planner, seeds or card order is not.
 - Player cards must match printed cards square for square (the `player` test checks this).
 - Pictures are stored per theme **and art style** (`themes[slug].art[artKey(g)]`: the finish, plus
   the drawing style for themes drawn several ways, whose pictures share names); use `themeArt(g)`.
@@ -23,7 +24,8 @@ Read this before touching the planner, seeds, `game_data()`, `pages.py`, saved b
 ## Code
 
 - Python must run on 3.9+: no nested same-quote f-strings (3.12-only) or other new syntax. The
-  fast check parses every Python file as 3.9.
+  fast check parses every Python file as 3.9 and flags nested same-quote f-strings; it can't see
+  `int | None` annotations (3.10+), so don't use them.
 - The page must work offline from a single file: no new network dependencies beyond Google Fonts.
 - `sw.js` (made by `generate.py`'s `SERVICE_WORKER`) must fetch pages with `cache: 'no-cache'`:
   GitHub Pages serves everything with `max-age=600`, so otherwise a refresh shows the old version

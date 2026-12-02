@@ -26,5 +26,7 @@ async function test(t) {
   await pick(JSON.stringify({theme: 'nope', letters: ['B'], columns: {B: ['Ghost']}, cards: [[]]}), 'other.json', /missing some pictures/);
   t.ok('a file with missing pictures says so', !$('info').hidden && /missing some pictures/.test($('fileErr').textContent), $('fileErr').textContent);
   t.ok('the message is in the warning red at body size', getComputedStyle($('fileErr')).color === 'rgb(176, 13, 39)' && getComputedStyle($('fileErr')).fontSize === '13px');
+  key('Escape'); await wait(30); key('e'); await wait(30);
+  t.ok('closing Game Setup clears the message', !$('info').hidden && $('fileErr').hidden);
   $('info').hidden = true;
 }

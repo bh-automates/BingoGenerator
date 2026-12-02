@@ -32,20 +32,23 @@ Helpers from `tests/ui/harness.js`: `$`, `wait`, `key`, `setup()`, `present()`, 
 `tests/ui/shots/`, at exactly the page size, after animations finish. A page scrolled by the test
 can render blank: to photograph something low on the page, hide the sections above it instead.
 
-Look only at what the change touches: the sizes (390x844, 844x390, 1600x900) and modes (light,
-Dark) where it shows. To see every tab and pop-up at once, `tests/snapshot.py capture DIR` saves
-the caller in 15 states × 3 sizes (see below) — open just the files you need.
+Pictures come at the sizes the test lists. Most tests list the page sizes they were written for
+(390x701, 844x247, 1600x757); `panel_hidden` lists 390x844, 844x390 and 1600x900, and `header`
+the last two. Look only at what the change touches: the sizes and modes (light, Dark) where it shows. For
+every tab and pop-up at exactly 390x844, 844x390 and 1600x900, `tests/snapshot.py capture DIR` saves
+the caller in 15 states (see below): open just the files you need.
 
 ## The snapshot (output must not change)
 
 For refactors, cleanups and anything meant to leave output alone:
 
 ```
-git stash -u   # or a worktree of origin/main with the new tests/snapshot*.py copied in
-python3 tests/snapshot.py capture /tmp/snap/before
-git stash pop
+git worktree add /tmp/before origin/main      # main as it is, beside your branch
+cp tests/snapshot.py tests/snapshot_screens.js /tmp/before/tests/
+(cd /tmp/before && python3 tests/snapshot.py capture /tmp/snap/before)
 python3 tests/snapshot.py capture /tmp/snap/after
 python3 tests/snapshot.py compare /tmp/snap/before /tmp/snap/after
+git worktree remove --force /tmp/before
 ```
 
 It renders every saved set's card sheets and caller's sheets (HTML and the printed PDF as
