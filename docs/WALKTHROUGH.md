@@ -590,7 +590,8 @@ The library caller (`index.html`) works as an installable web app:
 - **`manifest.webmanifest`:** gives it a name, colours and icons, so browsers
   offer **Install** and phones offer **Add to Home Screen**.
 - **`sw.js`, a service worker:**
-  - caches the page and its icons;
+  - caches the page and its icons (its cache name is a hash of `index.html`
+    plus the How It Works page and its pictures);
   - fetches every page fresh when online with `cache: 'no-cache'`
     (`freshPage()`): GitHub Pages marks every file fresh for 10 minutes
     (`max-age=600`, which can't be changed), so a plain fetch could hand back
@@ -600,7 +601,8 @@ The library caller (`index.html`) works as an installable web app:
     saved copy, so a party never waits; a page never opened before falls back
     to `index.html`. It is registered with `updateViaCache: 'none'`, so a new
     `sw.js` is noticed at once;
-  - caches PDFs, game files and fonts the first time they're opened.
+  - caches PDFs, game files, fonts and the How It Works page and pictures the
+    first time they're opened (never on install: every guest phone installs it).
 
   Its cache name includes a hash of `index.html`, so every rebuild replaces
   the old cache. `tests/sw_check.js` runs it in Node with a fake network and
@@ -686,3 +688,27 @@ that a given card doesn't have, so games last longer.
   from Google Fonts), plus TeX Gyre Chorus for "Merry Christmas". If a font is
   missing, the browser substitutes a similar one. Install them for the exact
   look.
+
+## How It Works page (`tour.html`)
+
+A hand-written page at the repo root (not generated), served by GitHub Pages beside the online
+caller: `https://bh-automates.github.io/BingoGenerator/tour.html`. It tells the story in sections
+(Three steps to BINGO: Open, Scan, Hold → Then just play → the big screen → Fits every screen →
+Play it your way → Any theme, or your own → Play now / Get it on GitHub). Its pictures are in
+`tour/` (WebP screenshots from the app framed as devices, two PNG QR codes); the CSS is in the page,
+the only outside file is the Google Fonts link (it falls back to system fonts).
+
+- **The link:** Game Setup → About These Games has **How It Works** (`#tourLink`), opening in a new
+  tab. Online, its address is worked out from `source.repo` (`github.com/OWNER/REPO` →
+  `OWNER.github.io/REPO/tour.html`; a user-site repo `OWNER.github.io` → its root), so a fork's
+  button points at its own Pages site (the page's own text and QR codes still name this repo). In a
+  downloaded copy (`file:`) it opens the `tour.html` beside it: `tour.html` from the library page,
+  `../../../../tour.html` from a set's `caller.html`. `tour_link` checks it.
+- **Offline:** the tour is NOT in the worker's install list, because every guest phone that scans
+  the player QR code installs the worker. The worker saves the page and its pictures the first time
+  the tour is opened (pages network-first, pictures cache-first), and `tour_bytes()` folds them into
+  the cache name so a changed picture is fetched again. `sw_check.js` checks both.
+- **Checks:** `tests/check.py` (`tour_page()`) fails if the page uses a file that isn't there, if a
+  file in `tour/` isn't used, or if an image has no alt text.
+- **Updating pictures:** they are copies of real screens; when the app changes, retake them at the
+  same sizes and keep the file names (or update the page and the check catches strays).

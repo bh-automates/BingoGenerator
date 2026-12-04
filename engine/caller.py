@@ -1651,6 +1651,8 @@ body.player .player{display:flex;flex-direction:column;position:relative}
     <div class="panel about">
       <h2 style="margin-top:0">About These Games</h2>
       <p class="note src" id="source"></p>
+      <p class="note"><a class="btn" id="tourLink" href="https://bh-automates.github.io/BingoGenerator/tour.html" target="_blank" rel="noopener" style="width:auto">{{i:external}}How It Works</a></p>
+      <p class="note">A quick tour: open, scan, hold, and every way to play.</p>
       <div id="openWrap" hidden>
         <h2>Load Another Set</h2>
         <p class="note">Have a set that isn’t listed? Load its <b>game.json</b>: yours, or one someone shared.</p>
@@ -2771,6 +2773,18 @@ function fillSets(themeSlug, pickId) {
   const repo = src.repo || 'https://github.com/bh-automates/BingoGenerator';
   $('skillZip').href = repo + '/raw/main/skill/picture-bingo-generator.zip';
   $('repoZip').href = repo;
+  $('tourLink').href = tourHref(repo, location.protocol, !!DATA.library);
+}
+// How It Works (tour.html) sits beside the online caller on GitHub Pages: github.com/OWNER/REPO ->
+// OWNER.github.io/REPO/tour.html (a user-site repo, OWNER.github.io, is served at its root). A
+// downloaded copy opens the tour.html beside it instead, so it works offline: the library page is at
+// the repo root, a set's caller.html four folders down (library/<theme>/generations/<set>/).
+function tourHref(repo, protocol, library) {
+  if (protocol === 'file:') return library ? 'tour.html' : '../../../../tour.html';
+  const m = /^https:\/\/github\.com\/([^/]+)\/([^/#?]+)/.exec(repo || '');
+  if (!m) return 'https://bh-automates.github.io/BingoGenerator/tour.html';
+  return /\.github\.io$/i.test(m[2]) ? 'https://' + m[2].toLowerCase() + '/tour.html'
+    : 'https://' + m[1].toLowerCase() + '.github.io/' + m[2] + '/tour.html';
 }
 // Open game file: works on every caller page. A game.json carries its own pictures,
 // so sets from any theme (or anyone) can be loaded.
