@@ -513,7 +513,12 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   on `document.documentElement` (hidden without `fullscreenEnabled`), Add a
   Second Card (`.p-land`, sideways only) or Remove Card #N, **Card Title &
   Picture** (`#pHead`, `bingo-player:head`, adds `.nohead`), Clear Marks (two
-  taps, every card). An outside tap or Esc closes it. **Double tap to
+  taps, every card). An outside tap or Esc closes it; the click after an
+  outside tap is swallowed, so closing the menu never marks a square. The
+  sideways grid applies only with `.has-card` (a "That game isn't here"
+  message stays centred), the shorter sideways header is scoped to `.player`,
+  and `fitPlayer()` runs again on `document.fonts.ready`. The caller's key
+  handler (F, Esc) returns early on a player card. **Double tap to
   unmark:** `playerTap()` marks on a tap; on a marked square it waits for a
   second tap on the same square within 450 ms, otherwise it flashes the note
   (`.nudge`). Cells use `touch-action:manipulation`, so a double tap doesn't

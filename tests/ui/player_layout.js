@@ -34,6 +34,15 @@ async function test(t) {
   $('pClear').click(); await wait(50);
   t.ok('then clears and closes the menu', document.querySelectorAll('#pCard .on').length === 0 && $('pMenu').hidden);
   $('pMenuBtn').click(); await wait(20);
+  const c3 = cell(0, 3); c3.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true})); c3.click(); await wait(30);
+  t.ok('a tap outside the menu closes it without marking the square', $('pMenu').hidden && document.querySelectorAll('#pCard .on').length === 0);
+  cell(0, 3).click(); await wait(20);
+  t.ok('and the next tap marks as usual', document.querySelectorAll('#pCard .on').length === 1);
+  cell(0, 3).click(); await wait(500); cell(0, 3).click(); await wait(20);
+  t.ok('two slow taps (over 450 ms apart) do not unmark', document.querySelectorAll('#pCard .on').length === 1);
+  cell(0, 3).click(); await wait(20);
+  t.ok('a quick second tap does', document.querySelectorAll('#pCard .on').length === 0);
+  $('pMenuBtn').click(); await wait(20);
   document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
   t.ok('Esc closes the menu', $('pMenu').hidden);
   // a second card (offered sideways; a saved second card shows upright as tabs)
@@ -47,7 +56,7 @@ async function test(t) {
     t.ok('same size, same top', Math.abs(a.width - b.width) < 1 && Math.abs(a.top - b.top) < 1);
     t.ok('both card buttons show', visible($('pCardBtn')) && visible($('pCardBtn2')) && /12/.test($('pCardBtn2').textContent));
     for (const i of [0, 1, 2, 3, 4]) cell(1, i).click(); await wait(50);
-    t.ok('BINGO names the card that won', !$('pBingo').hidden && /Card #12/.test($('pBingo').textContent) && inView($('pBingo')), $('pBingo').textContent);
+    t.ok('BINGO names the card that won', !$('pBingo').hidden && /Card #12/.test($('pBingo').textContent) && !/#7/.test($('pBingo').textContent.split('Show')[0]) && inView($('pBingo')), $('pBingo').textContent);
     const sideEl = document.querySelector('.p-side');
     t.ok('the strip on the left fits without scrolling', sideEl.scrollHeight <= sideEl.clientHeight + 1, sideEl.scrollHeight + ' / ' + sideEl.clientHeight);
     t.ok('each card keeps its own marks', document.querySelectorAll('#pCard .on').length === 0 && document.querySelectorAll('#pCard2 .on').length === 5);

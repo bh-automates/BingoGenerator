@@ -1363,7 +1363,7 @@ body.player{background:var(--bg)}
 @media (orientation:portrait){.s-restore{justify-content:center;margin-top:0}.s-start.has-restore .s-startl,.s-restore .rt,.s-restore .r1{display:none}.s-restore .rx{display:inline}.s-restore .btn{min-height:32px}}
 @media (orientation:landscape) and (max-height:520px){.s-restore{margin-top:0}.s-start.has-restore .s-startl,.s-restore .rt,.s-restore .r1{display:none}.s-restore .rx{display:inline}.s-restore .btn{min-height:32px;padding:3px 10px;white-space:normal;text-align:left;line-height:1.1;font-size:13px}}   /* every pixel of height counts: the button alone */
 /* ---------- Player card, round 2: Options menu, two cards sideways, fit, stronger marks ---------- */
-body.player .player{display:flex;flex-direction:column}
+body.player .player{display:flex;flex-direction:column;position:relative}
 .player .p-side{display:contents}
 .player .p-top{order:0;margin-bottom:8px}.player .p-cards{order:1}.player .p-bingo{order:2}.player .p-note{order:3}
 .player .p-cbtns{display:flex;gap:6px;flex:0 0 auto}
@@ -1388,7 +1388,7 @@ body.player .player{display:flex;flex-direction:column}
 .player .p-note.nudge{color:var(--ink);font-weight:700}
 .player.nohead .pc-top,.player.nohead .pc > svg.scene{display:none}
 /* Card Options */
-.p-menu{position:fixed;top:62px;right:10px;z-index:225;width:min(300px,calc(100vw - 20px));max-height:calc(100dvh - 72px);overflow:auto;background:var(--surface,#fff);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 14px 36px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:6px}
+.p-menu{position:absolute;top:62px;right:10px;z-index:225;width:min(300px,calc(100vw - 20px));max-height:calc(100dvh - 72px);overflow:auto;background:var(--surface,#fff);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 14px 36px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:6px}
 .p-menu[hidden]{display:none}
 .p-menu .p-mrow{width:100%;justify-content:flex-start;min-height:48px;gap:10px;padding:0 12px;text-align:left}
 .p-menu .srow{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0;gap:10px}
@@ -1398,7 +1398,7 @@ body.player .player{display:flex;flex-direction:column}
 /* sideways: a narrow strip on the left, the cards fill the rest of the height (no scrolling) */
 @media (orientation:landscape){
   body.player{overflow:hidden}
-  body.player .player{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;max-width:none;height:100vh;height:100dvh;box-sizing:border-box;padding:8px 10px calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+  body.player .player.has-card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;max-width:none;height:100vh;height:100dvh;box-sizing:border-box;padding:8px 10px calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
   .player .p-side{display:flex;flex-direction:column;gap:8px;width:150px;min-height:0;overflow:auto}
   .player .p-top{flex-direction:column;align-items:stretch;margin:0;gap:8px}
   .player .p-cbtns{flex-direction:column}
@@ -1415,11 +1415,11 @@ body.player .player{display:flex;flex-direction:column}
   .player .p-note{margin:auto 0 0;text-align:left;font-size:12px}
   .player .p-cards{display:flex;gap:12px;align-items:center;justify-content:center;min-width:0;min-height:0;height:100%}
   .player .p-card{flex:none}
-  .pc > svg.scene{height:24cqw}
-  .pc.scened .pc-top{min-height:15cqw}
-  .pc-top{min-height:11cqw}
-  .pc-ttl{font-size:7cqw}.pc-ttl2{font-size:4.6cqw}
-  .p-menu{top:10px;right:auto;left:170px}
+  .player .pc > svg.scene{height:24cqw}
+  .player .pc.scened .pc-top{min-height:15cqw}
+  .player .pc-top{min-height:11cqw}
+  .player .pc-ttl{font-size:7cqw}.player .pc-ttl2{font-size:4.6cqw}
+  .p-menu{position:fixed;top:10px;right:auto;left:170px}
 }
 @media (orientation:landscape) and (max-height:430px){   /* phone sideways: a tighter strip */
   .player .p-side,.player .p-top{gap:6px}
@@ -1449,7 +1449,7 @@ body.player .player{display:flex;flex-direction:column}
     <button class="btn p-mrow" id="pFull" type="button">{{i:full}}<span>Full Screen</span></button>
     <button class="btn p-mrow p-land" id="pAdd2" type="button">{{i:copy}}<span>Add a Second Card</span></button>
     <button class="btn p-mrow" id="pDrop2" type="button" hidden>{{i:x}}<span id="pDrop2L">Remove Second Card</span></button>
-    <label class="srow p-mrow"><span class="stext"><span class="sname">Card Title &amp; Picture</span><span class="shint">Off gives the squares more room</span></span><input type="checkbox" class="switch" id="pHead" checked></label>
+    <label class="srow p-mrow"><span class="stext"><span class="sname">Card Title &amp; Picture</span><span class="shint">Off makes room for bigger squares sideways</span></span><input type="checkbox" class="switch" id="pHead" checked></label>
     <button class="btn warn p-mrow" id="pClear" type="button">{{i:restart}}<span class="rl"><span class="ra">Clear Marks</span><span class="rb">Clear All?</span></span></button>
   </div>
   <div class="p-pick" id="pPick" hidden role="dialog" aria-modal="true" aria-labelledby="pPickT">
@@ -2602,6 +2602,7 @@ document.addEventListener('keydown', e => {
   // e.defaultPrevented: another handler already used this key (e.g. Esc closed a pop-up)
   if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || !$('help').hidden || !$('clearAsk').hidden) return;
   if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  if (document.body.classList.contains('player')) return;   // a player card has its own Esc (menu, picker)
   if (!$('sCard').hidden && $('sCard').classList.contains('bingo') && e.key !== 'Escape') return;   // bingo moment: Back to Calling first
   if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleFull(); }
   // Esc that no pop-up used: leave full screen (with Keyboard Lock the browser no longer does it)
@@ -2902,7 +2903,7 @@ function renderPlayer(fresh) {
     b.setAttribute('aria-label', 'Card #' + S[k].no + (two ? (PL.cur === k ? ', shown, tap to change' : ', tap to show') : ', tap to change')); });
   const won = S.map((sl, k) => [sl, evs[k]]).filter(([, ev]) => ev.met.length);
   $('pBingo').hidden = !won.length;
-  if (won.length) $('pBingo').innerHTML = 'BINGO! ' + (two ? won.map(([sl, ev]) => 'Card #' + sl.no + ': ' + esc(ev.met.join(' + '))).join(' · ') : 'You have ' + esc(won[0][1].met.join(' + '))) +
+  if (won.length) $('pBingo').innerHTML = 'BINGO! ' + (two ? 'Card #' + won.map(([sl]) => sl.no).join(' and #') : 'You have ' + esc(won[0][1].met.join(' + '))) +
     '<small>Show card #' + won.map(([sl]) => sl.no).join(' and #') + ' to the caller</small>';
   if (fresh && won.some(([sl]) => !sl.won)) { try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch (e) {} }
   S.forEach((sl, k) => { sl.won = evs[k].met.length > 0; });
@@ -2983,6 +2984,7 @@ function startPlayer(id, params) {
   const game = DATA.games.find(g => g.id === id) || (DATA.games.length === 1 ? DATA.games[0] : null);
   document.body.classList.add('player'); $('player').hidden = false;
   if (!game) { $('player').innerHTML = '<div class="p-msg"><h2>That game isn’t here</h2><p>Ask the caller for a new link or QR code.</p></div>'; return; }
+  $('player').classList.add('has-card');
   load(game); stopAuto();
   document.title = 'Card — ' + G.title + ' ' + G.subtitle;
   const wins = (params.get('win') || 'line').split(',').filter(w => Object.values(WIN_KEYS).includes(w));
@@ -3012,7 +3014,10 @@ function startPlayer(id, params) {
     pickCard(free[Math.floor(Math.random() * free.length)], pickSlot);
   };
   $('pMenuBtn').onclick = () => setPMenu($('pMenu').hidden);
-  document.addEventListener('pointerdown', e => { if (!$('pMenu').hidden && !e.target.closest('#pMenu, #pMenuBtn')) setPMenu(false); });
+  // a tap outside closes the menu and does nothing else (no square gets marked on the way out)
+  let swallowT = 0;
+  document.addEventListener('pointerdown', e => { if (!$('pMenu').hidden && !e.target.closest('#pMenu, #pMenuBtn')) { setPMenu(false); swallowT = Date.now(); } });
+  document.addEventListener('click', e => { if (swallowT && Date.now() - swallowT < 800 && !e.target.closest('#pMenu, #pMenuBtn')) { swallowT = 0; e.stopPropagation(); e.preventDefault(); } }, true);
   document.addEventListener('keydown', e => { if (e.key !== 'Escape') return;
     if (!$('pPick').hidden && PL.slots.length) { $('pPick').hidden = true; e.preventDefault(); }
     else if (!$('pMenu').hidden) { setPMenu(false); $('pMenuBtn').focus(); e.preventDefault(); } });
@@ -3029,6 +3034,7 @@ function startPlayer(id, params) {
     clearTimeout(armedClear); armedClear = null; $('pClear').classList.remove('armed');
     PL.slots.forEach((sl, k) => { sl.marks = new Set(); sl.won = false; savePlayer(k); }); setPMenu(false); renderPlayer(false);
   };
+  try { document.fonts.ready.then(() => fitPlayer()); } catch (err) {}   // titles can wrap differently in the real fonts
   showPFull(); updateWakeLock();
 }
 
