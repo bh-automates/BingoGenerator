@@ -1358,8 +1358,10 @@ body.player{background:var(--bg)}
 .s-restore .btn{min-height:36px;padding:0 12px;font-size:14px;white-space:nowrap;background:var(--sface);border-color:var(--sline);color:var(--sink)}
 .stage .s-now .s-restore svg{width:16px;height:16px;flex:none}
 .s-restore .rx{display:none}.s-restore .btn{max-width:100%}
-@media (orientation:portrait){.s-restore{justify-content:center}}
-@media (orientation:landscape) and (max-height:520px){.s-restore{margin-top:0}.s-start:has(.s-restore) .s-startl,.s-restore .rt,.s-restore .r1{display:none}.s-restore .rx{display:inline}.s-restore .btn{min-height:32px;padding:3px 10px;white-space:normal;text-align:left;line-height:1.1;font-size:13px}}   /* every pixel of height counts: the button alone */
+@media (hover:hover){.s-restore .btn:hover{background:var(--schip);border-color:var(--sline)}}
+/* phones: the button alone ("Restore Last Game"), so the board keeps its room */
+@media (orientation:portrait){.s-restore{justify-content:center;margin-top:0}.s-start.has-restore .s-startl,.s-restore .rt,.s-restore .r1{display:none}.s-restore .rx{display:inline}.s-restore .btn{min-height:32px}}
+@media (orientation:landscape) and (max-height:520px){.s-restore{margin-top:0}.s-start.has-restore .s-startl,.s-restore .rt,.s-restore .r1{display:none}.s-restore .rx{display:inline}.s-restore .btn{min-height:32px;padding:3px 10px;white-space:normal;text-align:left;line-height:1.1;font-size:13px}}   /* every pixel of height counts: the button alone */
 </style></head>
 <body>
 <section class="player" id="player" hidden aria-label="Your bingo card">
@@ -1613,12 +1615,13 @@ let factRound = 0;   // which fun fact each picture shows; moves on with every N
 // party: the caller opens on a new game, and the old one waits under KEY():prev with a Restore
 // button on the start screen until the first call. Player cards clear their old marks the same way.
 const STALE_MS = 6 * 3600 * 1000;
+const KEEP_PREV = 3;   // the old game stays restorable until the new one has this many calls (a reflex tap + Undo is no loss)
 let savedAt = 0, restoreGame = null;
 const isOld = at => !(at > Date.now() - STALE_MS);
 const save = () => {
   savedAt = Date.now();
   store.set(KEY(), {called, scene: sceneIx, round: factRound, at: savedAt});
-  if (called.length && restoreGame) { restoreGame = null; store.del(KEY() + ':prev'); }   // the new game has begun
+  if (called.length >= KEEP_PREV && restoreGame) { restoreGame = null; store.del(KEY() + ':prev'); }   // the new game is under way
 };
 function freshIfOld() {
   if (document.body.classList.contains('player') || !called.length || !isOld(savedAt)) return false;
@@ -1627,6 +1630,13 @@ function freshIfOld() {
   stopAuto(); called = []; prevWinners = new Set();
   sceneIx = (sceneIx + 1) % Math.max(1, T.scenes.length); factRound++; save();
   return true;
+}
+// A tab coming back into view: if another tab or window saved this game since, take that game
+// (never set it aside from this tab's stale copy); otherwise set this tab's game aside if it's old.
+function recheckSaved() {
+  if (!G || document.body.classList.contains('player')) return;
+  if ((store.get(KEY(), {}).at || 0) > savedAt) { load(G); return; }
+  if (freshIfOld()) { $('toast').classList.remove('show'); setClearAsk(false); showScene(); render(false); }
 }
 function restoreLast() {
   if (!restoreGame) return;
@@ -1676,7 +1686,7 @@ function load(game) {
   called = (Array.isArray(saved) ? saved : (saved.called || [])).filter(n => letterOf[n]);
   sceneIx = saved.scene || 0; factRound = saved.round || 0; savedAt = saved.at || 0;
   const prev = store.get(KEY() + ':prev', null);
-  restoreGame = !called.length && prev && Array.isArray(prev.called) && prev.called.length ? prev : null;
+  restoreGame = called.length < KEEP_PREV && prev && Array.isArray(prev.called) && prev.called.length ? prev : null;
   freshIfOld();
   showScene();
   if (typeof renderPlayerQr === 'function') renderPlayerQr();
@@ -1883,7 +1893,7 @@ async function updateWakeLock() {
 let lastVisChange = 0;
 document.addEventListener('visibilitychange', () => {
   lastVisChange = Date.now();
-  if (document.visibilityState === 'visible' && freshIfOld()) { showScene(); render(false); }   // tab left open since an earlier party
+  if (document.visibilityState === 'visible') recheckSaved();
   if (document.visibilityState === 'visible' && PL && playerFreshIfOld()) renderPlayer(false);
   if (document.visibilityState === 'visible') { updateWakeLock(); if ($('auto').checked && !paused && nextAt && Date.now() >= nextAt) runTimer(); }
 });
@@ -2202,7 +2212,7 @@ function renderStage() {
     // Start screen: how to join on a phone, which cards are in play, how to win
     const link = playerLink(), builtIn = !/\(opened\)$/.test(G.label || '');
     const wins = WIN_IDS.filter(id => $(id).checked).map(id => $(id).closest('label').textContent.trim());
-    $('sNow').innerHTML = '<div class="s-start">' +
+    $('sNow').innerHTML = '<div class="s-start' + (restoreGame ? ' has-restore' : '') + '">' +
       (link && builtIn ? '<div class="s-qr">' + QR.svg(link) + '</div>' : '') +
       '<div class="s-startw"><div class="s-wait">' + (link && builtIn ? 'Scan to play on your phone' : 'Get ready…') + '</div>' +
       '<div class="s-startl">Cards 1–' + G.cards.length + (link && builtIn ? ' · or use your printed card' : '') + '</div>' +

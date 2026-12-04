@@ -217,13 +217,18 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   `STALE_MS` (6 hours) ago, or missing (saved before games carried a time),
   is copied to `KEY():prev` and the page opens on a new game (next scene and
   fact round, like New Game). While `restoreGame` is set and nothing is called,
-  the start screen shows "Started fresh · last game <day>, N called" with
-  **Restore** (`#sRestore`, a click on `#sNow`), which survives reloads; on a
-  sideways phone only a **Restore Last Game** button shows, in place of the
-  Cards line. `restoreLast()` puts the calls, scene and round back. The first
-  save with calls drops the offer and `:prev`. `visibilitychange` runs the same
-  check, for a tab left open since an earlier party. Player mode skips it.
-  `old_game` checks it.
+  the start screen (`.s-start.has-restore`) shows "Started fresh · last game
+  <day>, N called" with **Restore** (`#sRestore`, a click on `#sNow`), which
+  survives reloads; on phones (upright, or sideways and short) only a
+  **Restore Last Game** button shows, in place of the Cards line, so the board
+  keeps its room. `restoreLast()` puts the calls, scene and round back. The
+  old game stays in `:prev` until the new one reaches `KEEP_PREV` (3) calls, so
+  a stray call plus Undo brings the offer back. `visibilitychange` runs
+  `recheckSaved()`: if storage holds a newer save of this game (another tab or
+  window played since), the tab reloads that game with `load(G)` instead of
+  setting anything aside from its own stale copy; otherwise it runs
+  `freshIfOld()`. Player mode skips it. `old_game` checks it (including two
+  tabs and short phones).
 - **Pop-up dialogs** (`confirm`) are blocked in some viewers, so New game uses
   a two-tap confirm instead. The page also forces a light color scheme and
   sets button text colors explicitly; buttons don't inherit text color, so in
