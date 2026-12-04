@@ -55,14 +55,19 @@ function world(net) {
   w = world((r, init, res) => Promise.resolve(typeof r === 'string' ? res('redir', {redirected: true}) : res('final')));
   out = await w.get('/BingoGenerator');
   ok('a redirected page is fetched the browser\'s way', out && out.body === 'final', out && out.body);
-  // 6. Pictures and icons: still cache first (they never change between versions)
+  // 6. Pictures and icons: still cache first (a changed one gets a new cache name, so it's fetched again)
   w = world((r, init, res) => Promise.resolve(res('net')));
   w.store.set(ORIGIN + '/BingoGenerator/app/icon.svg', {body: 'cached'});
   out = await w.get('/BingoGenerator/app/icon.svg', 'no-cors');
   ok('icons still come from the saved copy first', out && out.body === 'cached', out && out.body);
-  // 7. The How It Works page (tour.html) and its pictures are saved on install, so it opens offline
+  // 7. How It Works (tour.html): not in the install list (every guest phone installs the worker), but
+  //    saved the first time it's opened, page and pictures, so it opens offline after that
   const core = (src.match(/const CORE = \[(.*?)\];/) || [])[1] || '';
-  const tourPics = fs.readdirSync(path.join(__dirname, '..', 'tour')).filter(f => !f.startsWith('.'));
-  ok('How It Works is saved on install, with every picture in tour/', core.includes("'./tour.html'") && tourPics.every(f => core.includes("'./tour/" + f + "'")), tourPics.length + ' pictures; ' + core.slice(0, 120));
+  ok('guests don\'t download the tour on install', core && !core.includes('tour'), core);
+  w = world((r, init, res) => Promise.resolve(res('net')));
+  await w.get('/BingoGenerator/tour.html');
+  await w.get('/BingoGenerator/tour/hero-tv.webp', 'no-cors');
+  await new Promise(r => setTimeout(r, 10));
+  ok('opening the tour saves the page and its pictures for offline', w.store.has(ORIGIN + '/BingoGenerator/tour.html') && w.store.has(ORIGIN + '/BingoGenerator/tour/hero-tv.webp'), [...w.store.keys()].join(' '));
   process.stdout.write(JSON.stringify(results));
 })();

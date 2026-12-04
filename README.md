@@ -58,6 +58,7 @@ python3 generate.py new-theme easter --name "Easter"      # start a new theme pa
 generate.py            command line: list / build / export / new-theme / caller / index
 index.html             the online caller (library of every saved set) - installable app
 manifest.webmanifest, sw.js, app/   install-as-app files (icon, offline support)
+tour.html, tour/       How It Works page and its pictures (hand-written; linked from Game Setup)
 tests/check.py runs the checks (fast, or `full` on every pull request)
 .github/workflows/     automatic checks and rebuilds
 bingo.json             this repo's GitHub address (used for links in the caller app)

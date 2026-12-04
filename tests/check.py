@@ -88,8 +88,8 @@ def js_syntax():
 
 
 def tour_page():
-    """How It Works (tour.html): every local picture and link it uses exists, and every file in tour/ is
-    used (the offline worker downloads all of them on install)."""
+    """How It Works (tour.html): every local picture and link it uses exists, every file in tour/ is
+    used (no dead weight in the repo), and every image has alt text."""
     path = os.path.join(ROOT, "tour.html")
     if not os.path.exists(path):
         return []
@@ -100,9 +100,10 @@ def tour_page():
         if not os.path.exists(os.path.join(ROOT, ref)):
             bad.append(f"tour.html uses {ref}, which isn't in the repo")
     used = {r for r in refs if r.startswith("tour/")}
-    for f in sorted(os.listdir(os.path.join(ROOT, "tour"))):
+    pics = os.path.join(ROOT, "tour")
+    for f in (sorted(os.listdir(pics)) if os.path.isdir(pics) else []):
         if not f.startswith(".") and "tour/" + f not in used:
-            bad.append(f"tour/{f} isn't used by tour.html (the offline worker would still download it)")
+            bad.append(f"tour/{f} isn't used by tour.html")
     for m in re.finditer(r"<img\b[^>]*>", page):
         if 'alt="' not in m.group(0):
             bad.append("tour.html: an image has no alt text: " + m.group(0)[:80])

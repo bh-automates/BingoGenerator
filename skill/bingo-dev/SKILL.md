@@ -32,7 +32,7 @@ loosen a check to make it pass.
 - `engine/pages.py` print layouts · `planner.py` columns and cards · `svgkit.py`, `theme.py`
   drawing · `qr.js` QR codes · `pdf.py` printing · `generate.py` the CLI.
 - `library/<theme>/`: `theme.json`, `icons.py`, `scenes.py`, `generations/<set>/`.
-- `tour.html` + `tour/`: the How It Works page (hand-written, linked from Game Setup, cached offline).
+- `tour.html` + `tour/`: the How It Works page (hand-written, linked from Game Setup, saved offline once opened).
 - `tests/`: `check.py`, `check_library.py`, `run_ui.py` + `ui/*.js`, `snapshot.py`.
 
 ## Routine

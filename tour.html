@@ -59,12 +59,13 @@ h1{font-size:clamp(60px,10vw,112px);font-weight:800;letter-spacing:-.02em;line-h
 .step h3{font-size:40px;font-weight:800}
 .visual{height:240px;display:flex;align-items:center;justify-content:center;gap:16px;position:relative}
 .visual img{max-height:100%;width:auto}
-.qrtile{background:#FFFDF7;border-radius:18px;padding:10px;box-shadow:0 12px 28px rgba(8,12,40,.35);height:min(190px,38vw)!important}
-.visual .scan-phone{height:min(240px,48vw)}
+.visual .qrtile{background:#FFFDF7;border-radius:18px;padding:10px;box-shadow:0 12px 28px rgba(8,12,40,.35);width:46%;max-width:190px;height:auto!important}
+.visual .scan-phone{width:36%;max-width:160px;height:auto}   /* sized by the card's width, so they always fit */
+.visual{padding:8px}
 .hold{position:relative;width:min(100%,340px);height:96px;border-radius:20px;background:var(--green);overflow:hidden;display:grid;place-items:center;text-align:center;box-shadow:0 12px 28px rgba(8,12,40,.35)}
-.hold .fill{position:absolute;inset:0;background:#3FA663;transform:translateX(-100%);animation:hold 4.5s linear infinite}
+.hold .fill{position:absolute;inset:0;background:#2A8A4B;transform:translateX(-100%);animation:hold 4.5s linear infinite}
 .hold b{position:relative;font-size:26px;font-weight:600;line-height:1.15;color:#fff}
-.hold small{display:block;font-size:15px;font-weight:500;color:#E3F3E8}
+.hold small{display:block;font-size:15px;font-weight:500;color:#FFFFFF}
 @keyframes hold{0%,10%{transform:translateX(-100%)}77%,100%{transform:translateX(0)}}
 @media (prefers-reduced-motion:reduce){.hold .fill{animation:none;transform:translateX(-35%)}html{scroll-behavior:auto}}
 .secs{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);padding:6px 16px;border-radius:30px;background:var(--gold);color:#1A1405;font-weight:700;font-size:15px;white-space:nowrap}
@@ -98,7 +99,7 @@ figcaption span{color:var(--soft)}
 /* ways to play */
 .ways{display:grid;gap:36px;margin-top:40px}
 @media (min-width:900px){.ways{grid-template-columns:repeat(3,1fr)}}
-.way-art{position:relative;height:300px}
+.way-art{position:relative;width:100%;max-width:520px;margin:0 auto;aspect-ratio:4/3}   /* grows with its width, so the pictures never spill onto the caption */
 .way-art img{position:absolute}
 .paper{background:#fff;border-radius:4px;box-shadow:0 14px 30px rgba(8,12,40,.35)}
 /* themes */
@@ -119,9 +120,10 @@ figcaption span{color:var(--soft)}
 /* start */
 .cards{display:grid;gap:28px;margin-top:40px}
 @media (min-width:900px){.cards{grid-template-columns:1fr 1fr}}
-.go{display:grid;grid-template-columns:1fr;gap:20px;background:var(--panel);border:2px solid var(--line);border-radius:28px;padding:28px}
+.go{display:grid;grid-template-columns:1fr;gap:20px;overflow:hidden;background:var(--panel);border:2px solid var(--line);border-radius:28px;padding:28px}
 .go .art{height:230px;display:flex;align-items:center;justify-content:center;position:relative}
-.go .art img{max-height:100%;width:auto}
+.go .art img{max-height:100%;width:auto;min-width:0}
+.go .art .paper{max-width:32%}
 .go-row{display:flex;gap:20px;align-items:center}
 .go .qr{width:140px;height:140px;border-radius:16px;flex:none;box-shadow:0 10px 24px rgba(8,12,40,.35)}
 @media (max-width:700px){.go .qr{display:none}}   /* nobody scans a code on the phone they're holding */
@@ -163,7 +165,7 @@ footer{padding:36px 0 48px;text-align:center;color:var(--soft);font-size:15px;ba
       <div class="step">
         <div class="step-head"><span class="ball b1" aria-hidden="true">1</span><h3>Open</h3></div>
         <div class="visual"><img src="tour/start-screen.webp" width="900" height="552" alt="The start screen with a big QR code and “Scan to play on your phone”" loading="lazy"></div>
-        <p>Click the link on a laptop or TV. A big QR code fills the screen.</p>
+        <p>Click the link on a laptop or TV. A big QR code shows on the start screen.</p>
       </div>
       <div class="step">
         <div class="step-head"><span class="ball b2" aria-hidden="true">2</span><h3>Scan</h3></div>
@@ -303,7 +305,7 @@ footer{padding:36px 0 48px;text-align:center;color:var(--soft);font-size:15px;ba
         </div>
       </div>
     </div>
-    <p class="note">In the game, these links are in <b>Game Setup → About These Games</b>.</p>
+    <p class="note">In the game, <b>Game Setup</b> links back here (About These Games) and to the Claude skill (Make Your Own Set).</p>
   </div>
 </section>
 </main>
