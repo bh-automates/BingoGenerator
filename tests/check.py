@@ -87,6 +87,28 @@ def js_syntax():
     return bad
 
 
+def tour_page():
+    """How It Works (tour.html): every local picture and link it uses exists, and every file in tour/ is
+    used (the offline worker downloads all of them on install)."""
+    path = os.path.join(ROOT, "tour.html")
+    if not os.path.exists(path):
+        return []
+    page = open(path, encoding="utf-8").read()
+    bad = []
+    refs = set(re.findall(r'(?:src|href)="([^"#:]+)"', page)) - {"./"}
+    for ref in sorted(refs):
+        if not os.path.exists(os.path.join(ROOT, ref)):
+            bad.append(f"tour.html uses {ref}, which isn't in the repo")
+    used = {r for r in refs if r.startswith("tour/")}
+    for f in sorted(os.listdir(os.path.join(ROOT, "tour"))):
+        if not f.startswith(".") and "tour/" + f not in used:
+            bad.append(f"tour/{f} isn't used by tour.html (the offline worker would still download it)")
+    for m in re.finditer(r"<img\b[^>]*>", page):
+        if 'alt="' not in m.group(0):
+            bad.append("tour.html: an image has no alt text: " + m.group(0)[:80])
+    return bad
+
+
 def main():
     args = [a for a in sys.argv[1:]]
     full = bool(args) and args[0] == "full"
@@ -111,6 +133,10 @@ def main():
     bad = js_syntax()
     if bad:
         print("FAIL page js:\n  " + "\n  ".join(bad))
+        sys.exit(1)
+    bad = tour_page()
+    if bad:
+        print("FAIL How It Works page:\n  " + "\n  ".join(bad))
         sys.exit(1)
     steps += ["static", library]
     ui = ([] if full else sorted(set(SMOKE + tests)))

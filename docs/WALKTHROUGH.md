@@ -686,3 +686,23 @@ that a given card doesn't have, so games last longer.
   from Google Fonts), plus TeX Gyre Chorus for "Merry Christmas". If a font is
   missing, the browser substitutes a similar one. Install them for the exact
   look.
+
+## How It Works page (`tour.html`)
+
+A hand-written page at the repo root (not generated), served by GitHub Pages beside the online
+caller: `https://bh-automates.github.io/BingoGenerator/tour.html`. It tells the story in sections
+(Three steps to BINGO: Open, Scan, Hold → Then just play → the big screen → Fits every screen →
+Play it your way → Any theme, or your own → Play now / Get it on GitHub). Its pictures are in
+`tour/` (WebP screenshots from the app framed as devices, two PNG QR codes); the CSS is in the page,
+the only outside file is the Google Fonts link (it falls back to system fonts).
+
+- **The link:** Game Setup → About These Games has **How It Works** (`#tourLink`), opening in a new
+  tab. Its address is worked out from `source.repo` (`github.com/OWNER/REPO` →
+  `OWNER.github.io/REPO/tour.html`), so a fork links its own page. `tour_link` checks it.
+- **Offline:** `generate.py`'s `tour_files()` adds `tour.html` and every file in `tour/` to the
+  worker's install list (`CORE`), and `tour_bytes()` folds them into the cache name, so a changed
+  picture is fetched again. `sw_check.js` checks the list.
+- **Checks:** `tests/check.py` (`tour_page()`) fails if the page uses a file that isn't there, if a
+  file in `tour/` isn't used (the worker would still download it), or if an image has no alt text.
+- **Updating pictures:** they are copies of real screens; when the app changes, retake them at the
+  same sizes and keep the file names (or update the page and the check catches strays).

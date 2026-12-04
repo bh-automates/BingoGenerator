@@ -1651,6 +1651,8 @@ body.player .player{display:flex;flex-direction:column;position:relative}
     <div class="panel about">
       <h2 style="margin-top:0">About These Games</h2>
       <p class="note src" id="source"></p>
+      <p class="note"><a class="btn" id="tourLink" href="https://bh-automates.github.io/BingoGenerator/tour.html" target="_blank" rel="noopener" style="width:auto">{{i:external}}How It Works</a></p>
+      <p class="note">A quick tour: open, scan, hold, and every way to play.</p>
       <div id="openWrap" hidden>
         <h2>Load Another Set</h2>
         <p class="note">Have a set that isn’t listed? Load its <b>game.json</b>: yours, or one someone shared.</p>
@@ -2771,6 +2773,9 @@ function fillSets(themeSlug, pickId) {
   const repo = src.repo || 'https://github.com/bh-automates/BingoGenerator';
   $('skillZip').href = repo + '/raw/main/skill/picture-bingo-generator.zip';
   $('repoZip').href = repo;
+  // How It Works (tour.html) sits beside the online caller on GitHub Pages: github.com/OWNER/REPO -> OWNER.github.io/REPO/
+  const pages = repo.match(/^https:\/\/github\.com\/([^/]+)\/([^/#?]+)/);
+  if (pages) $('tourLink').href = 'https://' + pages[1].toLowerCase() + '.github.io/' + pages[2] + '/tour.html';
 }
 // Open game file: works on every caller page. A game.json carries its own pictures,
 // so sets from any theme (or anyone) can be loaded.

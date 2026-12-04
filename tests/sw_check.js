@@ -60,5 +60,9 @@ function world(net) {
   w.store.set(ORIGIN + '/BingoGenerator/app/icon.svg', {body: 'cached'});
   out = await w.get('/BingoGenerator/app/icon.svg', 'no-cors');
   ok('icons still come from the saved copy first', out && out.body === 'cached', out && out.body);
+  // 7. The How It Works page (tour.html) and its pictures are saved on install, so it opens offline
+  const core = (src.match(/const CORE = \[(.*?)\];/) || [])[1] || '';
+  const tourPics = fs.readdirSync(path.join(__dirname, '..', 'tour')).filter(f => !f.startsWith('.'));
+  ok('How It Works is saved on install, with every picture in tour/', core.includes("'./tour.html'") && tourPics.every(f => core.includes("'./tour/" + f + "'")), tourPics.length + ' pictures; ' + core.slice(0, 120));
   process.stdout.write(JSON.stringify(results));
 })();
