@@ -1337,6 +1337,22 @@ body.player{background:var(--bg)}
 @supports (text-box: trim-both cap alphabetic){
   .stage .s-top h1,.stage .s-top .ttl span,.stage .s-hcount .pt{text-box:trim-both cap alphabetic}
 }
+/* All called: Undo is the big green Hold for Reset button, Call Next a small white one (doneBar) */
+#sUndo .ur,#sUndo .ux{display:none}
+.stage .s-bar.done #sUndo .uu{display:none}
+.stage .s-bar.done #sUndo .ur{display:inline-flex}
+.stage .s-bar.done #sUndo .ux{display:flex;flex-direction:column;align-items:center;line-height:1.1;min-width:0}
+#sUndo .ul{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#sUndo .usub{font-size:12px;font-weight:500;opacity:.85;margin-top:3px;white-space:nowrap}
+.stage .s-bar.done #sUndo{background:#1E7B3A;border-color:#1E7B3A;color:#fff}
+@media (hover:hover){.stage .s-bar.done #sUndo:hover{background:#196832;border-color:#196832}}
+.stage .s-bar.done #sUndo::after{background:rgba(255,255,255,.28)}
+.stage .s-bar.done #sNext{flex:0 0 auto;min-width:0;width:auto;align-self:stretch;padding:0 18px;font-size:16px;font-weight:600;background:var(--sface);border:1px solid var(--sline);color:#A3A3AB;box-shadow:none}
+.stage .s-bar.done #sNext .nsub,.stage .s-bar.done #sNext .kh{display:none}
+.stage.dark .s-bar.done #sUndo{background:#2E9A4F;border-color:#2E9A4F}
+.stage.dark .s-bar.done #sNext{color:#5A5960;border-color:#26272D;background:#17181C}
+@media (max-width:600px),(max-height:520px){.stage .s-bar.done #sNext{padding:0 12px;font-size:15px}}
+@media (orientation:landscape) and (max-height:520px){.stage .s-bar.done #sUndo{padding-top:3px;padding-bottom:3px}#sUndo .usub{font-size:11px;margin-top:1px}}   /* same fit as Call Next's two lines in 44px */
 </style></head>
 <body>
 <section class="player" id="player" hidden aria-label="Your bingo card">
@@ -1434,7 +1450,7 @@ body.player{background:var(--bg)}
   <div class="s-bar">
     <button class="btn primary" id="sNext" type="button" aria-label="Call Next, hold for Auto-Call" title="Call Next (Space) · hold 3 s for Auto-Call"><span class="nx"><span id="sNextL">Call Next</span><span class="nsub" aria-hidden="true"><span class="off">Hold for Auto</span><span class="on">Hold to Stop</span></span></span> <span class="kh">Space</span></button>
     <button class="pausebtn btn iconbtn" id="sPause" type="button" hidden aria-label="Pause Auto-Call" title="Pause / Resume Auto-Call (X)">{{i:pause}}</button>
-    <button class="btn iconbtn" id="sUndo" type="button" aria-label="Undo Last Call (hold for New Game)" title="Undo Last Call (Z) · hold 3 s to clear all">{{i:undo}}</button>
+    <button class="btn iconbtn" id="sUndo" type="button" aria-label="Undo Last Call (hold for New Game)" title="Undo Last Call (Z) · hold 3 s to clear all"><span class="uu">{{i:undo}}</span><span class="ur" aria-hidden="true">{{i:restart}}</span><span class="ux" aria-hidden="true"><span class="ul">Hold for Reset</span><span class="usub">Tap to Undo</span></span></button>
     <div class="countdown" id="sCd" hidden><div class="track"><div class="fill"></div></div><span class="cdText"></span></div>
   </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1858,7 +1874,7 @@ function holdStart(e) {
   if ($('sUndo').disabled || e.button > 0) return false;
   held = false; clearTimeout(holdT); clearTimeout(holdHintT);
   $('sUndo').classList.add('holding');
-  holdHintT = setTimeout(() => flash('Hold for New Game…'), 500);
+  holdHintT = setTimeout(() => flash(called.length === ALL.length ? 'Hold for Reset…' : 'Hold for New Game…'), 500);
   holdT = setTimeout(() => {
     held = true; holdEnd(); hideSnack(); setClearAsk(true);
     try { if (navigator.vibrate) navigator.vibrate(30); } catch (err) {}
@@ -2163,8 +2179,20 @@ function renderStage() {
     return n ? '<div class="s-pv" style="--c:' + G.letter_colors[letterOf[n]] + '" title="' + letterOf[n] + ' ' + esc(n) + '"><b>' + letterOf[n] + '</b>' + (T.icons[n] || '') + '</div>'
              : '<div class="s-pv empty" aria-hidden="true"></div>'; }).join('');
   $('sNext').disabled = called.length === ALL.length;
+  doneBar(called.length === ALL.length);
   placeRecent(); requestAnimationFrame(() => { fitHalo(); placeRecent(); });
   renderStageStatus();
+}
+// Every picture called: Undo becomes the big green "Hold for Reset" button (the primary one; a tap
+// still undoes) and Call Next, which has nothing left to call, shrinks to a quiet white button.
+// The two swap the primary look, so each screen size's sizing rules carry over unchanged.
+function doneBar(done) {
+  const u = $('sUndo'), n = $('sNext');
+  document.querySelector('.stage .s-bar').classList.toggle('done', done);
+  n.classList.toggle('primary', !done);
+  u.classList.toggle('primary', done); u.classList.toggle('iconbtn', !done);
+  u.setAttribute('aria-label', done ? 'Hold for Reset (tap to Undo Last Call)' : 'Undo Last Call (hold for New Game)');
+  u.title = done ? 'Hold 3 s to Reset · tap to Undo Last Call (Z)' : 'Undo Last Call (Z) · hold 3 s to clear all';
 }
 // Side panel tabs (choices remembered): Master, Called, Cards, Winners.
 //   Master  - the master board: names where there's room (click marks by hand), else pictures with a

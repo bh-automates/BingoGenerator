@@ -441,6 +441,16 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   the same `holdStart()`: keydown starts it (`e.repeat` ignored, so a held key
   never repeat-undoes), keyup undoes unless the hold finished, and a window
   `blur` cancels it without undoing.
+- **All called: Hold for Reset.** When every picture is called, `renderStage()`
+  calls `doneBar(true)`: `.s-bar` gets `.done`, `#sUndo` takes the `primary`
+  class (and drops `iconbtn`) while `#sNext` drops it, so each screen size's
+  existing primary sizing moves to Undo with no new size rules. The `.done`
+  CSS (end of the stylesheet) shows Undo's restart icon and "Hold for Reset /
+  Tap to Undo" in fixed green (`#1E7B3A`, `#2E9A4F` in Dark Mode) and makes the
+  disabled Call Next a compact white button with light gray text (dark and dim
+  in Dark Mode). The hold and tap work exactly as above (the note says "Hold
+  for Reset…"); one Undo calls `doneBar(false)` and the normal bar returns at
+  the same height. `all_called` checks it.
 - **Hold Call Next for Auto-Call:** `#sNext` works the same way with its own
   `nextHoldStart()` / `nextHoldEnd()` and the same touch handling: a tap calls,
   a 3-second hold flips the `#auto` switch (dispatching `change`, so turning it
