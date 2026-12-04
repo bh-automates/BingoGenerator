@@ -20,6 +20,9 @@ Read this before touching the planner, seeds, `game_data()`, `pages.py`, saved b
 
 - Old saved data must keep working: `store.get(key, default)` and tolerate missing fields.
 - `localStorage` keys start with `bingo-caller:` or `bingo-player:`; always go through `store`.
+- Games and player marks carry `at` (last save). Older than `STALE_MS` (6 h), or with no `at`, they
+  are from an earlier party: the caller starts fresh with Restore (`freshIfOld`), player marks
+  clear. Keep `at` in anything that saves progress.
 
 ## Code
 

@@ -14,9 +14,26 @@ async function test(t) {
   for (const i of [0, 1, 2, 3, 4]) document.querySelector('#pCard button[data-i="' + i + '"]').click();
   t.ok('a full row shows BINGO', !$('pBingo').hidden && /a line/.test($('pBingo').textContent), $('pBingo').textContent);
   t.ok('winning squares light up', document.querySelectorAll('#pCard .win').length === 5);
-  t.ok('marks are saved', localStorage.getItem('bingo-player:' + G.id + ':7') === '[0,1,2,3,4]');
+  const sv = JSON.parse(localStorage.getItem('bingo-player:' + G.id + ':7'));
+  t.ok('marks are saved, with the time', JSON.stringify(sv.marks) === '[0,1,2,3,4]' && Math.abs(sv.at - Date.now()) < 60000, JSON.stringify(sv));
   document.querySelector('#pCard button[data-i="1"]').click();
   t.ok('un-marking removes BINGO', $('pBingo').hidden);
   key(' ');
   t.ok('caller shortcuts do nothing on a player card', localStorage.getItem('bingo-caller:' + G.id) === null);
+  // marks from an earlier game (no change for 6 hours, or saved before marks carried a time) clear
+  const k = 'bingo-player:' + G.id + ':', H = 3600 * 1000;
+  localStorage.setItem(k + 3, JSON.stringify({marks: [0, 1], at: Date.now() - 5 * H}));
+  window.__dbg.pick(3);
+  t.ok('recent marks are kept', document.querySelectorAll('#pCard .pc-cell.on').length === 2);
+  localStorage.setItem(k + 4, JSON.stringify({marks: [0, 1, 2], at: Date.now() - 7 * H}));
+  window.__dbg.pick(4);
+  t.ok('marks 7 hours old are cleared', document.querySelectorAll('#pCard .pc-cell.on').length === 0);
+  localStorage.setItem(k + 5, '[0,1,2]');
+  window.__dbg.pick(5);
+  t.ok('marks saved with no time are cleared', document.querySelectorAll('#pCard .pc-cell.on').length === 0);
+  document.querySelector('#pCard button[data-i="0"]').click();
+  const now = Date.now; Date.now = () => now() + 7 * H;
+  document.dispatchEvent(new Event('visibilitychange')); await wait(50);
+  Date.now = now;
+  t.ok('coming back to the card 7 hours later clears it', document.querySelectorAll('#pCard .pc-cell.on').length === 0);
 }

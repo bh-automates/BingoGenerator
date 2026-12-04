@@ -1353,6 +1353,13 @@ body.player{background:var(--bg)}
 .stage.dark .s-bar.done #sNext{color:#5A5960;border-color:#26272D;background:#17181C}
 @media (max-width:600px),(max-height:520px){.stage .s-bar.done #sNext{padding:0 12px;font-size:15px}}
 @media (orientation:landscape) and (max-height:520px){.stage .s-bar.done #sUndo{padding-top:3px;padding-bottom:3px}#sUndo .usub{font-size:11px;margin-top:1px}}   /* same fit as Call Next's two lines in 44px */
+/* Start screen: an old game was set aside (freshIfOld); Restore brings it back */
+.s-restore{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:clamp(14px,1vw,18px);color:var(--smuted);margin-top:.6vh}
+.s-restore .btn{min-height:36px;padding:0 12px;font-size:14px;white-space:nowrap;background:var(--sface);border-color:var(--sline);color:var(--sink)}
+.stage .s-now .s-restore svg{width:16px;height:16px;flex:none}
+.s-restore .rx{display:none}.s-restore .btn{max-width:100%}
+@media (orientation:portrait){.s-restore{justify-content:center}}
+@media (orientation:landscape) and (max-height:520px){.s-restore{margin-top:0}.s-start:has(.s-restore) .s-startl,.s-restore .rt,.s-restore .r1{display:none}.s-restore .rx{display:inline}.s-restore .btn{min-height:32px;padding:3px 10px;white-space:normal;text-align:left;line-height:1.1;font-size:13px}}   /* every pixel of height counts: the button alone */
 </style></head>
 <body>
 <section class="player" id="player" hidden aria-label="Your bingo card">
@@ -1592,7 +1599,8 @@ const ic = n => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + IC[n]
 const $ = id => document.getElementById(id);
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
 // Letter colour for SMALL text: a touch darker so it stays readable (e.g. the gold N).
 const tc = L => 'color-mix(in srgb,' + G.letter_colors[L] + ' 78%, black)';
@@ -1601,7 +1609,32 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 let G = null, T = null, letterOf = {}, ALL = [], called = [], sceneIx = 0, timer = null, armed = null;
 const KEY = () => 'bingo-caller:' + G.id + ':' + ALL.length + ':' + G.cards.length;
 let factRound = 0;   // which fun fact each picture shows; moves on with every New game
-const save = () => store.set(KEY(), {called, scene: sceneIx, round: factRound});
+// A saved game with no calls for STALE_MS (or saved before games carried a time) is from an earlier
+// party: the caller opens on a new game, and the old one waits under KEY():prev with a Restore
+// button on the start screen until the first call. Player cards clear their old marks the same way.
+const STALE_MS = 6 * 3600 * 1000;
+let savedAt = 0, restoreGame = null;
+const isOld = at => !(at > Date.now() - STALE_MS);
+const save = () => {
+  savedAt = Date.now();
+  store.set(KEY(), {called, scene: sceneIx, round: factRound, at: savedAt});
+  if (called.length && restoreGame) { restoreGame = null; store.del(KEY() + ':prev'); }   // the new game has begun
+};
+function freshIfOld() {
+  if (document.body.classList.contains('player') || !called.length || !isOld(savedAt)) return false;
+  restoreGame = {called: called.slice(), scene: sceneIx, round: factRound, at: savedAt};
+  store.set(KEY() + ':prev', restoreGame);
+  stopAuto(); called = []; prevWinners = new Set();
+  sceneIx = (sceneIx + 1) % Math.max(1, T.scenes.length); factRound++; save();
+  return true;
+}
+function restoreLast() {
+  if (!restoreGame) return;
+  const r = restoreGame; restoreGame = null; store.del(KEY() + ':prev');
+  called = r.called.filter(n => letterOf[n]); sceneIx = r.scene || 0; factRound = r.round || 0;
+  prevWinners = new Set(); save(); showScene(); render(false);
+  flash('Last Game Restored · ' + called.length + ' called');
+}
 function rand(n) { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
 
 function showScene() {
@@ -1641,7 +1674,10 @@ function load(game) {
   ALL = Object.keys(letterOf);
   const saved = store.get(KEY(), {});
   called = (Array.isArray(saved) ? saved : (saved.called || [])).filter(n => letterOf[n]);
-  sceneIx = saved.scene || 0; factRound = saved.round || 0;
+  sceneIx = saved.scene || 0; factRound = saved.round || 0; savedAt = saved.at || 0;
+  const prev = store.get(KEY() + ':prev', null);
+  restoreGame = !called.length && prev && Array.isArray(prev.called) && prev.called.length ? prev : null;
+  freshIfOld();
   showScene();
   if (typeof renderPlayerQr === 'function') renderPlayerQr();
   $('factsLine').hidden = !(G.facts && Object.keys(G.facts).length);   // only for themes that have facts
@@ -1847,6 +1883,8 @@ async function updateWakeLock() {
 let lastVisChange = 0;
 document.addEventListener('visibilitychange', () => {
   lastVisChange = Date.now();
+  if (document.visibilityState === 'visible' && freshIfOld()) { showScene(); render(false); }   // tab left open since an earlier party
+  if (document.visibilityState === 'visible' && PL && playerFreshIfOld()) renderPlayer(false);
   if (document.visibilityState === 'visible') { updateWakeLock(); if ($('auto').checked && !paused && nextAt && Date.now() >= nextAt) runTimer(); }
 });
 function stopAuto() { $('auto').checked = false; runTimer(); }
@@ -1975,6 +2013,7 @@ function newGame() {
 // Q asks first; Q again (or Clear Boards) clears. x, Cancel or Esc closes.
 function setClearAsk(open) { $('clearAsk').hidden = !open; if (open) $('clearAskGo').focus(); }
 $('clearAskGo').onclick = newGame;
+$('sNow').addEventListener('click', e => { if (e.target.closest('#sRestore')) restoreLast(); });   // Restore on the start screen
 $('clearAskX').onclick = $('clearAskNo').onclick = () => setClearAsk(false);
 $('clearAsk').onclick = e => { if (e.target === $('clearAsk')) setClearAsk(false); };
 // 3. Keyboard shortcuts (ignored while typing in a field or with Ctrl/Cmd/Alt held).
@@ -2167,7 +2206,9 @@ function renderStage() {
       (link && builtIn ? '<div class="s-qr">' + QR.svg(link) + '</div>' : '') +
       '<div class="s-startw"><div class="s-wait">' + (link && builtIn ? 'Scan to play on your phone' : 'Get ready…') + '</div>' +
       '<div class="s-startl">Cards 1–' + G.cards.length + (link && builtIn ? ' · or use your printed card' : '') + '</div>' +
-      (wins.length ? '<div class="s-startp">Win with <b>' + esc(wins.join(' · ')) + '</b></div>' : '') + '</div></div>';
+      (wins.length ? '<div class="s-startp">Win with <b>' + esc(wins.join(' · ')) + '</b></div>' : '') +
+      (restoreGame ? '<div class="s-restore"><span class="rt">Started fresh · last game ' + (restoreGame.at ? esc(new Date(restoreGame.at).toLocaleDateString(undefined, {weekday: 'short', month: 'short', day: 'numeric'})) + ', ' : '') +
+        restoreGame.called.length + ' called</span><button class="btn" id="sRestore" type="button">' + ic('undo') + '<span class="r1">Restore</span><span class="rx">Restore Last Game</span></button></div>' : '') + '</div></div>';
   }
   $('sNextL').textContent = called.length ? 'Call Next' : 'Call First Picture';
   $('sNext').setAttribute('aria-label', $('sNextL').textContent + ($('auto').checked ? ', hold to stop Auto-Call' : ', hold for Auto-Call'));
@@ -2760,9 +2801,19 @@ function renderPlayer(fresh) {
   if (won && fresh && !PL.won) { try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch (e) {} }
   PL.won = won;
 }
-function savePlayer() { store.set(pKey(PL.no), [...PL.marks]); store.set('bingo-player:card:' + G.id, PL.no); }
+function savePlayer() { PL.at = Date.now(); store.set(pKey(PL.no), {marks: [...PL.marks], at: PL.at}); store.set('bingo-player:card:' + G.id, PL.no); }
+// Marks with no change for STALE_MS (or saved before marks carried a time) are from an earlier game.
+function playerMarks(no) {
+  const v = store.get(pKey(no), null);
+  return v && !Array.isArray(v) && Array.isArray(v.marks) && !isOld(v.at) ? {marks: v.marks, at: v.at} : {marks: [], at: 0};
+}
+function playerFreshIfOld() {
+  if (!PL.no || !PL.marks.size || !isOld(PL.at)) return false;
+  PL.marks = new Set(); PL.won = false; savePlayer(); return true;
+}
 function pickCard(no) {
-  PL.no = no; PL.marks = new Set(store.get(pKey(no), [])); PL.won = false;
+  const pm = playerMarks(no);
+  PL.no = no; PL.marks = new Set(pm.marks); PL.at = pm.at; PL.won = false;
   store.set('bingo-player:card:' + G.id, no); $('pPick').hidden = true; renderPlayer(false);
 }
 function openPicker() {
@@ -2776,7 +2827,7 @@ function startPlayer(id, params) {
   load(game); stopAuto();
   document.title = 'Card — ' + G.title + ' ' + G.subtitle;
   const wins = (params.get('win') || 'line').split(',').filter(w => Object.values(WIN_KEYS).includes(w));
-  PL = {no: 0, marks: new Set(), wins: wins.length ? wins : ['line'], won: false};
+  PL = {no: 0, at: 0, marks: new Set(), wins: wins.length ? wins : ['line'], won: false};
   const names = {line: 'a line', corners: 'Four Corners', x: 'an X', plus: 'a Plus', frame: 'a Picture Frame', cover: 'Cover All'};
   $('pWin').textContent = 'Win with ' + PL.wins.map(w => names[w]).join(' or ');
   const want = parseInt(params.get('card'), 10), saved = store.get('bingo-player:card:' + G.id, 0);
