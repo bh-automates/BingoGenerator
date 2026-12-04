@@ -115,10 +115,11 @@ Three panels side by side (stacked on phones), and a Done button:
 
 - **Card picker:** pick a card number, or Random Card.
 - **The card:** a 5×5 grid under a B-I-N-G-O header in the letter colors, matching the printed card
-  square for square, with FREE in the middle when the set has one. Tapping marks a square with its
-  letter's tint and a faint check; tap again to unmark.
+  square for square, with FREE in the middle when the set has one. Tapping marks a square with a
+  strong tint of its letter's color, a border and a check; a double tap unmarks it.
 - **Win:** "BINGO! Show card #7 to the caller", using the host's Win With choices.
-- **Clear Marks:** two taps.
+- **Card Options:** Full Screen, Card Title & Picture on/off, a second card (sideways, two cards
+  side by side; tabs upright), and Clear Marks (two taps).
 - **No caller controls.**
 
 ### Printed sheets (PDFs)

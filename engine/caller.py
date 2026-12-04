@@ -587,7 +587,7 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
 /* ---------- Player cards: a player's own card on their phone (?play=<set id>) ---------- */
 body.player .bar,body.player #info,body.player .snack{display:none!important}
 body.player{background:#f3f3f7;padding:0}
-.player{max-width:560px;margin:0 auto;padding:10px 10px calc(16px + env(safe-area-inset-bottom))}
+section.player{max-width:560px;margin:0 auto;padding:10px 10px calc(16px + env(safe-area-inset-bottom))}   /* not body.player */
 .p-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .p-top .p-win{flex:1;font-size:13px;color:var(--muted);font-weight:600;text-align:center}
 #pClear.armed{background:var(--outer);border-color:var(--outer);color:#fff}
@@ -1362,21 +1362,100 @@ body.player{background:var(--bg)}
 /* phones: the button alone ("Restore Last Game"), so the board keeps its room */
 @media (orientation:portrait){.s-restore{justify-content:center;margin-top:0}.s-start.has-restore .s-startl,.s-restore .rt,.s-restore .r1{display:none}.s-restore .rx{display:inline}.s-restore .btn{min-height:32px}}
 @media (orientation:landscape) and (max-height:520px){.s-restore{margin-top:0}.s-start.has-restore .s-startl,.s-restore .rt,.s-restore .r1{display:none}.s-restore .rx{display:inline}.s-restore .btn{min-height:32px;padding:3px 10px;white-space:normal;text-align:left;line-height:1.1;font-size:13px}}   /* every pixel of height counts: the button alone */
+/* ---------- Player card, round 2: Options menu, two cards sideways, fit, stronger marks ---------- */
+body.player .player{display:flex;flex-direction:column;position:relative}
+.player .p-side{display:contents}
+.player .p-top{order:0;margin-bottom:8px}.player .p-cards{order:1}.player .p-bingo{order:2}.player .p-note{order:3}
+.player .p-cbtns{display:flex;gap:6px;flex:0 0 auto}
+.player .p-cbtns .btn{min-height:44px;white-space:nowrap;gap:0}
+.player #pMenuBtn{width:44px;height:44px;min-height:44px}
+.player #pMenuBtn .lbl{display:none}
+.player #pMenuBtn.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.player .p-win{line-height:1.2}
+/* upright with two cards: the card buttons are tabs, and only the chosen card shows */
+.player.two .p-cbtns{gap:0;background:var(--chip,#ECEAE5);border-radius:12px;padding:3px}
+.player.two .p-cbtns .btn{min-height:38px;padding:0 12px;border:0;background:transparent;box-shadow:none;color:var(--muted)}
+.player.two .p-cbtns .btn.cur{background:var(--surface,#fff);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.player.two .p-cbtns .cl{display:none}
+.player.two[data-cur="0"] #pCard2,.player.two[data-cur="1"] #pCard{display:none}
+.player .p-card:empty{display:none}
+/* marked squares: a clear tint of the letter's colour, its colour as a border, and the check */
+.player .pc-cell{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.player .pc-cell.on{background:color-mix(in srgb,var(--c) 42%,white);box-shadow:inset 0 0 0 3px var(--c)}
+.player .pc-cell.on::after{opacity:.4}
+.player .pc-cell.win{background:color-mix(in srgb,var(--fo) 40%,white);box-shadow:inset 0 0 0 4px var(--fo)}
+.player .p-note{transition:color .2s}
+.player .p-note.nudge{color:var(--ink);font-weight:700}
+.player.nohead .pc-top,.player.nohead .pc > svg.scene{display:none}
+/* Card Options */
+.p-menu{position:absolute;top:62px;right:10px;z-index:225;width:min(300px,calc(100vw - 20px));max-height:calc(100dvh - 72px);overflow:auto;background:var(--surface,#fff);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 14px 36px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:6px}
+.p-menu[hidden]{display:none}
+.p-menu .p-mrow{width:100%;justify-content:flex-start;min-height:48px;gap:10px;padding:0 12px;text-align:left}
+.p-menu .srow{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0;gap:10px}
+.p-menu .srow .sname{font-weight:600;font-size:14px}.p-menu .srow .shint{font-size:12px}
+.p-menu #pClear{justify-content:flex-start}
+@media (orientation:portrait){.player .p-land{display:none!important}}
+/* sideways: a narrow strip on the left, the cards fill the rest of the height (no scrolling) */
+@media (orientation:landscape){
+  body.player{overflow:hidden}
+  body.player .player.has-card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;max-width:none;height:100vh;height:100dvh;box-sizing:border-box;padding:8px 10px calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+  .player .p-side{display:flex;flex-direction:column;gap:8px;width:150px;min-height:0;overflow:auto}
+  .player .p-top{flex-direction:column;align-items:stretch;margin:0;gap:8px}
+  .player .p-cbtns{flex-direction:column}
+  .player.two .p-cbtns{flex-direction:column;gap:0;background:none;padding:0}
+  .player.two .p-cbtns{gap:6px}
+  .player.two .p-cbtns .btn{min-height:44px;border:1px solid var(--line);background:var(--surface,#fff);color:var(--ink);box-shadow:none}
+  .player.two .p-cbtns .cl{display:inline}
+  .player.two[data-cur="0"] #pCard2,.player.two[data-cur="1"] #pCard{display:block}
+  .player .p-win{text-align:left;flex:none;font-size:12px}
+  .player #pMenuBtn{width:100%;gap:8px}
+  .player #pMenuBtn .lbl{display:inline}
+  .player .p-bingo{margin:0;font-size:16px;padding:10px;border-radius:12px}
+  .player .p-bingo small{font-size:12px}
+  .player .p-note{margin:auto 0 0;text-align:left;font-size:12px}
+  .player .p-cards{display:flex;gap:12px;align-items:center;justify-content:center;min-width:0;min-height:0;height:100%}
+  .player .p-card{flex:none}
+  .player .pc > svg.scene{height:24cqw}
+  .player .pc.scened .pc-top{min-height:15cqw}
+  .player .pc-top{min-height:11cqw}
+  .player .pc-ttl{font-size:7cqw}.player .pc-ttl2{font-size:4.6cqw}
+  .p-menu{position:fixed;top:10px;right:auto;left:170px}
+}
+@media (orientation:landscape) and (max-height:430px){   /* phone sideways: a tighter strip */
+  .player .p-side,.player .p-top{gap:6px}
+  .player .p-cbtns .btn,.player #pMenuBtn{min-height:38px;height:38px}
+  .player.two .p-cbtns .btn{min-height:38px}
+  .player .p-bingo{font-size:14px;padding:8px}
+  .player .p-bingo small{font-size:11px}
+  .player .p-bingo:not([hidden]) ~ .p-note{display:none}   /* BINGO matters more than the how-to */
+}
 </style></head>
 <body>
 <section class="player" id="player" hidden aria-label="Your bingo card">
-  <div class="p-top">
-    <button class="btn" id="pCardBtn" type="button" aria-haspopup="dialog">Card #</button>
-    <span class="p-win" id="pWin"></span>
-    <button class="btn warn" id="pClear" type="button"><span class="rl"><span class="ra">Clear Marks</span><span class="rb">Clear All?</span></span></button>
+  <div class="p-side">
+    <div class="p-top">
+      <div class="p-cbtns" role="group" aria-label="Your cards">
+        <button class="btn" id="pCardBtn" type="button" aria-haspopup="dialog">Card #</button>
+        <button class="btn" id="pCardBtn2" type="button" aria-haspopup="dialog" hidden>Card #</button>
+      </div>
+      <span class="p-win" id="pWin"></span>
+      <button class="btn iconbtn" id="pMenuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="pMenu" aria-label="Card Options" title="Card Options">{{i:sliders}}<span class="lbl">Options</span></button>
+    </div>
+    <div class="p-bingo" id="pBingo" hidden role="status" aria-live="assertive"></div>
+    <p class="p-note" id="pNote">Tap a picture when the caller calls it. Double tap again to unmark it.</p>
   </div>
-  <div class="p-card" id="pCard"></div>
-  <div class="p-bingo" id="pBingo" hidden role="status" aria-live="assertive"></div>
-  <p class="p-note" id="pNote">Tap a picture when the caller calls it. Tap again to unmark it.</p>
+  <div class="p-cards" id="pCards"><div class="p-card" id="pCard" data-slot="0"></div><div class="p-card" id="pCard2" data-slot="1"></div></div>
+  <div class="p-menu" id="pMenu" hidden role="menu" aria-label="Card Options">
+    <button class="btn p-mrow" id="pFull" type="button">{{i:full}}<span>Full Screen</span></button>
+    <button class="btn p-mrow p-land" id="pAdd2" type="button">{{i:copy}}<span>Add a Second Card</span></button>
+    <button class="btn p-mrow" id="pDrop2" type="button" hidden>{{i:x}}<span id="pDrop2L">Remove Second Card</span></button>
+    <label class="srow p-mrow"><span class="stext"><span class="sname">Card Title &amp; Picture</span><span class="shint">Off makes room for bigger squares sideways</span></span><input type="checkbox" class="switch" id="pHead" checked></label>
+    <button class="btn warn p-mrow" id="pClear" type="button">{{i:restart}}<span class="rl"><span class="ra">Clear Marks</span><span class="rb">Clear All?</span></span></button>
+  </div>
   <div class="p-pick" id="pPick" hidden role="dialog" aria-modal="true" aria-labelledby="pPickT">
     <div class="p-pick-in">
       <h2 id="pPickT">Choose Your Card</h2>
-      <p>Use the number on your printed card or the one the caller gave you, or pick one at random.</p>
+      <p id="pPickP">Use the number on your printed card or the one the caller gave you, or pick one at random.</p>
       <div class="p-nums" id="pNums"></div>
       <div class="p-pick-btns"><button class="btn primary" id="pRandom" type="button" style="width:auto">{{i:shuffle}}Random Card</button><button class="btn" id="pPickX" type="button">Cancel</button></div>
     </div>
@@ -2523,6 +2602,7 @@ document.addEventListener('keydown', e => {
   // e.defaultPrevented: another handler already used this key (e.g. Esc closed a pop-up)
   if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || !$('help').hidden || !$('clearAsk').hidden) return;
   if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  if (document.body.classList.contains('player')) return;   // a player card has its own Esc (menu, picker)
   if (!$('sCard').hidden && $('sCard').classList.contains('bingo') && e.key !== 'Escape') return;   // bingo moment: Back to Calling first
   if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleFull(); }
   // Esc that no pop-up used: leave full screen (with Keyboard Lock the browser no longer does it)
@@ -2775,9 +2855,12 @@ $('plCopy').onclick = async () => {
 };
 $('plShare').onclick = () => { try { navigator.share({title: G.title + ' ' + G.subtitle, text: 'Join the bingo game', url: playerLink()}).catch(() => {}); } catch (e) {} };
 
-// The player's own screen
-let PL = null;   // {no, marks:Set, wins:[...], won:bool}
+// The player's own screen. One card, or two side by side on a phone held sideways (upright, tabs
+// switch between them). PL.slots[k] = {no, marks:Set, at, won}; PL.cur = the card shown upright.
+let PL = null;
 const pKey = no => 'bingo-player:' + G.id + ':' + no;
+const SLOT_KEY = ['bingo-player:card:', 'bingo-player:card2:'];
+const sideways = () => matchMedia('(orientation:landscape)').matches;
 function playerEval(card, marks, wins) {
   const hit = card.map((n, i) => n === null || marks.has(i)), full = cells => cells.every(i => hit[i]);
   const met = [], winCells = new Set();
@@ -2785,11 +2868,10 @@ function playerEval(card, marks, wins) {
   SHAPES.forEach(([, key, name, cells]) => { if (wins.includes(key) && full(cells)) { met.push(name); cells.forEach(i => winCells.add(i)); } });
   return {met, winCells};
 }
-function renderPlayer(fresh) {
-  if (!PL.no) { $('pCard').innerHTML = ''; $('pBingo').hidden = true; $('pCardBtn').textContent = 'Choose a Card'; return; }
-  const no = PL.no, card = G.cards[no - 1], k = G.letters.length;
+function cardHtml(sl, ev) {
+  const no = sl.no, card = G.cards[no - 1], k = G.letters.length;
   const sc = T.scenes.length ? T.scenes[(no - 1) % T.scenes.length] : '';
-  const c = G.colors, f = G.fonts || {}, ev = playerEval(card, PL.marks, PL.wins);
+  const c = G.colors, f = G.fonts || {};
   let h = '<div class="pc' + (sc ? ' scened' : '') + (G.labels === false ? ' nolabels' : '') + '" style="--fo:' + c.frame_outer + ';--fi:' + c.frame_inner + '">' +
     (sc ? sc.replace('<svg', '<svg class="scene" preserveAspectRatio="xMidYMid slice"') : '');
   if (G.header !== false) h += '<div class="pc-top" style="font-family:\'' + esc(f.title || 'Lora') + '\',Lora,Georgia,serif"><div class="pc-ttl" style="color:' + c.title_color + '">' + esc(G.title) + '</div><div class="pc-ttl2" style="color:' + c.subtitle_color + '">' + esc(G.subtitle) + '</div></div>';
@@ -2799,65 +2881,161 @@ function renderPlayer(fresh) {
     const L = G.letters[i % k], win = ev.winCells.has(i) ? ' win' : '';
     if (n === null) h += '<div class="pc-cell pc-free' + win + '"><div class="fr" style="color:' + (c.free_top_color || c.frame_inner) + '">' + esc(G.free_top) + '</div>' +
       '<div class="fs" style="color:' + (c.free_bottom_color || c.frame_outer) + ';font-family:\'' + esc(f.free_bottom || 'Lora') + '\',\'Lora\',cursive;font-style:italic">' + esc(G.free_bottom) + '</div></div>';
-    else h += '<button type="button" class="pc-cell' + (PL.marks.has(i) ? ' on' : '') + win + '" data-i="' + i + '" style="--c:' + G.letter_colors[L] + '" aria-pressed="' + PL.marks.has(i) + '" aria-label="' + esc(L + ' ' + n) + '">' +
+    else h += '<button type="button" class="pc-cell' + (sl.marks.has(i) ? ' on' : '') + win + '" data-i="' + i + '" style="--c:' + G.letter_colors[L] + '" aria-pressed="' + sl.marks.has(i) + '" aria-label="' + esc(L + ' ' + n) + '">' +
       (T.icons[n] || '') + (G.labels === false ? '' : '<span class="pc-nm">' + esc(n) + '</span>') + '</button>';
   });
-  h += '</div><div class="pc-foot">Card #' + no + '</div></div>';
-  $('pCard').innerHTML = h;
-  $('pCardBtn').textContent = 'Card #' + no + ' ▾';
-  const won = ev.met.length > 0;
-  $('pBingo').hidden = !won;
-  if (won) $('pBingo').innerHTML = 'BINGO! You have ' + esc(ev.met.join(' + ')) + '<small>Show card #' + no + ' to the caller</small>';
-  if (won && fresh && !PL.won) { try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch (e) {} }
-  PL.won = won;
+  return h + '</div><div class="pc-foot">Card #' + no + '</div></div>';
 }
-function savePlayer() { PL.at = Date.now(); store.set(pKey(PL.no), {marks: [...PL.marks], at: PL.at}); store.set('bingo-player:card:' + G.id, PL.no); }
+function renderPlayer(fresh) {
+  const S = PL.slots, two = S.length > 1;
+  if (PL.cur >= S.length) PL.cur = 0;
+  $('player').classList.toggle('two', two); $('player').dataset.cur = PL.cur;
+  $('player').classList.toggle('nohead', !$('pHead').checked);
+  $('pCardBtn2').hidden = !two;
+  $('pAdd2').hidden = !S.length || two; $('pDrop2').hidden = !two;
+  if (two) $('pDrop2L').textContent = 'Remove Card #' + S[1].no;
+  if (!S.length) { $('pCard').innerHTML = $('pCard2').innerHTML = ''; $('pBingo').hidden = true; $('pCardBtn').textContent = 'Choose a Card'; return; }
+  const evs = S.map(sl => playerEval(G.cards[sl.no - 1], sl.marks, PL.wins));
+  $('pCard').innerHTML = cardHtml(S[0], evs[0]);
+  $('pCard2').innerHTML = two ? cardHtml(S[1], evs[1]) : '';
+  [$('pCardBtn'), $('pCardBtn2')].forEach((b, k) => { if (!S[k]) return;
+    b.innerHTML = '<span class="cl">Card&nbsp;</span>#' + S[k].no + ' ▾'; b.classList.toggle('cur', two && PL.cur === k);
+    b.setAttribute('aria-label', 'Card #' + S[k].no + (two ? (PL.cur === k ? ', shown, tap to change' : ', tap to show') : ', tap to change')); });
+  const won = S.map((sl, k) => [sl, evs[k]]).filter(([, ev]) => ev.met.length);
+  $('pBingo').hidden = !won.length;
+  if (won.length) $('pBingo').innerHTML = 'BINGO! ' + (two ? 'Card #' + won.map(([sl]) => sl.no).join(' and #') : 'You have ' + esc(won[0][1].met.join(' + '))) +
+    '<small>Show card #' + won.map(([sl]) => sl.no).join(' and #') + ' to the caller</small>';
+  if (fresh && won.some(([sl]) => !sl.won)) { try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch (e) {} }
+  S.forEach((sl, k) => { sl.won = evs[k].met.length > 0; });
+  fitPlayer();
+}
+// Sideways: the cards fill the height (no scrolling), side by side. A card's sizes are in cqw, so its
+// height grows with its width: measure once at a set width, then scale. Upright, the width decides.
+function fitPlayer() {
+  const box = $('pCards'), cards = [$('pCard'), $('pCard2')].filter(c => c.firstChild && c.offsetParent);
+  [$('pCard'), $('pCard2')].forEach(c => { c.style.width = ''; });
+  if (!sideways() || !cards.length) return;
+  const n = cards.length, gap = parseFloat(getComputedStyle(box).columnGap) || 0;
+  const W = (box.clientWidth - gap * (n - 1)) / n, H = box.clientHeight;
+  cards.forEach(c => { c.style.width = '300px'; });
+  const h = Math.max(...cards.map(c => c.offsetHeight));
+  let w = Math.floor(Math.min(W, 300 * H / h));
+  cards.forEach(c => { c.style.width = w + 'px'; });
+  const h2 = Math.max(...cards.map(c => c.offsetHeight));
+  if (h2 > H) { w = Math.floor(w * H / h2) - 1; cards.forEach(c => { c.style.width = w + 'px'; }); }
+}
+function savePlayer(k) {
+  const sl = PL.slots[k]; if (!sl) return;
+  sl.at = Date.now(); store.set(pKey(sl.no), {marks: [...sl.marks], at: sl.at}); store.set(SLOT_KEY[k] + G.id, sl.no);
+}
 // Marks with no change for STALE_MS (or saved before marks carried a time) are from an earlier game.
 function playerMarks(no) {
   const v = store.get(pKey(no), null);
   return v && !Array.isArray(v) && Array.isArray(v.marks) && !isOld(v.at) ? {marks: v.marks, at: v.at} : {marks: [], at: 0};
 }
 function playerFreshIfOld() {
-  if (!PL.no || !PL.marks.size || !isOld(PL.at)) return false;
-  PL.marks = new Set(); PL.won = false; savePlayer(); return true;
+  let any = false;
+  PL.slots.forEach((sl, k) => { if (sl.marks.size && isOld(sl.at)) { sl.marks = new Set(); sl.won = false; savePlayer(k); any = true; } });
+  return any;
 }
-function pickCard(no) {
-  const pm = playerMarks(no);
-  PL.no = no; PL.marks = new Set(pm.marks); PL.at = pm.at; PL.won = false;
-  store.set('bingo-player:card:' + G.id, no); $('pPick').hidden = true; renderPlayer(false);
+function slotFor(no) { const pm = playerMarks(no); return {no, marks: new Set(pm.marks), at: pm.at, won: false}; }
+function pickCard(no, k = 0) {
+  if (k && (!PL.slots.length || PL.slots[0].no === no)) k = 0;
+  if (!k && PL.slots[1] && PL.slots[1].no === no) { dropSecond(true); }   // card 2 picked as card 1: just one card
+  PL.slots[k] = slotFor(no); store.set(SLOT_KEY[k] + G.id, no);
+  if (k) PL.cur = 1;
+  $('pPick').hidden = true; renderPlayer(false);
 }
-function openPicker() {
-  $('pNums').innerHTML = G.cards.map((_, i) => '<button type="button" data-no="' + (i + 1) + '"' + (PL.no === i + 1 ? ' class="sel"' : '') + '>' + (i + 1) + '</button>').join('');
-  $('pPickX').hidden = !PL.no; $('pPick').hidden = false;
+function dropSecond(quiet) {
+  PL.slots.length = Math.min(PL.slots.length, 1); PL.cur = 0; store.del(SLOT_KEY[1] + G.id);
+  if (!quiet) renderPlayer(false);
+}
+let pickSlot = 0;
+function openPicker(k = 0) {
+  pickSlot = k; setPMenu(false);
+  const other = PL.slots[k ? 0 : 1];
+  $('pPickT').textContent = k ? 'Choose a Second Card' : 'Choose Your Card';
+  $('pPickP').textContent = k ? 'Play two cards side by side with your phone held sideways.' : 'Use the number on your printed card or the one the caller gave you, or pick one at random.';
+  $('pNums').innerHTML = G.cards.map((_, i) => { const no = i + 1, sel = PL.slots[k] && PL.slots[k].no === no, taken = k && other && other.no === no;
+    return '<button type="button" data-no="' + no + '"' + (sel ? ' class="sel"' : '') + (taken ? ' disabled' : '') + '>' + no + '</button>'; }).join('');
+  $('pPickX').hidden = !PL.slots.length; $('pPick').hidden = false;
+}
+// Card Options: Full Screen, a second card, the card title on/off, Clear Marks.
+function setPMenu(open) {
+  $('pMenu').hidden = !open; $('pMenuBtn').setAttribute('aria-expanded', open); $('pMenuBtn').classList.toggle('on', open);
+  if (open) showPFull();
+}
+function showPFull() {
+  const on = !!document.fullscreenElement;
+  $('pFull').innerHTML = ic(on ? 'full-exit' : 'full') + '<span>' + (on ? 'Exit Full Screen' : 'Full Screen') + '</span>';
+  $('pFull').hidden = !document.fullscreenEnabled;   // iPhone Safari has no full screen for pages
+}
+// Double tap to unmark: a tap marks; a tapped square that's already marked waits for a second tap,
+// so a slip of the finger can't unmark a called square.
+let lastTap = null, nudgeT = 0;
+function playerTap(k, i) {
+  const sl = PL.slots[k]; if (!sl) return;
+  if (!sl.marks.has(i)) { sl.marks.add(i); lastTap = null; }
+  else if (lastTap && lastTap.k === k && lastTap.i === i && Date.now() - lastTap.t < 450) { sl.marks.delete(i); lastTap = null; }
+  else { lastTap = {k, i, t: Date.now()}; $('pNote').classList.add('nudge'); clearTimeout(nudgeT); nudgeT = setTimeout(() => $('pNote').classList.remove('nudge'), 1600); return; }
+  savePlayer(k); renderPlayer(true);
 }
 function startPlayer(id, params) {
   const game = DATA.games.find(g => g.id === id) || (DATA.games.length === 1 ? DATA.games[0] : null);
   document.body.classList.add('player'); $('player').hidden = false;
   if (!game) { $('player').innerHTML = '<div class="p-msg"><h2>That game isn’t here</h2><p>Ask the caller for a new link or QR code.</p></div>'; return; }
+  $('player').classList.add('has-card');
   load(game); stopAuto();
   document.title = 'Card — ' + G.title + ' ' + G.subtitle;
   const wins = (params.get('win') || 'line').split(',').filter(w => Object.values(WIN_KEYS).includes(w));
-  PL = {no: 0, at: 0, marks: new Set(), wins: wins.length ? wins : ['line'], won: false};
+  PL = {slots: [], cur: 0, wins: wins.length ? wins : ['line']};
   const names = {line: 'a line', corners: 'Four Corners', x: 'an X', plus: 'a Plus', frame: 'a Picture Frame', cover: 'Cover All'};
   $('pWin').textContent = 'Win with ' + PL.wins.map(w => names[w]).join(' or ');
-  const want = parseInt(params.get('card'), 10), saved = store.get('bingo-player:card:' + G.id, 0);
-  const start = want >= 1 && want <= G.cards.length ? want : saved >= 1 && saved <= G.cards.length ? saved : 0;
-  if (start) pickCard(start); else { renderPlayer(false); openPicker(); }
-  $('pCard').onclick = e => {
+  $('pHead').checked = store.get('bingo-player:head', true);
+  const ok = n => n >= 1 && n <= G.cards.length;
+  const want = parseInt(params.get('card'), 10), saved = store.get(SLOT_KEY[0] + G.id, 0), saved2 = store.get(SLOT_KEY[1] + G.id, 0);
+  const start = ok(want) ? want : ok(saved) ? saved : 0;
+  if (start) { PL.slots[0] = slotFor(start); store.set(SLOT_KEY[0] + G.id, start); if (ok(saved2) && saved2 !== start) PL.slots[1] = slotFor(saved2); else store.del(SLOT_KEY[1] + G.id); }
+  renderPlayer(false);
+  if (!start) openPicker(0);
+  $('pCards').onclick = e => {
     const b = e.target.closest('button[data-i]'); if (!b) return;
-    const i = +b.dataset.i; PL.marks.has(i) ? PL.marks.delete(i) : PL.marks.add(i); savePlayer(); renderPlayer(true);
+    playerTap(+b.closest('.p-card').dataset.slot, +b.dataset.i);
   };
-  $('pCardBtn').onclick = openPicker;
+  // the card buttons: with two cards held upright, tap the other card to show it, the shown one to change it
+  [$('pCardBtn'), $('pCardBtn2')].forEach((b, k) => { b.onclick = () => {
+    if (PL.slots.length > 1 && !sideways() && PL.cur !== k) { PL.cur = k; renderPlayer(false); return; }
+    openPicker(k);
+  }; });
   $('pPickX').onclick = () => { $('pPick').hidden = true; };
-  $('pNums').onclick = e => { const b = e.target.closest('button[data-no]'); if (b) pickCard(+b.dataset.no); };
-  $('pRandom').onclick = () => pickCard(1 + Math.floor(Math.random() * G.cards.length));
+  $('pNums').onclick = e => { const b = e.target.closest('button[data-no]'); if (b && !b.disabled) pickCard(+b.dataset.no, pickSlot); };
+  $('pRandom').onclick = () => {
+    const free = G.cards.map((_, i) => i + 1).filter(no => !(pickSlot && PL.slots[0] && PL.slots[0].no === no));
+    pickCard(free[Math.floor(Math.random() * free.length)], pickSlot);
+  };
+  $('pMenuBtn').onclick = () => setPMenu($('pMenu').hidden);
+  // a tap outside closes the menu and does nothing else (no square gets marked on the way out)
+  let swallowT = 0;
+  document.addEventListener('pointerdown', e => { if (!$('pMenu').hidden && !e.target.closest('#pMenu, #pMenuBtn')) { setPMenu(false); swallowT = Date.now(); } });
+  document.addEventListener('click', e => { if (swallowT && Date.now() - swallowT < 800 && !e.target.closest('#pMenu, #pMenuBtn')) { swallowT = 0; e.stopPropagation(); e.preventDefault(); } }, true);
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return;
+    if (!$('pPick').hidden && PL.slots.length) { $('pPick').hidden = true; e.preventDefault(); }
+    else if (!$('pMenu').hidden) { setPMenu(false); $('pMenuBtn').focus(); e.preventDefault(); } });
+  $('pFull').onclick = () => { setPMenu(false);
+    try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else { const r = document.documentElement.requestFullscreen(); if (r && r.catch) r.catch(() => {}); } } catch (err) {} };
+  document.addEventListener('fullscreenchange', () => { showPFull(); requestAnimationFrame(fitPlayer); });
+  $('pAdd2').onclick = () => openPicker(1);
+  $('pDrop2').onclick = () => { setPMenu(false); dropSecond(); };
+  $('pHead').onchange = () => { store.set('bingo-player:head', $('pHead').checked); renderPlayer(false); };
+  window.addEventListener('resize', () => { fitPlayer(); });
   let armedClear = null;
   $('pClear').onclick = () => {
     if (!armedClear) { $('pClear').classList.add('armed'); armedClear = setTimeout(() => { armedClear = null; $('pClear').classList.remove('armed'); }, 3000); return; }
     clearTimeout(armedClear); armedClear = null; $('pClear').classList.remove('armed');
-    PL.marks = new Set(); PL.won = false; savePlayer(); renderPlayer(false);
+    PL.slots.forEach((sl, k) => { sl.marks = new Set(); sl.won = false; savePlayer(k); }); setPMenu(false); renderPlayer(false);
   };
-  updateWakeLock();
+  try { document.fonts.ready.then(() => fitPlayer()); } catch (err) {}   // titles can wrap differently in the real fonts
+  showPFull(); updateWakeLock();
 }
 
 if (DATA.pwa) {

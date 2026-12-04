@@ -498,6 +498,33 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   back into view. `playerEval()` checks them against
   the win conditions from the link. The caller's QR code comes from
   `engine/qr.js`, a small offline QR generator (byte mode, level M).
+- **Player layout:** `PL.slots` holds one or two cards (`{no, marks, at, won}`;
+  card numbers saved under `bingo-player:card:` and `bingo-player:card2:`),
+  drawn by `cardHtml()` into `#pCard` / `#pCard2` (`data-slot`). `PL.cur` is the
+  card shown upright: `.player.two[data-cur]` hides the other, and the two card
+  buttons become tabs (`.cur`). Sideways (`orientation:landscape`) the section is
+  a grid: `.p-side` (card buttons, win rule, Options, BINGO, note) on the left,
+  `.p-cards` filling the rest; upright `.p-side` is `display:contents` and
+  `order` puts the top bar, card, BINGO and note in a column. `fitPlayer()`
+  sizes the cards sideways: a card's sizes are in `cqw`, so it measures the
+  height at 300px wide and scales to fit the height (and the width, per card),
+  then corrects once for fixed borders. It runs on every render, resize and
+  full-screen change. **Card Options** (`#pMenu`, `setPMenu()`): Full Screen
+  on `document.documentElement` (hidden without `fullscreenEnabled`), Add a
+  Second Card (`.p-land`, sideways only) or Remove Card #N, **Card Title &
+  Picture** (`#pHead`, `bingo-player:head`, adds `.nohead`), Clear Marks (two
+  taps, every card). An outside tap or Esc closes it; the click after an
+  outside tap is swallowed, so closing the menu never marks a square. The
+  sideways grid applies only with `.has-card` (a "That game isn't here"
+  message stays centred), the shorter sideways header is scoped to `.player`,
+  and `fitPlayer()` runs again on `document.fonts.ready`. The caller's key
+  handler (F, Esc) returns early on a player card. **Double tap to
+  unmark:** `playerTap()` marks on a tap; on a marked square it waits for a
+  second tap on the same square within 450 ms, otherwise it flashes the note
+  (`.nudge`). Cells use `touch-action:manipulation`, so a double tap doesn't
+  zoom. Note: `body` carries the `player` class too, so section-only rules use
+  `section.player` or `body.player .player`. `player` and `player_layout`
+  check it.
 - **Fun facts:** `G.facts[name]` is a list; `factFor()` shows item
   `factRound % length`. `factRound` is saved with the set's calls and goes up
   by one with every New game.

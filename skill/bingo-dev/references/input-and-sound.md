@@ -16,6 +16,8 @@ Read this before changing a keyboard shortcut, a tap or hold gesture, or read-al
 - Nothing may depend on hover. Hover styles go inside `@media (hover:hover)` (tapped items otherwise
   stay "hovered" on phones).
 - Two-step confirms (New Game, Clear Marks) instead of `confirm()`, which some viewers block.
+- Double tap (player cards: unmark): no `dblclick` (phones zoom on it); cells use
+  `touch-action:manipulation` and `playerTap()` times two clicks on the same square (450 ms).
 - Long-press gestures (hold Undo for New Game, hold Call Next for Auto-Call): CSS alone
   (`touch-action:none`, no user-select, no `contextmenu`) is **not enough on phones**: they start a
   text selection and cancel the pointer. Take the touch with a non-passive `touchstart` +
