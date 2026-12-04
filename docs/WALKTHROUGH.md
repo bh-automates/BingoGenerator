@@ -212,6 +212,23 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   which it first won, for the Winners tab.
 - **State** is saved per game in `localStorage` (in `try/catch`, since some
   viewers block it). That includes which set was open last.
+- **Old games start fresh:** `save()` stores the time (`at`) with the calls.
+  `load()` runs `freshIfOld()`: a game with calls whose `at` is more than
+  `STALE_MS` (6 hours) ago, or missing (saved before games carried a time),
+  is copied to `KEY():prev` and the page opens on a new game (next scene and
+  fact round, like New Game). While `restoreGame` is set and nothing is called,
+  the start screen (`.s-start.has-restore`) shows "Started fresh · last game
+  <day>, N called" with **Restore** (`#sRestore`, a click on `#sNow`), which
+  survives reloads; on phones (upright, or sideways and short) only a
+  **Restore Last Game** button shows, in place of the Cards line, so the board
+  keeps its room. `restoreLast()` puts the calls, scene and round back. The
+  old game stays in `:prev` until the new one reaches `KEEP_PREV` (3) calls, so
+  a stray call plus Undo brings the offer back. `visibilitychange` runs
+  `recheckSaved()`: if storage holds a newer save of this game (another tab or
+  window played since), the tab reloads that game with `load(G)` instead of
+  setting anything aside from its own stale copy; otherwise it runs
+  `freshIfOld()`. Player mode skips it. `old_game` checks it (including two
+  tabs and short phones).
 - **Pop-up dialogs** (`confirm`) are blocked in some viewers, so New game uses
   a two-tap confirm instead. The page also forces a light color scheme and
   sets button text colors explicitly; buttons don't inherit text color, so in
@@ -475,7 +492,10 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   drawn from the same game data and pictures as the PDFs (`G.cards`, the
   set's `fonts`, `colors`, `header`, `labels`, and the header scene
   `(card - 1) % scenes`). Marks live in `localStorage`
-  (`bingo-player:<set id>:<card>`), and `playerEval()` checks them against
+  (`bingo-player:<set id>:<card>`, as `{marks, at}`); marks older than
+  `STALE_MS`, or saved as a bare array before they carried a time, load as an
+  empty card, and `playerFreshIfOld()` clears them when a card left open comes
+  back into view. `playerEval()` checks them against
   the win conditions from the link. The caller's QR code comes from
   `engine/qr.js`, a small offline QR generator (byte mode, level M).
 - **Fun facts:** `G.facts[name]` is a list; `factFor()` shows item
