@@ -6,7 +6,7 @@ async function test(t) {
   await wait(400);
   const G = window.__dbg.G;
   t.ok('player view shows, caller is hidden', !$('player').hidden && $('stage').hidden);
-  t.ok('card number from the link', $('pCardBtn').textContent.startsWith('Card #7'));
+  t.ok('card number from the link', /^Card\s#7\b/.test($('pCardBtn').textContent));   // a no-break space keeps "Card #7" together
   const labels = [...document.querySelectorAll('#pCard .pc-cell')].map(c => c.getAttribute('aria-label') || 'FREE');
   const expected = G.cards[6].map((n, i) => n === null ? 'FREE' : G.letters[i % 5] + ' ' + n);
   t.ok('same pictures in the same squares as printed card #7', JSON.stringify(labels) === JSON.stringify(expected));
@@ -17,7 +17,10 @@ async function test(t) {
   const sv = JSON.parse(localStorage.getItem('bingo-player:' + G.id + ':7'));
   t.ok('marks are saved, with the time', JSON.stringify(sv.marks) === '[0,1,2,3,4]' && Math.abs(sv.at - Date.now()) < 60000, JSON.stringify(sv));
   document.querySelector('#pCard button[data-i="1"]').click();
-  t.ok('un-marking removes BINGO', $('pBingo').hidden);
+  t.ok('one tap on a marked square keeps it marked (and points to the note)', !$('pBingo').hidden && $('pNote').classList.contains('nudge'));
+  document.querySelector('#pCard button[data-i="1"]').click();
+  t.ok('a double tap unmarks it, which removes BINGO', $('pBingo').hidden);
+  t.ok('the note says to double tap', /Double tap again to unmark it/.test($('pNote').textContent), $('pNote').textContent);
   key(' ');
   t.ok('caller shortcuts do nothing on a player card', localStorage.getItem('bingo-caller:' + G.id) === null);
   // marks from an earlier game (no change for 6 hours, or saved before marks carried a time) clear

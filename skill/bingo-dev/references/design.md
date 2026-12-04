@@ -47,7 +47,9 @@ These came from many rounds of revisions. Apply them to new features without bei
   Laptops and TVs get the extras (names on the board, key hints) where there's room.
 - **Labels by width:** icons only on phones and screens 1100 px wide or less; icon and label above.
 - **The letter's color carries meaning:** called items use their letter's tint the same way
-  everywhere (Master, Called, recent calls, player cards, card maps), with the faint check.
+  everywhere (Master, Called, recent calls, card maps), with the faint check. Player cards are the
+  exception the owner asked for: a marked square there gets a strong tint (42%), a 3px border in
+  the letter's color and the check at .4, so it reads at a glance on a phone.
 - **A picked Win With pattern is green in every theme** (green border and pattern on light green;
   brighter green on deep green in Dark Mode), never the theme's colour, so "on" always reads the same.
   `controls_side` checks it.
