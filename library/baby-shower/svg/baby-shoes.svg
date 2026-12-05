@@ -1,0 +1,5 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><g stroke="#3B3035" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+<g transform="translate(22,-12)"><path d="M8 66 Q8 44 24 42 L36 42 Q40 56 56 58 Q72 60 74 70 Q74 78 64 78 L14 78 Q8 78 8 70 Z" fill="#B5CDE4"/><path d="M8 72 L74 72 Q74 80 64 80 L14 80 Q8 80 8 74 Z" fill="#FFFFFF"/><path d="M38 50 L44 46 M42 54 L48 50 M48 56 L52 52" fill="none" stroke-width="2"/><path d="M22 42 Q24 36 30 36 L36 36 L36 42" fill="#B5CDE4"/></g>
+<g transform="translate(4,14)"><path d="M8 66 Q8 44 24 42 L36 42 Q40 56 56 58 Q72 60 74 70 Q74 78 64 78 L14 78 Q8 78 8 70 Z" fill="#F6DE97"/><path d="M8 72 L74 72 Q74 80 64 80 L14 80 Q8 80 8 74 Z" fill="#FFFFFF"/><path d="M38 50 L44 46 M42 54 L48 50 M48 56 L52 52" fill="none" stroke-width="2"/><path d="M22 42 Q24 36 30 36 L36 36 L36 42" fill="#F6DE97"/></g>
+<path transform="translate(18,20) scale(0.5)" d="M0 9 C-12 0 -12 -10 -5 -10 C-2 -10 0 -7 0 -5 C0 -7 2 -10 5 -10 C12 -10 12 0 0 9 Z" fill="#D97B8A" stroke-width="1.3"/>
+</g></svg>

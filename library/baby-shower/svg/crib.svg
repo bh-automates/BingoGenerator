@@ -1,0 +1,15 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><g stroke="#3B3035" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+<rect x="10" y="16" width="9" height="80" rx="3" fill="#D9AE7E"/>
+<rect x="81" y="16" width="9" height="80" rx="3" fill="#D9AE7E"/>
+<rect x="19" y="34" width="62" height="42" fill="#E8F0F7" stroke="none"/>
+<circle cx="38" cy="56" r="9" fill="#C68B5E"/>
+<path d="M29 54 Q31 45 38 46 Q45 45 47 54 Q40 50 29 54 Z" fill="#3B3035"/>
+<path d="M33.2 58 Q35 55.2 36.8 58" fill="none" stroke-width="1.6"/><path d="M39.2 58 Q41 55.2 42.8 58" fill="none" stroke-width="1.6"/>
+<path d="M30 62 Q50 56 78 60 L78 76 L26 76 Z" fill="#8FB08A"/>
+<path d="M30 62 Q50 56 78 60" fill="none" stroke="#C9DDC4" stroke-width="2"/>
+<rect x="24" y="34" width="4" height="42" fill="#FFFFFF"/><rect x="72" y="34" width="4" height="42" fill="#FFFFFF"/>
+<rect x="15" y="26" width="70" height="9" rx="3" fill="#D9AE7E"/>
+<rect x="15" y="74" width="70" height="9" rx="3" fill="#D9AE7E"/>
+<path transform="translate(64,48) scale(0.5)" d="M0 9 C-12 0 -12 -10 -5 -10 C-2 -10 0 -7 0 -5 C0 -7 2 -10 5 -10 C12 -10 12 0 0 9 Z" fill="#F6CDD3" stroke-width="1.2"/>
+<path d="M64 8 L70 8 L64 14 L70 14 M74 4 L78 4 L74 9 L78 9" fill="none" stroke="#6A8FB5" stroke-width="1.8"/>
+</g></svg>

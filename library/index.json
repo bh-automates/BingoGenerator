@@ -1,6 +1,1220 @@
 {
  "themes": [
   {
+   "slug": "baby-shower",
+   "name": "Baby Shower",
+   "description": "Baby shower picture bingo: caring for baby, family roots, the village of support and growing with hope, plus 8 pictures for a boy, girl or surprise baby. 56 icons, 5 nursery header scenes; each preset has its own colors.",
+   "drawing_style": "Soft flat cartoon clip-art (same as the bridal shower set): rounded simple shapes, gentle nursery palette (sage, cream, butter yellow, sky blue, blush, warm wood), warm dark rounded outline on everything, small white highlights. People in a range of skin tones. One subject per icon, readable at 0.6 inch.",
+   "scenes": [
+    "clouds",
+    "meadow",
+    "seaside",
+    "blossoms",
+    "balloons"
+   ],
+   "words": [
+    {
+     "word": "Baby Carrier",
+     "letter_if_fixed": "B",
+     "svg": "library/baby-shower/svg/baby-carrier.svg"
+    },
+    {
+     "word": "Baby Shoes",
+     "letter_if_fixed": "G",
+     "svg": "library/baby-shower/svg/baby-shoes.svg"
+    },
+    {
+     "word": "Ball Glove",
+     "letter_if_fixed": "O",
+     "svg": "library/baby-shower/svg/ball-glove.svg"
+    },
+    {
+     "word": "Ballet Slippers",
+     "letter_if_fixed": "O",
+     "svg": "library/baby-shower/svg/ballet-slippers.svg"
+    },
+    {
+     "word": "Bath Tub",
+     "letter_if_fixed": "B",
+     "svg": "library/baby-shower/svg/bath-tub.svg"
+    },
+    {
+     "word": "Bird Nest",
+     "letter_if_fixed": "G",
+     "svg": "library/baby-shower/svg/bird-nest.svg"
+    },
+    {
+     "word": "Bottle",
+     "letter_if_fixed": "B",
+     "svg": "library/baby-shower/svg/bottle.svg"
+    },
+    {
+     "word": "Building Blocks",
+     "letter_if_fixed": "G",
+     "svg": "library/baby-shower/svg/building-blocks.svg"
+    },
+    {
+     "word": "Bumblebee",
+     "letter_if_fixed": "O",
+     "svg": "library/baby-shower/svg/bumblebee.svg"
+    },
+    {
+     "word": "Butterfly",
+     "letter_if_fixed": "O",
+     "svg": "library/baby-shower/svg/butterfly.svg"
+    },
+    {
+     "word": "Car Seat",
+     "letter_if_fixed": "B",
+     "svg": "library/baby-shower/svg/car-seat.svg"
+    },
+    {
+     "word": "Crib",
+     "letter_if_fixed": "B",
+     "svg": "library/baby-shower/svg/crib.svg"
+    },
+    {
+     "word": "Daisy",
+     "letter_if_fixed": "O",
+     "svg": "library/baby-shower/svg/daisy.svg"
+    },
+    {
+     "word": "Duckling",
+     "letter_if_fixed": "O",
+     "svg": "library/baby-shower/svg/duckling.svg"
+    },
+    {
+     "word": "Due Date Calendar",
+     "letter_if_fixed": "O",
+     "svg": "library/baby-shower/svg/due-date-calendar.svg"
+    },
+    {
+     "word": "Family Photo",
+     "letter_if_fixed": "I",
+     "svg": "library/baby-shower/svg/family-photo.svg"
+    },
+    {
+     "word": "Family Tree",
+     "letter_if_fixed": "I",
+     "svg": "library/baby-shower/svg/family-tree.svg"
+    },
+    {
+     "word": "Fishing Pole",
+     "letter_if_fixed": "O",
+     "svg": "library/baby-shower/svg/fishing-pole.svg"
+    },
+    {
+     "word": "Growth Chart",
+     "letter_if_fixed": "G",
+     "svg": "library/baby-shower/svg/growth-chart.svg"
+    },
+    {
+     "word": "Hair Bow",
+     "letter_if_fixed": "O",
+     "svg": "library/baby-shower/svg/hair-bow.svg"
+    },
+    {
+     "word": "Handprint",
+     "letter_if_fixed": "I",
+     "svg": "library/baby-shower/svg/handprint.svg"
+    },
+    {
+     "word": "Heirloom Quilt",
+     "letter_if_fixed": "I",
+     "svg": "library/baby-shower/svg/heirloom-quilt.svg"
+    },
+    {
+     "word": "Helping Hands",
+     "letter_if_fixed": "N",
+     "svg": "library/baby-shower/svg/helping-hands.svg"
+    },
+    {
+     "word": "Hot Air Balloon",
+     "letter_if_fixed": "O",
+     "svg": "library/baby-shower/svg/hot-air-balloon.svg"
+    },
+    {
+     "word": "Hourglass",
+     "letter_if_fixed": "O",
+     "svg": "library/baby-shower/svg/hourglass.svg"
+    },
+    {
+     "word": "Hug",
+     "letter_if_fixed": "N",
+     "svg": "library/baby-shower/svg/hug.svg"
+    },
+    {
+     "word": "Kite",
+     "letter_if_fixed": "O",
+     "svg": "library/baby-shower/svg/kite.svg"
+    },
+    {
+     "word": "Ladybug",
+     "letter_if_fixed": "O",
+     "svg": "library/baby-shower/svg/ladybug.svg"
+    },
+    {
+     "word": "Lamb",
+     "letter_if_fixed": "O",
+     "svg": "library/baby-shower/svg/lamb.svg"
+    },
+    {
+     "word": "Laundry Basket",
+     "letter_if_fixed": "N",
+     "svg": "library/baby-shower/svg/laundry-basket.svg"
+    },
+    {
+     "word": "Lullaby",
+     "letter_if_fixed": "I",
+     "svg": "library/baby-shower/svg/lullaby.svg"
+    },
+    {
+     "word": "Mobile",
+     "letter_if_fixed": "B",
+     "svg": "library/baby-shower/svg/mobile.svg"
+    },
+    {
+     "word": "Moon & Stars",
+     "letter_if_fixed": "G",
+     "svg": "library/baby-shower/svg/moon-stars.svg"
+    },
+    {
+     "word": "Night Light",
+     "letter_if_fixed": "N",
+     "svg": "library/baby-shower/svg/night-light.svg"
+    },
+    {
+     "word": "Onesie",
+     "letter_if_fixed": "B",
+     "svg": "library/baby-shower/svg/onesie.svg"
+    },
+    {
+     "word": "Pillow",
+     "letter_if_fixed": "N",
+     "svg": "library/baby-shower/svg/pillow.svg"
+    },
+    {
+     "word": "Pocket Watch",
+     "letter_if_fixed": "I",
+     "svg": "library/baby-shower/svg/pocket-watch.svg"
+    },
+    {
+     "word": "Puppy",
+     "letter_if_fixed": "O",
+     "svg": "library/baby-shower/svg/puppy.svg"
+    },
+    {
+     "word": "Rag Doll",
+     "letter_if_fixed": "O",
+     "svg": "library/baby-shower/svg/rag-doll.svg"
+    },
+    {
+     "word": "Red Wagon",
+     "letter_if_fixed": "O",
+     "svg": "library/baby-shower/svg/red-wagon.svg"
+    },
+    {
+     "word": "Rocking Chair",
+     "letter_if_fixed": "I",
+     "svg": "library/baby-shower/svg/rocking-chair.svg"
+    },
+    {
+     "word": "Sailboat",
+     "letter_if_fixed": "O",
+     "svg": "library/baby-shower/svg/sailboat.svg"
+    },
+    {
+     "word": "Sealed Envelope",
+     "letter_if_fixed": "O",
+     "svg": "library/baby-shower/svg/sealed-envelope.svg"
+    },
+    {
+     "word": "Seedling",
+     "letter_if_fixed": "G",
+     "svg": "library/baby-shower/svg/seedling.svg"
+    },
+    {
+     "word": "Storybook",
+     "letter_if_fixed": "I",
+     "svg": "library/baby-shower/svg/storybook.svg"
+    },
+    {
+     "word": "Stroller",
+     "letter_if_fixed": "B",
+     "svg": "library/baby-shower/svg/stroller.svg"
+    },
+    {
+     "word": "Sunrise",
+     "letter_if_fixed": "G",
+     "svg": "library/baby-shower/svg/sunrise.svg"
+    },
+    {
+     "word": "Tea Set",
+     "letter_if_fixed": "O",
+     "svg": "library/baby-shower/svg/tea-set.svg"
+    },
+    {
+     "word": "Teddy Bear",
+     "letter_if_fixed": "O",
+     "svg": "library/baby-shower/svg/teddy-bear.svg"
+    },
+    {
+     "word": "Telephone",
+     "letter_if_fixed": "N",
+     "svg": "library/baby-shower/svg/telephone.svg"
+    },
+    {
+     "word": "Toolbox",
+     "letter_if_fixed": "N",
+     "svg": "library/baby-shower/svg/toolbox.svg"
+    },
+    {
+     "word": "Toy Train",
+     "letter_if_fixed": "O",
+     "svg": "library/baby-shower/svg/toy-train.svg"
+    },
+    {
+     "word": "Tree Swing",
+     "letter_if_fixed": "O",
+     "svg": "library/baby-shower/svg/tree-swing.svg"
+    },
+    {
+     "word": "Umbrella",
+     "letter_if_fixed": "N",
+     "svg": "library/baby-shower/svg/umbrella.svg"
+    },
+    {
+     "word": "Welcome Mat",
+     "letter_if_fixed": "G",
+     "svg": "library/baby-shower/svg/welcome-mat.svg"
+    },
+    {
+     "word": "Wrapped Gift",
+     "letter_if_fixed": "O",
+     "svg": "library/baby-shower/svg/wrapped-gift.svg"
+    }
+   ],
+   "presets": {
+    "boy": [
+     "Crib",
+     "Bottle",
+     "Stroller",
+     "Bath Tub",
+     "Onesie",
+     "Car Seat",
+     "Baby Carrier",
+     "Mobile",
+     "Family Tree",
+     "Rocking Chair",
+     "Heirloom Quilt",
+     "Family Photo",
+     "Storybook",
+     "Lullaby",
+     "Handprint",
+     "Pocket Watch",
+     "Pillow",
+     "Hug",
+     "Helping Hands",
+     "Laundry Basket",
+     "Night Light",
+     "Telephone",
+     "Umbrella",
+     "Toolbox",
+     "Seedling",
+     "Bird Nest",
+     "Growth Chart",
+     "Baby Shoes",
+     "Building Blocks",
+     "Moon & Stars",
+     "Sunrise",
+     "Welcome Mat",
+     "Sailboat",
+     "Toy Train",
+     "Red Wagon",
+     "Fishing Pole",
+     "Ball Glove",
+     "Kite",
+     "Puppy",
+     "Teddy Bear"
+    ],
+    "girl": [
+     "Crib",
+     "Bottle",
+     "Stroller",
+     "Bath Tub",
+     "Onesie",
+     "Car Seat",
+     "Baby Carrier",
+     "Mobile",
+     "Family Tree",
+     "Rocking Chair",
+     "Heirloom Quilt",
+     "Family Photo",
+     "Storybook",
+     "Lullaby",
+     "Handprint",
+     "Pocket Watch",
+     "Pillow",
+     "Hug",
+     "Helping Hands",
+     "Laundry Basket",
+     "Night Light",
+     "Telephone",
+     "Umbrella",
+     "Toolbox",
+     "Seedling",
+     "Bird Nest",
+     "Growth Chart",
+     "Baby Shoes",
+     "Building Blocks",
+     "Moon & Stars",
+     "Sunrise",
+     "Welcome Mat",
+     "Tea Set",
+     "Ballet Slippers",
+     "Butterfly",
+     "Ladybug",
+     "Tree Swing",
+     "Daisy",
+     "Hair Bow",
+     "Rag Doll"
+    ],
+    "surprise": [
+     "Crib",
+     "Bottle",
+     "Stroller",
+     "Bath Tub",
+     "Onesie",
+     "Car Seat",
+     "Baby Carrier",
+     "Mobile",
+     "Family Tree",
+     "Rocking Chair",
+     "Heirloom Quilt",
+     "Family Photo",
+     "Storybook",
+     "Lullaby",
+     "Handprint",
+     "Pocket Watch",
+     "Pillow",
+     "Hug",
+     "Helping Hands",
+     "Laundry Basket",
+     "Night Light",
+     "Telephone",
+     "Umbrella",
+     "Toolbox",
+     "Seedling",
+     "Bird Nest",
+     "Growth Chart",
+     "Baby Shoes",
+     "Building Blocks",
+     "Moon & Stars",
+     "Sunrise",
+     "Welcome Mat",
+     "Wrapped Gift",
+     "Sealed Envelope",
+     "Due Date Calendar",
+     "Hourglass",
+     "Hot Air Balloon",
+     "Duckling",
+     "Lamb",
+     "Bumblebee"
+    ]
+   },
+   "styles": [],
+   "categories": {
+    "boy": {
+     "B": {
+      "name": "Caring for Baby",
+      "pictures": [
+       "Crib",
+       "Bottle",
+       "Stroller",
+       "Bath Tub",
+       "Onesie",
+       "Car Seat",
+       "Baby Carrier",
+       "Mobile"
+      ]
+     },
+     "I": {
+      "name": "Family & Roots",
+      "pictures": [
+       "Family Tree",
+       "Rocking Chair",
+       "Heirloom Quilt",
+       "Family Photo",
+       "Storybook",
+       "Lullaby",
+       "Handprint",
+       "Pocket Watch"
+      ]
+     },
+     "N": {
+      "name": "The Village",
+      "pictures": [
+       "Pillow",
+       "Hug",
+       "Helping Hands",
+       "Laundry Basket",
+       "Night Light",
+       "Telephone",
+       "Umbrella",
+       "Toolbox"
+      ]
+     },
+     "G": {
+      "name": "Growing & Hope",
+      "pictures": [
+       "Seedling",
+       "Bird Nest",
+       "Growth Chart",
+       "Baby Shoes",
+       "Building Blocks",
+       "Moon & Stars",
+       "Sunrise",
+       "Welcome Mat"
+      ]
+     },
+     "O": {
+      "name": "Our Little Guy",
+      "pictures": [
+       "Sailboat",
+       "Toy Train",
+       "Red Wagon",
+       "Fishing Pole",
+       "Ball Glove",
+       "Kite",
+       "Puppy",
+       "Teddy Bear"
+      ]
+     }
+    },
+    "girl": {
+     "B": {
+      "name": "Caring for Baby",
+      "pictures": [
+       "Crib",
+       "Bottle",
+       "Stroller",
+       "Bath Tub",
+       "Onesie",
+       "Car Seat",
+       "Baby Carrier",
+       "Mobile"
+      ]
+     },
+     "I": {
+      "name": "Family & Roots",
+      "pictures": [
+       "Family Tree",
+       "Rocking Chair",
+       "Heirloom Quilt",
+       "Family Photo",
+       "Storybook",
+       "Lullaby",
+       "Handprint",
+       "Pocket Watch"
+      ]
+     },
+     "N": {
+      "name": "The Village",
+      "pictures": [
+       "Pillow",
+       "Hug",
+       "Helping Hands",
+       "Laundry Basket",
+       "Night Light",
+       "Telephone",
+       "Umbrella",
+       "Toolbox"
+      ]
+     },
+     "G": {
+      "name": "Growing & Hope",
+      "pictures": [
+       "Seedling",
+       "Bird Nest",
+       "Growth Chart",
+       "Baby Shoes",
+       "Building Blocks",
+       "Moon & Stars",
+       "Sunrise",
+       "Welcome Mat"
+      ]
+     },
+     "O": {
+      "name": "Our Little Girl",
+      "pictures": [
+       "Tea Set",
+       "Ballet Slippers",
+       "Butterfly",
+       "Ladybug",
+       "Tree Swing",
+       "Daisy",
+       "Hair Bow",
+       "Rag Doll"
+      ]
+     }
+    },
+    "surprise": {
+     "B": {
+      "name": "Caring for Baby",
+      "pictures": [
+       "Crib",
+       "Bottle",
+       "Stroller",
+       "Bath Tub",
+       "Onesie",
+       "Car Seat",
+       "Baby Carrier",
+       "Mobile"
+      ]
+     },
+     "I": {
+      "name": "Family & Roots",
+      "pictures": [
+       "Family Tree",
+       "Rocking Chair",
+       "Heirloom Quilt",
+       "Family Photo",
+       "Storybook",
+       "Lullaby",
+       "Handprint",
+       "Pocket Watch"
+      ]
+     },
+     "N": {
+      "name": "The Village",
+      "pictures": [
+       "Pillow",
+       "Hug",
+       "Helping Hands",
+       "Laundry Basket",
+       "Night Light",
+       "Telephone",
+       "Umbrella",
+       "Toolbox"
+      ]
+     },
+     "G": {
+      "name": "Growing & Hope",
+      "pictures": [
+       "Seedling",
+       "Bird Nest",
+       "Growth Chart",
+       "Baby Shoes",
+       "Building Blocks",
+       "Moon & Stars",
+       "Sunrise",
+       "Welcome Mat"
+      ]
+     },
+     "O": {
+      "name": "Sweet Surprise",
+      "pictures": [
+       "Wrapped Gift",
+       "Sealed Envelope",
+       "Due Date Calendar",
+       "Hourglass",
+       "Hot Air Balloon",
+       "Duckling",
+       "Lamb",
+       "Bumblebee"
+      ]
+     }
+    }
+   },
+   "generations": [
+    {
+     "name": "2026-12-05-baby-boy-30-cards",
+     "preset": "boy",
+     "style": null,
+     "cards": 30,
+     "per_letter": 8,
+     "columns": {
+      "B": [
+       "Crib",
+       "Bottle",
+       "Stroller",
+       "Bath Tub",
+       "Onesie",
+       "Car Seat",
+       "Baby Carrier",
+       "Mobile"
+      ],
+      "I": [
+       "Family Tree",
+       "Rocking Chair",
+       "Heirloom Quilt",
+       "Family Photo",
+       "Storybook",
+       "Lullaby",
+       "Handprint",
+       "Pocket Watch"
+      ],
+      "N": [
+       "Pillow",
+       "Hug",
+       "Helping Hands",
+       "Laundry Basket",
+       "Night Light",
+       "Telephone",
+       "Umbrella",
+       "Toolbox"
+      ],
+      "G": [
+       "Seedling",
+       "Bird Nest",
+       "Growth Chart",
+       "Baby Shoes",
+       "Building Blocks",
+       "Moon & Stars",
+       "Sunrise",
+       "Welcome Mat"
+      ],
+      "O": [
+       "Sailboat",
+       "Toy Train",
+       "Red Wagon",
+       "Fishing Pole",
+       "Ball Glove",
+       "Kite",
+       "Puppy",
+       "Teddy Bear"
+      ]
+     },
+     "caller": "library/baby-shower/generations/2026-12-05-baby-boy-30-cards/caller.html",
+     "pdfs": [
+      "library/baby-shower/generations/2026-12-05-baby-boy-30-cards/cards.pdf",
+      "library/baby-shower/generations/2026-12-05-baby-boy-30-cards/caller_legend.pdf"
+     ]
+    },
+    {
+     "name": "2026-12-05-baby-girl-30-cards",
+     "preset": "girl",
+     "style": null,
+     "cards": 30,
+     "per_letter": 8,
+     "columns": {
+      "B": [
+       "Crib",
+       "Bottle",
+       "Stroller",
+       "Bath Tub",
+       "Onesie",
+       "Car Seat",
+       "Baby Carrier",
+       "Mobile"
+      ],
+      "I": [
+       "Family Tree",
+       "Rocking Chair",
+       "Heirloom Quilt",
+       "Family Photo",
+       "Storybook",
+       "Lullaby",
+       "Handprint",
+       "Pocket Watch"
+      ],
+      "N": [
+       "Pillow",
+       "Hug",
+       "Helping Hands",
+       "Laundry Basket",
+       "Night Light",
+       "Telephone",
+       "Umbrella",
+       "Toolbox"
+      ],
+      "G": [
+       "Seedling",
+       "Bird Nest",
+       "Growth Chart",
+       "Baby Shoes",
+       "Building Blocks",
+       "Moon & Stars",
+       "Sunrise",
+       "Welcome Mat"
+      ],
+      "O": [
+       "Tea Set",
+       "Ballet Slippers",
+       "Butterfly",
+       "Ladybug",
+       "Tree Swing",
+       "Daisy",
+       "Hair Bow",
+       "Rag Doll"
+      ]
+     },
+     "caller": "library/baby-shower/generations/2026-12-05-baby-girl-30-cards/caller.html",
+     "pdfs": [
+      "library/baby-shower/generations/2026-12-05-baby-girl-30-cards/cards.pdf",
+      "library/baby-shower/generations/2026-12-05-baby-girl-30-cards/caller_legend.pdf"
+     ]
+    },
+    {
+     "name": "2026-12-05-baby-surprise-30-cards",
+     "preset": "surprise",
+     "style": null,
+     "cards": 30,
+     "per_letter": 8,
+     "columns": {
+      "B": [
+       "Crib",
+       "Bottle",
+       "Stroller",
+       "Bath Tub",
+       "Onesie",
+       "Car Seat",
+       "Baby Carrier",
+       "Mobile"
+      ],
+      "I": [
+       "Family Tree",
+       "Rocking Chair",
+       "Heirloom Quilt",
+       "Family Photo",
+       "Storybook",
+       "Lullaby",
+       "Handprint",
+       "Pocket Watch"
+      ],
+      "N": [
+       "Pillow",
+       "Hug",
+       "Helping Hands",
+       "Laundry Basket",
+       "Night Light",
+       "Telephone",
+       "Umbrella",
+       "Toolbox"
+      ],
+      "G": [
+       "Seedling",
+       "Bird Nest",
+       "Growth Chart",
+       "Baby Shoes",
+       "Building Blocks",
+       "Moon & Stars",
+       "Sunrise",
+       "Welcome Mat"
+      ],
+      "O": [
+       "Wrapped Gift",
+       "Sealed Envelope",
+       "Due Date Calendar",
+       "Hourglass",
+       "Hot Air Balloon",
+       "Duckling",
+       "Lamb",
+       "Bumblebee"
+      ]
+     },
+     "caller": "library/baby-shower/generations/2026-12-05-baby-surprise-30-cards/caller.html",
+     "pdfs": [
+      "library/baby-shower/generations/2026-12-05-baby-surprise-30-cards/cards.pdf",
+      "library/baby-shower/generations/2026-12-05-baby-surprise-30-cards/caller_legend.pdf"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "bridal-shower",
+   "name": "Bridal Shower",
+   "description": "Bridal shower picture bingo: love and promise, a home together, the support circle, family roots and growing together. 40 icons, 3 garden header scenes.",
+   "drawing_style": "Soft flat cartoon clip-art: rounded simple shapes, gentle garden palette (dusty rose, blush, sage, cream, gold, slate blue, warm wood), warm dark rounded outline on everything, small white highlights. People in a range of skin tones. One subject per icon, readable at 0.6 inch.",
+   "scenes": [
+    "garden",
+    "cottage",
+    "bunting"
+   ],
+   "words": [
+    {
+     "word": "Advice Cards",
+     "letter_if_fixed": "N",
+     "svg": "library/bridal-shower/svg/advice-cards.svg"
+    },
+    {
+     "word": "Anchor",
+     "letter_if_fixed": "B",
+     "svg": "library/bridal-shower/svg/anchor.svg"
+    },
+    {
+     "word": "Birdhouse",
+     "letter_if_fixed": "I",
+     "svg": "library/bridal-shower/svg/birdhouse.svg"
+    },
+    {
+     "word": "Bouquet",
+     "letter_if_fixed": "B",
+     "svg": "library/bridal-shower/svg/bouquet.svg"
+    },
+    {
+     "word": "Compass",
+     "letter_if_fixed": "B",
+     "svg": "library/bridal-shower/svg/compass.svg"
+    },
+    {
+     "word": "Dove",
+     "letter_if_fixed": "B",
+     "svg": "library/bridal-shower/svg/dove.svg"
+    },
+    {
+     "word": "Family Photo",
+     "letter_if_fixed": "G",
+     "svg": "library/bridal-shower/svg/family-photo.svg"
+    },
+    {
+     "word": "Family Tree",
+     "letter_if_fixed": "G",
+     "svg": "library/bridal-shower/svg/family-tree.svg"
+    },
+    {
+     "word": "Fireplace",
+     "letter_if_fixed": "I",
+     "svg": "library/bridal-shower/svg/fireplace.svg"
+    },
+    {
+     "word": "Heirloom Quilt",
+     "letter_if_fixed": "G",
+     "svg": "library/bridal-shower/svg/heirloom-quilt.svg"
+    },
+    {
+     "word": "Helping Hands",
+     "letter_if_fixed": "N",
+     "svg": "library/bridal-shower/svg/helping-hands.svg"
+    },
+    {
+     "word": "Hope Chest",
+     "letter_if_fixed": "G",
+     "svg": "library/bridal-shower/svg/hope-chest.svg"
+    },
+    {
+     "word": "Hot Air Balloon",
+     "letter_if_fixed": "O",
+     "svg": "library/bridal-shower/svg/hot-air-balloon.svg"
+    },
+    {
+     "word": "House Key",
+     "letter_if_fixed": "I",
+     "svg": "library/bridal-shower/svg/house-key.svg"
+    },
+    {
+     "word": "Houseplant",
+     "letter_if_fixed": "I",
+     "svg": "library/bridal-shower/svg/houseplant.svg"
+    },
+    {
+     "word": "Hug",
+     "letter_if_fixed": "N",
+     "svg": "library/bridal-shower/svg/hug.svg"
+    },
+    {
+     "word": "Kitchen Table",
+     "letter_if_fixed": "I",
+     "svg": "library/bridal-shower/svg/kitchen-table.svg"
+    },
+    {
+     "word": "Lantern",
+     "letter_if_fixed": "N",
+     "svg": "library/bridal-shower/svg/lantern.svg"
+    },
+    {
+     "word": "Love Letter",
+     "letter_if_fixed": "B",
+     "svg": "library/bridal-shower/svg/love-letter.svg"
+    },
+    {
+     "word": "Mailbox",
+     "letter_if_fixed": "I",
+     "svg": "library/bridal-shower/svg/mailbox.svg"
+    },
+    {
+     "word": "Map",
+     "letter_if_fixed": "O",
+     "svg": "library/bridal-shower/svg/map.svg"
+    },
+    {
+     "word": "Open Door",
+     "letter_if_fixed": "N",
+     "svg": "library/bridal-shower/svg/open-door.svg"
+    },
+    {
+     "word": "Pearls",
+     "letter_if_fixed": "G",
+     "svg": "library/bridal-shower/svg/pearls.svg"
+    },
+    {
+     "word": "Picnic Basket",
+     "letter_if_fixed": "O",
+     "svg": "library/bridal-shower/svg/picnic-basket.svg"
+    },
+    {
+     "word": "Recipe Box",
+     "letter_if_fixed": "G",
+     "svg": "library/bridal-shower/svg/recipe-box.svg"
+    },
+    {
+     "word": "Rings",
+     "letter_if_fixed": "B",
+     "svg": "library/bridal-shower/svg/rings.svg"
+    },
+    {
+     "word": "Rocking Chair",
+     "letter_if_fixed": "G",
+     "svg": "library/bridal-shower/svg/rocking-chair.svg"
+    },
+    {
+     "word": "Seedling",
+     "letter_if_fixed": "O",
+     "svg": "library/bridal-shower/svg/seedling.svg"
+    },
+    {
+     "word": "Sunflower",
+     "letter_if_fixed": "O",
+     "svg": "library/bridal-shower/svg/sunflower.svg"
+    },
+    {
+     "word": "Tandem Bike",
+     "letter_if_fixed": "O",
+     "svg": "library/bridal-shower/svg/tandem-bike.svg"
+    },
+    {
+     "word": "Teapot",
+     "letter_if_fixed": "I",
+     "svg": "library/bridal-shower/svg/teapot.svg"
+    },
+    {
+     "word": "Telephone",
+     "letter_if_fixed": "N",
+     "svg": "library/bridal-shower/svg/telephone.svg"
+    },
+    {
+     "word": "Three-Strand Cord",
+     "letter_if_fixed": "B",
+     "svg": "library/bridal-shower/svg/three-strand-cord.svg"
+    },
+    {
+     "word": "Toolbox",
+     "letter_if_fixed": "N",
+     "svg": "library/bridal-shower/svg/toolbox.svg"
+    },
+    {
+     "word": "Umbrella",
+     "letter_if_fixed": "N",
+     "svg": "library/bridal-shower/svg/umbrella.svg"
+    },
+    {
+     "word": "Unity Candle",
+     "letter_if_fixed": "B",
+     "svg": "library/bridal-shower/svg/unity-candle.svg"
+    },
+    {
+     "word": "Watering Can",
+     "letter_if_fixed": "O",
+     "svg": "library/bridal-shower/svg/watering-can.svg"
+    },
+    {
+     "word": "Wedding Cake",
+     "letter_if_fixed": "O",
+     "svg": "library/bridal-shower/svg/wedding-cake.svg"
+    },
+    {
+     "word": "Wedding Dress",
+     "letter_if_fixed": "G",
+     "svg": "library/bridal-shower/svg/wedding-dress.svg"
+    },
+    {
+     "word": "Welcome Mat",
+     "letter_if_fixed": "I",
+     "svg": "library/bridal-shower/svg/welcome-mat.svg"
+    }
+   ],
+   "presets": {
+    "main": [
+     "Rings",
+     "Love Letter",
+     "Dove",
+     "Unity Candle",
+     "Three-Strand Cord",
+     "Anchor",
+     "Compass",
+     "Bouquet",
+     "House Key",
+     "Welcome Mat",
+     "Kitchen Table",
+     "Teapot",
+     "Houseplant",
+     "Mailbox",
+     "Fireplace",
+     "Birdhouse",
+     "Open Door",
+     "Hug",
+     "Umbrella",
+     "Lantern",
+     "Toolbox",
+     "Telephone",
+     "Helping Hands",
+     "Advice Cards",
+     "Family Tree",
+     "Heirloom Quilt",
+     "Family Photo",
+     "Recipe Box",
+     "Rocking Chair",
+     "Pearls",
+     "Hope Chest",
+     "Wedding Dress",
+     "Seedling",
+     "Watering Can",
+     "Sunflower",
+     "Hot Air Balloon",
+     "Tandem Bike",
+     "Picnic Basket",
+     "Map",
+     "Wedding Cake"
+    ]
+   },
+   "styles": [],
+   "categories": {
+    "main": {
+     "B": {
+      "name": "Love & Promise",
+      "pictures": [
+       "Rings",
+       "Love Letter",
+       "Dove",
+       "Unity Candle",
+       "Three-Strand Cord",
+       "Anchor",
+       "Compass",
+       "Bouquet"
+      ]
+     },
+     "I": {
+      "name": "Home Together",
+      "pictures": [
+       "House Key",
+       "Welcome Mat",
+       "Kitchen Table",
+       "Teapot",
+       "Houseplant",
+       "Mailbox",
+       "Fireplace",
+       "Birdhouse"
+      ]
+     },
+     "N": {
+      "name": "Support Circle",
+      "pictures": [
+       "Open Door",
+       "Hug",
+       "Umbrella",
+       "Lantern",
+       "Toolbox",
+       "Telephone",
+       "Helping Hands",
+       "Advice Cards"
+      ]
+     },
+     "G": {
+      "name": "Family & Roots",
+      "pictures": [
+       "Family Tree",
+       "Heirloom Quilt",
+       "Family Photo",
+       "Recipe Box",
+       "Rocking Chair",
+       "Pearls",
+       "Hope Chest",
+       "Wedding Dress"
+      ]
+     },
+     "O": {
+      "name": "Growing Together",
+      "pictures": [
+       "Seedling",
+       "Watering Can",
+       "Sunflower",
+       "Hot Air Balloon",
+       "Tandem Bike",
+       "Picnic Basket",
+       "Map",
+       "Wedding Cake"
+      ]
+     }
+    }
+   },
+   "generations": [
+    {
+     "name": "2026-12-05-bridal-shower-30-cards",
+     "preset": "main",
+     "style": null,
+     "cards": 30,
+     "per_letter": 8,
+     "columns": {
+      "B": [
+       "Rings",
+       "Love Letter",
+       "Dove",
+       "Unity Candle",
+       "Three-Strand Cord",
+       "Anchor",
+       "Compass",
+       "Bouquet"
+      ],
+      "I": [
+       "House Key",
+       "Welcome Mat",
+       "Kitchen Table",
+       "Teapot",
+       "Houseplant",
+       "Mailbox",
+       "Fireplace",
+       "Birdhouse"
+      ],
+      "N": [
+       "Open Door",
+       "Hug",
+       "Umbrella",
+       "Lantern",
+       "Toolbox",
+       "Telephone",
+       "Helping Hands",
+       "Advice Cards"
+      ],
+      "G": [
+       "Family Tree",
+       "Heirloom Quilt",
+       "Family Photo",
+       "Recipe Box",
+       "Rocking Chair",
+       "Pearls",
+       "Hope Chest",
+       "Wedding Dress"
+      ],
+      "O": [
+       "Seedling",
+       "Watering Can",
+       "Sunflower",
+       "Hot Air Balloon",
+       "Tandem Bike",
+       "Picnic Basket",
+       "Map",
+       "Wedding Cake"
+      ]
+     },
+     "caller": "library/bridal-shower/generations/2026-12-05-bridal-shower-30-cards/caller.html",
+     "pdfs": [
+      "library/bridal-shower/generations/2026-12-05-bridal-shower-30-cards/cards.pdf",
+      "library/bridal-shower/generations/2026-12-05-bridal-shower-30-cards/caller_legend.pdf"
+     ]
+    }
+   ]
+  },
+  {
    "slug": "christmas",
    "name": "Christmas",
    "description": "Christmas picture bingo: classic winter favorites plus Christ-centered pictures. 60 icons, 5 winter header scenes.",
