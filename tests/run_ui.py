@@ -43,6 +43,10 @@ def header(src, key, default):
 
 def build_page(test_src, harness):
     page = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    before = header(test_src, "before", "")     # runs before the page's own script, e.g. to remove speech
+    if before:
+        k = page.index("<head>") + len("<head>")
+        page = page[:k] + "<script>" + before + "</script>" + page[k:]
     # let tests reach the game data and a few internals (only in this test copy)
     hook = "let G = null, T = null,"
     i = page.index(hook)
