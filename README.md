@@ -88,6 +88,7 @@ docs/WALKTHROUGH.md    how the code works, step by step
 | `thanksgiving` | 40 | `main` | harvest, orchard, farm, geese | `2026-11-28-thanksgiving-30-cards` |
 | `bridal-shower` | 40 | `main` (one group per column: love & promise, home together, support circle, family & roots, growing together) | garden, cottage, bunting | `2026-12-05-bridal-shower-30-cards` |
 | `baby-shower` | 56 | `boy`, `girl`, `surprise` (32 shared pictures + 8 each; each preset has its own colors) | clouds, meadow, seaside, blossoms, balloons | `2026-12-05-baby-boy-30-cards`, `2026-12-05-baby-girl-30-cards`, `2026-12-05-baby-surprise-30-cards` |
+| `home-maintenance` | 50 | `main` (a learning game, 10 per column: appliances & laundry, plumbing & drains, air & safety, exterior & yard, seal & protect; each caller line says how, how often and why) | porch, workbench, seasons | `2026-12-05-home-maintenance-30-cards` |
 | `standard-bingo` | numbers 1–75, drawn 4 ways | `classic`, `ball`, `fireworks`, `seasons` | balls, confetti, fireworks, finale, seasons, hills | `classic` at 7, 8, 9, 10, 12 and 15 per letter; `ball`, `fireworks`, `seasons` at 15 |
 
 **Standard Bingo** is classic 75-ball number bingo with the numbers as pictures: B 1–15, I 16–30,
