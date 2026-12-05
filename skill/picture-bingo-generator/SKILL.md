@@ -107,6 +107,9 @@ Ask with AskUserQuestion, in short rounds. Recommend defaults, but the user deci
 - **List the pictures in a preset** in `theme.json`, in priority order.
 - **One theme drawn several ways** (same names, different looks): define `STYLES` in `icons.py` and
   give each preset a `style`.
+- **One drawing set, several color schemes** (e.g. a boy, girl and surprise baby shower): give each
+  preset its own `"look"` (frame, title, letter colors; only the keys it changes), plus `text` and
+  `scenes` if they differ. Draw shared pictures in neutral colors.
 - **Categories per column** (only if chosen in Round 3): give the preset `"categories"` instead of
   (or as well as) `"icons"`:
   `"categories": {"B": {"name": "Treats", "pictures": ["Candy Cane", …]}, "I": {…}, "N": {…}, "G": {…}, "O": {…}}`.

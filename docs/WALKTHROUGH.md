@@ -37,7 +37,11 @@ The **engine** (`engine/`) is generic and never mentions Christmas. A
   Optional per preset: **`categories`** per column
   (`{"B": {"name": "Treats", "pictures": [...]}, ...}`, the name optional) puts each
   column's own pictures under it, like 75-ball bingo's B 1–15 (Standard Bingo) or
-  themed columns; **`style`** picks one of the theme's drawing styles.
+  themed columns; **`style`** picks one of the theme's drawing styles; **`text`** and
+  **`scenes`** replace the theme's; **`look`** recolors the frame, title and letters (only the keys
+  it sets; `letter_colors` may list just some letters). `resolve()` hands the preset to
+  `Theme.use_preset()`, so `Theme.look()` returns the preset's colors for that build (Baby Shower
+  draws its pictures once and colors its boy, girl and surprise presets differently).
 - `icons.py` — `ICONS = {"Name": "<svg markup>"}`, and optionally
   `STYLES = {"style": {same names: markup}}` when one theme is drawn several ways
   (Standard Bingo draws "1"…"75" as plain numerals, balls, fireworks and seasons).

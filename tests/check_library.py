@@ -88,6 +88,26 @@ for slug in themes:
             if not os.path.isfile(os.path.join(gdir, g, fn)):
                 fail(f"{slug}/{g}: {fn} is missing")
 
+# A preset's own "look" (colors) must reach the printed pages and the caller, and must not leak
+# into the theme's other presets.
+for slug in list_themes():
+    t = Theme(slug)
+    for pname, p in t.meta.get("presets", {}).items():
+        if not p.get("look"):
+            continue
+        cfg = {**generate.DEFAULTS, "theme": slug, "preset": pname}
+        _, th = generate.resolve(cfg)
+        got = th.look()
+        for k, v in p["look"].items():
+            if k == "letter_colors":
+                if any(got["letter_colors"].get(L) != c for L, c in v.items()):
+                    fail(f"{slug} preset '{pname}': its letter colors don't reach the build")
+            elif got.get(k) != v:
+                fail(f"{slug} preset '{pname}': its look '{k}' doesn't reach the build")
+        th.use_preset({})
+        if th.look() != {**__import__("engine.theme", fromlist=["NEUTRAL_LOOK"]).NEUTRAL_LOOK, **t.meta.get("look", {})}:
+            fail(f"{slug}: clearing a preset's look doesn't restore the theme's own colors")
+
 # The rebuild itself must refuse to change a saved set's cards (generate.py index runs it on every
 # build, so it must never quietly rewrite a game.json): copy one set, change the planner, expect a refusal.
 import shutil, tempfile                          # noqa: E402

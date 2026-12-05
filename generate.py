@@ -67,6 +67,7 @@ def resolve(cfg):
     theme = Theme(cfg["theme"])
     preset_name, preset = theme.preset(cfg["preset"])
     cfg["preset"] = preset_name
+    theme.use_preset(preset)          # the preset's own colors, if it has any
     text = {**theme.meta.get("text", {}), **preset.get("text", {})}
     # Card title = "<theme name>" + "Picture Bingo" unless the theme/preset/config says otherwise,
     # so a new theme never inherits another theme's wording.

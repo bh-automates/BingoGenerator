@@ -30,7 +30,8 @@ loosen a check to make it pass.
   `game_data()`, `caller_html()`). About 200 KB: never read it whole. `grep -n` the id, class or
   function, then read about 40 lines around each hit.
 - `engine/pages.py` print layouts · `planner.py` columns and cards · `svgkit.py`, `theme.py`
-  drawing · `qr.js` QR codes · `pdf.py` printing · `generate.py` the CLI.
+  drawing (`Theme.look()` = theme colors + the building preset's `look`, set by `use_preset()` in
+  `generate.resolve()`) · `qr.js` QR codes · `pdf.py` printing · `generate.py` the CLI.
 - `library/<theme>/`: `theme.json`, `icons.py`, `scenes.py`, `generations/<set>/`.
 - `tour.html` + `tour/`: the How It Works page (hand-written, linked from Game Setup, saved offline once opened).
 - `tests/`: `check.py`, `check_library.py`, `run_ui.py` + `ui/*.js`, `snapshot.py`.
