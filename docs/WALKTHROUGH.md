@@ -395,6 +395,11 @@ recreates the printed set. Change `card_seed` to get a fresh set.
 
 ### Voice, shortcuts and small touches
 
+- **No speech engine:** when `speechSynthesis` is missing (an Android app's own
+  WebView viewer for a downloaded page), `#voiceBtn` hides, `#speak` is unchecked
+  and disabled, and `#speakHint` says it isn't available in this viewer, linking
+  to the online caller (`tourHref(repo, 'https:', true)` without `tour.html`); the
+  V key flashes the same note instead of flipping the switch (test `no_speech`).
 - **Voice settings:** `speechSynthesis.getVoices()` fills the list. **Device
   Default (always works)** (value `''`) is first and is the default: the device's
   own voice always plays, offline too, so the game works even if no voice ever

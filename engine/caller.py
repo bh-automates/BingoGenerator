@@ -726,6 +726,8 @@ h2{font-size:15px;font-weight:700;color:var(--ink);text-transform:none;letter-sp
 .stext{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;cursor:pointer}
 .sname{font-size:15px;font-weight:600;color:var(--ink)}
 .shint{font-size:13px;color:var(--muted);font-weight:400;line-height:1.35}
+.shint a{color:inherit;font-weight:600;text-decoration:underline}
+.switch:disabled{opacity:.45}
 input.switch{-webkit-appearance:none;appearance:none;flex:0 0 auto;width:44px;height:26px;margin:0;border-radius:13px;background:#D9D6CF;position:relative;cursor:pointer;transition:background .2s}
 input.switch::before{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .2s}
 input.switch:checked{background:var(--inner)}
@@ -1487,7 +1489,7 @@ body.player .player{display:flex;flex-direction:column;position:relative}
           <div class="rng"><input type="range" id="secs" min="3" max="15" value="6" aria-label="Seconds between calls"><span id="secsv">6s</span></div>
         </div>
         <div class="srow">
-          <label class="stext" for="speak"><span class="sname">Read Calls Aloud</span><span class="shint">Says the letter, then the picture</span></label>
+          <label class="stext" for="speak"><span class="sname">Read Calls Aloud</span><span class="shint" id="speakHint">Says the letter, then the picture</span></label>
           <button class="chip" id="voiceBtn" type="button" aria-expanded="false" aria-controls="voice">{{i:sliders}}Voice</button>
           <input type="checkbox" class="switch" id="speak" checked aria-label="Read Calls Aloud">
         </div>
@@ -1887,7 +1889,14 @@ if ('speechSynthesis' in window) {
   let tries = 0;
   const poll = setInterval(() => { fillVoices(); if (++tries >= 40) clearInterval(poll); }, 250);   // 10 seconds
   document.addEventListener('pointerdown', fillVoices, {once: true});   // iPhones load voices after the first tap
-} else { $('voiceBtn').hidden = true; }
+} else {
+  // No speech engine at all (Android apps that show a downloaded page in their own viewer, such as
+  // WebView): say so and point to a browser, rather than leave a switch that does nothing.
+  $('voiceBtn').hidden = true; $('speak').checked = false; $('speak').disabled = true;
+  const online = tourHref((DATA.source || {}).repo, 'https:', true).replace(/tour\.html$/, '');
+  $('speakHint').innerHTML = 'Not available in this viewer. Open the file in Chrome, or use the <a href="' + online +
+    '" target="_blank" rel="noopener">online caller</a>.';
+}
 
 function say(L, name) {
   if (!$('speak').checked || !('speechSynthesis' in window)) return;
@@ -2147,7 +2156,7 @@ document.addEventListener('keydown', e => {
   else if (lk === 'r') { if (playerLink()) { e.preventDefault(); showQrBig($('qrBig').hidden); } }
   else if (lk === 's') { e.preventDefault(); flipSwitch('showFacts', 'Fun Facts'); }
   else if (lk === 'a') { e.preventDefault(); flipSwitch('auto', 'Auto-Call'); }
-  else if (lk === 'v') { e.preventDefault(); flipSwitch('speak', 'Read Calls Aloud'); }
+  else if (lk === 'v') { e.preventDefault(); if ($('speak').disabled) flash('Read Aloud isn’t available in this viewer'); else flipSwitch('speak', 'Read Calls Aloud'); }
   else if (lk === 'b') { e.preventDefault(); flipSwitch('sShowCount', 'Show Bingo Count'); }
   else if (lk === 'c') { e.preventDefault(); flipSwitch('chime', 'Chime on Bingo'); }
   else if (lk === 'p') { e.preventDefault(); flipSwitch('sBingoPop', 'Bingo Pop-Up'); }

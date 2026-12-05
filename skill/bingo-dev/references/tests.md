@@ -7,7 +7,8 @@ must not change output.
 
 `tests/ui/<name>.js` defines `async function test(t)` and checks with `t.ok(name, condition, detail)`.
 Header lines (first comment block): `// sizes: 390x701 1600x757`, `// query: ?play=...`,
-`// budget: 9000` (ms of virtual page time; default 9000; default size 1300x757).
+`// budget: 9000` (ms of virtual page time; default 9000; default size 1300x757),
+`// before: <script>` (runs before the page's own script, e.g. `delete Window.prototype.speechSynthesis`).
 
 Helpers from `tests/ui/harness.js`: `$`, `wait`, `key`, `setup()`, `present()`, `boardNames()`,
 `callFirst(n)`, `callNames([...])`, `count()`, `visible`, `inView`, `overlaps([...ids])`, `fits(el)`.
