@@ -1,0 +1,220 @@
+{
+  "name": "Bridal Shower",
+  "description": "Bridal shower picture bingo: love and promise, a home together, the support circle, family roots and growing together. 40 icons, 3 garden header scenes.",
+  "drawing": {
+    "style": "Soft flat cartoon clip-art: rounded simple shapes, gentle garden palette (dusty rose, blush, sage, cream, gold, slate blue, warm wood), warm dark rounded outline on everything, small white highlights. People in a range of skin tones. One subject per icon, readable at 0.6 inch.",
+    "canvas": "100x100, drawn back to front",
+    "outline_color": "#3B3035",
+    "outline_width": 2.4,
+    "palette": {
+      "rose": "#D97B8A",
+      "dark_rose": "#B5546A",
+      "blush": "#F6CDD3",
+      "pink": "#EFA7B2",
+      "sage": "#8FB08A",
+      "dark_sage": "#5E8463",
+      "light_sage": "#C9DDC4",
+      "cream": "#FBF3E4",
+      "gold": "#E3B04B",
+      "light_gold": "#F6DE97",
+      "amber": "#E9894A",
+      "slate": "#5C7A99",
+      "light_slate": "#A9C1D9",
+      "pale": "#E6EEF5",
+      "wood": "#B07A4F",
+      "dark_wood": "#7A5233",
+      "light_wood": "#D9AE7E",
+      "skin": [
+        "#F3C9A5",
+        "#C68B5E",
+        "#8A5A3B"
+      ],
+      "ink": "#3B3035"
+    }
+  },
+  "text": {
+    "title": "Bridal Shower",
+    "subtitle": "Picture Bingo",
+    "free_top": "FREE",
+    "free_bottom": "Surrounded by Love"
+  },
+  "look": {
+    "frame_outer": "#B5546A",
+    "frame_inner": "#7FA37A",
+    "title_color": "#B5546A",
+    "subtitle_color": "#5E8463",
+    "free_top_color": "#5E8463",
+    "free_bottom_color": "#B5546A",
+    "letter_colors": {
+      "B": "#B5546A",
+      "I": "#5E8463",
+      "N": "#B8862A",
+      "G": "#4F6E8C",
+      "O": "#8A5A7A"
+    },
+    "title_font": "Lora",
+    "free_bottom_font": "TeX Gyre Chorus"
+  },
+  "scenes": [
+    "garden",
+    "cottage",
+    "bunting"
+  ],
+  "default_preset": "main",
+  "presets": {
+    "main": {
+      "label": "Love, home, support circle, family roots and growing together (40 icons)",
+      "icons": [
+        "Rings",
+        "Love Letter",
+        "Dove",
+        "Unity Candle",
+        "Three-Strand Cord",
+        "Anchor",
+        "Compass",
+        "Bouquet",
+        "House Key",
+        "Welcome Mat",
+        "Kitchen Table",
+        "Teapot",
+        "Houseplant",
+        "Mailbox",
+        "Fireplace",
+        "Birdhouse",
+        "Open Door",
+        "Hug",
+        "Umbrella",
+        "Lantern",
+        "Toolbox",
+        "Telephone",
+        "Helping Hands",
+        "Advice Cards",
+        "Family Tree",
+        "Heirloom Quilt",
+        "Family Photo",
+        "Recipe Box",
+        "Rocking Chair",
+        "Pearls",
+        "Hope Chest",
+        "Wedding Dress",
+        "Seedling",
+        "Watering Can",
+        "Sunflower",
+        "Hot Air Balloon",
+        "Tandem Bike",
+        "Picnic Basket",
+        "Map",
+        "Wedding Cake"
+      ],
+      "categories": {
+        "B": {
+          "name": "Love & Promise",
+          "pictures": [
+            "Rings",
+            "Love Letter",
+            "Dove",
+            "Unity Candle",
+            "Three-Strand Cord",
+            "Anchor",
+            "Compass",
+            "Bouquet"
+          ]
+        },
+        "I": {
+          "name": "Home Together",
+          "pictures": [
+            "House Key",
+            "Welcome Mat",
+            "Kitchen Table",
+            "Teapot",
+            "Houseplant",
+            "Mailbox",
+            "Fireplace",
+            "Birdhouse"
+          ]
+        },
+        "N": {
+          "name": "Support Circle",
+          "pictures": [
+            "Open Door",
+            "Hug",
+            "Umbrella",
+            "Lantern",
+            "Toolbox",
+            "Telephone",
+            "Helping Hands",
+            "Advice Cards"
+          ]
+        },
+        "G": {
+          "name": "Family & Roots",
+          "pictures": [
+            "Family Tree",
+            "Heirloom Quilt",
+            "Family Photo",
+            "Recipe Box",
+            "Rocking Chair",
+            "Pearls",
+            "Hope Chest",
+            "Wedding Dress"
+          ]
+        },
+        "O": {
+          "name": "Growing Together",
+          "pictures": [
+            "Seedling",
+            "Watering Can",
+            "Sunflower",
+            "Hot Air Balloon",
+            "Tandem Bike",
+            "Picnic Basket",
+            "Map",
+            "Wedding Cake"
+          ]
+        }
+      }
+    }
+  },
+  "facts": {
+    "Rings": "A circle has no end, a picture of a promise meant to last.",
+    "Love Letter": "Write her a note today; it may be one she rereads for years.",
+    "Dove": "A dove stands for peace. May their home be a gentle, peaceful place.",
+    "Unity Candle": "Two flames lighting one candle: two families joining as one.",
+    "Three-Strand Cord": "“A threefold cord is not quickly broken.” (Ecclesiastes 4:12, KJV)",
+    "Anchor": "An anchor holds steady in rough water, the way love holds through hard days.",
+    "Compass": "Marriage is choosing the same direction, again and again.",
+    "Bouquet": "Many brides carry a flower from their mother's or grandmother's garden.",
+    "House Key": "A first key together means a place that is both of theirs.",
+    "Welcome Mat": "A home is happiest when its door is open to the people who love it.",
+    "Kitchen Table": "So much of family life happens around one ordinary table.",
+    "Teapot": "Some of life's best talks happen over a slow pot of tea.",
+    "Houseplant": "Like love, a plant grows with small, steady care.",
+    "Mailbox": "Soon there will be a new name on the mailbox.",
+    "Fireplace": "The hearth has long been called the heart of the home.",
+    "Birdhouse": "Every family starts with a first little home, however small.",
+    "Open Door": "Our door is always open, any day, for any reason.",
+    "Hug": "Sometimes the best support is simply showing up with a hug.",
+    "Umbrella": "Every couple meets a storm. Friends and family are the umbrella.",
+    "Lantern": "When the path is dark, the people who love you light the way.",
+    "Toolbox": "From hanging pictures to fixing a leak, many hands make a house a home.",
+    "Telephone": "Call your mom. Call your friends. Call us, any time.",
+    "Helping Hands": "No marriage is built alone; it takes a whole circle of love.",
+    "Advice Cards": "Every guest here has a little wisdom to share. Ask them!",
+    "Family Tree": "Two family trees are about to share new branches.",
+    "Heirloom Quilt": "A quilt is many pieces sewn into one, just like a family.",
+    "Family Photo": "Who in this room has the oldest wedding photo in the family?",
+    "Recipe Box": "Family recipes carry stories, names and memories from one generation to the next.",
+    "Rocking Chair": "Here's to growing old together on the front porch.",
+    "Pearls": "Pearls are a classic “something borrowed” passed down to a bride.",
+    "Hope Chest": "A hope chest held treasures a bride saved for her future home.",
+    "Wedding Dress": "Some brides wear, or borrow a piece of, a mother's or grandmother's dress.",
+    "Seedling": "Every great love starts small and grows with time.",
+    "Watering Can": "Love needs watering every day, with kindness, patience and time.",
+    "Sunflower": "Sunflowers turn toward the light; may they always turn toward each other.",
+    "Hot Air Balloon": "Here's to the adventures ahead, wherever the wind takes them.",
+    "Tandem Bike": "On a bicycle built for two, you have to pedal together.",
+    "Picnic Basket": "Simple dates, like a picnic in the park, are often the most memorable.",
+    "Map": "A new chapter, a new map, and a lifetime of roads to explore together.",
+    "Wedding Cake": "Cutting the cake together is often the couple's first task as partners."
+  }
+}

@@ -56,6 +56,8 @@ request**). `docs/WALKTHROUGH.md` explains how icons, scenes and settings work.
   `drawing.style`. A theme may offer several complete looks of the same pictures
   (`STYLES` in `icons.py`, picked by a preset's `style`, like Standard Bingo's
   plain, ball, fireworks and seasons); each look stays consistent on its own.
+- A preset may also carry its own `look` (frame, title and letter colors), so one set of
+  pictures can print in several color schemes (Baby Shower's boy, girl and surprise presets).
 - No `stroke-dasharray` or `opacity` in pictures (they bloat the PDFs); use solid tints.
 - Only the theme's own palette.
 - No copyrighted characters, logos or brands.

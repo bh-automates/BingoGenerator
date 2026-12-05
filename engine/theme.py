@@ -81,8 +81,19 @@ class Theme:
             out[L] = {"name": c.get("name") or "", "pictures": list(c.get("pictures", []))}
         return out
 
+    def use_preset(self, preset):
+        """Remember the preset being built, so look() picks up its own colors (a preset may set
+        "look": {...} to recolor the frame, title and letters, e.g. one theme drawn once with a
+        blue, a pink and a neutral version)."""
+        self._preset_look = (preset or {}).get("look", {})
+
     def look(self):
-        return {**NEUTRAL_LOOK, **self.meta.get("look", {})}
+        own = getattr(self, "_preset_look", {})
+        out = {**NEUTRAL_LOOK, **self.meta.get("look", {}), **own}
+        if "letter_colors" in own:   # a preset may recolor only some letters
+            out["letter_colors"] = {**NEUTRAL_LOOK.get("letter_colors", {}),
+                                    **self.meta.get("look", {}).get("letter_colors", {}), **own["letter_colors"]}
+        return out
 
     def style_icons(self, style=None):
         return self.styles[style] if style else self.icons

@@ -1,0 +1,523 @@
+{
+  "name": "Baby Shower",
+  "description": "Baby shower picture bingo: caring for baby, family roots, the village of support and growing with hope, plus 8 pictures for a boy, girl or surprise baby. 56 icons, 5 nursery header scenes; each preset has its own colors.",
+  "drawing": {
+    "style": "Soft flat cartoon clip-art (same as the bridal shower set): rounded simple shapes, gentle nursery palette (sage, cream, butter yellow, sky blue, blush, warm wood), warm dark rounded outline on everything, small white highlights. People in a range of skin tones. One subject per icon, readable at 0.6 inch.",
+    "canvas": "100x100, drawn back to front",
+    "outline_color": "#3B3035",
+    "outline_width": 2.4,
+    "palette": {
+      "rose": "#D97B8A",
+      "blush": "#F6CDD3",
+      "pink": "#EFA7B2",
+      "sage": "#8FB08A",
+      "dark_sage": "#5E8463",
+      "light_sage": "#C9DDC4",
+      "cream": "#FBF3E4",
+      "gold": "#E3B04B",
+      "light_gold": "#F6DE97",
+      "amber": "#E9894A",
+      "blue": "#6A8FB5",
+      "light_blue": "#B5CDE4",
+      "pale": "#E8F0F7",
+      "navy": "#3F5A7A",
+      "red": "#D2625A",
+      "wood": "#B07A4F",
+      "dark_wood": "#7A5233",
+      "light_wood": "#D9AE7E",
+      "skin": [
+        "#F3C9A5",
+        "#C68B5E",
+        "#8A5A3B"
+      ],
+      "ink": "#3B3035"
+    }
+  },
+  "text": {
+    "title": "Baby Shower",
+    "subtitle": "Picture Bingo",
+    "free_top": "FREE",
+    "free_bottom": "Already Loved"
+  },
+  "look": {
+    "frame_outer": "#C9A13C",
+    "frame_inner": "#8FB08A",
+    "title_color": "#8E6B16",
+    "subtitle_color": "#5E8463",
+    "free_top_color": "#5E8463",
+    "free_bottom_color": "#8E6B16",
+    "letter_colors": {
+      "B": "#8E6B16",
+      "I": "#5E8463",
+      "N": "#C9833A",
+      "G": "#3F8484",
+      "O": "#8B6A4F"
+    },
+    "title_font": "Lora",
+    "free_bottom_font": "TeX Gyre Chorus"
+  },
+  "scenes": [
+    "clouds",
+    "meadow",
+    "seaside",
+    "blossoms",
+    "balloons"
+  ],
+  "default_preset": "surprise",
+  "presets": {
+    "boy": {
+      "label": "It's a boy: the shared nursery, family and village pictures plus 8 little-guy favorites (40 icons)",
+      "icons": [
+        "Crib",
+        "Bottle",
+        "Stroller",
+        "Bath Tub",
+        "Onesie",
+        "Car Seat",
+        "Baby Carrier",
+        "Mobile",
+        "Family Tree",
+        "Rocking Chair",
+        "Heirloom Quilt",
+        "Family Photo",
+        "Storybook",
+        "Lullaby",
+        "Handprint",
+        "Pocket Watch",
+        "Pillow",
+        "Hug",
+        "Helping Hands",
+        "Laundry Basket",
+        "Night Light",
+        "Telephone",
+        "Umbrella",
+        "Toolbox",
+        "Seedling",
+        "Bird Nest",
+        "Growth Chart",
+        "Baby Shoes",
+        "Building Blocks",
+        "Moon & Stars",
+        "Sunrise",
+        "Welcome Mat",
+        "Sailboat",
+        "Toy Train",
+        "Red Wagon",
+        "Fishing Pole",
+        "Ball Glove",
+        "Kite",
+        "Puppy",
+        "Teddy Bear"
+      ],
+      "categories": {
+        "B": {
+          "name": "Caring for Baby",
+          "pictures": [
+            "Crib",
+            "Bottle",
+            "Stroller",
+            "Bath Tub",
+            "Onesie",
+            "Car Seat",
+            "Baby Carrier",
+            "Mobile"
+          ]
+        },
+        "I": {
+          "name": "Family & Roots",
+          "pictures": [
+            "Family Tree",
+            "Rocking Chair",
+            "Heirloom Quilt",
+            "Family Photo",
+            "Storybook",
+            "Lullaby",
+            "Handprint",
+            "Pocket Watch"
+          ]
+        },
+        "N": {
+          "name": "The Village",
+          "pictures": [
+            "Pillow",
+            "Hug",
+            "Helping Hands",
+            "Laundry Basket",
+            "Night Light",
+            "Telephone",
+            "Umbrella",
+            "Toolbox"
+          ]
+        },
+        "G": {
+          "name": "Growing & Hope",
+          "pictures": [
+            "Seedling",
+            "Bird Nest",
+            "Growth Chart",
+            "Baby Shoes",
+            "Building Blocks",
+            "Moon & Stars",
+            "Sunrise",
+            "Welcome Mat"
+          ]
+        },
+        "O": {
+          "name": "Our Little Guy",
+          "pictures": [
+            "Sailboat",
+            "Toy Train",
+            "Red Wagon",
+            "Fishing Pole",
+            "Ball Glove",
+            "Kite",
+            "Puppy",
+            "Teddy Bear"
+          ]
+        }
+      },
+      "scenes": [
+        "clouds",
+        "seaside",
+        "meadow"
+      ],
+      "look": {
+        "frame_outer": "#4F6E8C",
+        "frame_inner": "#8FB08A",
+        "title_color": "#3F5A7A",
+        "subtitle_color": "#5E8463",
+        "free_top_color": "#5E8463",
+        "free_bottom_color": "#3F5A7A",
+        "letter_colors": {
+          "B": "#3F5A7A",
+          "I": "#5E8463",
+          "N": "#B8862A",
+          "G": "#5B8DB8",
+          "O": "#8B6A4F"
+        }
+      }
+    },
+    "girl": {
+      "label": "It's a girl: the shared nursery, family and village pictures plus 8 little-girl favorites (40 icons)",
+      "icons": [
+        "Crib",
+        "Bottle",
+        "Stroller",
+        "Bath Tub",
+        "Onesie",
+        "Car Seat",
+        "Baby Carrier",
+        "Mobile",
+        "Family Tree",
+        "Rocking Chair",
+        "Heirloom Quilt",
+        "Family Photo",
+        "Storybook",
+        "Lullaby",
+        "Handprint",
+        "Pocket Watch",
+        "Pillow",
+        "Hug",
+        "Helping Hands",
+        "Laundry Basket",
+        "Night Light",
+        "Telephone",
+        "Umbrella",
+        "Toolbox",
+        "Seedling",
+        "Bird Nest",
+        "Growth Chart",
+        "Baby Shoes",
+        "Building Blocks",
+        "Moon & Stars",
+        "Sunrise",
+        "Welcome Mat",
+        "Tea Set",
+        "Ballet Slippers",
+        "Butterfly",
+        "Ladybug",
+        "Tree Swing",
+        "Daisy",
+        "Hair Bow",
+        "Rag Doll"
+      ],
+      "categories": {
+        "B": {
+          "name": "Caring for Baby",
+          "pictures": [
+            "Crib",
+            "Bottle",
+            "Stroller",
+            "Bath Tub",
+            "Onesie",
+            "Car Seat",
+            "Baby Carrier",
+            "Mobile"
+          ]
+        },
+        "I": {
+          "name": "Family & Roots",
+          "pictures": [
+            "Family Tree",
+            "Rocking Chair",
+            "Heirloom Quilt",
+            "Family Photo",
+            "Storybook",
+            "Lullaby",
+            "Handprint",
+            "Pocket Watch"
+          ]
+        },
+        "N": {
+          "name": "The Village",
+          "pictures": [
+            "Pillow",
+            "Hug",
+            "Helping Hands",
+            "Laundry Basket",
+            "Night Light",
+            "Telephone",
+            "Umbrella",
+            "Toolbox"
+          ]
+        },
+        "G": {
+          "name": "Growing & Hope",
+          "pictures": [
+            "Seedling",
+            "Bird Nest",
+            "Growth Chart",
+            "Baby Shoes",
+            "Building Blocks",
+            "Moon & Stars",
+            "Sunrise",
+            "Welcome Mat"
+          ]
+        },
+        "O": {
+          "name": "Our Little Girl",
+          "pictures": [
+            "Tea Set",
+            "Ballet Slippers",
+            "Butterfly",
+            "Ladybug",
+            "Tree Swing",
+            "Daisy",
+            "Hair Bow",
+            "Rag Doll"
+          ]
+        }
+      },
+      "scenes": [
+        "clouds",
+        "blossoms",
+        "meadow"
+      ],
+      "look": {
+        "frame_outer": "#C46A7A",
+        "frame_inner": "#8FB08A",
+        "title_color": "#B5546A",
+        "subtitle_color": "#5E8463",
+        "free_top_color": "#5E8463",
+        "free_bottom_color": "#B5546A",
+        "letter_colors": {
+          "B": "#B5546A",
+          "I": "#5E8463",
+          "N": "#B8862A",
+          "G": "#8A5A7A",
+          "O": "#C9785A"
+        }
+      }
+    },
+    "surprise": {
+      "label": "Surprise / gender-neutral: the shared pictures plus 8 wait-and-see pictures (40 icons)",
+      "icons": [
+        "Crib",
+        "Bottle",
+        "Stroller",
+        "Bath Tub",
+        "Onesie",
+        "Car Seat",
+        "Baby Carrier",
+        "Mobile",
+        "Family Tree",
+        "Rocking Chair",
+        "Heirloom Quilt",
+        "Family Photo",
+        "Storybook",
+        "Lullaby",
+        "Handprint",
+        "Pocket Watch",
+        "Pillow",
+        "Hug",
+        "Helping Hands",
+        "Laundry Basket",
+        "Night Light",
+        "Telephone",
+        "Umbrella",
+        "Toolbox",
+        "Seedling",
+        "Bird Nest",
+        "Growth Chart",
+        "Baby Shoes",
+        "Building Blocks",
+        "Moon & Stars",
+        "Sunrise",
+        "Welcome Mat",
+        "Wrapped Gift",
+        "Sealed Envelope",
+        "Due Date Calendar",
+        "Hourglass",
+        "Hot Air Balloon",
+        "Duckling",
+        "Lamb",
+        "Bumblebee"
+      ],
+      "categories": {
+        "B": {
+          "name": "Caring for Baby",
+          "pictures": [
+            "Crib",
+            "Bottle",
+            "Stroller",
+            "Bath Tub",
+            "Onesie",
+            "Car Seat",
+            "Baby Carrier",
+            "Mobile"
+          ]
+        },
+        "I": {
+          "name": "Family & Roots",
+          "pictures": [
+            "Family Tree",
+            "Rocking Chair",
+            "Heirloom Quilt",
+            "Family Photo",
+            "Storybook",
+            "Lullaby",
+            "Handprint",
+            "Pocket Watch"
+          ]
+        },
+        "N": {
+          "name": "The Village",
+          "pictures": [
+            "Pillow",
+            "Hug",
+            "Helping Hands",
+            "Laundry Basket",
+            "Night Light",
+            "Telephone",
+            "Umbrella",
+            "Toolbox"
+          ]
+        },
+        "G": {
+          "name": "Growing & Hope",
+          "pictures": [
+            "Seedling",
+            "Bird Nest",
+            "Growth Chart",
+            "Baby Shoes",
+            "Building Blocks",
+            "Moon & Stars",
+            "Sunrise",
+            "Welcome Mat"
+          ]
+        },
+        "O": {
+          "name": "Sweet Surprise",
+          "pictures": [
+            "Wrapped Gift",
+            "Sealed Envelope",
+            "Due Date Calendar",
+            "Hourglass",
+            "Hot Air Balloon",
+            "Duckling",
+            "Lamb",
+            "Bumblebee"
+          ]
+        }
+      },
+      "scenes": [
+        "balloons",
+        "clouds",
+        "meadow"
+      ],
+      "look": {
+        "frame_outer": "#C9A13C",
+        "frame_inner": "#8FB08A",
+        "title_color": "#8E6B16",
+        "subtitle_color": "#5E8463",
+        "free_top_color": "#5E8463",
+        "free_bottom_color": "#8E6B16",
+        "letter_colors": {
+          "B": "#8E6B16",
+          "I": "#5E8463",
+          "N": "#C9833A",
+          "G": "#3F8484",
+          "O": "#8B6A4F"
+        }
+      }
+    }
+  },
+  "facts": {
+    "Crib": "Babies sleep up to 17 hours a day in the early weeks; the crib is where it happens.",
+    "Bottle": "Every feeding, by breast or bottle, is time spent close together.",
+    "Stroller": "A daily walk in the fresh air is good for baby and for tired parents too.",
+    "Bath Tub": "Bath time can be one of the sweetest, splashiest parts of the day.",
+    "Onesie": "Newborns can go through several outfits a day. Keep them coming!",
+    "Car Seat": "Certified car seat technicians can check that a seat is installed safely, often for free.",
+    "Baby Carrier": "Carrying baby close keeps them warm and your hands free.",
+    "Mobile": "Newborns see bold shapes and contrast best, so a mobile is one of their first shows.",
+    "Family Tree": "This baby joins a whole family tree of people who already love them.",
+    "Rocking Chair": "Rocking soothes many babies, much like the gentle motion they felt before birth.",
+    "Heirloom Quilt": "A hand-stitched quilt can be passed down to the next generation of babies.",
+    "Family Photo": "Who in this room has a baby picture of the parents-to-be?",
+    "Storybook": "Reading aloud, even to a newborn, builds language and closeness.",
+    "Lullaby": "Families everywhere have lullabies; many are passed down for generations.",
+    "Handprint": "A baby's hand grows fast; a handprint keeps the tiny size forever.",
+    "Pocket Watch": "Some keepsakes, like a grandparent's watch, are saved for a new baby to have one day.",
+    "Pillow": "One of the kindest gifts for new parents: “You nap. We'll hold the baby.”",
+    "Hug": "Sometimes the best support is simply showing up with a hug.",
+    "Helping Hands": "It takes a village, and everyone in this room is part of it.",
+    "Laundry Basket": "Folding a load of tiny clothes is a real gift to new parents.",
+    "Night Light": "Late nights are easier knowing someone is just a text away.",
+    "Telephone": "Call, text, or check in, any time of day or night.",
+    "Umbrella": "Hard days come; friends and family are the umbrella.",
+    "Toolbox": "From building the crib to fixing a squeaky door, many hands make light work.",
+    "Seedling": "Every big dream starts small and grows with love and care.",
+    "Bird Nest": "Parents get the nest ready long before the little one arrives.",
+    "Growth Chart": "Marks on a growth chart become a family's favorite timeline.",
+    "Baby Shoes": "First steps usually come somewhere around the first birthday.",
+    "Building Blocks": "Stacking and toppling blocks is how little ones learn cause and effect.",
+    "Moon & Stars": "Goodnight moon, goodnight stars, and here's to more sleep soon!",
+    "Sunrise": "A new baby is a new beginning for the whole family.",
+    "Welcome Mat": "Welcome home, little one. You are so wanted.",
+    "Sailboat": "Here's to calm seas and grand adventures ahead.",
+    "Toy Train": "All aboard! A whole family is ready for the journey.",
+    "Red Wagon": "Many grandparents still remember pulling a red wagon of their own.",
+    "Fishing Pole": "Someday a grandpa or uncle will teach him to cast a line.",
+    "Ball Glove": "A first ball glove is often a hand-me-down from Dad or Grandpa.",
+    "Kite": "Here's to windy days and running across the park together.",
+    "Puppy": "A family pet is often a baby's first best friend.",
+    "Teddy Bear": "The teddy bear was named after President Theodore “Teddy” Roosevelt.",
+    "Tea Set": "Tea parties are a sweet, imaginative way to play together.",
+    "Ballet Slippers": "Whatever she loves, there will be a whole family cheering her on.",
+    "Butterfly": "A butterfly starts small and changes beautifully, like growing up.",
+    "Ladybug": "In many cultures, a ladybug landing on you means good luck.",
+    "Tree Swing": "Some of childhood's happiest hours are spent on a backyard swing.",
+    "Daisy": "Daisies stand for innocence and new beginnings.",
+    "Hair Bow": "Here's to all the little things she'll make her own.",
+    "Rag Doll": "Handmade dolls have been loved and passed down for centuries.",
+    "Wrapped Gift": "Every baby is a gift, whatever the surprise.",
+    "Sealed Envelope": "Somewhere there's an envelope with the answer inside. Any guesses?",
+    "Due Date Calendar": "Only about 1 in 20 babies arrives on their exact due date.",
+    "Hourglass": "The waiting is almost over!",
+    "Hot Air Balloon": "Up, up and away: a big adventure is about to begin.",
+    "Duckling": "Ducklings follow the first caring face they see; babies learn faces early too.",
+    "Lamb": "Lambs can stand within minutes; babies take about a year.",
+    "Bumblebee": "What will it bee? Whatever it is, it will be loved."
+  }
+}
