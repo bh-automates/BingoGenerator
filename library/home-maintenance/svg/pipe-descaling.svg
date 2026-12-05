@@ -1,0 +1,12 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><g stroke="#3A302B" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+<rect x="4" y="22" width="92" height="56" rx="4" fill="#7C8090"/>
+<rect x="4" y="30" width="92" height="40" fill="#E6EEF5"/>
+<path d="M4 30 Q10 36 16 32 Q24 38 30 32 Q36 36 40 31 L40 30 Z M4 70 Q12 63 20 68 Q26 62 34 68 L40 70 Z" fill="#B07A4F" stroke-width="1.6"/>
+<path d="M62 30 Q70 36 78 32 Q86 37 96 32 L96 30 Z M60 70 Q70 64 80 68 Q88 63 96 68 L96 70 Z" fill="#B07A4F" stroke-width="1.6"/>
+<path d="M4 50 L44 50" fill="none" stroke="#3A302B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 50 L44 50" fill="none" stroke="#3A302B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="50" cy="50" r="6" fill="#B4B6C2"/>
+<path d="M54 46 L62 36 M55 53 L64 63 M46 45 L44 34 M46 55 L44 66" fill="none" stroke="#B4B6C2" stroke-width="3.4" stroke-dasharray="3 1.6"/>
+<path d="M68 40 Q74 50 68 60 M32 40 Q26 50 32 60" fill="none" stroke="#E9894A" stroke-width="2.4"/>
+<rect x="56" y="80" width="38" height="16" rx="8" fill="#E3B04B"/>
+<text x="75" y="92" text-anchor="middle" font-family="Fira Sans, Arial, sans-serif" font-weight="800" font-size="11" fill="#3A302B" stroke="none">PRO</text>
+</g></svg>

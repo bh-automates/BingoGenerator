@@ -1850,6 +1850,479 @@
    ]
   },
   {
+   "slug": "home-maintenance",
+   "name": "Home Maintenance",
+   "description": "Home maintenance picture bingo, a learning game of pro tips: appliances and laundry, plumbing and drains, air and safety, exterior and yard, seal and protect. 50 icons, each the thing plus the tool; the caller line says how, how often and why. 3 header scenes.",
+   "drawing_style": "Soft flat cartoon clip-art in the house style of the shower themes: rounded simple shapes, warm dark rounded outline on everything, small white highlights. Warm home palette (brick, sage, slate blue, mustard, cream, wood, soft steel). Each picture is the object being cared for plus the tool or trick that does the job. One subject per icon, readable at 0.6 inch.",
+   "scenes": [
+    "porch",
+    "workbench",
+    "seasons"
+   ],
+   "words": [
+    {
+     "word": "AC Condenser",
+     "letter_if_fixed": "N",
+     "svg": "library/home-maintenance/svg/ac-condenser.svg"
+    },
+    {
+     "word": "Anode Rod",
+     "letter_if_fixed": "I",
+     "svg": "library/home-maintenance/svg/anode-rod.svg"
+    },
+    {
+     "word": "Baking Soda Flush",
+     "letter_if_fixed": "I",
+     "svg": "library/home-maintenance/svg/baking-soda-flush.svg"
+    },
+    {
+     "word": "Bath Fan",
+     "letter_if_fixed": "N",
+     "svg": "library/home-maintenance/svg/bath-fan.svg"
+    },
+    {
+     "word": "Breaker Panel",
+     "letter_if_fixed": "N",
+     "svg": "library/home-maintenance/svg/breaker-panel.svg"
+    },
+    {
+     "word": "Chimney Flue",
+     "letter_if_fixed": "G",
+     "svg": "library/home-maintenance/svg/chimney-flue.svg"
+    },
+    {
+     "word": "CO Detector",
+     "letter_if_fixed": "N",
+     "svg": "library/home-maintenance/svg/co-detector.svg"
+    },
+    {
+     "word": "Coffee Maker Descale",
+     "letter_if_fixed": "B",
+     "svg": "library/home-maintenance/svg/coffee-maker-descale.svg"
+    },
+    {
+     "word": "Condensate Line",
+     "letter_if_fixed": "N",
+     "svg": "library/home-maintenance/svg/condensate-line.svg"
+    },
+    {
+     "word": "Deck Water Test",
+     "letter_if_fixed": "G",
+     "svg": "library/home-maintenance/svg/deck-water-test.svg"
+    },
+    {
+     "word": "Dehumidifier",
+     "letter_if_fixed": "N",
+     "svg": "library/home-maintenance/svg/dehumidifier.svg"
+    },
+    {
+     "word": "Dishwasher Filter",
+     "letter_if_fixed": "B",
+     "svg": "library/home-maintenance/svg/dishwasher-filter.svg"
+    },
+    {
+     "word": "Disposal Baffle",
+     "letter_if_fixed": "B",
+     "svg": "library/home-maintenance/svg/disposal-baffle.svg"
+    },
+    {
+     "word": "Door Sweep",
+     "letter_if_fixed": "O",
+     "svg": "library/home-maintenance/svg/door-sweep.svg"
+    },
+    {
+     "word": "Downspout Extension",
+     "letter_if_fixed": "G",
+     "svg": "library/home-maintenance/svg/downspout-extension.svg"
+    },
+    {
+     "word": "Drain Snake",
+     "letter_if_fixed": "I",
+     "svg": "library/home-maintenance/svg/drain-snake.svg"
+    },
+    {
+     "word": "Dryer Vent",
+     "letter_if_fixed": "B",
+     "svg": "library/home-maintenance/svg/dryer-vent.svg"
+    },
+    {
+     "word": "Foundation Gaps",
+     "letter_if_fixed": "O",
+     "svg": "library/home-maintenance/svg/foundation-gaps.svg"
+    },
+    {
+     "word": "Fridge Coils",
+     "letter_if_fixed": "B",
+     "svg": "library/home-maintenance/svg/fridge-coils.svg"
+    },
+    {
+     "word": "Fridge Door Seal",
+     "letter_if_fixed": "B",
+     "svg": "library/home-maintenance/svg/fridge-door-seal.svg"
+    },
+    {
+     "word": "Garage Door",
+     "letter_if_fixed": "N",
+     "svg": "library/home-maintenance/svg/garage-door.svg"
+    },
+    {
+     "word": "GFCI Outlet",
+     "letter_if_fixed": "N",
+     "svg": "library/home-maintenance/svg/gfci-outlet.svg"
+    },
+    {
+     "word": "Grout Sealer",
+     "letter_if_fixed": "O",
+     "svg": "library/home-maintenance/svg/grout-sealer.svg"
+    },
+    {
+     "word": "Gutters",
+     "letter_if_fixed": "G",
+     "svg": "library/home-maintenance/svg/gutters.svg"
+    },
+    {
+     "word": "Hose Washers",
+     "letter_if_fixed": "G",
+     "svg": "library/home-maintenance/svg/hose-washers.svg"
+    },
+    {
+     "word": "HVAC Filter",
+     "letter_if_fixed": "N",
+     "svg": "library/home-maintenance/svg/hvac-filter.svg"
+    },
+    {
+     "word": "Lint Screen Scrub",
+     "letter_if_fixed": "B",
+     "svg": "library/home-maintenance/svg/lint-screen-scrub.svg"
+    },
+    {
+     "word": "Mower Blade",
+     "letter_if_fixed": "G",
+     "svg": "library/home-maintenance/svg/mower-blade.svg"
+    },
+    {
+     "word": "Outlet Gaskets",
+     "letter_if_fixed": "O",
+     "svg": "library/home-maintenance/svg/outlet-gaskets.svg"
+    },
+    {
+     "word": "P-Trap Cleanout",
+     "letter_if_fixed": "I",
+     "svg": "library/home-maintenance/svg/p-trap-cleanout.svg"
+    },
+    {
+     "word": "Pipe Descaling",
+     "letter_if_fixed": "I",
+     "svg": "library/home-maintenance/svg/pipe-descaling.svg"
+    },
+    {
+     "word": "Pipe Insulation",
+     "letter_if_fixed": "O",
+     "svg": "library/home-maintenance/svg/pipe-insulation.svg"
+    },
+    {
+     "word": "Range Hood Filter",
+     "letter_if_fixed": "B",
+     "svg": "library/home-maintenance/svg/range-hood-filter.svg"
+    },
+    {
+     "word": "Roof Shingles",
+     "letter_if_fixed": "O",
+     "svg": "library/home-maintenance/svg/roof-shingles.svg"
+    },
+    {
+     "word": "Showerhead Soak",
+     "letter_if_fixed": "I",
+     "svg": "library/home-maintenance/svg/showerhead-soak.svg"
+    },
+    {
+     "word": "Shrub Clearance",
+     "letter_if_fixed": "G",
+     "svg": "library/home-maintenance/svg/shrub-clearance.svg"
+    },
+    {
+     "word": "Shut-Off Valve",
+     "letter_if_fixed": "I",
+     "svg": "library/home-maintenance/svg/shut-off-valve.svg"
+    },
+    {
+     "word": "Smoke Alarm",
+     "letter_if_fixed": "N",
+     "svg": "library/home-maintenance/svg/smoke-alarm.svg"
+    },
+    {
+     "word": "Soil Grading",
+     "letter_if_fixed": "G",
+     "svg": "library/home-maintenance/svg/soil-grading.svg"
+    },
+    {
+     "word": "Spigot Cover",
+     "letter_if_fixed": "G",
+     "svg": "library/home-maintenance/svg/spigot-cover.svg"
+    },
+    {
+     "word": "Sprinkler Blowout",
+     "letter_if_fixed": "G",
+     "svg": "library/home-maintenance/svg/sprinkler-blowout.svg"
+    },
+    {
+     "word": "Sump Pump Test",
+     "letter_if_fixed": "I",
+     "svg": "library/home-maintenance/svg/sump-pump-test.svg"
+    },
+    {
+     "word": "Toilet Dye Test",
+     "letter_if_fixed": "I",
+     "svg": "library/home-maintenance/svg/toilet-dye-test.svg"
+    },
+    {
+     "word": "Tub Caulk",
+     "letter_if_fixed": "O",
+     "svg": "library/home-maintenance/svg/tub-caulk.svg"
+    },
+    {
+     "word": "Washer Hoses",
+     "letter_if_fixed": "B",
+     "svg": "library/home-maintenance/svg/washer-hoses.svg"
+    },
+    {
+     "word": "Washer Tub Clean",
+     "letter_if_fixed": "B",
+     "svg": "library/home-maintenance/svg/washer-tub-clean.svg"
+    },
+    {
+     "word": "Water Heater Flush",
+     "letter_if_fixed": "I",
+     "svg": "library/home-maintenance/svg/water-heater-flush.svg"
+    },
+    {
+     "word": "Weatherstrip",
+     "letter_if_fixed": "O",
+     "svg": "library/home-maintenance/svg/weatherstrip.svg"
+    },
+    {
+     "word": "Weep Holes",
+     "letter_if_fixed": "O",
+     "svg": "library/home-maintenance/svg/weep-holes.svg"
+    },
+    {
+     "word": "Window Caulk",
+     "letter_if_fixed": "O",
+     "svg": "library/home-maintenance/svg/window-caulk.svg"
+    }
+   ],
+   "presets": {
+    "main": [
+     "Washer Hoses",
+     "Washer Tub Clean",
+     "Lint Screen Scrub",
+     "Dryer Vent",
+     "Fridge Coils",
+     "Fridge Door Seal",
+     "Dishwasher Filter",
+     "Disposal Baffle",
+     "Range Hood Filter",
+     "Coffee Maker Descale",
+     "Baking Soda Flush",
+     "Drain Snake",
+     "P-Trap Cleanout",
+     "Pipe Descaling",
+     "Water Heater Flush",
+     "Anode Rod",
+     "Sump Pump Test",
+     "Showerhead Soak",
+     "Toilet Dye Test",
+     "Shut-Off Valve",
+     "Smoke Alarm",
+     "CO Detector",
+     "GFCI Outlet",
+     "HVAC Filter",
+     "Condensate Line",
+     "Dehumidifier",
+     "Bath Fan",
+     "AC Condenser",
+     "Breaker Panel",
+     "Garage Door",
+     "Gutters",
+     "Downspout Extension",
+     "Hose Washers",
+     "Spigot Cover",
+     "Sprinkler Blowout",
+     "Soil Grading",
+     "Shrub Clearance",
+     "Mower Blade",
+     "Deck Water Test",
+     "Chimney Flue",
+     "Window Caulk",
+     "Weatherstrip",
+     "Door Sweep",
+     "Foundation Gaps",
+     "Grout Sealer",
+     "Roof Shingles",
+     "Pipe Insulation",
+     "Tub Caulk",
+     "Outlet Gaskets",
+     "Weep Holes"
+    ]
+   },
+   "styles": [],
+   "categories": {
+    "main": {
+     "B": {
+      "name": "Appliances & Laundry",
+      "pictures": [
+       "Washer Hoses",
+       "Washer Tub Clean",
+       "Lint Screen Scrub",
+       "Dryer Vent",
+       "Fridge Coils",
+       "Fridge Door Seal",
+       "Dishwasher Filter",
+       "Disposal Baffle",
+       "Range Hood Filter",
+       "Coffee Maker Descale"
+      ]
+     },
+     "I": {
+      "name": "Plumbing & Drains",
+      "pictures": [
+       "Baking Soda Flush",
+       "Drain Snake",
+       "P-Trap Cleanout",
+       "Pipe Descaling",
+       "Water Heater Flush",
+       "Anode Rod",
+       "Sump Pump Test",
+       "Showerhead Soak",
+       "Toilet Dye Test",
+       "Shut-Off Valve"
+      ]
+     },
+     "N": {
+      "name": "Air & Safety",
+      "pictures": [
+       "Smoke Alarm",
+       "CO Detector",
+       "GFCI Outlet",
+       "HVAC Filter",
+       "Condensate Line",
+       "Dehumidifier",
+       "Bath Fan",
+       "AC Condenser",
+       "Breaker Panel",
+       "Garage Door"
+      ]
+     },
+     "G": {
+      "name": "Exterior & Yard",
+      "pictures": [
+       "Gutters",
+       "Downspout Extension",
+       "Hose Washers",
+       "Spigot Cover",
+       "Sprinkler Blowout",
+       "Soil Grading",
+       "Shrub Clearance",
+       "Mower Blade",
+       "Deck Water Test",
+       "Chimney Flue"
+      ]
+     },
+     "O": {
+      "name": "Seal & Protect",
+      "pictures": [
+       "Window Caulk",
+       "Weatherstrip",
+       "Door Sweep",
+       "Foundation Gaps",
+       "Grout Sealer",
+       "Roof Shingles",
+       "Pipe Insulation",
+       "Tub Caulk",
+       "Outlet Gaskets",
+       "Weep Holes"
+      ]
+     }
+    }
+   },
+   "generations": [
+    {
+     "name": "2026-12-05-home-maintenance-30-cards",
+     "preset": "main",
+     "style": null,
+     "cards": 30,
+     "per_letter": 10,
+     "columns": {
+      "B": [
+       "Washer Hoses",
+       "Washer Tub Clean",
+       "Lint Screen Scrub",
+       "Dryer Vent",
+       "Fridge Coils",
+       "Fridge Door Seal",
+       "Dishwasher Filter",
+       "Disposal Baffle",
+       "Range Hood Filter",
+       "Coffee Maker Descale"
+      ],
+      "I": [
+       "Baking Soda Flush",
+       "Drain Snake",
+       "P-Trap Cleanout",
+       "Pipe Descaling",
+       "Water Heater Flush",
+       "Anode Rod",
+       "Sump Pump Test",
+       "Showerhead Soak",
+       "Toilet Dye Test",
+       "Shut-Off Valve"
+      ],
+      "N": [
+       "Smoke Alarm",
+       "CO Detector",
+       "GFCI Outlet",
+       "HVAC Filter",
+       "Condensate Line",
+       "Dehumidifier",
+       "Bath Fan",
+       "AC Condenser",
+       "Breaker Panel",
+       "Garage Door"
+      ],
+      "G": [
+       "Gutters",
+       "Downspout Extension",
+       "Hose Washers",
+       "Spigot Cover",
+       "Sprinkler Blowout",
+       "Soil Grading",
+       "Shrub Clearance",
+       "Mower Blade",
+       "Deck Water Test",
+       "Chimney Flue"
+      ],
+      "O": [
+       "Window Caulk",
+       "Weatherstrip",
+       "Door Sweep",
+       "Foundation Gaps",
+       "Grout Sealer",
+       "Roof Shingles",
+       "Pipe Insulation",
+       "Tub Caulk",
+       "Outlet Gaskets",
+       "Weep Holes"
+      ]
+     },
+     "caller": "library/home-maintenance/generations/2026-12-05-home-maintenance-30-cards/caller.html",
+     "pdfs": [
+      "library/home-maintenance/generations/2026-12-05-home-maintenance-30-cards/cards.pdf",
+      "library/home-maintenance/generations/2026-12-05-home-maintenance-30-cards/caller_legend.pdf"
+     ]
+    }
+   ]
+  },
+  {
    "slug": "standard-bingo",
    "name": "Standard Bingo",
    "description": "Classic 75-ball number bingo: B 1-15, I 16-30, N 31-45, G 46-60, O 61-75, each number drawn as a picture in its column's color. Four drawing styles (plain, bingo ball, fireworks, seasons). Smaller games use the lowest numbers of each column.",

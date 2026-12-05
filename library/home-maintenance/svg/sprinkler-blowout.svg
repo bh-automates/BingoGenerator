@@ -1,0 +1,15 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><g stroke="#3A302B" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M0 74 L100 74 L100 100 L0 100 Z" fill="#8FB08A"/>
+<path d="M6 74 L9 66 L12 74 M18 74 L21 67 L24 74 M84 74 L87 67 L90 74" fill="#8FB08A" stroke-width="1.4"/>
+<rect x="18" y="60" width="12" height="14" rx="2" fill="#3A302B"/>
+<rect x="21" y="52" width="6" height="8" fill="#7C8090"/>
+<path d="M24 50 L10 36 M24 50 L24 30 M24 50 L38 36" fill="none" stroke="#A9C1D9" stroke-width="3.4" stroke-dasharray="2 4"/>
+<path d="M4 34 a3.5999999999999996 3.5999999999999996 0 0 1 3.0 -4.199999999999999 a4.199999999999999 4.199999999999999 0 0 1 6.6000000000000005 -0.6000000000000001 a3.5999999999999996 3.5999999999999996 0 0 1 2.4000000000000004 4.800000000000001 Z" fill="#E6EEF5" stroke-width="1.4"/><path d="M30 34 a3.5999999999999996 3.5999999999999996 0 0 1 3.0 -4.199999999999999 a4.199999999999999 4.199999999999999 0 0 1 6.6000000000000005 -0.6000000000000001 a3.5999999999999996 3.5999999999999996 0 0 1 2.4000000000000004 4.800000000000001 Z" fill="#E6EEF5" stroke-width="1.4"/>
+<ellipse cx="72" cy="60" rx="20" ry="14" fill="#D9534F"/>
+<rect x="64" y="42" width="16" height="6" rx="2" fill="#7C8090"/>
+<circle cx="72" cy="36" r="7" fill="#FFFFFF"/>
+<path d="M72 36 L76 32" fill="none" stroke-width="2"/>
+<path d="M52 64 Q40 76 30 68" fill="none" stroke="#3A302B" stroke-width="2.6"/>
+<rect x="58" y="80" width="38" height="16" rx="8" fill="#E3B04B"/>
+<text x="77" y="92" text-anchor="middle" font-family="Fira Sans, Arial, sans-serif" font-weight="800" font-size="11" fill="#3A302B" stroke="none">PRO</text>
+</g></svg>

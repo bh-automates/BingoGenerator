@@ -1,0 +1,12 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><g stroke="#3A302B" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+<rect x="4" y="4" width="92" height="92" fill="#DADCE3"/>
+<g fill="#FFFFFF"><rect x="8" y="8" width="26" height="26" rx="1.5"/><rect x="38" y="8" width="26" height="26" rx="1.5"/><rect x="68" y="8" width="26" height="26" rx="1.5"/>
+<rect x="8" y="38" width="26" height="26" rx="1.5"/><rect x="38" y="38" width="26" height="26" rx="1.5"/><rect x="68" y="38" width="26" height="26" rx="1.5"/>
+<rect x="8" y="68" width="26" height="26" rx="1.5"/><rect x="38" y="68" width="26" height="26" rx="1.5"/><rect x="68" y="68" width="26" height="26" rx="1.5"/></g>
+<path d="M8 66 L66 66" fill="none" stroke="#7FB3D9" stroke-width="3.2"/>
+<g transform="rotate(-38 70 50)">
+<rect x="62" y="30" width="18" height="34" rx="5" fill="#8FB08A"/>
+<rect x="66" y="22" width="10" height="9" rx="2" fill="#5E8463"/>
+<circle cx="71" cy="18" r="5" fill="#FFFFFF"/></g>
+<path transform="translate(20,44) scale(0.7)" d="M0 0 Q7 8 5 11 Q0 16 -5 11 Q-7 8 0 0 Z" fill="#7FB3D9"/><path transform="translate(50,76) scale(0.6)" d="M0 0 Q7 8 5 11 Q0 16 -5 11 Q-7 8 0 0 Z" fill="#7FB3D9"/>
+</g></svg>

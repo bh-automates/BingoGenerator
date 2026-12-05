@@ -1,0 +1,8 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><g stroke="#3A302B" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+<rect x="18" y="10" width="64" height="84" rx="6" fill="#FBF3E4"/>
+<rect x="24" y="18" width="52" height="68" rx="10" fill="#FFFFFF"/>
+<rect x="30" y="28" width="40" height="20" rx="3" fill="#5C7A99"/>
+<text x="50" y="44" text-anchor="middle" font-family="Fira Sans, Arial, sans-serif" font-weight="800" font-size="16" fill="#C9DDC4" stroke="none">CO</text>
+<circle cx="38" cy="58" r="3" fill="#8FB08A"/><circle cx="50" cy="58" r="3" fill="#DADCE3"/><circle cx="62" cy="58" r="3" fill="#DADCE3"/>
+<path d="M34 68 L66 68 M34 74 L66 74 M34 80 L66 80" fill="none" stroke="#DADCE3" stroke-width="2.4"/>
+</g></svg>
