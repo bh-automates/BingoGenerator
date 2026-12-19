@@ -364,8 +364,32 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   the hidden old top bar's copy), under a white wash so the title reads.
   `renderStageStatus()` writes the called / bingos pills into `#sCountTop`.
   With no calls, `renderStage()` draws the start screen (redrawn when Win With
-  changes): the player QR (`QR.svg(playerLink())`), the card range and the
-  ticked patterns, and `#sNextL` reads "Call First Picture".
+  changes, and after `newGame()`): `.s-setup` (`#sTheme`, a copy of
+  `#themeSel`'s options whose change calls `pickTheme()` and keeps focus on the
+  picker; `pickTheme()` reopens the set last used in that theme, saved as
+  `bingo-caller:themeSet:<theme>` by `load()`; a fixed caller shows the title
+  instead; `#sStartSetup` opens Game Setup), then `.s-how` "How are you
+  playing?" over `.s-ways`: the phones card (`#sQrBig`, the player QR
+  `QR.svg(playerLink())`, opens `showQrBig(true)`) and the paper card (the
+  set's `files.cards` / `files.legend` through `fileHref()`, as in
+  `showPrint()`). A set without a player link drops the phones card; an opened
+  game.json drops the paper card too (its PDF paths are relative to wherever it
+  came from), along with the heading; with neither card it says "Get ready…".
+  Then the ticked patterns and Restore; `#sNextL` reads "Call First Picture".
+  Sideways phones (max-height 520px) hide the heading, the big printer and the
+  notes so the QR stays at least 90px; at 340px tall and under the Win With
+  line goes too (80px QR), and with Restore showing the QR shrinks to 22vh to
+  make room (test `start_setup`, with and without Restore).
+- **Get Latest Version / Reset This Device** (Game Setup → About): first
+  `online()` fetches the page with `cache: 'no-store'` (6 s cap; skipped for a
+  page opened from disk). Offline it only flashes a note and keeps the offline
+  copy, since dropping it would leave nothing to open. Then `clearOffline()`
+  unregisters the service worker and deletes its caches (giving up after 2 s),
+  and `reloadFresh()` reloads with `?fresh=<time>` so the browser's own cache is
+  skipped; the page strips `fresh` from the address on load. Reset (two taps,
+  `#wipeBtn.armed`, red like New Game, for 3 s) also removes every
+  `bingo-caller:` / `bingo-player:` key. The reload goes through `goTo`, which
+  the test copy swaps out.
 - **The call:** `fitName()` shrinks a long picture name until `.s-call` no longer
   overflows (the name's span never shrinks, so the overflow is measurable);
   the fun fact is a fixed box `2.6 × --ffs` tall whenever facts are on (even

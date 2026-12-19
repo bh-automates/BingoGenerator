@@ -255,7 +255,7 @@ body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--ink)
 @media (hover:hover){.btn.ghost:hover{background:#ececf1;color:var(--ink)}}
 .btn.warn{color:var(--outer);border-color:color-mix(in srgb,var(--outer) 40%,white)}
 .rl{display:inline-grid}.rl > span{grid-area:1/1;text-align:center}
-#reset .rb,#reset.armed .ra,#pClear .rb,#pClear.armed .ra{visibility:hidden}#reset.armed .rb,#pClear.armed .rb{visibility:visible}
+#reset .rb,#reset.armed .ra,#pClear .rb,#pClear.armed .ra,#wipeBtn .rb,#wipeBtn.armed .ra{visibility:hidden}#reset.armed .rb,#pClear.armed .rb,#wipeBtn.armed .rb{visibility:visible}
 #reset.armed{background:var(--outer);border-color:var(--outer);color:#fff}
 /* Pause button: hover shows what a click will do - red to pause, green to resume */
 @media (hover:hover){
@@ -653,7 +653,7 @@ body{background:var(--bg);font-feature-settings:"cv11","ss01"}
 .btn.iconbtn{width:52px;height:52px;min-height:52px;border-radius:12px}
 .btn.warn{color:#B00D27;border-color:#F0C3CB;background:var(--surface)}
 @media (hover:hover){.btn.warn:hover{background:#FDF3F5;border-color:#E59AA8}}
-.btn.danger,#reset.armed,#pClear.armed{background:var(--outer);border-color:var(--outer);color:#fff}
+.btn.danger,#reset.armed,#pClear.armed,#wipeBtn.armed{background:var(--outer);border-color:var(--outer);color:#fff}
 .btn.sm{min-height:34px;padding:0 10px;font-size:13px}
 .btn:disabled,.btn:disabled:hover{opacity:1;background:var(--bg);border-color:#EEECE7;color:#A9A5AE;cursor:default;transform:none;box-shadow:none}
 .btn.primary:disabled{background:color-mix(in srgb,var(--inner) 35%,white);border-color:transparent;color:#fff}
@@ -863,6 +863,28 @@ input.switch:focus-visible{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 5px #2E6
 .s-startl{font-size:clamp(16px,1.7vw,28px);color:var(--smuted);font-weight:600}
 .s-startp{font-size:clamp(15px,1.4vw,24px);color:var(--smuted)}
 .s-startp b{color:var(--sink)}
+/* start screen, option B: theme row, then "How are you playing?" over phones (QR) and paper (PDFs) */
+.s-start{flex-direction:column;flex-wrap:nowrap;gap:1.8vh;text-align:center;width:100%;max-width:900px;margin:0 auto}
+.s-setup{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;background:var(--sface);border:1px solid var(--sline);border-radius:16px;padding:8px 12px}
+.s-setup .sk{font-weight:800;color:var(--sink);font-size:clamp(14px,1.1vw,17px)}
+.s-setup .sname{color:var(--sink);font-size:clamp(15px,1.3vw,20px);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s-setup select{font:inherit;font-weight:700;font-size:clamp(15px,1.3vw,20px);flex:0 1 320px;min-width:0;width:0;padding:6px 30px 6px 12px;border-radius:10px;border:1px solid var(--sline);background-color:var(--sface);color:var(--sink)}
+.s-setup .sc{color:var(--smuted);font-weight:600;white-space:nowrap}
+.s-setup .btn,.s-way .btn{background:var(--sface);border-color:var(--sline);color:var(--sink);white-space:nowrap;min-height:40px}
+.stage .s-now .s-setup svg,.stage .s-now .s-way .btn svg{width:20px;height:20px;flex:none}
+.s-how{font-weight:800;color:var(--sink);font-size:clamp(18px,1.8vw,28px)}
+.s-ways{display:flex;justify-content:center;gap:16px;width:100%}
+.s-way{flex:1 1 0;min-width:0;max-width:440px;background:var(--sface);border:1px solid var(--sline);border-radius:18px;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;box-sizing:border-box}
+.s-wt{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--sink);font-size:clamp(16px,1.6vw,26px)}
+.stage .s-now .s-wt svg{width:1.1em;height:1.1em;flex:none;color:var(--inner)}
+.s-way .btn{width:100%;justify-content:center}
+.s-wn{color:var(--smuted);font-size:clamp(13px,1.05vw,17px)}
+.s-way .btn i{font-style:normal}
+button.s-qr{position:relative;border:1px solid var(--sline);box-shadow:none;padding:8px;cursor:zoom-in;font:inherit}
+.stage .s-now .s-way .s-qr svg{width:min(24vh,18vw)!important;height:min(24vh,18vw)!important}
+.s-zoom{position:absolute;right:-10px;bottom:-10px;width:32px;height:32px;border-radius:50%;background:var(--sface);border:1px solid var(--sline);display:grid;place-items:center;color:var(--sink)}
+.stage .s-now .s-way .s-qr .s-zoom svg{width:16px!important;height:16px!important}
+.s-pbig{line-height:0;color:var(--sink)}.stage .s-now .s-pbig svg{width:min(11vh,8vw);height:min(11vh,8vw)}
 /* side panel: a card with tabs and a separate eye */
 .stage .s-side{background:var(--sface);border:1px solid var(--sline);border-radius:20px;padding:16px;margin:0}
 
@@ -956,9 +978,15 @@ input.switch:focus-visible{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 5px #2E6
   .stage .s-halo svg{width:84%!important;height:84%!important}
   .stage.view-board .s-halo{width:min(22vh,52vw);height:min(22vh,52vw)}
   .stage .s-side{padding:12px;border-top:1px solid var(--sline)}
-  .s-start{gap:2vh;flex-direction:column;text-align:center}
+  .s-start{gap:1.2vh;flex-direction:column;text-align:center}
   .s-startw{max-width:none;align-items:center}
   .s-qr svg{width:min(26vh,56vw)!important;height:min(26vh,56vw)!important}
+  .s-setup{padding:6px 8px;gap:6px}.s-setup .sk,.s-setup .sc{display:none}.s-setup select{flex:1 1 auto;font-size:15px}
+  .s-setup .btn{min-height:36px;padding:0 10px;font-size:14px}
+  .s-how{font-size:16px}.s-ways{gap:10px}.s-way{padding:8px;gap:6px;border-radius:14px}.s-wt{font-size:15px}
+  .stage .s-now .s-way .s-qr svg{width:min(28vw,18vh)!important;height:min(28vw,18vh)!important}
+  .stage .s-now .s-pbig svg{width:min(12vw,8vh);height:min(12vw,8vh)}
+  .s-way .btn{font-size:13px;padding:6px;min-height:36px;white-space:normal;line-height:1.15}.s-wn{font-size:12px}.s-way .btn i{display:none}
   .stage .s-bar .btn.primary{min-width:0;min-height:54px;font-size:18px}
   .stage .s-bar .btn.iconbtn{width:54px;height:54px}
 }
@@ -974,7 +1002,15 @@ input.switch:focus-visible{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 5px #2E6
   .stage .s-top .words{flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;padding:0 270px 0 3vw}
   .stage .s-top .ttl{flex-wrap:nowrap;gap:8px;white-space:nowrap}
   .stage .s-hcount{flex-wrap:nowrap}
-  .s-start{flex-wrap:nowrap;gap:3vw;text-align:left;flex-direction:row}
+  .s-start{flex-wrap:nowrap;gap:4px;flex-direction:column}
+  .s-setup{padding:3px 6px;gap:6px;border-radius:12px}.s-setup .sk,.s-setup .sc{display:none}.s-setup select{font-size:13px;padding:3px 26px 3px 8px}
+  .s-setup .btn{min-height:30px;padding:0 10px;font-size:13px}
+  .s-how,.s-pbig{display:none}.s-ways{gap:8px}.s-way{padding:6px 4px;gap:4px;border-radius:12px}
+  button.s-qr{padding:6px}.s-wt{font-size:14px}
+  .s-start.has-restore .s-startp{display:none}   /* Restore needs the room; Win With is in Controls */
+  .stage .s-now .s-way .s-qr svg{width:min(30vh,18vw)!important;height:min(30vh,18vw)!important}
+  .s-way .btn{font-size:12px;padding:4px 6px;min-height:30px;gap:5px}.s-way .btn i,.s-wn{display:none}
+  .stage .s-now .s-way .btn svg{width:16px;height:16px}.s-setup select{flex:1 1 0}
   .s-startw{flex:1 1 0;min-width:0;max-width:none;align-items:flex-start}
   .stage .s-side{padding:8px;border-radius:14px}
   .s-qr{padding:8px;border-radius:12px}
@@ -988,6 +1024,11 @@ input.switch:focus-visible{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 5px #2E6
   .s-seg button,.s-seg button + button{min-height:28px;padding:4px 8px}
 }
 @media (orientation:landscape){.stage .s-side{margin:2vh 3vw 2vh 0;padding:16px}}
+@media (orientation:landscape) and (max-height:340px){   /* tiny sideways phones: Win With gives way, and with Restore showing a smaller QR makes room */
+  .s-start .s-startp{display:none}
+  .s-start.has-restore{gap:2px}.s-start.has-restore .s-way{padding:3px 4px;gap:2px}
+  .stage .s-now .s-start.has-restore .s-way .s-qr > svg{width:22vh!important;height:22vh!important}
+}
 @media (orientation:landscape) and (max-height:520px){.stage .s-side{margin:1vh 3vw 1vh 0;padding:8px}}
 
 /* ===================== Premium UI: player card ===================== */
@@ -1662,6 +1703,10 @@ body.player .player{display:flex;flex-direction:column;position:relative}
         <input type="file" id="file" accept=".json,application/json" hidden>
         <p class="ferr" id="fileErr" role="alert" hidden></p>
       </div>
+      <h2>Seeing an Old Version?</h2>
+      <p class="note">This page keeps an offline copy so it works without internet. <b>Get Latest Version</b> drops that copy and reloads; your settings and saved games stay.</p>
+      <div class="pl-btns"><button class="btn" id="freshBtn" type="button">{{i:restart}}Get Latest Version</button><button class="btn" id="wipeBtn" type="button" aria-label="Reset This Device">{{i:x}}<span class="rl"><span class="ra">Reset This Device</span><span class="rb">Tap Again to Reset</span></span></button></div>
+      <p class="note"><b>Reset This Device</b> also clears what this browser remembers: theme, voice, Win With, settings and saved games. It takes two taps.</p>
       <h2>Tips</h2>
       <ul class="note tips">
         <li><b>Space</b> (or <b>N</b>) calls the next picture. Press <b>?</b> for every keyboard shortcut.</li>
@@ -1776,6 +1821,7 @@ function load(game) {
   $('factsLine').hidden = !(G.facts && Object.keys(G.facts).length);   // only for themes that have facts
   prevWinners = new Set();
   store.set('bingo-caller:last', G.id);
+  if (G.theme) store.set('bingo-caller:themeSet:' + G.theme, G.id);
   showPrint();
   render(false);
 }
@@ -2299,16 +2345,36 @@ function renderStage() {
       '<div class="s-call"><b class="lb" style="background:' + G.letter_colors[L] + '">' + L + '</b><span>' + esc(last) + '</span></div>' +
       ($('showFacts').checked && G.facts && Object.keys(G.facts).length ? '<div class="s-fact"><span>' + esc(factFor(last) || '') + '</span></div>' : '');
   } else {
-    // Start screen: how to join on a phone, which cards are in play, how to win
+    // Start screen (first load and after every New Game): the theme and Game Setup on top, then the
+    // two ways to play, phones (QR code, taps to Show Big) and paper (this set's PDFs), how to win,
+    // and Restore when an older game is waiting. All of it goes at the first call.
     const link = playerLink(), builtIn = !/\(opened\)$/.test(G.label || '');
     const wins = WIN_IDS.filter(id => $(id).checked).map(id => $(id).closest('label').textContent.trim());
+    const f = G.files || {}, sheets = Math.ceil(G.cards.length / 2), phones = !!(link && builtIn), paper = builtIn && !!(f.cards || f.legend);
+    const pick = DATA.library && builtIn
+      ? '<label class="sk" for="sTheme">Theme</label><select id="sTheme" aria-label="Theme">' + $('themeSel').innerHTML + '</select>'
+      : '<span class="sk">Theme</span><b class="sname">' + esc(G.title) + '</b>';
+    const ways = (phones ? '<div class="s-way"><div class="s-wt">' + ic('qr') + 'On phones</div>' +
+        '<button class="s-qr" id="sQrBig" type="button" aria-label="Show the QR code big" title="Show big">' + QR.svg(link) + '<span class="s-zoom">' + ic('full') + '</span></button>' +
+        '<div class="s-wn">Scan for a card</div></div>' : '') +
+      (paper ? '<div class="s-way"><div class="s-wt">' + ic('printer') + 'On paper</div><span class="s-pbig">' + ic('printer') + '</span>' +
+        (f.cards ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(fileHref(f.cards)) + '">' + ic('printer') + '<span>Bingo Cards<i> (PDF)</i></span></a>' : '') +
+        (f.legend ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(fileHref(f.legend)) + '">' + ic('printer') + '<span>Caller Sheets<i> (PDF)</i></span></a>' : '') +
+        '<div class="s-wn">' + G.cards.length + ' cards · ' + sheets + ' sheets</div></div>' : '');
     $('sNow').innerHTML = '<div class="s-start' + (restoreGame ? ' has-restore' : '') + '">' +
-      (link && builtIn ? '<div class="s-qr">' + QR.svg(link) + '</div>' : '') +
-      '<div class="s-startw"><div class="s-wait">' + (link && builtIn ? 'Scan to play on your phone' : 'Get ready…') + '</div>' +
-      '<div class="s-startl">Cards 1–' + G.cards.length + (link && builtIn ? ' · or use your printed card' : '') + '</div>' +
+      '<div class="s-setup">' + pick + '<span class="sc">' + G.cards.length + ' cards</span>' +
+        '<button class="btn" id="sStartSetup" type="button" title="Game Setup (E)">' + ic('gear') + '<span>Game Setup</span></button></div>' +
+      (ways ? (phones && paper ? '<div class="s-how">How are you playing?</div>' : '') + '<div class="s-ways">' + ways + '</div>'
+        : '<div class="s-wait">Get ready…</div><div class="s-startl">Cards 1–' + G.cards.length + '</div>') +
       (wins.length ? '<div class="s-startp">Win with <b>' + esc(wins.join(' · ')) + '</b></div>' : '') +
       (restoreGame ? '<div class="s-restore"><span class="rt">Started fresh · last game ' + (restoreGame.at ? esc(new Date(restoreGame.at).toLocaleDateString(undefined, {weekday: 'short', month: 'short', day: 'numeric'})) + ', ' : '') +
-        restoreGame.called.length + ' called</span><button class="btn" id="sRestore" type="button">' + ic('undo') + '<span class="r1">Restore</span><span class="rx">Restore Last Game</span></button></div>' : '') + '</div></div>';
+        restoreGame.called.length + ' called</span><button class="btn" id="sRestore" type="button">' + ic('undo') + '<span class="r1">Restore</span><span class="rx">Restore Last Game</span></button></div>' : '') + '</div>';
+    if ($('sTheme')) {
+      $('sTheme').value = $('themeSel').value;
+      $('sTheme').onchange = e => { $('themeSel').value = e.target.value; pickTheme(e.target.value); if ($('sTheme')) $('sTheme').focus(); };
+    }
+    $('sStartSetup').onclick = () => setInfo(true);
+    if ($('sQrBig')) $('sQrBig').onclick = () => showQrBig(true);
   }
   $('sNextL').textContent = called.length ? 'Call Next' : 'Call First Picture';
   $('sNext').setAttribute('aria-label', $('sNextL').textContent + ($('auto').checked ? ', hold to stop Auto-Call' : ', hold for Auto-Call'));
@@ -2766,6 +2832,9 @@ function cardView(no) {
 }
 
 // library picker: Theme -> Saved set, plus loading any game.json
+// Switching theme comes back to the set last used in that theme, not its first one, so a caller who
+// printed (say) Baby Girl and looks at another theme doesn't land on Baby Boy.
+function pickTheme(slug) { fillSets(slug, store.get('bingo-caller:themeSet:' + slug, null)); }
 function fillSets(themeSlug, pickId) {
   const games = DATA.games.filter(g => g.theme === themeSlug);
   $('setSel').innerHTML = games.map(g => '<option value="' + esc(g.id) + '">' + esc(g.label) + ' · ' + g.cards.length + ' cards</option>').join('');
@@ -2825,7 +2894,7 @@ $('file').onchange = async () => {
     if (!DATA.library) { DATA.library = true; $('fixed').hidden = true; $('pick').hidden = false;
       const slugs = [...new Set(DATA.games.map(x => x.theme).concat(g.theme))];
       $('themeSel').innerHTML = slugs.map(s => '<option value="' + esc(s) + '">' + esc(DATA.themes[s].name) + '</option>').join('');
-      $('themeSel').onchange = () => fillSets($('themeSel').value);
+      $('themeSel').onchange = () => pickTheme($('themeSel').value);
       $('setSel').onchange = () => load(DATA.games.find(x => x.id === $('setSel').value)); }
     DATA.games.push(g); $('themeSel').value = g.theme; fillSets(g.theme, g.id); setInfo(false);
   } catch (e) { fileError('Couldn’t read that file. Choose a game.json from a saved set.'); }
@@ -2865,6 +2934,41 @@ function showQrBig(open) {
   $('qrBigX').focus();
 }
 $('plBig').onclick = () => showQrBig(true);
+// Get Latest Version: drop the offline copy (service worker and its caches) and reload past the
+// browser's own cache. Reset This Device (two taps) also clears everything this page saved here.
+async function clearOffline() {   // never waits more than 2 s: some pages (a file on disk) never answer
+  const work = (async () => {
+    try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch (e) {}
+    try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
+  })();
+  await Promise.race([work, new Promise(r => setTimeout(r, 2000))]);
+}
+let goTo = url => location.replace(url);   // the test copy swaps this out (tests/run_ui.py)
+function reloadFresh() { const u = new URL(location.href); u.searchParams.set('fresh', Date.now()); goTo(u.href); }
+async function online() {   // can we reach the page right now? (a page opened from disk has nothing to check)
+  if (!/^https?:$/.test(location.protocol)) return true;
+  try {
+    const u = new URL(location.href); u.searchParams.set('fresh', Date.now());
+    const res = await Promise.race([fetch(u.href, {cache: 'no-store'}), new Promise((_, no) => setTimeout(no, 6000))]);
+    return res.ok;
+  } catch (e) { return false; }
+}
+async function getLatest(wipe) {
+  if (!await online()) { flash('Offline: the saved copy stays until you’re connected'); return; }   // never drop the only copy
+  await clearOffline();
+  if (wipe) { try { Object.keys(localStorage).filter(k => /^bingo-(caller|player):/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {} }
+  reloadFresh();
+}
+$('freshBtn').onclick = () => getLatest(false);
+let wipeArmed = null;
+$('wipeBtn').onclick = () => {
+  const b = $('wipeBtn');
+  if (!wipeArmed) { b.classList.add('armed'); wipeArmed = setTimeout(() => { wipeArmed = null; b.classList.remove('armed'); }, 3000); return; }
+  clearTimeout(wipeArmed); wipeArmed = null; b.classList.remove('armed'); getLatest(true);
+};
+if (new URLSearchParams(location.search).has('fresh')) {   // tidy the address bar after a fresh reload
+  const u = new URL(location.href); u.searchParams.delete('fresh'); try { history.replaceState(null, '', u.href); } catch (e) {}
+}
 $('dQr').onclick = () => { setDrawer(false); showQrBig(true); };
 $('plQr').onclick = () => showQrBig(true);
 $('plQr').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showQrBig(true); } };
@@ -3079,7 +3183,7 @@ if (DATA.library) {
   $('pick').hidden = false;
   const slugs = Object.keys(DATA.themes).filter(s => DATA.games.some(g => g.theme === s));
   $('themeSel').innerHTML = slugs.map(s => '<option value="' + esc(s) + '">' + esc(DATA.themes[s].name) + '</option>').join('');
-  $('themeSel').onchange = () => fillSets($('themeSel').value);
+  $('themeSel').onchange = () => pickTheme($('themeSel').value);
   $('setSel').onchange = () => load(DATA.games.find(g => g.id === $('setSel').value));
   const lastId = store.get('bingo-caller:last', null);
   const start = DATA.games.find(g => g.id === lastId) || DATA.games[0];

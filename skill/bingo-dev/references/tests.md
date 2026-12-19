@@ -13,7 +13,10 @@ Header lines (first comment block): `// sizes: 390x701 1600x757`, `// query: ?pl
 Helpers from `tests/ui/harness.js`: `$`, `wait`, `key`, `setup()`, `present()`, `boardNames()`,
 `callFirst(n)`, `callNames([...])`, `count()`, `visible`, `inView`, `overlaps([...ids])`, `fits(el)`.
 `window.__dbg.G` / `.T` give the loaded game and pictures, `.called` the calls so far,
-`.toggle(name)` marks by hand, `.rss()` redraws the tabs panel, `.resetVoices()` empties the voice list.
+`.toggle(name)` marks by hand, `.rss()` redraws the tabs panel, `.resetVoices()` empties the voice list,
+`.setGoTo(fn)` catches page reloads (Get Latest Version) instead of leaving the page.
+The app script is one `{ … }` block, so a test can't replace a page function by assigning `window.name`;
+add a setter to the `__dbg` hook in `tests/run_ui.py` instead.
 
 - Each test and size runs in a fresh browser context (clean storage). Write the check so it would
   have failed before your fix. Wait for something asynchronous (a file read) with `until(cond)`,
