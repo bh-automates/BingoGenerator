@@ -4,6 +4,7 @@
 For every theme in library/:
   * theme.json loads, every preset only lists pictures that are drawn
   * every picture renders to SVG
+library/featured.json names saved themes / presets.
 For every saved set (generations/<name>/):
   * settings.json rebuilds without errors
   * the rebuilt cards are IDENTICAL to the committed game.json (so printed cards stay valid;
@@ -131,6 +132,27 @@ if saved:
             generate.make_cards = real
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+# library/featured.json (the first-visit game by month) must name saved themes / presets.
+fpath = os.path.join(LIBRARY, "featured.json")
+if os.path.isfile(fpath):
+    try:
+        with open(fpath) as f:
+            feat = json.load(f)
+        all_games = []
+        for d in saved:
+            if os.path.isfile(os.path.join(d, "game.json")):
+                g = json.load(open(os.path.join(d, "game.json")))
+                g.setdefault("preset", json.load(open(os.path.join(d, "settings.json"))).get("preset"))   # older files
+                all_games.append(g)
+        specs = dict(feat.get("by_month") or {}, otherwise=feat.get("otherwise"))
+        for k, v in specs.items():
+            if k != "otherwise" and not (str(k).isdigit() and 1 <= int(k) <= 12):
+                fail(f"featured.json: '{k}' isn't a month number 1-12")
+            if v is not None and not generate.pick_featured(v, all_games):
+                fail(f"featured.json: '{v}' ({k}) doesn't match a saved set (use theme or theme/preset)")
+    except Exception as e:
+        fail(f"featured.json won't load: {e}")
 
 if problems:
     print(f"library: {len(problems)} problem(s)")

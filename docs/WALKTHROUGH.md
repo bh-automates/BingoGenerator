@@ -578,8 +578,17 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   The start screen's picture is the loaded set's own drawing of `thumb_name`. A tile calls `pickTheme()`, which reopens the set last used in that theme (`bingo-caller:themeSet:<theme>`, saved by
   `load()`); a chip or card calls `load()`; focus goes back to the redrawn button. Then
   "Use as an app" (online caller only), printing, make-your-own and about.
-  It opens by itself when no set has been picked before
-  (`bingo-caller:last` is empty).
+  It no longer opens by itself on a first visit: the start screen names the game and has **Change**.
+- **Which game opens** (library page): `?theme=` a set id, `slug/preset` or `slug` (`linkGame()`: the exact
+  set, else that theme's set last used here if it fits, else its biggest; an unknown style still opens the
+  theme), then `bingo-caller:last`, then `DATA.featured`: `by_month[month]`
+  or `otherwise`, set ids resolved at build time by `generate.py` `resolve_featured()` / `pick_featured()`
+  from `library/featured.json` (a theme or theme/preset; the biggest matching set). `?theme` is removed from
+  the address after it's used. The month's automatic game sets `autoPick`, so `load()` doesn't save it as
+  `bingo-caller:last` (or `themeSet`); a choice, a link, or `save()` with at least one call does. **Copy Link
+  to This Game** (`#gameLinkRow` under the set note, `gameLink()`) copies `playerBase()?theme=<set id>` (just
+  the theme when it has one set). `copyText()` is shared with
+  Player Cards' Copy Link and falls back to the textarea copy if the clipboard API refuses or takes over 1.5 s.
   All three panels share one type scale (the "Game Setup: one type scale" CSS):
   panel title 17px, section header (`h2`, and a fold's `summary .st`) 15px,
   subheader (`h3`) 13px bold, body (`.note`) 13px muted with bold words in ink.

@@ -1,0 +1,12 @@
+{
+  "_about": "Which game a first-time visitor sees, by month (1 = January). Each value is a theme, or theme/preset; a theme with several sets of that preset opens its biggest one (most pictures). Months not listed use 'otherwise'. Anyone who has played before keeps the set they last used, and a link with ?theme=... overrides both.",
+  "by_month": {
+    "1": "standard-bingo/fireworks",
+    "4": "home-maintenance",
+    "7": "standard-bingo/fireworks",
+    "10": "home-maintenance",
+    "11": "thanksgiving",
+    "12": "christmas/christ-centered"
+  },
+  "otherwise": "standard-bingo/classic"
+}

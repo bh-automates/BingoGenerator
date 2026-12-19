@@ -289,6 +289,31 @@ def _slug(name):
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
 
+def pick_featured(spec, games):
+    """'theme' or 'theme/preset' -> the id of that theme's (preset's) biggest saved set, or None."""
+    slug, _, preset = (spec or "").partition("/")
+    cand = [g for g in games if g["theme"] == slug and (not preset or g.get("preset") == preset)]
+    if not cand:
+        return None
+    return max(cand, key=lambda g: (sum(len(g["columns"][L]) for L in g["letters"]), len(g["cards"])))["id"]
+
+
+def resolve_featured(library_games):
+    """library/featured.json -> {"by_month": {"1": set id, ...}, "otherwise": set id} for the library page."""
+    path = os.path.join(LIBRARY, "featured.json")
+    if not os.path.isfile(path):
+        return {}
+    with open(path) as f:
+        spec = json.load(f)
+    games = [g for _, gs in library_games for g in gs]
+    out = {"by_month": {}, "otherwise": pick_featured(spec.get("otherwise"), games)}
+    for m, v in (spec.get("by_month") or {}).items():
+        gid = pick_featured(v, games)
+        if gid and str(m).isdigit() and 1 <= int(m) <= 12:   # tests/check_library.py reports anything else
+            out["by_month"][str(int(m))] = gid
+    return out
+
+
 def write_index():
     """library/index.json: every theme, its words (with letter + svg path), presets and saved sets.
     Also writes each picture as library/<theme>/svg/<word>.svg so other apps can use them."""
@@ -338,7 +363,8 @@ def write_index():
     print("index  -> library/index.json")
     build_skill_zip()
     if library_games:   # the library caller: every saved set, with a Theme -> Version picker
-        html = caller_html(library_games, library=True, source=repo_source(), pwa=True)
+        html = caller_html(library_games, library=True, source=repo_source(), pwa=True,
+                           featured=resolve_featured(library_games))
         with open(os.path.join(ROOT, "index.html"), "w") as f:
             f.write(html)
         print("library caller -> index.html")

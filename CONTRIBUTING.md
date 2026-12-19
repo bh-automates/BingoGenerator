@@ -110,4 +110,5 @@ those. It's fine if your PR includes them anyway.
   pictures.
 - Expect small requests, like making a picture easier to tell apart.
 - Once merged, your set appears in the online caller's **Game Setup** gallery
-  for everyone.
+  for everyone. To make a seasonal theme the first-visit game for some months, add it to
+  `library/featured.json` (`"by_month": {"2": "valentines"}`).

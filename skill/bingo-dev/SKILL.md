@@ -32,7 +32,8 @@ loosen a check to make it pass.
 - `engine/pages.py` print layouts · `planner.py` columns and cards · `svgkit.py`, `theme.py`
   drawing (`Theme.look()` = theme colors + the building preset's `look`, set by `use_preset()` in
   `generate.resolve()`) · `qr.js` QR codes · `pdf.py` printing · `generate.py` the CLI.
-- `library/<theme>/`: `theme.json`, `icons.py`, `scenes.py`, `generations/<set>/`.
+- `library/<theme>/`: `theme.json`, `icons.py`, `scenes.py`, `generations/<set>/`. `library/featured.json`: the
+  first-visit game by month.
 - `tour.html` + `tour/`: the How It Works page (hand-written, linked from Game Setup, saved offline once opened).
 - `tests/`: `check.py`, `check_library.py`, `run_ui.py` + `ui/*.js`, `snapshot.py`.
 
