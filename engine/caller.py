@@ -179,10 +179,11 @@ PATTERNS = {
 }
 
 
-def caller_html(games_by_theme, library=False, source=None, page_dir="", pwa=False):
+def caller_html(games_by_theme, library=False, source=None, page_dir="", pwa=False, featured=None):
     """games_by_theme: list of (Theme, [game_data, ...]). library=True shows the Game Setup theme gallery.
     source: {"repo": url or None, "updated": "YYYY-MM-DD"} shown in the page's Source line."""
-    data = {"themes": {}, "games": [], "library": library, "source": source or {}, "page_dir": page_dir, "pwa": pwa}
+    data = {"themes": {}, "games": [], "library": library, "source": source or {}, "page_dir": page_dir, "pwa": pwa,
+            "featured": featured or {}}   # the first-visit game by month (library/featured.json)
     for theme, games in games_by_theme:
         data["themes"][theme.slug] = _theme_block(theme, games)
         data["games"].extend({k: v for k, v in g.items() if k != "assets"} for g in games)  # pictures stored once per theme
@@ -237,6 +238,7 @@ body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--ink)
 .gtile[aria-pressed="true"],.gcard[aria-pressed="true"]{border-color:var(--inner);box-shadow:inset 0 0 0 1.5px var(--inner);background:color-mix(in srgb,var(--inner) 8%,var(--sface,#fff))}
 .setbox{border:1.5px solid var(--inner);border-radius:14px;padding:4px 12px;margin-bottom:8px}
 .setbox .note{margin:2px 0 8px}
+.glink{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}.glink[hidden]{display:none}.glink .note{margin:0;font-size:13px}
 .gone{display:flex;align-items:center;gap:10px;padding:10px 0}.gone b,.gcard b,.gsrow .gsn b{display:block;font-size:15px;color:var(--sink,#222)}
 .gone small,.gcard small,.gsrow .gsn small{display:block;font-size:12px;color:var(--smuted,#777);line-height:1.25}
 .gone .ok{width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--inner) 18%,var(--sface,#fff));border:1.5px solid var(--inner);color:var(--sink,#222);display:grid;place-items:center;flex:none}.gone .ok svg{width:16px;height:16px}
@@ -1688,6 +1690,7 @@ body.player .player{display:flex;flex-direction:column;position:relative}
         <span class="field"><span class="lbl">Version</span><span class="val" id="setVal"></span></span>
       </span>
       <div class="note">Pick the set that matches the cards you printed. Each set keeps its own calls.</div>
+      <div class="glink" id="gameLinkRow" hidden><button class="btn" id="gameLink" type="button">{{i:copy}}<span>Copy Link to This Game</span></button><span class="note">Opens this caller on this exact game, for a co-host or another screen. Guests join with Player Cards below.</span></div>
       <h2>Player Cards</h2>
       <div class="pl-row">
         <div class="pl-qr" id="plQr" role="button" tabindex="0" title="Show this QR code big" aria-label="Show the player QR code big"></div>
@@ -1784,11 +1787,12 @@ let factRound = 0;   // which fun fact each picture shows; moves on with every N
 // button on the start screen until the first call. Player cards clear their old marks the same way.
 const STALE_MS = 6 * 3600 * 1000;
 const KEEP_PREV = 3;   // the old game stays restorable until the new one has this many calls (a reflex tap + Undo is no loss)
-let savedAt = 0, restoreGame = null;
+let savedAt = 0, restoreGame = null, autoPick = false;
 const isOld = at => !(at > Date.now() - STALE_MS);
 const save = () => {
   savedAt = Date.now();
   store.set(KEY(), {called, scene: sceneIx, round: factRound, at: savedAt});
+  if (called.length && DATA.library) store.set('bingo-caller:last', G.id);   // a game being played is the one to reopen
   if (called.length >= KEEP_PREV && restoreGame) { restoreGame = null; store.del(KEY() + ':prev'); }   // the new game is under way
 };
 function freshIfOld() {
@@ -1860,9 +1864,11 @@ function load(game) {
   if (typeof renderPlayerQr === 'function') renderPlayerQr();
   $('factsLine').hidden = !(G.facts && Object.keys(G.facts).length);   // only for themes that have facts
   prevWinners = new Set();
-  store.set('bingo-caller:last', G.id);
+  if (!autoPick) {   // remember the choice (this month's automatic game waits for a choice or a call)
+    store.set('bingo-caller:last', G.id);
+    if (G.theme) store.set('bingo-caller:themeSet:' + G.theme, G.id);
+  }
   renderPick();
-  if (G.theme) store.set('bingo-caller:themeSet:' + G.theme, G.id);
   showPrint();
   render(false);
 }
@@ -2873,6 +2879,21 @@ function cardView(no) {
 // library picker: Theme -> Saved set, plus loading any game.json
 // Switching theme comes back to the set last used in that theme, not its first one, so a caller who
 // printed (say) Baby Girl and looks at another theme doesn't land on Baby Boy.
+// ?theme=slug or slug/preset: that theme's set last used here if it fits, else its biggest one.
+function linkGame(want) {
+  want = String(want).toLowerCase();
+  const exact = DATA.games.find(g => g.id.toLowerCase() === want); if (exact) return exact;   // a whole set id
+  const [slug, preset] = want.split('/');
+  let cand = DATA.games.filter(g => g.theme === slug && (!preset || g.preset === preset));
+  if (!cand.length) cand = DATA.games.filter(g => g.theme === slug);   // a style that isn't there: still that theme
+  if (!cand.length) return null;
+  const last = cand.find(g => g.id === store.get('bingo-caller:themeSet:' + slug, null));
+  return last || cand.reduce((a, b) => picsOf(b) > picsOf(a) || (picsOf(b) === picsOf(a) && b.cards.length > a.cards.length) ? b : a);
+}
+function gameLink() {   // this page, opening on this exact set (just the theme when it has only one)
+  const one = DATA.games.filter(g => g.theme === G.theme).length === 1;
+  return playerBase() + '?theme=' + (one ? G.theme : G.id).split('/').map(encodeURIComponent).join('/');
+}
 function pickTheme(slug) { fillSets(slug, store.get('bingo-caller:themeSet:' + slug, null)); }
 // The gallery and set box in Game Setup mirror #themeSel / #setSel (hidden), which stay the one
 // source of truth. A theme with one set shows a single line; styles with one length each show as
@@ -2887,6 +2908,7 @@ function themeThumb(slug) {
 }
 function renderPick() {
   if (!DATA.library || !G) return;
+  $('gameLinkRow').hidden = false;
   const slugs = [...$('themeSel').options].map(o => o.value);
   $('gal').innerHTML = slugs.map(s => { const n = DATA.games.filter(g => g.theme === s).length;
     return '<button type="button" class="gtile" data-theme="' + esc(s) + '" aria-pressed="' + (s === G.theme) + '"><span class="gth">' + themeThumb(s) +
@@ -3072,11 +3094,18 @@ $('plQr').onclick = () => showQrBig(true);
 $('plQr').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showQrBig(true); } };
 $('qrBigX').onclick = () => showQrBig(false);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('qrBig').hidden) { e.stopImmediatePropagation(); showQrBig(false); } }, true);
+// Copy to the clipboard; the old textarea way when the clipboard API refuses or never answers.
+async function copyText(text) {
+  try { await Promise.race([navigator.clipboard.writeText(text), new Promise((_, no) => setTimeout(no, 1500))]); return; } catch (e) {}
+  const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (x) {} t.remove();
+}
 $('plCopy').onclick = async () => {
-  const link = playerLink();
-  try { await navigator.clipboard.writeText(link); }
-  catch (e) { const t = document.createElement('textarea'); t.value = link; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (x) {} t.remove(); }
+  await copyText(playerLink());
   $('plCopy').innerHTML = ic('check') + 'Copied'; setTimeout(() => { $('plCopy').innerHTML = ic('copy') + 'Copy Link'; }, 1800);
+};
+$('gameLink').onclick = async () => {
+  await copyText(gameLink());
+  const b = $('gameLink'); b.innerHTML = ic('check') + '<span>Copied</span>'; setTimeout(() => { b.innerHTML = ic('copy') + '<span>Copy Link to This Game</span>'; }, 1800);
 };
 $('plShare').onclick = () => { try { navigator.share({title: G.title + ' ' + G.subtitle, text: 'Join the bingo game', url: playerLink()}).catch(() => {}); } catch (e) {} };
 
@@ -3283,10 +3312,17 @@ if (DATA.library) {
   $('themeSel').innerHTML = slugs.map(s => '<option value="' + esc(s) + '">' + esc(DATA.themes[s].name) + '</option>').join('');
   $('themeSel').onchange = () => pickTheme($('themeSel').value);
   $('setSel').onchange = () => load(DATA.games.find(g => g.id === $('setSel').value));
-  const lastId = store.get('bingo-caller:last', null);
-  const start = DATA.games.find(g => g.id === lastId) || DATA.games[0];
+  // Which game opens: a link's ?theme=slug or slug/preset (then taken off the address, so a reload
+  // keeps what the caller picks next), else the set last used here, else this month's featured game
+  // (library/featured.json), else the first set.
+  const want = PARAMS.get('theme'), lastId = store.get('bingo-caller:last', null), F = DATA.featured || {};
+  const month = String(new Date().getMonth() + 1);
+  const start = (want && linkGame(want)) || DATA.games.find(g => g.id === lastId) ||
+    DATA.games.find(g => g.id === ((F.by_month || {})[month] || F.otherwise)) || DATA.games[0];
+  if (PARAMS.has('theme')) { const u = new URL(location.href); u.searchParams.delete('theme'); try { history.replaceState(null, '', u.href); } catch (e) {} }
+  autoPick = !(want && linkGame(want)) && start.id !== lastId;   // this month's game: not remembered yet
   $('themeSel').value = start.theme; fillSets(start.theme, start.id);
-  if (!lastId) setInfo(true, true);   // first visit: start at Game setup so the right set gets picked
+  autoPick = false;
 } else {
   $('fixed').hidden = false;
   load(DATA.games[0]);
