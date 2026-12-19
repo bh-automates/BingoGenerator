@@ -1,16 +1,19 @@
-// Start screen (option B): a theme row with Game Setup, then "How are you playing?" over a phones card
+// Start screen (option B): a row naming the game (picture, theme, set line) with Change, then "How are you playing?" over a phones card
 // (QR code that opens Show Big) and a paper card (this set's two PDFs). It fits every screen shape,
 // goes at the first call and comes back after New Game. Game Setup's About has Get Latest Version
-// and a two-tap Reset This Device. With Restore showing it still fits; switching theme keeps focus on
-// the picker and comes back to the set last used in each theme.
+// and a two-tap Reset This Device. With Restore showing it still fits. (Choosing theme and set: theme_gallery.)
 // sizes: 390x844 844x390 1600x900 568x320 568x300 360x640 1300x757 1920x1080
 // budget: 15000
 async function test(t) {
   await setup();
   const st = () => document.querySelector('.s-start');
   const r = el => el.getBoundingClientRect();
-  t.ok('theme row: a theme picker matching Game Setup', !!$('sTheme') && $('sTheme').value === $('themeSel').value && $('sTheme').options.length === $('themeSel').options.length);
-  t.ok('theme row: a labelled Game Setup button', /Game Setup/.test($('sStartSetup').textContent));
+  const nm = st().querySelector('.s-setup .sname');
+  t.ok('the row names the theme, with pictures and cards', !!nm && nm.querySelector('b').textContent === $('themeSel').selectedOptions[0].textContent &&
+    /\d+ pictures · \d+ cards$/.test(nm.querySelector('small').textContent), nm && nm.textContent);
+  t.ok('the row has the theme\'s picture', !!st().querySelector('.s-setup .gth svg'));
+  t.ok('the row has a labelled Change button', /Change/.test($('sStartSetup').textContent));
+  t.ok('the Change button\'s label fits inside it', $('sStartSetup').scrollWidth <= $('sStartSetup').clientWidth + 1, $('sStartSetup').scrollWidth + '>' + $('sStartSetup').clientWidth);
   t.ok('"How are you playing?" heads two cards', /How are you playing/.test(st().textContent) && st().querySelectorAll('.s-way').length === 2);
   const pdf = [...st().querySelectorAll('.s-way a.btn')].map(a => a.getAttribute('href'));
   const setupPdf = [...$('printBtns').querySelectorAll('a')].map(a => a.getAttribute('href'));
@@ -40,32 +43,11 @@ async function test(t) {
   t.ok('Game Setup opens from the start screen', !$('info').hidden);
   setInfo(false, true); await wait(50);
 
-  // changing the theme here loads that theme
-  const other = [...$('sTheme').options].find(o => o.value !== $('sTheme').value);
-  $('sTheme').value = other.value; $('sTheme').dispatchEvent(new Event('change')); await wait(300);
-  t.ok('picking a theme loads it', $('themeSel').value === other.value && $('sTheme') && $('sTheme').value === other.value, $('themeSel').value);
-  t.ok('the picker keeps keyboard focus', document.activeElement === $('sTheme'), document.activeElement && document.activeElement.id);
-  // each theme remembers its set: pick the second Baby Shower set, look at another theme, come back
-  let multi = null;
-  for (const o of [...$('sTheme').options].map(o => o.value)) {
-    $('sTheme').value = o; $('sTheme').dispatchEvent(new Event('change')); await wait(150);
-    if ($('setSel').options.length > 1) { multi = o; break; }
-  }
-  if (multi) {
-    const second = $('setSel').options[1].value;
-    $('setSel').value = second; $('setSel').dispatchEvent(new Event('change')); await wait(200);
-    const away = [...$('sTheme').options].find(o => o.value !== multi).value;
-    $('sTheme').value = away; $('sTheme').dispatchEvent(new Event('change')); await wait(200);
-    $('sTheme').value = multi; $('sTheme').dispatchEvent(new Event('change')); await wait(200);
-    t.ok('coming back to a theme picks the set last used in it', __dbg.G.id === second, __dbg.G.id);
-  }
-  document.activeElement.blur();
-
   // gone at the first call, back after New Game
   key(' '); await wait(300);
-  t.ok('the start screen goes at the first call', !st() && !$('sTheme'));
+  t.ok('the start screen goes at the first call', !st());
   newGame(); await wait(400);
-  t.ok('New Game brings the start screen back', !!st() && !!$('sTheme'));
+  t.ok('New Game brings the start screen back', !!st() && !!$('sStartSetup'));
   // an older game waiting for Restore (no calls for 7 hours): the start screen still fits
   const G0 = __dbg.G, KEY = 'bingo-caller:' + G0.id + ':' + boardNames().length + ':' + G0.cards.length;
   localStorage.setItem(KEY, JSON.stringify({called: boardNames().slice(0, 5), scene: 0, round: 0, at: Date.now() - 7 * 3600 * 1000}));

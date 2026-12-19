@@ -1,5 +1,6 @@
 {
   "name": "Christmas",
+  "thumb": "Christmas Tree",
   "description": "Christmas picture bingo: classic winter favorites plus Christ-centered pictures. 60 icons, 5 winter header scenes.",
   "drawing": {
     "style": "Flat cartoon clip-art: bold simple shapes, saturated festive colors, rounded dark outline on everything, small white highlights. Readable at 0.6 inch.",
@@ -53,6 +54,8 @@
   "default_preset": "christ-centered",
   "presets": {
     "christ-centered": {
+      "name": "Christ-Centered",
+      "note": "Winter + faith pictures",
       "label": "Winter favorites + Christ-centered pictures (the 2026 printed set)",
       "icons": [
         "Santa",
@@ -118,6 +121,8 @@
       ]
     },
     "classic": {
+      "name": "Classic Winter",
+      "note": "Santa, snowmen, toys",
       "label": "Classic winter Christmas (Santa, snowmen, toys)",
       "icons": [
         "Santa",
@@ -189,6 +194,8 @@
       ]
     },
     "nativity": {
+      "name": "Nativity",
+      "note": "Faith pictures first",
       "label": "Nativity-first (faith pictures, topped up with winter favorites)",
       "icons": [
         "Nativity",

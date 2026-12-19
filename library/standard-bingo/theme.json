@@ -1,5 +1,6 @@
 {
   "name": "Standard Bingo",
+  "thumb": "7",
   "description": "Classic 75-ball number bingo: B 1-15, I 16-30, N 31-45, G 46-60, O 61-75, each number drawn as a picture in its column's color. Four drawing styles (plain, bingo ball, fireworks, seasons). Smaller games use the lowest numbers of each column.",
   "drawing": {
     "style": "Numbers as pictures, drawn as shapes (no fonts needed). plain: bold Fira Sans Black numeral in the column color with a heavy dark outline and dark drop shadow. ball: glossy bingo ball in the column color, white center, Archivo Black number. fireworks / seasons: the plain numeral filled with a little scene, drop shadow in the column's dark color.",
@@ -43,6 +44,8 @@
   "default_preset": "classic",
   "presets": {
     "classic": {
+      "name": "Classic",
+      "note": "Bold numbers",
       "label": "Classic: bold numbers in column colors",
       "style": "plain",
       "scenes": ["balls", "confetti"],
@@ -59,6 +62,8 @@
       }
     },
     "ball": {
+      "name": "Bingo Balls",
+      "note": "Glossy balls",
       "label": "Bingo balls: glossy balls in column colors",
       "style": "ball",
       "scenes": ["balls", "confetti"],
@@ -75,6 +80,8 @@
       }
     },
     "fireworks": {
+      "name": "Fireworks",
+      "note": "Night fireworks",
       "label": "Fireworks: numbers filled with a night of fireworks",
       "style": "fireworks",
       "scenes": ["fireworks", "finale"],
@@ -91,6 +98,8 @@
       }
     },
     "seasons": {
+      "name": "Seasons",
+      "note": "Four seasons",
       "label": "Seasons: numbers filled with spring, summer, fall and winter",
       "style": "seasons",
       "scenes": ["seasons", "hills"],
