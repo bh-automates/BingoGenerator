@@ -1,5 +1,6 @@
 {
   "name": "Baby Shower",
+  "thumb": "Stroller",
   "description": "Baby shower picture bingo: caring for baby, family roots, the village of support and growing with hope, plus 8 pictures for a boy, girl or surprise baby. 56 icons, 5 nursery header scenes; each preset has its own colors.",
   "drawing": {
     "style": "Soft flat cartoon clip-art (same as the bridal shower set): rounded simple shapes, gentle nursery palette (sage, cream, butter yellow, sky blue, blush, warm wood), warm dark rounded outline on everything, small white highlights. People in a range of skin tones. One subject per icon, readable at 0.6 inch.",
@@ -66,6 +67,8 @@
   "default_preset": "surprise",
   "presets": {
     "boy": {
+      "name": "Boy",
+      "note": "It's a boy",
       "label": "It's a boy: the shared nursery, family and village pictures plus 8 little-guy favorites (40 icons)",
       "icons": [
         "Crib",
@@ -198,6 +201,8 @@
       }
     },
     "girl": {
+      "name": "Girl",
+      "note": "It's a girl",
       "label": "It's a girl: the shared nursery, family and village pictures plus 8 little-girl favorites (40 icons)",
       "icons": [
         "Crib",
@@ -330,6 +335,8 @@
       }
     },
     "surprise": {
+      "name": "Surprise",
+      "note": "Gender-neutral",
       "label": "Surprise / gender-neutral: the shared pictures plus 8 wait-and-see pictures (40 icons)",
       "icons": [
         "Crib",

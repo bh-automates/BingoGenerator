@@ -57,7 +57,8 @@ loosen a check to make it pass.
    git add -A && git reset -q -- index.html sw.js manifest.webmanifest library/index.json \
      skill/picture-bingo-generator.zip 'library/*/generations/*/caller.html' 'library/*/svg/*'
    ```
-   The body lists user-visible changes and **Calls I made**.
+   A change to `game_data()` rewrites every saved set's `game.json`: leave those out too (CI rebuilds them);
+   only a new saved set's own files are committed. The body lists user-visible changes and **Calls I made**.
 10. **Report** in plain language: what changed for the caller and players, fixes along the way,
     Calls I made (one line each), checks run, and what only a real device can confirm (Limits).
     Screenshots of visual changes only, combined into one side-by-side image.

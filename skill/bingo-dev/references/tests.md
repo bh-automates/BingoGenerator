@@ -14,7 +14,9 @@ Helpers from `tests/ui/harness.js`: `$`, `wait`, `key`, `setup()`, `present()`, 
 `callFirst(n)`, `callNames([...])`, `count()`, `visible`, `inView`, `overlaps([...ids])`, `fits(el)`.
 `window.__dbg.G` / `.T` give the loaded game and pictures, `.called` the calls so far,
 `.toggle(name)` marks by hand, `.rss()` redraws the tabs panel, `.resetVoices()` empties the voice list,
-`.setGoTo(fn)` catches page reloads (Get Latest Version) instead of leaving the page.
+`.setGoTo(fn)` catches page reloads (Get Latest Version) instead of leaving the page,
+`.open(text, name)` opens a game.json's text the way Open Game File does. (A real `File.text()` read can
+lose the race with the test browser's fast-forwarded clock, so tests that only need the result use `.open`.)
 The app script is one `{ … }` block, so a test can't replace a page function by assigning `window.name`;
 add a setter to the `__dbg` hook in `tests/run_ui.py` instead.
 

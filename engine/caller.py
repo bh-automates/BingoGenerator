@@ -83,6 +83,10 @@ STAR_MASK = 'url("data:image/svg+xml,' + urllib.parse.quote(
 
 
 
+def _preset_meta(theme, cfg):
+    return (theme.meta.get("presets") or {}).get(cfg.get("preset")) or {}
+
+
 def game_data(cfg, theme, groups, cards, set_name=None, files=None):
     """The 'database' record for one saved set (also written as game.json).
     files: {"cards": "library/.../cards.pdf", "legend": ..., "folder": "library/..."} (repo-relative)."""
@@ -98,6 +102,9 @@ def game_data(cfg, theme, groups, cards, set_name=None, files=None):
                    "scene_names": scenes},
         "id": f"{theme.slug}/{set_name or 'unsaved'}",
         "label": set_name or "Unsaved set",
+        # the set's style within its theme, for the Game Setup gallery ("Girl", "Bingo Balls")
+        "preset": cfg.get("preset"), "set_name": _preset_meta(theme, cfg).get("name", ""),
+        "set_note": _preset_meta(theme, cfg).get("note", ""),
         "theme": theme.slug, "theme_name": theme.meta.get("name", theme.slug),
         "title": cfg["title"], "subtitle": cfg["subtitle"],
         "free_space": cfg["free_space"], "free_top": cfg["free_top"], "free_bottom": cfg["free_bottom"],
@@ -140,7 +147,14 @@ def _theme_block(theme, games):
             if s in theme.scenes and s not in a["scenes"]:
                 k = art_key(g).replace("/", "_")
                 a["scenes"][s] = theme.scene_svg(s, f"{theme.slug}_{k}_{len(a['scenes'])}", f)
-    return {"name": theme.meta.get("name", theme.slug), "art": art}
+    # the theme's tile picture in the Game Setup gallery: theme.json "thumb", drawn like its first set
+    g0 = games[0] if games else {}
+    names = theme.style_icons(g0.get("style"))
+    tn = theme.meta.get("thumb")
+    if tn not in names:
+        tn = next((n for L in g0.get("letters", []) for n in g0["columns"][L]), None)
+    thumb = theme.icon_svg(tn, g0.get("finish", "color"), g0.get("style")) if tn else ""
+    return {"name": theme.meta.get("name", theme.slug), "art": art, "thumb": thumb, "thumb_name": tn or ""}
 
 
 QR_JS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "qr.js"), encoding="utf-8").read().split("if (typeof module")[0]
@@ -166,7 +180,7 @@ PATTERNS = {
 
 
 def caller_html(games_by_theme, library=False, source=None, page_dir="", pwa=False):
-    """games_by_theme: list of (Theme, [game_data, ...]). library=True shows the Theme/Version picker.
+    """games_by_theme: list of (Theme, [game_data, ...]). library=True shows the Game Setup theme gallery.
     source: {"repo": url or None, "updated": "YYYY-MM-DD"} shown in the page's Source line."""
     data = {"themes": {}, "games": [], "library": library, "source": source or {}, "page_dir": page_dir, "pwa": pwa}
     for theme, games in games_by_theme:
@@ -213,6 +227,30 @@ body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--ink)
 .banner .sub{font-family:Lora,Georgia,serif;font-size:24px;color:var(--subtitle);font-weight:700}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 22px;background:#fff;border-bottom:1px solid var(--line)}
 .pick{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:8px}
+/* Game Setup: theme gallery, then the chosen theme's sets (style cards, or style rows with picture-count chips) */
+#pick{display:block}#pick[hidden]{display:none}
+.gal-h{font-size:14px;font-weight:700;color:var(--sink,#333);margin:2px 0 6px}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.gtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 4px;border-radius:12px;border:1.5px solid var(--sline,#ddd);background:var(--sface,#fff);color:var(--sink,#222);font:inherit;cursor:pointer;min-height:92px}
+.gtile b{font-size:13px;line-height:1.15;text-align:center}.gtile span:last-child{font-size:11px;color:var(--smuted,#777)}
+.gth{display:inline-grid;place-items:center;line-height:0;flex:none;width:40px;height:40px}.gth svg{width:100%!important;height:100%!important}
+.gtile[aria-pressed="true"],.gcard[aria-pressed="true"]{border-color:var(--inner);box-shadow:inset 0 0 0 1.5px var(--inner);background:color-mix(in srgb,var(--inner) 8%,var(--sface,#fff))}
+.setbox{border:1.5px solid var(--inner);border-radius:14px;padding:4px 12px;margin-bottom:8px}
+.setbox .note{margin:2px 0 8px}
+.gone{display:flex;align-items:center;gap:10px;padding:10px 0}.gone b,.gcard b,.gsrow .gsn b{display:block;font-size:15px;color:var(--sink,#222)}
+.gone small,.gcard small,.gsrow .gsn small{display:block;font-size:12px;color:var(--smuted,#777);line-height:1.25}
+.gone .ok{width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--inner) 18%,var(--sface,#fff));border:1.5px solid var(--inner);color:var(--sink,#222);display:grid;place-items:center;flex:none}.gone .ok svg{width:16px;height:16px}
+.gcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;padding:10px 0}
+.gcard{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px;border-radius:12px;border:1.5px solid var(--sline,#ddd);background:var(--sface,#fff);font:inherit;cursor:pointer}
+.gtag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--smuted,#666);border:1px solid var(--sline,#ccc);border-radius:6px;padding:0 4px;margin-left:4px;vertical-align:middle}
+.gcard i{font-style:normal;font-size:12px;font-weight:700;color:var(--smuted,#555);margin-top:4px}
+.gsrow{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--sline,#e3e0da)}.gsrow:first-child{border-top:0}
+.gchips{display:flex;flex-wrap:wrap;gap:6px}
+.gchip{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:58px;height:50px;border-radius:12px;border:1.5px solid var(--sline,#ddd);background:var(--sface,#fff);color:var(--sink,#222);font:inherit;cursor:pointer;padding:0 6px}
+.gchip b{font-size:18px;line-height:1}.gchip small{font-size:11px;color:var(--smuted,#777);font-weight:600}
+.gchip[aria-pressed="true"]{border-color:var(--inner);box-shadow:inset 0 0 0 1.5px var(--inner);background:color-mix(in srgb,var(--inner) 14%,var(--sface,#fff))}
+.gchip[aria-pressed="true"] small{color:var(--sink,#222)}
+@media (hover:hover){.gtile:hover,.gcard:hover,.gchip:hover{border-color:var(--inner)}}
 .pick select{max-width:100%}.pick .field{min-width:0;flex:1 1 140px}.pick .field:last-child{flex:2 1 220px}
 .print h2 + .btns{margin-top:6px}
 .field{display:flex;flex-direction:column;gap:3px}
@@ -865,11 +903,11 @@ input.switch:focus-visible{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 5px #2E6
 .s-startp b{color:var(--sink)}
 /* start screen, option B: theme row, then "How are you playing?" over phones (QR) and paper (PDFs) */
 .s-start{flex-direction:column;flex-wrap:nowrap;gap:1.8vh;text-align:center;width:100%;max-width:900px;margin:0 auto}
-.s-setup{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;background:var(--sface);border:1px solid var(--sline);border-radius:16px;padding:8px 12px}
-.s-setup .sk{font-weight:800;color:var(--sink);font-size:clamp(14px,1.1vw,17px)}
-.s-setup .sname{color:var(--sink);font-size:clamp(15px,1.3vw,20px);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.s-setup select{font:inherit;font-weight:700;font-size:clamp(15px,1.3vw,20px);flex:0 1 320px;min-width:0;width:0;padding:6px 30px 6px 12px;border-radius:10px;border:1px solid var(--sline);background-color:var(--sface);color:var(--sink)}
-.s-setup .sc{color:var(--smuted);font-weight:600;white-space:nowrap}
+.s-setup{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;box-sizing:border-box;background:var(--sface);border:1px solid var(--sline);border-radius:16px;padding:8px 12px}
+.s-setup .btn{flex:none}.s-setup .gth{width:clamp(30px,2.4vw,38px);height:clamp(30px,2.4vw,38px)}
+.s-setup .sname{display:flex;flex-direction:column;flex:1 1 auto;min-width:0;text-align:left;color:var(--sink)}
+.s-setup .sname b{font-size:clamp(15px,1.3vw,20px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s-setup .sname small{font-size:clamp(12px,.95vw,15px);color:var(--smuted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .s-setup .btn,.s-way .btn{background:var(--sface);border-color:var(--sline);color:var(--sink);white-space:nowrap;min-height:40px}
 .stage .s-now .s-setup svg,.stage .s-now .s-way .btn svg{width:20px;height:20px;flex:none}
 .s-how{font-weight:800;color:var(--sink);font-size:clamp(18px,1.8vw,28px)}
@@ -981,7 +1019,7 @@ button.s-qr{position:relative;border:1px solid var(--sline);box-shadow:none;padd
   .s-start{gap:1.2vh;flex-direction:column;text-align:center}
   .s-startw{max-width:none;align-items:center}
   .s-qr svg{width:min(26vh,56vw)!important;height:min(26vh,56vw)!important}
-  .s-setup{padding:6px 8px;gap:6px}.s-setup .sk,.s-setup .sc{display:none}.s-setup select{flex:1 1 auto;font-size:15px}
+  .s-setup{padding:6px 8px;gap:6px}
   .s-setup .btn{min-height:36px;padding:0 10px;font-size:14px}
   .s-how{font-size:16px}.s-ways{gap:10px}.s-way{padding:8px;gap:6px;border-radius:14px}.s-wt{font-size:15px}
   .stage .s-now .s-way .s-qr svg{width:min(28vw,18vh)!important;height:min(28vw,18vh)!important}
@@ -1003,14 +1041,14 @@ button.s-qr{position:relative;border:1px solid var(--sline);box-shadow:none;padd
   .stage .s-top .ttl{flex-wrap:nowrap;gap:8px;white-space:nowrap}
   .stage .s-hcount{flex-wrap:nowrap}
   .s-start{flex-wrap:nowrap;gap:4px;flex-direction:column}
-  .s-setup{padding:3px 6px;gap:6px;border-radius:12px}.s-setup .sk,.s-setup .sc{display:none}.s-setup select{font-size:13px;padding:3px 26px 3px 8px}
+  .s-setup{padding:3px 6px;gap:6px;border-radius:12px}
   .s-setup .btn{min-height:30px;padding:0 10px;font-size:13px}
   .s-how,.s-pbig{display:none}.s-ways{gap:8px}.s-way{padding:6px 4px;gap:4px;border-radius:12px}
   button.s-qr{padding:6px}.s-wt{font-size:14px}
   .s-start.has-restore .s-startp{display:none}   /* Restore needs the room; Win With is in Controls */
   .stage .s-now .s-way .s-qr svg{width:min(30vh,18vw)!important;height:min(30vh,18vw)!important}
   .s-way .btn{font-size:12px;padding:4px 6px;min-height:30px;gap:5px}.s-way .btn i,.s-wn{display:none}
-  .stage .s-now .s-way .btn svg{width:16px;height:16px}.s-setup select{flex:1 1 0}
+  .stage .s-now .s-way .btn svg{width:16px;height:16px}
   .s-startw{flex:1 1 0;min-width:0;max-width:none;align-items:flex-start}
   .stage .s-side{padding:8px;border-radius:14px}
   .s-qr{padding:8px;border-radius:12px}
@@ -1639,10 +1677,12 @@ body.player .player{display:flex;flex-direction:column;position:relative}
   <div class="info-in">
     <div class="panel print">
       <h2 style="margin-top:0">Game Setup</h2>
-      <span class="pick" id="pick" hidden>
-        <label class="field"><span class="lbl">Theme</span><select id="themeSel"></select></label>
-        <label class="field"><span class="lbl">Version</span><select id="setSel"></select></label>
-      </span>
+      <div class="pick" id="pick" hidden>
+        <span hidden><select id="themeSel" aria-label="Theme"></select><select id="setSel" aria-label="Set"></select></span>
+        <div class="gal-h">Choose a game</div>
+        <div class="gal" id="gal" role="group" aria-label="Theme"></div>
+        <div class="setbox" id="setBox" role="group" aria-label="Set"></div>
+      </div>
       <span class="pick" id="fixed" hidden>
         <span class="field"><span class="lbl">Theme</span><span class="val" id="themeVal"></span></span>
         <span class="field"><span class="lbl">Version</span><span class="val" id="setVal"></span></span>
@@ -1821,6 +1861,7 @@ function load(game) {
   $('factsLine').hidden = !(G.facts && Object.keys(G.facts).length);   // only for themes that have facts
   prevWinners = new Set();
   store.set('bingo-caller:last', G.id);
+  renderPick();
   if (G.theme) store.set('bingo-caller:themeSet:' + G.theme, G.id);
   showPrint();
   render(false);
@@ -2351,9 +2392,11 @@ function renderStage() {
     const link = playerLink(), builtIn = !/\(opened\)$/.test(G.label || '');
     const wins = WIN_IDS.filter(id => $(id).checked).map(id => $(id).closest('label').textContent.trim());
     const f = G.files || {}, sheets = Math.ceil(G.cards.length / 2), phones = !!(link && builtIn), paper = builtIn && !!(f.cards || f.legend);
-    const pick = DATA.library && builtIn
-      ? '<label class="sk" for="sTheme">Theme</label><select id="sTheme" aria-label="Theme">' + $('themeSel').innerHTML + '</select>'
-      : '<span class="sk">Theme</span><b class="sname">' + esc(G.title) + '</b>';
+    const sets = DATA.games.filter(g => g.theme === G.theme).length;
+    const nm = G.set_name || (/\(opened\)$/.test(G.label || '') ? G.label : '');
+    const sub = (sets > 1 && nm ? nm + ' · ' : '') + picsOf(G) + ' pictures · ' + G.cards.length + ' cards';
+    const own = T.icons[(DATA.themes[G.theme] || {}).thumb_name] || themeThumb(G.theme);   // drawn like this set
+    const pick = '<span class="gth">' + own + '</span><span class="sname"><b>' + esc((DATA.themes[G.theme] || {}).name || G.title) + '</b><small>' + esc(sub) + '</small></span>';
     const ways = (phones ? '<div class="s-way"><div class="s-wt">' + ic('qr') + 'On phones</div>' +
         '<button class="s-qr" id="sQrBig" type="button" aria-label="Show the QR code big" title="Show big">' + QR.svg(link) + '<span class="s-zoom">' + ic('full') + '</span></button>' +
         '<div class="s-wn">Scan for a card</div></div>' : '') +
@@ -2362,17 +2405,13 @@ function renderStage() {
         (f.legend ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(fileHref(f.legend)) + '">' + ic('printer') + '<span>Caller Sheets<i> (PDF)</i></span></a>' : '') +
         '<div class="s-wn">' + G.cards.length + ' cards · ' + sheets + ' sheets</div></div>' : '');
     $('sNow').innerHTML = '<div class="s-start' + (restoreGame ? ' has-restore' : '') + '">' +
-      '<div class="s-setup">' + pick + '<span class="sc">' + G.cards.length + ' cards</span>' +
-        '<button class="btn" id="sStartSetup" type="button" title="Game Setup (E)">' + ic('gear') + '<span>Game Setup</span></button></div>' +
+      '<div class="s-setup">' + pick +
+        '<button class="btn" id="sStartSetup" type="button" title="Game Setup (E)">' + ic('gear') + '<span>' + (DATA.library ? 'Change' : 'Game Setup') + '</span></button></div>' +
       (ways ? (phones && paper ? '<div class="s-how">How are you playing?</div>' : '') + '<div class="s-ways">' + ways + '</div>'
         : '<div class="s-wait">Get ready…</div><div class="s-startl">Cards 1–' + G.cards.length + '</div>') +
       (wins.length ? '<div class="s-startp">Win with <b>' + esc(wins.join(' · ')) + '</b></div>' : '') +
       (restoreGame ? '<div class="s-restore"><span class="rt">Started fresh · last game ' + (restoreGame.at ? esc(new Date(restoreGame.at).toLocaleDateString(undefined, {weekday: 'short', month: 'short', day: 'numeric'})) + ', ' : '') +
         restoreGame.called.length + ' called</span><button class="btn" id="sRestore" type="button">' + ic('undo') + '<span class="r1">Restore</span><span class="rx">Restore Last Game</span></button></div>' : '') + '</div>';
-    if ($('sTheme')) {
-      $('sTheme').value = $('themeSel').value;
-      $('sTheme').onchange = e => { $('themeSel').value = e.target.value; pickTheme(e.target.value); if ($('sTheme')) $('sTheme').focus(); };
-    }
     $('sStartSetup').onclick = () => setInfo(true);
     if ($('sQrBig')) $('sQrBig').onclick = () => showQrBig(true);
   }
@@ -2835,6 +2874,58 @@ function cardView(no) {
 // Switching theme comes back to the set last used in that theme, not its first one, so a caller who
 // printed (say) Baby Girl and looks at another theme doesn't land on Baby Boy.
 function pickTheme(slug) { fillSets(slug, store.get('bingo-caller:themeSet:' + slug, null)); }
+// The gallery and set box in Game Setup mirror #themeSel / #setSel (hidden), which stay the one
+// source of truth. A theme with one set shows a single line; styles with one length each show as
+// cards; otherwise each style is a row of picture-count chips (Standard Bingo).
+const picsOf = g => g.letters.reduce((n, L) => n + g.columns[L].length, 0);
+const lenWord = n => n / 5 <= 8 ? 'Quick' : n / 5 <= 12 ? 'Medium' : 'Full';
+function themeThumb(slug) {
+  const th = DATA.themes[slug] || {};
+  if (th.thumb) return th.thumb;
+  const a = Object.values(th.art || {})[0];
+  return a ? Object.values(a.icons)[0] || '' : '';
+}
+function renderPick() {
+  if (!DATA.library || !G) return;
+  const slugs = [...$('themeSel').options].map(o => o.value);
+  $('gal').innerHTML = slugs.map(s => { const n = DATA.games.filter(g => g.theme === s).length;
+    return '<button type="button" class="gtile" data-theme="' + esc(s) + '" aria-pressed="' + (s === G.theme) + '"><span class="gth">' + themeThumb(s) +
+      '</span><b>' + esc((DATA.themes[s] || {}).name || s) + '</b><span>' + n + (n === 1 ? ' set' : ' sets') + '</span></button>'; }).join('');
+  const games = DATA.games.filter(g => g.theme === G.theme);
+  const opened = g => /\(opened\)$/.test(g.label || '');
+  const thName = (DATA.themes[G.theme] || {}).name || G.title;
+  const styleOf = g => g.set_name || (opened(g) ? g.label.replace(/\s*\(opened\)$/, '') : thName);
+  const tag = g => opened(g) ? '<span class="gtag">Opened</span>' : '';
+  const groups = new Map();
+  games.forEach(g => { const k = styleOf(g); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(g); });
+  groups.forEach(v => v.sort((a, b) => picsOf(a) - picsOf(b)));
+  let h = '';
+  if (games.length === 1) h = '<div class="gone"><span class="ok">' + ic('check') + '</span><span><b>' + esc((DATA.themes[G.theme] || {}).name || G.title) + '</b><small>' +
+    picsOf(G) + ' pictures · ' + G.cards.length + ' cards · the only set</small></span></div>';
+  else if ([...groups.values()].every(v => v.length === 1)) h = '<div class="gcards">' + games.map(g => '<button type="button" class="gcard" data-set="' + esc(g.id) + '" aria-pressed="' + (g.id === G.id) + '"><b>' +
+    esc(styleOf(g)) + tag(g) + '</b>' + (g.set_note ? '<small>' + esc(g.set_note) + '</small>' : '') + '<i>' + picsOf(g) + ' pictures</i></button>').join('') + '</div>';
+  else {
+    groups.forEach((v, k) => { h += '<div class="gsrow"><div class="gsn"><b>' + esc(k) + '</b>' + (v[0].set_note ? '<small>' + esc(v[0].set_note) + '</small>' : '') + '</div><div class="gchips">' +
+      v.map(g => { const twin = v.some(x => x !== g && picsOf(x) === picsOf(g));   // same size twice: say what differs
+        const small = opened(g) ? 'Opened' : twin ? g.cards.length + ' cards' : lenWord(picsOf(g));
+        return '<button type="button" class="gchip" data-set="' + esc(g.id) + '" aria-pressed="' + (g.id === G.id) + '" aria-label="' +
+          esc(k + ', ' + picsOf(g) + ' pictures' + (twin || opened(g) ? ', ' + small : '')) + '"><b>' + picsOf(g) + '</b><small>' + small + '</small></button>'; }).join('') + '</div></div>'; });
+    h += '<p class="note">Pictures = how many get called: more pictures, a longer game.</p>';
+  }
+  $('setBox').innerHTML = h;
+}
+$('gal').onclick = e => {
+  const b = e.target.closest('[data-theme]'); if (!b) return;
+  const s = b.dataset.theme;
+  if (s !== G.theme) { $('themeSel').value = s; pickTheme(s); }
+  const nb = $('gal').querySelector('[data-theme="' + CSS.escape(s) + '"]'); if (nb) nb.focus();   // the tile was redrawn
+};
+$('setBox').onclick = e => {
+  const b = e.target.closest('[data-set]'); if (!b) return;
+  const id = b.dataset.set;
+  if (id !== G.id) { $('setSel').value = id; load(DATA.games.find(g => g.id === id)); }
+  const nb = $('setBox').querySelector('[data-set="' + CSS.escape(id) + '"]'); if (nb) nb.focus();
+};
 function fillSets(themeSlug, pickId) {
   const games = DATA.games.filter(g => g.theme === themeSlug);
   $('setSel').innerHTML = games.map(g => '<option value="' + esc(g.id) + '">' + esc(g.label) + ' · ' + g.cards.length + ' cards</option>').join('');
@@ -2872,9 +2963,16 @@ $('openBtn').onclick = () => $('file').click();
 function fileError(msg) { $('fileErr').textContent = msg; $('fileErr').hidden = !msg; if (msg) $('file').value = ''; }
 $('file').onchange = async () => {
   const f = $('file').files[0]; if (!f) return;
+  let text = null;
+  try { text = await f.text(); } catch (e) {}
+  openGameText(text, f.name);
+  $('file').value = '';
+};
+// Add an opened game.json to the page and load it (the test copy calls this directly).
+function openGameText(text, fname) {
   fileError('');
   try {
-    const g = JSON.parse(await f.text());
+    const g = JSON.parse(text);
     if (!g.columns || !g.cards || !g.letters) throw new Error('not a game.json');
     if (g.assets) {                         // pictures travel inside game.json
       const th = DATA.themes[g.theme] || (DATA.themes[g.theme] = {name: g.assets.name, art: {}});
@@ -2890,7 +2988,7 @@ $('file').onchange = async () => {
     if (!DATA.themes[g.theme] || g.letters.some(L => (g.columns[L] || []).some(n => !art.icons[n]))) {
       fileError('That file is missing some pictures. Rebuild it with the latest generator, or open its own caller.html.'); return;
     }
-    g.id = g.id || (g.theme + '/' + f.name); g.label = (g.label || f.name) + ' (opened)';
+    g.id = g.id || (g.theme + '/' + fname); g.label = (g.label || fname) + ' (opened)';
     if (!DATA.library) { DATA.library = true; $('fixed').hidden = true; $('pick').hidden = false;
       const slugs = [...new Set(DATA.games.map(x => x.theme).concat(g.theme))];
       $('themeSel').innerHTML = slugs.map(s => '<option value="' + esc(s) + '">' + esc(DATA.themes[s].name) + '</option>').join('');
@@ -2898,8 +2996,7 @@ $('file').onchange = async () => {
       $('setSel').onchange = () => load(DATA.games.find(x => x.id === $('setSel').value)); }
     DATA.games.push(g); $('themeSel').value = g.theme; fillSets(g.theme, g.id); setInfo(false);
   } catch (e) { fileError('Couldn’t read that file. Choose a game.json from a saved set.'); }
-  $('file').value = '';
-};
+}
 
 
 // Installable app: register the offline worker and show "Install app" when the browser offers it.

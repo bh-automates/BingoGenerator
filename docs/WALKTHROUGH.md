@@ -237,9 +237,9 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   a two-tap confirm instead. The page also forces a light color scheme and
   sets button text colors explicitly; buttons don't inherit text color, so in
   dark mode they could otherwise turn white on white.
-- **Open game file…** reads a `game.json` and adds its `assets` pictures
+- **Open game file…** reads the file, then `openGameText()` adds its `assets` pictures
   (creating the theme if the page didn't have it), then puts it in the
-  Theme/Version pickers. It works on both the library and single-set pages.
+  hidden Theme/Version pickers (and so the gallery). It works on both the library and single-set pages.
 - **`generate.py index`** walks every theme pack. It:
   - writes each picture to `library/<theme>/svg/<word>.svg`;
   - rebuilds every saved set's `game.json` and `caller.html` from its
@@ -364,11 +364,11 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   the hidden old top bar's copy), under a white wash so the title reads.
   `renderStageStatus()` writes the called / bingos pills into `#sCountTop`.
   With no calls, `renderStage()` draws the start screen (redrawn when Win With
-  changes, and after `newGame()`): `.s-setup` (`#sTheme`, a copy of
-  `#themeSel`'s options whose change calls `pickTheme()` and keeps focus on the
-  picker; `pickTheme()` reopens the set last used in that theme, saved as
-  `bingo-caller:themeSet:<theme>` by `load()`; a fixed caller shows the title
-  instead; `#sStartSetup` opens Game Setup), then `.s-how` "How are you
+  changes, and after `newGame()`): `.s-setup` (the theme's `themeThumb()`
+  picture and name, then the set line "Girl · 40 pictures · 30 cards", the
+  set's name only when its theme has more than one; `#sStartSetup` reads
+  "Change" on the library page and "Game Setup" on a set's own page, and opens
+  Game Setup), then `.s-how` "How are you
   playing?" over `.s-ways`: the phones card (`#sQrBig`, the player QR
   `QR.svg(playerLink())`, opens `showQrBig(true)`) and the paper card (the
   set's `files.cards` / `files.legend` through `fileHref()`, as in
@@ -566,7 +566,17 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   `color` or `ball/color`: `art_key()` in Python, `artKey(g)` in the page), and
   `themeArt(g)` picks the game's own, so two sets of one theme in different
   styles each look like their PDFs even though their pictures share names.
-- **Game Setup panel** (`#info`, the gear under Controls' close button or the last button in Game Settings): Theme/Version pickers,
+- **Game Setup panel** (`#info`, the gear under Controls' close button or the last button in Game Settings): the theme
+  gallery (library page only; `renderPick()`, redrawn by every `load()`). `#themeSel` / `#setSel` stay as hidden
+  selects and the one source of truth; `#gal` has a `.gtile` per theme (`themeThumb()`: the theme block's `thumb`,
+  drawn by `_theme_block()` from `theme.json` `thumb`, else the first picture) and `#setBox` the chosen theme's
+  sets: `.gone` for a single set, `.gcard` per style when each style has one size, else a `.gsrow` per style with
+  a `.gchip` per picture count (`picsOf()`, `lenWord()`: 8 or fewer per letter Quick, 12 or fewer Medium, else
+  Full). Names come from `game_data()`'s `set_name` / `set_note` (the preset's `name` / `note`); a built-in set
+  without one uses the theme's name, an opened one its label, tagged "Opened". Two sets of one style and size show
+  their card counts. The pressed chip is tinted with dark text (white on a light theme colour is unreadable).
+  The start screen's picture is the loaded set's own drawing of `thumb_name`. A tile calls `pickTheme()`, which reopens the set last used in that theme (`bingo-caller:themeSet:<theme>`, saved by
+  `load()`); a chip or card calls `load()`; focus goes back to the redrawn button. Then
   "Use as an app" (online caller only), printing, make-your-own and about.
   It opens by itself when no set has been picked before
   (`bingo-caller:last` is empty).

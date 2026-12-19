@@ -58,6 +58,10 @@ request**). `docs/WALKTHROUGH.md` explains how icons, scenes and settings work.
   plain, ball, fireworks and seasons); each look stays consistent on its own.
 - A preset may also carry its own `look` (frame, title and letter colors), so one set of
   pictures can print in several color schemes (Baby Shower's boy, girl and surprise presets).
+- In the caller's **Game Setup**, each theme is a tile showing one of its pictures (`theme.json` →
+  `thumb`, a picture name; otherwise its first picture). A theme with several presets also needs a
+  short `name` and `note` on each preset (`"name": "Girl", "note": "It's a girl"`): they label
+  the set's card or row there and on the start screen.
 - No `stroke-dasharray` or `opacity` in pictures (they bloat the PDFs); use solid tints.
 - Only the theme's own palette.
 - No copyrighted characters, logos or brands.
@@ -105,5 +109,5 @@ those. It's fine if your PR includes them anyway.
 - The owner checks a sample page of the cards, the master sheet and the
   pictures.
 - Expect small requests, like making a picture easier to tell apart.
-- Once merged, your set appears in the online caller's **Theme / Version**
-  list for everyone.
+- Once merged, your set appears in the online caller's **Game Setup** gallery
+  for everyone.
