@@ -2963,6 +2963,7 @@ $('openBtn').onclick = () => $('file').click();
 function fileError(msg) { $('fileErr').textContent = msg; $('fileErr').hidden = !msg; if (msg) $('file').value = ''; }
 $('file').onchange = async () => {
   const f = $('file').files[0]; if (!f) return;
+  fileError('');   // clear an old message now, not after the read
   let text = null;
   try { text = await f.text(); } catch (e) {}
   openGameText(text, f.name);
