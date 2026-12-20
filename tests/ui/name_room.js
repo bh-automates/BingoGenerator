@@ -23,7 +23,8 @@ async function test(t) {
       const cs = getComputedStyle(span); ctx.font = cs.fontWeight + ' ' + cs.fontSize + ' "' + font + '"';
       const m = ctx.measureText(word), box = el.getBoundingClientRect();
       const below = box.bottom - base, above = base - box.top;
-      if (m.actualBoundingBoxDescent > below + 0.5 || m.actualBoundingBoxAscent > above + 0.5)
+      // measureText rounds ink up to whole pixels, so allow 1 px
+      if (m.actualBoundingBoxDescent > below + 1 || m.actualBoundingBoxAscent > above + 1)
         bad.push(font + ' "' + span.textContent + '": ink ' + m.actualBoundingBoxAscent.toFixed(1) + '/' + m.actualBoundingBoxDescent.toFixed(1) + ' room ' + above.toFixed(1) + '/' + below.toFixed(1));
       const fact = $('sNow').querySelector('.s-fact');
       if (fact && fact.offsetParent && box.bottom > fact.getBoundingClientRect().top + 0.5) hit.push(font + ' "' + span.textContent + '"');

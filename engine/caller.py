@@ -1334,7 +1334,7 @@ body.player{background:var(--bg)}
    (the system font on a Mac reaches well below Inter), so the line box is the font's own height
    (line-height:normal, which covers its g, j, p, q, y), plus a little above for accented capitals
    (Á) and a hair below for ink that overshoots the font's own box. */
-.stage .s-call{line-height:normal;padding:.08em 0 .06em}
+.stage .s-call{line-height:normal;padding:.11em 0 .06em}
 .stage .s-call > span{flex:0 0 auto}
 .stage.dark input[type=range]{accent-color:var(--inner);color-scheme:dark}
 

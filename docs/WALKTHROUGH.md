@@ -392,7 +392,7 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   the test copy swaps out.
 - **The call's letters:** `.s-call` is `overflow:hidden` (a long name never spills), so its box must hold every
   letter. A fixed 1.05em line box was shorter than most fonts' letters (a Mac's system font reaches far below
-  Inter), so it uses `line-height:normal` (the font's own height, covering g, j, p, q, y) plus `padding: .08em 0
+  Inter), so it uses `line-height:normal` (the font's own height, covering g, j, p, q, y) plus `padding: .11em 0
   .06em` for accented capitals and ink past the font's box. Test `name_room` measures each name's ink from the
   real baseline in four fonts (Inter, DejaVu Sans, Fira Sans, FreeSans) at 8 sizes, and checks the box ends above
   the fun fact.
