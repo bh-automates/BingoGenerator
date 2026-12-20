@@ -390,6 +390,10 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   `#wipeBtn.armed`, red like New Game, for 3 s) also removes every
   `bingo-caller:` / `bingo-player:` key. The reload goes through `goTo`, which
   the test copy swaps out.
+- **The call's letters:** `.s-call` is `overflow:hidden` (a long name never spills) with a 1.05em line box, but
+  letters reach about 1.2em, so it has `padding: .05em 0 .15em`: room below for g, j, p, q, y, which also lifts
+  the name a little, and a hair above for accents (test `name_room` checks the box covers the font's ascent and
+  descent at every size).
 - **The call:** `fitName()` shrinks a long picture name until `.s-call` no longer
   overflows (the name's span never shrinks, so the overflow is measurable);
   the fun fact is a fixed box `2.6 × --ffs` tall whenever facts are on (even
@@ -449,6 +453,9 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   browser uses its own. The choice, speed and pause are saved under
   `bingo-caller:voice3`; speed and pause carry over from the older keys, the
   voice choice doesn't, so everyone starts on Device Default.
+- **Key hints in Controls:** each setting shows its key as a `.kh` chip after its name, and the drawer's
+  buttons show theirs (R, Z, Q, E); `aria-hidden`, and hidden on touch screens like every `.kh`. Test
+  `controls_keys` presses each key shown and checks it flips that same setting.
 - **Keyboard:** one `keydown` handler. It ignores keys while you're typing in
   a field or holding Ctrl, Cmd or Alt, so browser shortcuts still work.
   Letter keys are matched case-free (`lk`) and all sit under the left hand.
