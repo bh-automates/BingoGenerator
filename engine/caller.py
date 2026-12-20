@@ -1097,7 +1097,9 @@ body.player{background:var(--bg)}
 
 /* review fixes: pop-ups stay light cards in Dark Presenter, so give them dark text */
 .stage.dark .help .card,.stage.dark .s-card-in,.stage.dark .s-drawer,.stage.dark .qrbig{color:var(--ink)}
-.s-drawer .gbtns .kh{display:none}
+/* key hints in Controls: after each setting's name, and on its buttons (hidden on touch screens, see .kh) */
+.srow .sname .kh{margin-left:8px;vertical-align:2px}
+.stage.dark .kh{border-color:var(--sline);color:var(--smuted)}
 .s-drawer .gbtns .btn{white-space:nowrap}
 @media (max-height:520px){.s-card.bingo .s-bigb{font-size:40px}.s-card.bingo #sCardT{font-size:16px;margin:4px 0}}
 
@@ -1328,6 +1330,9 @@ body.player{background:var(--bg)}
 @media (orientation:landscape) and (max-height:520px){.stage .s-top .words{padding-right:240px}}
 
 .stage .s-call{white-space:nowrap;max-width:100%;overflow:hidden;flex:0 0 auto}   /* never squeezed: the picture gives way (fitHalo) */
+/* the line box is only 1.05em, but letters reach about 1.2em: room below for g, j, p, q, y (which nudges the
+   name up a little) and a hair above for accents, so overflow:hidden never cuts a letter */
+.stage .s-call{padding:.05em 0 .15em}
 .stage .s-call > span{flex:0 0 auto}
 .stage.dark input[type=range]{accent-color:var(--inner);color-scheme:dark}
 
@@ -1560,7 +1565,7 @@ body.player .player{display:flex;flex-direction:column;position:relative}
     <div class="dcol"><h3><button type="button" class="tog" data-sec="call" aria-expanded="true"><span class="tri"></span>Call Settings</button></h3><div id="dCall">
       <div class="secbody" id="callBody">
         <div class="srow">
-          <label class="stext" for="auto"><span class="sname">Auto-Call</span><span class="shint">Calls the next picture on a timer</span></label>
+          <label class="stext" for="auto"><span class="sname">Auto-Call<span class="kh" aria-hidden="true">A</span></span><span class="shint">Calls the next picture on a timer</span></label>
           <button class="chip" id="secsChip" type="button" aria-expanded="false" aria-controls="secsPick" title="How often to call">Every 6s<span class="chev">▾</span></button>
           <input type="checkbox" class="switch" id="auto" aria-label="Auto-Call">
         </div>
@@ -1570,7 +1575,7 @@ body.player .player{display:flex;flex-direction:column;position:relative}
           <div class="rng"><input type="range" id="secs" min="3" max="15" value="6" aria-label="Seconds between calls"><span id="secsv">6s</span></div>
         </div>
         <div class="srow">
-          <label class="stext" for="speak"><span class="sname">Read Calls Aloud</span><span class="shint" id="speakHint">Says the letter, then the picture</span></label>
+          <label class="stext" for="speak"><span class="sname">Read Calls Aloud<span class="kh" aria-hidden="true">V</span></span><span class="shint" id="speakHint">Says the letter, then the picture</span></label>
           <button class="chip" id="voiceBtn" type="button" aria-expanded="false" aria-controls="voice">{{i:sliders}}Voice</button>
           <input type="checkbox" class="switch" id="speak" checked aria-label="Read Calls Aloud">
         </div>
@@ -1580,10 +1585,10 @@ body.player .player{display:flex;flex-direction:column;position:relative}
           <label>Pause Between Letter and Picture<span class="rng"><input type="range" id="gap" min="0.2" max="1.5" step="0.1" value="0.5"><span id="gapV">0.5 s</span></span></label>
           <div><button class="btn sm" id="voiceTest" type="button">{{i:volume}}Test Voice</button></div>
         </div>
-        <label class="srow" id="factsLine"><span class="stext"><span class="sname">Fun Facts</span><span class="shint">Shown under the picture, never read aloud</span></span><input type="checkbox" class="switch" id="showFacts" checked></label>
-        <label class="srow presenter-only"><span class="stext"><span class="sname">Show Bingo Count</span><span class="shint">The bingos pill in the top bar</span></span><input type="checkbox" class="switch" id="sShowCount" checked></label>
-        <label class="srow"><span class="stext"><span class="sname">Chime on Bingo</span><span class="shint">Sound and banner when a card wins</span></span><input type="checkbox" class="switch" id="chime" checked></label>
-        <label class="srow presenter-only"><span class="stext"><span class="sname">Bingo Pop-Up</span><span class="shint">Confetti and the winning card fill the screen; off shows a small banner</span></span><input type="checkbox" class="switch" id="sBingoPop"></label>
+        <label class="srow" id="factsLine"><span class="stext"><span class="sname">Fun Facts<span class="kh" aria-hidden="true">S</span></span><span class="shint">Shown under the picture, never read aloud</span></span><input type="checkbox" class="switch" id="showFacts" checked></label>
+        <label class="srow presenter-only"><span class="stext"><span class="sname">Show Bingo Count<span class="kh" aria-hidden="true">B</span></span><span class="shint">The bingos pill in the top bar</span></span><input type="checkbox" class="switch" id="sShowCount" checked></label>
+        <label class="srow"><span class="stext"><span class="sname">Chime on Bingo<span class="kh" aria-hidden="true">C</span></span><span class="shint">Sound and banner when a card wins</span></span><input type="checkbox" class="switch" id="chime" checked></label>
+        <label class="srow presenter-only"><span class="stext"><span class="sname">Bingo Pop-Up<span class="kh" aria-hidden="true">P</span></span><span class="shint">Confetti and the winning card fill the screen; off shows a small banner</span></span><input type="checkbox" class="switch" id="sBingoPop"></label>
       </div>
 </div></div>
     <div class="dcol"><h3><button type="button" class="tog" data-sec="game" aria-expanded="true"><span class="tri"></span>Game Settings</button></h3><div id="dGame">
@@ -1597,13 +1602,13 @@ body.player .player{display:flex;flex-direction:column;position:relative}
           <label class="ptile" title="The outside edge"><input type="checkbox" id="winFrame">{{p:frame}}<span>Picture Frame</span></label>
           <label class="ptile" title="Every square"><input type="checkbox" id="winAll">{{p:cover}}<span>Cover All</span></label>
         </div>
-        <label class="srow presenter-only"><span class="stext"><span class="sname">Dark Mode</span><span class="shint">Easier on the eyes in a dim room or on a TV</span></span><input type="checkbox" class="switch" id="sDark"></label>
-        <div class="presenter-only d-players"><button class="btn" id="dQr" type="button">{{i:qr}}Player Cards QR Code</button></div>
+        <label class="srow presenter-only"><span class="stext"><span class="sname">Dark Mode<span class="kh" aria-hidden="true">D</span></span><span class="shint">Easier on the eyes in a dim room or on a TV</span></span><input type="checkbox" class="switch" id="sDark"></label>
+        <div class="presenter-only d-players"><button class="btn" id="dQr" type="button" title="Player Cards QR Code (R)">{{i:qr}}Player Cards QR Code <span class="kh" aria-hidden="true">R</span></button></div>
         <div class="row gbtns">
           <button class="btn" id="undo" type="button">{{i:undo}}Undo Last Call <span class="kh">Z</span></button>
           <button class="btn warn" id="reset" type="button" aria-label="New Game">{{i:restart}}<span class="rl"><span class="ra">New Game</span><span class="rb">Clear Boards?</span></span> <span class="kh">Q</span></button>
         </div>
-        <div class="presenter-only d-players d-setup"><button class="btn" id="sSetup" type="button" aria-expanded="false" aria-controls="info" title="Game Setup (E)">{{i:gear}}Game Setup</button></div>
+        <div class="presenter-only d-players d-setup"><button class="btn" id="sSetup" type="button" aria-expanded="false" aria-controls="info" title="Game Setup (E)">{{i:gear}}Game Setup <span class="kh" aria-hidden="true">E</span></button></div>
       </div>
 </div></div>
     </div>
