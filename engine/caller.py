@@ -1330,9 +1330,11 @@ body.player{background:var(--bg)}
 @media (orientation:landscape) and (max-height:520px){.stage .s-top .words{padding-right:240px}}
 
 .stage .s-call{white-space:nowrap;max-width:100%;overflow:hidden;flex:0 0 auto}   /* never squeezed: the picture gives way (fitHalo) */
-/* the line box is only 1.05em, but letters reach about 1.2em: room below for g, j, p, q, y (which nudges the
-   name up a little) and a hair above for accents, so overflow:hidden never cuts a letter */
-.stage .s-call{padding:.05em 0 .15em}
+/* overflow:hidden must never cut a letter. A fixed 1.05em line box is shorter than most fonts' letters
+   (the system font on a Mac reaches well below Inter), so the line box is the font's own height
+   (line-height:normal, which covers its g, j, p, q, y), plus a little above for accented capitals
+   (Á) and a hair below for ink that overshoots the font's own box. */
+.stage .s-call{line-height:normal;padding:.08em 0 .06em}
 .stage .s-call > span{flex:0 0 auto}
 .stage.dark input[type=range]{accent-color:var(--inner);color-scheme:dark}
 

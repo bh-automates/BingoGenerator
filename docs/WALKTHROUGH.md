@@ -390,10 +390,12 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   `#wipeBtn.armed`, red like New Game, for 3 s) also removes every
   `bingo-caller:` / `bingo-player:` key. The reload goes through `goTo`, which
   the test copy swaps out.
-- **The call's letters:** `.s-call` is `overflow:hidden` (a long name never spills) with a 1.05em line box, but
-  letters reach about 1.2em, so it has `padding: .05em 0 .15em`: room below for g, j, p, q, y, which also lifts
-  the name a little, and a hair above for accents (test `name_room` checks the box covers the font's ascent and
-  descent at every size).
+- **The call's letters:** `.s-call` is `overflow:hidden` (a long name never spills), so its box must hold every
+  letter. A fixed 1.05em line box was shorter than most fonts' letters (a Mac's system font reaches far below
+  Inter), so it uses `line-height:normal` (the font's own height, covering g, j, p, q, y) plus `padding: .08em 0
+  .06em` for accented capitals and ink past the font's box. Test `name_room` measures each name's ink from the
+  real baseline in four fonts (Inter, DejaVu Sans, Fira Sans, FreeSans) at 8 sizes, and checks the box ends above
+  the fun fact.
 - **The call:** `fitName()` shrinks a long picture name until `.s-call` no longer
   overflows (the name's span never shrinks, so the overflow is measurable);
   the fun fact is a fixed box `2.6 × --ffs` tall whenever facts are on (even
