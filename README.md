@@ -1,5 +1,10 @@
 # BingoGenerator
 
+************************************************************
+Play the latest version at this link:
+https://bh-automates.github.io/BingoGenerator/
+************************************************************
+
 Printable **picture bingo** for any theme. One command makes:
 
 - **Bingo cards:** 2 per letter-size sheet with a cut line. Every card is different.
