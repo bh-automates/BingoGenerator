@@ -1,9 +1,9 @@
 # BingoGenerator
 
-************************************************************
-Play the latest version at this link:
-https://bh-automates.github.io/BingoGenerator/
-************************************************************
+A themed-bingo caller with images/objects for bingo squares. Play digital, paper, or hybrid
+
+**Play it:** https://bh-automates.github.io/BingoGenerator/
+
 
 Printable **picture bingo** for any theme. One command makes:
 
