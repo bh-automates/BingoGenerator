@@ -52,6 +52,9 @@ request**). `docs/WALKTHROUGH.md` explains how icons, scenes and settings work.
 
 **Pictures**
 - 100×100 canvas, simple and bold, readable at about 0.6 inch.
+- Keep drawings light: every picture is built into the caller page that each guest's phone
+  downloads, and the checks hold that page under a size limit. A typical theme adds about
+  0.1 MB; if "page size" fails on your pull request, simplify the heaviest drawings.
 - One consistent drawing style per theme, written down in `theme.json` →
   `drawing.style`. A theme may offer several complete looks of the same pictures
   (`STYLES` in `icons.py`, picked by a preset's `style`, like Standard Bingo's

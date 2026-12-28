@@ -168,15 +168,41 @@ def pattern_glyph(cells):
     return f'<svg class="pat" viewBox="0 0 21 21" aria-hidden="true">{rects}</svg>'
 
 
-_ROW = set(range(10, 15))
-PATTERNS = {
-    "line": _ROW,
-    "corners": {0, 4, 20, 24},
-    "cover": set(range(25)),
-    "x": {0, 6, 12, 18, 24, 4, 8, 16, 20},
-    "plus": _ROW | {2, 7, 17, 22},
-    "frame": {i for i in range(25) if i // 5 in (0, 4) or i % 5 in (0, 4)},
-}
+# The win patterns: ONE table, one row per pattern. Every place a pattern shows up is made from
+# its row, so they can't drift apart:
+#   id     the tile's checkbox in Game Settings > Win With (also its name in the saved choices)
+#   key    its word in a player link (?win=line,x) and in {{p:key}} in the template
+#   name   on the tile and the Winners tab      says  in messages ("Card 7 has an X")
+#   tip    the tile's hover text                on    ticked the first time the app is opened
+#   cells  the squares, numbered 0-24 left to right, top to bottom: the tile's little picture
+#          lights them and the app judges them
+#   any_line  only Line: the picture shows `cells` (the middle row), and any row, column or
+#          diagonal wins
+# A new pattern is a new row here: the tile, its picture, the player link and the messages follow
+# (tests/ui/patterns.js then checks its picture against the squares judged). Only Line's "2 lines"
+# wording and its any-row-column-or-diagonal rule (LINES, in the page) live outside this table.
+WIN_PATTERNS = [
+    {"id": "winLine", "key": "line", "name": "Line", "says": "a line", "tip": "A row, column or diagonal",
+     "cells": [10, 11, 12, 13, 14], "any_line": True, "on": True},
+    {"id": "winCorners", "key": "corners", "name": "Four Corners", "says": "Four Corners", "tip": "The four corner squares",
+     "cells": [0, 4, 20, 24]},
+    {"id": "winX", "key": "x", "name": "X", "says": "an X", "tip": "Both diagonals",
+     "cells": [0, 6, 12, 18, 24, 4, 8, 16, 20]},
+    {"id": "winPlus", "key": "plus", "name": "Plus", "says": "a Plus", "tip": "Middle row and middle column",
+     "cells": [10, 11, 12, 13, 14, 2, 7, 17, 22]},
+    {"id": "winFrame", "key": "frame", "name": "Picture Frame", "says": "a Picture Frame", "tip": "The outside edge",
+     "cells": [i for i in range(25) if i // 5 in (0, 4) or i % 5 in (0, 4)]},
+    {"id": "winAll", "key": "cover", "name": "Cover All", "says": "Cover All", "tip": "Every square",
+     "cells": list(range(25))},
+]
+
+
+def win_tiles():
+    """The Win With tiles in Game Settings, one per row of WIN_PATTERNS."""
+    return "\n".join(
+        '          <label class="ptile" title="%s"><input type="checkbox" id="%s"%s>%s<span>%s</span></label>'
+        % (w["tip"], w["id"], " checked" if w.get("on") else "", pattern_glyph(set(w["cells"])), w["name"])
+        for w in WIN_PATTERNS)
 
 
 def caller_html(games_by_theme, library=False, source=None, page_dir="", pwa=False, featured=None):
@@ -196,10 +222,12 @@ def caller_html(games_by_theme, library=False, source=None, page_dir="", pwa=Fal
     html = TEMPLATE
     for name in UI_ICONS:
         html = html.replace("{{i:" + name + "}}", icon(name))
-    for name, cells in PATTERNS.items():
-        html = html.replace("{{p:" + name + "}}", pattern_glyph(cells))
+    html = html.replace("__WIN_TILES__", win_tiles())
+    for w in WIN_PATTERNS:   # the same little pictures anywhere else the template asks for one
+        html = html.replace("{{p:" + w["key"] + "}}", pattern_glyph(set(w["cells"])))
     return (html.replace("__HEAD__", head).replace("__CK__", _mask(UI_ICONS["check"])).replace("__STAR__", STAR_MASK)
-                .replace("__ICONS__", json.dumps(UI_ICONS)).replace("__QR__", QR_JS).replace("__DATA__", payload).replace("__TITLE__", title))
+                .replace("__ICONS__", json.dumps(UI_ICONS)).replace("__QR__", QR_JS)
+                .replace("__WINS__", json.dumps([{k: v for k, v in w.items() if k != "tip"} for w in WIN_PATTERNS])).replace("__DATA__", payload).replace("__TITLE__", title))
 
 
 FAVICON = '<link rel="icon" href="__FAV__">\n'
@@ -457,7 +485,7 @@ body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
 .s-mb .t:not(.on) svg{opacity:.45;filter:grayscale(.5)}
 .s-cg div.win{background:var(--outer);border-color:var(--outer);color:#fff}
 .s-cg div.win::after{content:"";display:inline-block;width:9px;height:9px;margin-left:2px;background:currentColor;-webkit-mask:var(--star) center/contain no-repeat;mask:var(--star) center/contain no-repeat}
-.s-note{font-size:clamp(13px,1.1vw,16px);color:var(--muted);margin:6px 0 0;font-weight:600}
+.s-note{font-size:clamp(13px,1.1vw,16px);color:var(--smuted,var(--muted));margin:6px 0 0;font-weight:600}
 
 /* while the status panel is showing, "Last called" is compact (3 items) to give it room */
 
@@ -703,7 +731,7 @@ body{background:var(--bg);font-feature-settings:"cv11","ss01"}
 .btn.iconbtn .i{width:22px;height:22px}
 /* keyboard hints: only where there's a keyboard */
 .kh{font-size:11px;font-weight:600;line-height:1;padding:3px 6px;border-radius:5px;border:1px solid #D6D2CA;color:var(--muted)}
-.btn.primary .kh{border-color:rgba(255,255,255,.45);color:rgba(255,255,255,.85)}
+.btn.primary .kh{border-color:rgba(255,255,255,.45);color:rgba(255,255,255,.92)}
 .btn.warn .kh{border-color:#F0C3CB;color:#B00D27}
 #reset.armed .kh{display:none}
 @media (hover:none) and (pointer:coarse),(max-width:600px){.kh{display:none}}
@@ -1100,6 +1128,7 @@ body.player{background:var(--bg)}
 /* key hints in Controls: after each setting's name, and on its buttons (hidden on touch screens, see .kh) */
 .srow .sname .kh{margin-left:8px;vertical-align:2px}
 .stage.dark .kh{border-color:var(--sline);color:var(--smuted)}
+.stage.dark .btn.primary .kh{border-color:rgba(255,255,255,.45);color:rgba(255,255,255,.92)}   /* on the green button: as in light */
 .s-drawer .gbtns .btn{white-space:nowrap}
 @media (max-height:520px){.s-card.bingo .s-bigb{font-size:40px}.s-card.bingo #sCardT{font-size:16px;margin:4px 0}}
 
@@ -1280,7 +1309,7 @@ body.player{background:var(--bg)}
 /* names off (numbers): the letter sits inside the pill, before the picture, like the call itself */
 .s-cl span.in{padding-left:5px;gap:5px}
 .s-cl span.in b{position:static;flex:0 0 auto;width:24px;height:24px;padding:0;border-radius:6px;font:900 15px/24px Bitter,Georgia,serif;box-shadow:none}
-.s-cl small{font-size:11px;color:var(--smuted);font-weight:500}
+.s-cl small{font-size:11px;color:color-mix(in srgb,var(--smuted) 85%,var(--sink));font-weight:500}   /* a touch darker than muted: it sits on a letter tint */
 .stage.dark .s-cl span{background:color-mix(in srgb,var(--c) 26%,var(--sface))}
 .stage.dark .s-cl b{color:#fff}
 /* Master with names */
@@ -1597,12 +1626,7 @@ body.player .player{display:flex;flex-direction:column;position:relative}
       <div class="secbody" id="gameBody">
         <div class="sublbl">Win With <span>· pick one or more</span></div>
         <div class="wins" id="winsBox">
-          <label class="ptile" title="A row, column or diagonal"><input type="checkbox" id="winLine" checked>{{p:line}}<span>Line</span></label>
-          <label class="ptile" title="The four corner squares"><input type="checkbox" id="winCorners">{{p:corners}}<span>Four Corners</span></label>
-          <label class="ptile" title="Both diagonals"><input type="checkbox" id="winX">{{p:x}}<span>X</span></label>
-          <label class="ptile" title="Middle row and middle column"><input type="checkbox" id="winPlus">{{p:plus}}<span>Plus</span></label>
-          <label class="ptile" title="The outside edge"><input type="checkbox" id="winFrame">{{p:frame}}<span>Picture Frame</span></label>
-          <label class="ptile" title="Every square"><input type="checkbox" id="winAll">{{p:cover}}<span>Cover All</span></label>
+__WIN_TILES__
         </div>
         <label class="srow presenter-only"><span class="stext"><span class="sname">Dark Mode<span class="kh" aria-hidden="true">D</span></span><span class="shint">Easier on the eyes in a dim room or on a TV</span></span><input type="checkbox" class="switch" id="sDark"></label>
         <div class="presenter-only d-players"><button class="btn" id="dQr" type="button" title="Player Cards QR Code (R)">{{i:qr}}Player Cards QR Code <span class="kh" aria-hidden="true">R</span></button></div>
@@ -1777,17 +1801,64 @@ const DATA = __DATA__;
 const IC = __ICONS__;
 const ic = n => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + IC[n] + '</svg>';
 const $ = id => document.getElementById(id);
+const WINS = __WINS__;   // the win patterns, one row each (WIN_PATTERNS in caller.py)
+const VIEWS = ['board', 'called', 'cards', 'wins'];   // the tabs, in the order ` steps through them
+
+// Everything this browser remembers: ONE table, one row per saved thing.
+//   name: [storage key, value when nothing is saved, test a saved value must pass]
+// A key that ends in ':' is followed by a set or theme id (the "tail" in store.get/set/del).
+// With no test, a saved value must be the same kind as the row's default (on/off, number, text,
+// list or record). A value that fails - damaged, or left there by something else - reads as the
+// default, so bad saved data can never stop the page, and the next save puts a good one over it.
+// Old data must keep loading: never rename a key, and keep older shapes passing their test.
+const kind = v => v === null ? 'null' : Array.isArray(v) ? 'list' : typeof v;
+// a record whose named fields, where it has them, are each of the kind given
+const rec = fields => v => kind(v) === 'object' && Object.keys(fields).every(f => v[f] === undefined || kind(v[f]) === fields[f]);
+const isText = v => typeof v === 'string';
+const GAME_REC = rec({called: 'list', scene: 'number', round: 'number', at: 'number'});
+const SAVED = {
+  game:       ['bingo-caller:', {}, v => Array.isArray(v) || GAME_REC(v)],   // + KEY(): the calls so far (a bare list is the oldest format)
+  gamePrev:   ['bingo-caller:', null, GAME_REC],                               // + KEY():prev: an old game set aside, for Restore
+  last:       ['bingo-caller:last', null, isText],                             // the set to reopen
+  themeSet:   ['bingo-caller:themeSet:', null, isText],                        // + theme: the set last used in that theme
+  voiceV1:    ['bingo-caller:voice', {}, rec({rate: 'number', gap: 'number'})],     // two older versions' voice settings: only their
+  voiceV2:    ['bingo-caller:voice2', {}, rec({rate: 'number', gap: 'number'})],    //   speed and pause are read; never written
+  voice:      ['bingo-caller:voice3', {}, rec({voice: 'string', rate: 'number', gap: 'number'})],
+  view:       ['bingo-caller:stageView', VIEWS[0], v => VIEWS.includes(v)],     // first run: tab 1 (Master), so a new caller sees the game
+  viewShown:  ['bingo-caller:stageShow', true],
+  bingoPop:   ['bingo-caller:bingoPop', false],
+  dark:       ['bingo-caller:stageDark', false],
+  showCount:  ['bingo-caller:stageShowCount', true],
+  wins:       ['bingo-caller:wins', Object.fromEntries(WINS.filter(w => w.on).map(w => [w.id, true]))],
+  chime:      ['bingo-caller:chime', true],
+  facts:      ['bingo-caller:facts', true],
+  collapsed:  ['bingo-caller:collapsed', {}],
+  marks:      ['bingo-player:', null, v => Array.isArray(v) || rec({marks: 'list', at: 'number'})(v)],   // + set id:card number (a bare list is the oldest format)
+  card:       ['bingo-player:card:', 0],      // + set id: the player's card number
+  card2:      ['bingo-player:card2:', 0],     // + set id: their second card
+  playerHead: ['bingo-player:head', true]
+};
 const store = {
-  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
-  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  key(name, tail) { return SAVED[name][0] + (tail || ''); },
+  get(name, tail) {
+    const [, def, ok] = SAVED[name];
+    const fresh = () => def && typeof def === 'object' ? JSON.parse(JSON.stringify(def)) : def;   // a new copy each time
+    try {
+      const raw = localStorage.getItem(store.key(name, tail));
+      if (raw === null) return fresh();
+      const v = JSON.parse(raw);
+      return (ok ? ok(v) : kind(v) === kind(def)) ? v : fresh();
+    } catch (e) { return fresh(); }
+  },
+  set(name, v, tail) { try { localStorage.setItem(store.key(name, tail), JSON.stringify(v)); } catch (e) {} },
+  del(name, tail) { try { localStorage.removeItem(store.key(name, tail)); } catch (e) {} }
 };
 // Letter colour for SMALL text: a touch darker so it stays readable (e.g. the gold N).
 const tc = L => 'color-mix(in srgb,' + G.letter_colors[L] + ' 78%, black)';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 let G = null, T = null, letterOf = {}, ALL = [], called = [], sceneIx = 0, timer = null, armed = null;
-const KEY = () => 'bingo-caller:' + G.id + ':' + ALL.length + ':' + G.cards.length;
+const KEY = () => G.id + ':' + ALL.length + ':' + G.cards.length;   // the tail of this game's rows in SAVED
 let factRound = 0;   // which fun fact each picture shows; moves on with every New game
 // A saved game with no calls for STALE_MS (or saved before games carried a time) is from an earlier
 // party: the caller opens on a new game, and the old one waits under KEY():prev with a Restore
@@ -1798,14 +1869,14 @@ let savedAt = 0, restoreGame = null, autoPick = false;
 const isOld = at => !(at > Date.now() - STALE_MS);
 const save = () => {
   savedAt = Date.now();
-  store.set(KEY(), {called, scene: sceneIx, round: factRound, at: savedAt});
-  if (called.length && DATA.library) store.set('bingo-caller:last', G.id);   // a game being played is the one to reopen
-  if (called.length >= KEEP_PREV && restoreGame) { restoreGame = null; store.del(KEY() + ':prev'); }   // the new game is under way
+  store.set('game', {called, scene: sceneIx, round: factRound, at: savedAt}, KEY());
+  if (called.length && DATA.library) store.set('last', G.id);   // a game being played is the one to reopen
+  if (called.length >= KEEP_PREV && restoreGame) { restoreGame = null; store.del('gamePrev', KEY() + ':prev'); }   // the new game is under way
 };
 function freshIfOld() {
   if (document.body.classList.contains('player') || !called.length || !isOld(savedAt)) return false;
   restoreGame = {called: called.slice(), scene: sceneIx, round: factRound, at: savedAt};
-  store.set(KEY() + ':prev', restoreGame);
+  store.set('gamePrev', restoreGame, KEY() + ':prev');
   stopAuto(); called = []; prevWinners = new Set();
   sceneIx = (sceneIx + 1) % Math.max(1, T.scenes.length); factRound++; save();
   return true;
@@ -1814,12 +1885,12 @@ function freshIfOld() {
 // (never set it aside from this tab's stale copy); otherwise set this tab's game aside if it's old.
 function recheckSaved() {
   if (!G || document.body.classList.contains('player')) return;
-  if ((store.get(KEY(), {}).at || 0) > savedAt) { load(G); return; }
+  if ((store.get('game', KEY()).at || 0) > savedAt) { load(G); return; }
   if (freshIfOld()) { $('toast').classList.remove('show'); setClearAsk(false); showScene(); render(false); }
 }
 function restoreLast() {
   if (!restoreGame) return;
-  const r = restoreGame; restoreGame = null; store.del(KEY() + ':prev');
+  const r = restoreGame; restoreGame = null; store.del('gamePrev', KEY() + ':prev');
   called = r.called.filter(n => letterOf[n]); sceneIx = r.scene || 0; factRound = r.round || 0;
   prevWinners = new Set(); save(); showScene(); render(false);
   flash('Last Game Restored · ' + called.length + ' called');
@@ -1861,10 +1932,10 @@ function load(game) {
   $('pathEx').textContent = 'library/' + G.theme + '/generations/my-set/';
   letterOf = {}; G.letters.forEach(L => G.columns[L].forEach(n => letterOf[n] = L));
   ALL = Object.keys(letterOf);
-  const saved = store.get(KEY(), {});
+  const saved = store.get('game', KEY());
   called = (Array.isArray(saved) ? saved : (saved.called || [])).filter(n => letterOf[n]);
   sceneIx = saved.scene || 0; factRound = saved.round || 0; savedAt = saved.at || 0;
-  const prev = store.get(KEY() + ':prev', null);
+  const prev = store.get('gamePrev', KEY() + ':prev');
   restoreGame = called.length < KEEP_PREV && prev && Array.isArray(prev.called) && prev.called.length ? prev : null;
   freshIfOld();
   showScene();
@@ -1872,8 +1943,8 @@ function load(game) {
   $('factsLine').hidden = !(G.facts && Object.keys(G.facts).length);   // only for themes that have facts
   prevWinners = new Set();
   if (!autoPick) {   // remember the choice (this month's automatic game waits for a choice or a call)
-    store.set('bingo-caller:last', G.id);
-    if (G.theme) store.set('bingo-caller:themeSet:' + G.theme, G.id);
+    store.set('last', G.id);
+    if (G.theme) store.set('themeSet', G.id, G.theme);
   }
   renderPick();
   showPrint();
@@ -1921,8 +1992,8 @@ const baseName = v => v.name.replace(/\s*\(.*$/, '').trim();          // "Flo (E
 const recRank = v => { const i = RECOMMENDED.findIndex(r => baseName(v).toLowerCase() === r.toLowerCase()); return i < 0 ? 99 : i; };
 const isHidden = v => HIDDEN.some(h => baseName(v).toLowerCase() === h.toLowerCase());
 // Saved under a new key so everyone starts on Device Default again (speed and pause carry over).
-const oldVs = Object.assign({}, store.get('bingo-caller:voice', {}), store.get('bingo-caller:voice2', {}));
-const vs = Object.assign({voice: '', rate: oldVs.rate || 0.9, gap: oldVs.gap || 0.5}, store.get('bingo-caller:voice3', {}));   // '' = Device Default
+const oldVs = Object.assign({}, store.get('voiceV1'), store.get('voiceV2'));
+const vs = Object.assign({voice: '', rate: oldVs.rate || 0.9, gap: oldVs.gap || 0.5}, store.get('voice'));   // '' = Device Default
 let voices = [];
 // The list: Device Default first (the device's own voice: always plays, offline too), then the
 // voices on this device, then streamed voices (Chrome's "Google …" voices come from Google's
@@ -1974,7 +2045,7 @@ function currentVoice() {
   const v = val && all.find(x => x.voiceURI === val);
   return v || deviceVoice(all);
 }
-function saveVoice() { store.set('bingo-caller:voice3', vs); }
+function saveVoice() { store.set('voice', vs); }
 $('rate').value = vs.rate; $('rateV').textContent = (+vs.rate).toFixed(2).replace(/0$/, '') + '×';
 $('gap').value = vs.gap; $('gapV').textContent = (+vs.gap).toFixed(1) + ' s';
 $('rate').oninput = () => { vs.rate = +$('rate').value; $('rateV').textContent = vs.rate.toFixed(2).replace(/0$/, '') + '×'; saveVoice(); };
@@ -2460,8 +2531,8 @@ function doneBar(done) {
 //   Cards   - every card number; bingos in red with a star. Sized to fit, no scrollbar.
 //   Winners - each card's first bingo, in order, ties flagged.
 //   Eye       - show / hide the panel.
-let sView = store.get('bingo-caller:stageView', 'board');   // first run: tab 1 (Master), so a new caller sees the game
-let sShow = store.get('bingo-caller:stageShow', true);
+let sView = store.get('view');
+let sShow = store.get('viewShown');
 // Biggest square cells that fit n items in a W x H box.
 function fitCells(n, W, H, gap) {
   let best = {cols: 1, size: 0};
@@ -2636,9 +2707,8 @@ $('sStatus').addEventListener('keydown', e => { const m = e.target.closest('.nam
 $('sCardX').onclick = $('sCardBack').onclick = () => { hideStageCard(); if (!$('stage').hidden) $('sNext').focus(); };
 $('sCard').onclick = e => { if (e.target === $('sCard')) hideStageCard(); };   // tap outside the card
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sCard').hidden) { e.stopImmediatePropagation(); e.preventDefault(); hideStageCard(); } }, true);
-const pickView = v => { const was = sShow; sView = v; sShow = true; store.set('bingo-caller:stageView', v); store.set('bingo-caller:stageShow', true); renderStageStatus(); if (!was) refitCall(); };
+const pickView = v => { const was = sShow; sView = v; sShow = true; store.set('view', v); store.set('viewShown', true); renderStageStatus(); if (!was) refitCall(); };
 // ` or ~ steps through 1-5: Master, Called, Cards, Winners, panel hidden, then Master again.
-const VIEWS = ['board', 'called', 'cards', 'wins'];
 function cycleView() {
   if (!sShow) pickView(VIEWS[0]);
   else if (sView === VIEWS[VIEWS.length - 1]) $('sEye').click();
@@ -2650,7 +2720,7 @@ $('sViewBoard').onclick = () => pickView('board');
 $('sViewCalled').onclick = () => pickView('called');
 // Showing or hiding the panel changes the call area's size: fit the picture and recent calls again.
 const refitCall = () => { fitName(); fitFact(); fitHalo(); placeRecent(); requestAnimationFrame(() => { fitHalo(); placeRecent(); }); };
-$('sEye').onclick = () => { sShow = !sShow; store.set('bingo-caller:stageShow', sShow); renderStageStatus(); refitCall(); };
+$('sEye').onclick = () => { sShow = !sShow; store.set('viewShown', sShow); renderStageStatus(); refitCall(); };
 // Re-fit when the window or panel changes size (e.g. the Controls drawer opens).
 let fitQueued = false;
 if ('ResizeObserver' in window) new ResizeObserver(() => { if (fitQueued) return; fitQueued = true; requestAnimationFrame(() => { fitQueued = false; renderStageStatus(); }); }).observe($('sStatus'));
@@ -2665,14 +2735,14 @@ document.addEventListener('keydown', e => {
 }, true);
 $('sDrawerX').onclick = () => { setDrawer(false); $('sCtl').focus(); };
 // "· # cards have bingo" on the presenter count line can be turned off (remembered).
-$('sBingoPop').checked = store.get('bingo-caller:bingoPop', false);
-$('sBingoPop').onchange = () => store.set('bingo-caller:bingoPop', $('sBingoPop').checked);
-$('sDark').checked = store.get('bingo-caller:stageDark', false);
+$('sBingoPop').checked = store.get('bingoPop');
+$('sBingoPop').onchange = () => store.set('bingoPop', $('sBingoPop').checked);
+$('sDark').checked = store.get('dark');
 const applyDark = () => $('stage').classList.toggle('dark', $('sDark').checked);
-$('sDark').onchange = () => { store.set('bingo-caller:stageDark', $('sDark').checked); applyDark(); };
+$('sDark').onchange = () => { store.set('dark', $('sDark').checked); applyDark(); };
 applyDark();
-$('sShowCount').checked = store.get('bingo-caller:stageShowCount', true);
-$('sShowCount').onchange = () => { store.set('bingo-caller:stageShowCount', $('sShowCount').checked); renderStageStatus(); };
+$('sShowCount').checked = store.get('showCount');
+$('sShowCount').onchange = () => { store.set('showCount', $('sShowCount').checked); renderStageStatus(); };
 // The caller screen (#stage): opened at start-up on every device; Full Screen is requestFullscreen on
 // it, so every pop-up and panel lives inside it.
 function openStage() {
@@ -2757,24 +2827,22 @@ document.addEventListener('keydown', e => {   // Esc closes Game Setup when it's
 const LINES = [];
 for (let i = 0; i < 5; i++) { LINES.push([0,1,2,3,4].map(c => i * 5 + c)); LINES.push([0,1,2,3,4].map(r => r * 5 + i)); }
 LINES.push([0,6,12,18,24]); LINES.push([4,8,12,16,20]);
-const CORNERS = [0, 4, 20, 24], ALL25 = [...Array(25).keys()];
-const X5 = [0, 6, 12, 18, 24, 4, 8, 16, 20], PLUS = [10, 11, 12, 13, 14, 2, 7, 17, 22];
-const FRAME = ALL25.filter(i => i < 5 || i >= 20 || i % 5 === 0 || i % 5 === 4);
-// Shape patterns: [checkbox id, link key, name in messages, cells]
-const SHAPES = [['winCorners', 'corners', 'Four Corners', CORNERS], ['winX', 'x', 'an X', X5], ['winPlus', 'plus', 'a Plus', PLUS],
-                ['winFrame', 'frame', 'a Picture Frame', FRAME], ['winAll', 'cover', 'Cover All', ALL25]];
-const WIN_IDS = ['winLine', 'winCorners', 'winX', 'winPlus', 'winFrame', 'winAll'];
-const savedWins = store.get('bingo-caller:wins', {winLine: true});
-WIN_IDS.forEach(id => { $(id).checked = !!savedWins[id]; $(id).onchange = () => { store.set('bingo-caller:wins', Object.fromEntries(WIN_IDS.map(k => [k, $(k).checked]))); updateWinners(false); renderPlayerQr(); renderStage(); }; });
+// Everything else about a pattern comes from its row in WINS (the WIN_PATTERNS table in caller.py).
+// Shape patterns (every pattern but Line): [checkbox id, link key, name in messages, cells]
+const SHAPES = WINS.filter(w => !w.any_line).map(w => [w.id, w.key, w.says, w.cells]);
+const LINE = WINS.find(w => w.any_line);   // the one pattern with many ways to win: any of LINES
+const WIN_IDS = WINS.map(w => w.id);
+const savedWins = store.get('wins');
+WIN_IDS.forEach(id => { $(id).checked = !!savedWins[id]; $(id).onchange = () => { store.set('wins', Object.fromEntries(WIN_IDS.map(k => [k, $(k).checked]))); updateWinners(false); renderPlayerQr(); renderStage(); }; });
 // Does a card win under the ticked conditions? Returns what it met and which squares.
 function evalCard(card, calledSet) {
   const cs = calledSet || new Set(called);
   const hit = card.map(n => n === null || cs.has(n));
   const full = cells => cells.every(i => hit[i]);
   const met = [], winCells = new Set();
-  if ($('winLine').checked) {
+  if ($(LINE.id).checked) {
     const lines = LINES.filter(full);
-    if (lines.length) { met.push(lines.length > 1 ? lines.length + ' lines' : 'a line'); lines.flat().forEach(i => winCells.add(i)); }
+    if (lines.length) { met.push(lines.length > 1 ? lines.length + ' lines' : LINE.says); lines.flat().forEach(i => winCells.add(i)); }
   }
   SHAPES.forEach(([id, , name, cells]) => { if ($(id).checked && full(cells)) { met.push(name); cells.forEach(i => winCells.add(i)); } });
   return {hit, met, winCells};
@@ -2796,12 +2864,10 @@ function updateWinners(flashNew) {
 function winLog() {
   const at = {}; called.forEach((n, i) => at[n] = i + 1);          // picture -> call number
   const pats = [];
-  if ($('winLine').checked) LINES.forEach(l => pats.push(['Line', l]));
-  if ($('winCorners').checked) pats.push(['Four Corners', CORNERS]);
-  if ($('winX').checked) pats.push(['X', X5]);
-  if ($('winPlus').checked) pats.push(['Plus', PLUS]);
-  if ($('winFrame').checked) pats.push(['Picture Frame', FRAME]);
-  if ($('winAll').checked) pats.push(['Cover All', ALL25]);
+  WINS.forEach(w => {
+    if (!$(w.id).checked) return;
+    if (w.any_line) LINES.forEach(l => pats.push([w.name, l])); else pats.push([w.name, w.cells]);
+  });
   const out = [];
   G.cards.forEach((card, i) => {
     const when = cells => Math.max(0, ...cells.map(c => card[c] === null ? 0 : (at[card[c]] || Infinity)));
@@ -2843,15 +2909,15 @@ function announceWinners(nos) {
   else toast(ic('trophy') + '<span>' + txt + '</span>');
   chime();
 }
-$('chime').checked = store.get('bingo-caller:chime', true);
-$('chime').onchange = () => store.set('bingo-caller:chime', $('chime').checked);
+$('chime').checked = store.get('chime');
+$('chime').onchange = () => store.set('chime', $('chime').checked);
 // Fun facts show under the picture name, and are never read aloud.
-$('showFacts').checked = store.get('bingo-caller:facts', true);
-$('showFacts').onchange = () => { store.set('bingo-caller:facts', $('showFacts').checked); renderStage(); };
+$('showFacts').checked = store.get('facts');
+$('showFacts').onchange = () => { store.set('facts', $('showFacts').checked); renderStage(); };
 
 // Collapsible sections: the triangle hides/shows a section; state remembered.
 const SECTIONS = {call: () => [$('callBody')], game: () => [$('gameBody')]};
-const collapsed = store.get('bingo-caller:collapsed', {});
+const collapsed = store.get('collapsed');
 function applySection(key) {
   const shut = !!collapsed[key];
   document.querySelectorAll('.tog[data-sec="' + key + '"]').forEach(b => b.setAttribute('aria-expanded', !shut));
@@ -2859,7 +2925,7 @@ function applySection(key) {
 }
 document.querySelectorAll('.tog[data-sec]').forEach(b => b.onclick = () => {
   const k = b.dataset.sec;
-  collapsed[k] = !collapsed[k]; store.set('bingo-caller:collapsed', collapsed); applySection(k);
+  collapsed[k] = !collapsed[k]; store.set('collapsed', collapsed); applySection(k);
 });
 Object.keys(SECTIONS).forEach(applySection);
 
@@ -2894,14 +2960,14 @@ function linkGame(want) {
   let cand = DATA.games.filter(g => g.theme === slug && (!preset || g.preset === preset));
   if (!cand.length) cand = DATA.games.filter(g => g.theme === slug);   // a style that isn't there: still that theme
   if (!cand.length) return null;
-  const last = cand.find(g => g.id === store.get('bingo-caller:themeSet:' + slug, null));
+  const last = cand.find(g => g.id === store.get('themeSet', slug));
   return last || cand.reduce((a, b) => picsOf(b) > picsOf(a) || (picsOf(b) === picsOf(a) && b.cards.length > a.cards.length) ? b : a);
 }
 function gameLink() {   // this page, opening on this exact set (just the theme when it has only one)
   const one = DATA.games.filter(g => g.theme === G.theme).length === 1;
   return playerBase() + '?theme=' + (one ? G.theme : G.id).split('/').map(encodeURIComponent).join('/');
 }
-function pickTheme(slug) { fillSets(slug, store.get('bingo-caller:themeSet:' + slug, null)); }
+function pickTheme(slug) { fillSets(slug, store.get('themeSet', slug)); }
 // The gallery and set box in Game Setup mirror #themeSel / #setSel (hidden), which stay the one
 // source of truth. A theme with one set shows a single line; styles with one length each show as
 // cards; otherwise each style is a row of picture-count chips (Standard Bingo).
@@ -3033,7 +3099,7 @@ function openGameText(text, fname) {
 // ---------- Player cards ----------
 // A player link is this page + ?play=<set id>&win=line,corners,cover. The player picks a card
 // number (the same cards as the printed ones), taps pictures as they're called, and sees BINGO.
-const WIN_KEYS = {winLine: 'line', winCorners: 'corners', winX: 'x', winPlus: 'plus', winFrame: 'frame', winAll: 'cover'};
+const WIN_KEYS = Object.fromEntries(WINS.map(w => [w.id, w.key]));
 function playerBase() {
   if (/^https?:$/.test(location.protocol)) return location.origin + location.pathname;
   const m = /github\.com\/([^/]+)\/([^/?#]+)/.exec((DATA.source || {}).repo || '');   // opened from a file: use GitHub Pages
@@ -3119,13 +3185,13 @@ $('plShare').onclick = () => { try { navigator.share({title: G.title + ' ' + G.s
 // The player's own screen. One card, or two side by side on a phone held sideways (upright, tabs
 // switch between them). PL.slots[k] = {no, marks:Set, at, won}; PL.cur = the card shown upright.
 let PL = null;
-const pKey = no => 'bingo-player:' + G.id + ':' + no;
-const SLOT_KEY = ['bingo-player:card:', 'bingo-player:card2:'];
+const pKey = no => G.id + ':' + no;        // the tail of a card's row in SAVED ('marks')
+const SLOT_KEY = ['card', 'card2'];       // the SAVED rows for the player's first and second card
 const sideways = () => matchMedia('(orientation:landscape)').matches;
 function playerEval(card, marks, wins) {
   const hit = card.map((n, i) => n === null || marks.has(i)), full = cells => cells.every(i => hit[i]);
   const met = [], winCells = new Set();
-  if (wins.includes('line')) { const ls = LINES.filter(full); if (ls.length) { met.push(ls.length > 1 ? ls.length + ' lines' : 'a line'); ls.flat().forEach(i => winCells.add(i)); } }
+  if (wins.includes(LINE.key)) { const ls = LINES.filter(full); if (ls.length) { met.push(ls.length > 1 ? ls.length + ' lines' : LINE.says); ls.flat().forEach(i => winCells.add(i)); } }
   SHAPES.forEach(([, key, name, cells]) => { if (wins.includes(key) && full(cells)) { met.push(name); cells.forEach(i => winCells.add(i)); } });
   return {met, winCells};
 }
@@ -3187,11 +3253,11 @@ function fitPlayer() {
 }
 function savePlayer(k) {
   const sl = PL.slots[k]; if (!sl) return;
-  sl.at = Date.now(); store.set(pKey(sl.no), {marks: [...sl.marks], at: sl.at}); store.set(SLOT_KEY[k] + G.id, sl.no);
+  sl.at = Date.now(); store.set('marks', {marks: [...sl.marks], at: sl.at}, pKey(sl.no)); store.set(SLOT_KEY[k], sl.no, G.id);
 }
 // Marks with no change for STALE_MS (or saved before marks carried a time) are from an earlier game.
 function playerMarks(no) {
-  const v = store.get(pKey(no), null);
+  const v = store.get('marks', pKey(no));
   return v && !Array.isArray(v) && Array.isArray(v.marks) && !isOld(v.at) ? {marks: v.marks, at: v.at} : {marks: [], at: 0};
 }
 function playerFreshIfOld() {
@@ -3203,12 +3269,12 @@ function slotFor(no) { const pm = playerMarks(no); return {no, marks: new Set(pm
 function pickCard(no, k = 0) {
   if (k && (!PL.slots.length || PL.slots[0].no === no)) k = 0;
   if (!k && PL.slots[1] && PL.slots[1].no === no) { dropSecond(true); }   // card 2 picked as card 1: just one card
-  PL.slots[k] = slotFor(no); store.set(SLOT_KEY[k] + G.id, no);
+  PL.slots[k] = slotFor(no); store.set(SLOT_KEY[k], no, G.id);
   if (k) PL.cur = 1;
   $('pPick').hidden = true; renderPlayer(false);
 }
 function dropSecond(quiet) {
-  PL.slots.length = Math.min(PL.slots.length, 1); PL.cur = 0; store.del(SLOT_KEY[1] + G.id);
+  PL.slots.length = Math.min(PL.slots.length, 1); PL.cur = 0; store.del(SLOT_KEY[1], G.id);
   if (!quiet) renderPlayer(false);
 }
 let pickSlot = 0;
@@ -3250,13 +3316,13 @@ function startPlayer(id, params) {
   document.title = 'Card — ' + G.title + ' ' + G.subtitle;
   const wins = (params.get('win') || 'line').split(',').filter(w => Object.values(WIN_KEYS).includes(w));
   PL = {slots: [], cur: 0, wins: wins.length ? wins : ['line']};
-  const names = {line: 'a line', corners: 'Four Corners', x: 'an X', plus: 'a Plus', frame: 'a Picture Frame', cover: 'Cover All'};
+  const names = Object.fromEntries(WINS.map(w => [w.key, w.says]));
   $('pWin').textContent = 'Win with ' + PL.wins.map(w => names[w]).join(' or ');
-  $('pHead').checked = store.get('bingo-player:head', true);
+  $('pHead').checked = store.get('playerHead');
   const ok = n => n >= 1 && n <= G.cards.length;
-  const want = parseInt(params.get('card'), 10), saved = store.get(SLOT_KEY[0] + G.id, 0), saved2 = store.get(SLOT_KEY[1] + G.id, 0);
+  const want = parseInt(params.get('card'), 10), saved = store.get(SLOT_KEY[0], G.id), saved2 = store.get(SLOT_KEY[1], G.id);
   const start = ok(want) ? want : ok(saved) ? saved : 0;
-  if (start) { PL.slots[0] = slotFor(start); store.set(SLOT_KEY[0] + G.id, start); if (ok(saved2) && saved2 !== start) PL.slots[1] = slotFor(saved2); else store.del(SLOT_KEY[1] + G.id); }
+  if (start) { PL.slots[0] = slotFor(start); store.set(SLOT_KEY[0], start, G.id); if (ok(saved2) && saved2 !== start) PL.slots[1] = slotFor(saved2); else store.del(SLOT_KEY[1], G.id); }
   renderPlayer(false);
   if (!start) openPicker(0);
   $('pCards').onclick = e => {
@@ -3287,7 +3353,7 @@ function startPlayer(id, params) {
   document.addEventListener('fullscreenchange', () => { showPFull(); requestAnimationFrame(fitPlayer); });
   $('pAdd2').onclick = () => openPicker(1);
   $('pDrop2').onclick = () => { setPMenu(false); dropSecond(); };
-  $('pHead').onchange = () => { store.set('bingo-player:head', $('pHead').checked); renderPlayer(false); };
+  $('pHead').onchange = () => { store.set('playerHead', $('pHead').checked); renderPlayer(false); };
   window.addEventListener('resize', () => { fitPlayer(); });
   let armedClear = null;
   $('pClear').onclick = () => {
@@ -3322,7 +3388,7 @@ if (DATA.library) {
   // Which game opens: a link's ?theme=slug or slug/preset (then taken off the address, so a reload
   // keeps what the caller picks next), else the set last used here, else this month's featured game
   // (library/featured.json), else the first set.
-  const want = PARAMS.get('theme'), lastId = store.get('bingo-caller:last', null), F = DATA.featured || {};
+  const want = PARAMS.get('theme'), lastId = store.get('last'), F = DATA.featured || {};
   const month = String(new Date().getMonth() + 1);
   const start = (want && linkGame(want)) || DATA.games.find(g => g.id === lastId) ||
     DATA.games.find(g => g.id === ((F.by_month || {})[month] || F.otherwise)) || DATA.games[0];

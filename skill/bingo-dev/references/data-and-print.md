@@ -18,8 +18,13 @@ Read this before touching the planner, seeds, `game_data()`, `pages.py`, saved b
 
 ## Saved browser data
 
-- Old saved data must keep working: `store.get(key, default)` and tolerate missing fields.
-- `localStorage` keys start with `bingo-caller:` or `bingo-player:`; always go through `store`.
+- Everything the browser remembers is a row in the page's `SAVED` table: `name: [storage key,
+  default, test]`. Read and write only through `store.get(name, tail)`, `store.set(name, value,
+  tail)`, `store.del(name, tail)` (`tail` = the set or theme id, for keys ending in `:`).
+- Old saved data must keep working: never rename a key (they start with `bingo-caller:` or
+  `bingo-player:`), keep older shapes passing the row's test, and tolerate missing fields.
+- A saved value of the wrong kind reads as the row's default, so damaged data never stops the
+  page. A new row gets a line in `tests/ui/saved_damaged.js`.
 - Games and player marks carry `at` (last save). Older than `STALE_MS` (6 h), or with no `at`, they
   are from an earlier party: the caller starts fresh with Restore (`freshIfOld`), player marks
   clear. Keep `at` in anything that saves progress.
@@ -41,6 +46,10 @@ Read this before touching the planner, seeds, `game_data()`, `pages.py`, saved b
 
 `index.html`, every `caller.html`, `library/index.json`, `library/*/svg/`, `sw.js`,
 `manifest.webmanifest` and `skill/*.zip` are made by `python3 generate.py index` (the checks run it).
+Every one but the app's PNG icons is written through `put()` in `generate.py`: only when its
+content changed, and a caller page that differs only in its "library updated" date keeps the saved page. So the same source
+builds the same files on any day; keep it that way (no clock, no machine-dependent bytes).
+`python3 generate.py status` lists built files that no longer match the source, without writing.
 Never hand-edit them, and leave them out of branch commits: CI rebuilds and commits them after a
 merge to main. A new saved set's own `settings.json`, `game.json` and PDFs are source and are
 committed.

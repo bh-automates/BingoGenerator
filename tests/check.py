@@ -11,6 +11,7 @@ Exit status 0 = pass. The underlying scripts still work on their own (add -v to 
 """
 import ast
 import glob
+import json
 import os
 import re
 import subprocess
@@ -20,6 +21,12 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SMOKE = ["shortcuts", "patterns", "player"]      # quick, single size, and they touch most of the app
+# Size limits, in bytes. Every guest phone downloads the page, so growth should be a decision and
+# not a surprise: when a new theme or feature goes over, slim it down, or ask the owner before
+# raising the limit (bingo-dev's Ask-first list). At the time these were set the library page was 2.74 MB (1.69 MB of
+# it the Standard Bingo theme's four drawing styles) and the biggest single-set page 1.12 MB.
+PAGE_LIMIT = 3_000_000       # index.html, the library caller with every saved set
+SET_PAGE_LIMIT = 1_250_000   # any one set's caller.html
 
 
 def run(cmd):
@@ -87,6 +94,55 @@ def js_syntax():
     return bad
 
 
+def page_size():
+    """The built pages stay under their size limits (PAGE_LIMIT, SET_PAGE_LIMIT above)."""
+    bad = []
+    pages = [("index.html", PAGE_LIMIT)] + [(os.path.relpath(f, ROOT), SET_PAGE_LIMIT) for f in
+                                            sorted(glob.glob(os.path.join(ROOT, "library", "*", "generations", "*", "caller.html")))]
+    for rel, limit in pages:
+        size = os.path.getsize(os.path.join(ROOT, rel))
+        if size > limit:
+            bad.append(f"{rel} is {size / 1e6:.2f} MB, over its {limit / 1e6:.2f} MB limit")
+    return bad
+
+
+def page_data():
+    """The data built into index.html joins up: every saved set finds its theme's pictures in its own
+    drawing style, every header scene, and every card square in its own columns; a fun fact always
+    belongs to a picture in the set. (A set that can't find a picture shows an empty square.)"""
+    page = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    m = re.search(r"const DATA = (\{.*?\});\n", page, re.S)
+    if not m:
+        return ["index.html: the game data (const DATA = ...) wasn't found"]
+    data = json.loads(m.group(1).replace("<\\/", "</"))
+    bad = []
+    for g in data["games"]:
+        theme = data["themes"].get(g["theme"])
+        key = (g["style"] + "/" if g.get("style") else "") + (g.get("finish") or "color")   # art_key() in caller.py
+        if not theme or key not in theme["art"]:
+            bad.append(f"{g['id']}: no pictures for its drawing style '{key}' in theme '{g['theme']}'")
+            continue
+        art = theme["art"][key]
+        names = [n for L in g["letters"] for n in g["columns"][L]]
+        if len(names) != len(set(names)):
+            bad.append(f"{g['id']}: a picture is in more than one column")
+        missing = sorted(set(names) - set(art["icons"]))
+        if missing:
+            bad.append(f"{g['id']}: pictures with no drawing: {missing}")
+        scenes = [sc for sc in g.get("scenes", []) if sc not in art["scenes"]]
+        if scenes:
+            bad.append(f"{g['id']}: header scenes with no drawing: {scenes}")
+        stray = sorted(set(g.get("facts", {})) - set(names))
+        if stray:
+            bad.append(f"{g['id']}: fun facts for pictures that aren't in the set: {stray}")
+        for no, card in enumerate(g["cards"], 1):
+            wrong = [n for i, n in enumerate(card) if n is not None and n not in g["columns"][g["letters"][i % 5]]]
+            if len(card) != 25 or wrong:
+                bad.append(f"{g['id']} card {no}: squares that aren't in their letter's column: {wrong or len(card)}")
+                break
+    return bad
+
+
 def tour_page():
     """How It Works (tour.html): every local picture and link it uses exists, every file in tour/ is
     used (no dead weight in the repo), and every image has alt text."""
@@ -138,6 +194,14 @@ def main():
     bad = tour_page()
     if bad:
         print("FAIL How It Works page:\n  " + "\n  ".join(bad))
+        sys.exit(1)
+    bad = page_size()
+    if bad:
+        print("FAIL page size:\n  " + "\n  ".join(bad))
+        sys.exit(1)
+    bad = page_data()
+    if bad:
+        print("FAIL page data:\n  " + "\n  ".join(bad))
         sys.exit(1)
     steps += ["static", library]
     ui = ([] if full else sorted(set(SMOKE + tests)))

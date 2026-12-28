@@ -1,12 +1,15 @@
 // Player card: matches the printed card's pictures, marks and un-marks, shows BINGO under the
 // link's patterns, saves marks, and caller shortcuts are off.
 // query: ?play=christmas%2F2026-11-27-christ-centered-30-cards&win=line,x&card=7
+// before: [['head', '"no"'], ['card:christmas/2026-11-27-christ-centered-30-cards', '{"a":1}'], ['card2:christmas/2026-11-27-christ-centered-30-cards', '"7"']].forEach(([k, v]) => localStorage.setItem('bingo-player:' + k, v));
 // sizes: 390x701
 async function test(t) {
   await wait(400);
   const G = window.__dbg.G;
   t.ok('player view shows, caller is hidden', !$('player').hidden && $('stage').hidden);
   t.ok('card number from the link', /^Card\s#7\b/.test($('pCardBtn').textContent));   // a no-break space keeps "Card #7" together
+  // the `before:` line above saved the wrong kind of value for the header switch and both card numbers
+  t.ok('damaged saved player settings fall back to their defaults', $('pHead').checked && document.querySelectorAll('#pCard .pc-cell').length === 25, $('pHead').checked);
   const labels = [...document.querySelectorAll('#pCard .pc-cell')].map(c => c.getAttribute('aria-label') || 'FREE');
   const expected = G.cards[6].map((n, i) => n === null ? 'FREE' : G.letters[i % 5] + ' ' + n);
   t.ok('same pictures in the same squares as printed card #7', JSON.stringify(labels) === JSON.stringify(expected));
@@ -34,6 +37,12 @@ async function test(t) {
   localStorage.setItem(k + 5, '[0,1,2]');
   window.__dbg.pick(5);
   t.ok('marks saved with no time are cleared', document.querySelectorAll('#pCard .pc-cell.on').length === 0);
+  for (const bad of ['null', '"x"', '7', '{"marks":5,"at":' + Date.now() + '}', '{oops']) {   // damaged marks never stop the card
+    localStorage.setItem(k + 6, bad);
+    let err = '';
+    try { window.__dbg.pick(6); } catch (e) { err = e.message; }
+    t.ok('damaged saved marks (' + bad.slice(0, 12) + ') open a clean card', !err && document.querySelectorAll('#pCard .pc-cell.on').length === 0, err);
+  }
   document.querySelector('#pCard button[data-i="0"]').click();
   const now = Date.now; Date.now = () => now() + 7 * H;
   document.dispatchEvent(new Event('visibilitychange')); await wait(50);

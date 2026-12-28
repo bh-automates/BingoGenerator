@@ -18,17 +18,22 @@ python3 tests/check.py                 # FAST: after each edit (~5 s)
 python3 tests/check.py layout facts    # FAST plus these browser tests (all their sizes)
 python3 tests/check.py full            # FULL: once, before saying the work is done (~1 min)
 python3 tests/run_ui.py --shots <test> # screenshots of a test's end state -> tests/ui/shots/
+python3 generate.py status             # on main: do the built files match the source? Writes nothing
 ```
 
 Each prints one line on pass and only what failed otherwise; both rebuild the generated files first.
+Every browser test also fails on a script error anywhere on the page, and the static part holds the
+pages to a size limit (`PAGE_LIMIT` in `tests/check.py`).
 A failing check is a finding: fix the code (or a test that is genuinely wrong, saying why), never
 loosen a check to make it pass.
 
 ## Map
 
 - `engine/caller.py`: the whole caller app (`TEMPLATE` = CSS, markup and JS in one string;
-  `game_data()`, `caller_html()`). About 200 KB: never read it whole. `grep -n` the id, class or
-  function, then read about 40 lines around each hit.
+  `game_data()`, `caller_html()`). About 250 KB: never read it whole. `grep -n` the id, class or
+  function, then read about 40 lines around each hit. Its two tables: `WIN_PATTERNS` (Python, one
+  row per win pattern: tile, picture, link word, squares judged) and `SAVED` (in the page, one row
+  per thing the browser remembers: key, default, test).
 - `engine/pages.py` print layouts · `planner.py` columns and cards · `svgkit.py`, `theme.py`
   drawing (`Theme.look()` = theme colors + the building preset's `look`, set by `use_preset()` in
   `generate.resolve()`) · `qr.js` QR codes · `pdf.py` printing · `generate.py` the CLI.
@@ -70,7 +75,8 @@ loosen a check to make it pass.
   behavior while Game Setup is open, test design, doc wording. List each under Calls I made.
 - **Ask first** (all questions at once, before building): removing or renaming something the caller
   can see; layout structure (the three screen-shape layouts, tab order, top bar); anything players
-  see on phones or printed cards; new dependencies; saved-data changes old data might not survive.
+  see on phones or printed cards; new dependencies; saved-data changes old data might not survive;
+  raising a page size limit in `tests/check.py`.
   For a big redesign, show 2–3 options side by side on one canvas.
 - **When goals conflict:** works at a real party (phone in one hand, kids, maybe offline) > readable
   across the room on a TV > nothing moves > looks premium and consistent > fewer taps. Still tied:
@@ -82,13 +88,14 @@ loosen a check to make it pass.
 
 **Design** (`references/design.md`)
 - Nothing moves: long text shrinks to one line, empty slots keep their space, fixed boxes never grow.
-- An on/off setting gets a switch row, a key in the ? list, an on-screen note, a saved value through
-  `store`, and a decided behavior behind Game Setup.
+- An on/off setting gets a switch row, a key in the ? list, an on-screen note, a row in `SAVED`
+  (read and written through `store`), and a decided behavior behind Game Setup.
 - Menus behave alike: key and Esc close them, focus returns to Controls, Space still calls; calling
   keys wait while a menu is open.
 - Hidden means collapsed (space given back) unless asked; ask if collapsing would jump during play.
 - The top bar stays ⌨, Controls, Full Screen; new things go inside Controls.
 - Dark Mode on every new surface, using the stage tokens (`--sface`, `--sink` …), never hard-coded colors.
+  The `readable` test measures contrast in light and Dark: add a new surface's state to it.
 - Destructive actions take two taps; never take over (no automatic full screen, pop-ups off by
   default, only the call is spoken).
 - Phones first: nothing needs hover or a keyboard; icons without labels at ≤1100 px wide.
@@ -109,7 +116,10 @@ loosen a check to make it pass.
 
 **Data and print** (`references/data-and-print.md`)
 - Printed cards never change; player cards match them square for square.
-- `art_key()` and `artKey()` match; old saved data still loads; `store` keys keep their prefix.
+- `art_key()` and `artKey()` match; old saved data still loads; `SAVED` keys are never renamed, and
+  a saved value of the wrong kind reads as its default (`saved_damaged`).
+- A win pattern is one row of `WIN_PATTERNS`; never write its squares or names anywhere else
+  (only Line's any-line rule and "2 lines" wording live in the page).
 - Python 3.9; offline single file; `sw.js` fetches pages `no-cache`; QR codes decode.
 - Generated files are never hand-edited and stay out of branch commits.
 - Kid-facing facts are true, hedged where needed, under ~90 characters.
@@ -119,7 +129,8 @@ loosen a check to make it pass.
 | Change | Where | Read | Check |
 | --- | --- | --- | --- |
 | Style or spacing on the caller screen | caller.py CSS: grep the selector, edit the rule that wins | design | FAST + the area's test (`layout`, `header`, `one_screen`); shots |
-| New on/off setting | row in `#callBody`/`#gameBody`, `store` load/save, key + ? list, `flash()` note | design, input-and-sound | FAST + `shortcuts controls` |
+| New on/off setting | row in `#callBody`/`#gameBody`, row in `SAVED` + `store` load/save, key + ? list, `flash()` note | design, input-and-sound | FAST + `shortcuts controls saved_damaged` |
+| New win pattern (Ask first) | a row in `WIN_PATTERNS` | data-and-print | FAST (runs `patterns`) + `player` |
 | New pop-up or menu | markup in `#stage`, open/close function, the three lists, dark CSS | caller-screen | FAST + `presenter_popups fullscreen_esc` |
 | New keyboard shortcut | key handler, ? list, README keys | input-and-sound | FAST (runs `shortcuts`) |
 | Fit or layout on phones | fit functions (`fitHalo`, `fitCells` …) + media CSS | caller-screen | FAST + `landscape_fit phone_side_fit board_fit header_countdown`; shots |

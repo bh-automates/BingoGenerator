@@ -41,17 +41,24 @@ def header(src, key, default):
     return m.group(1).strip() if m else default
 
 
+ERROR_CATCHER = ("window.__pageErrors = [];"
+                 "addEventListener('error', e => { if (e.message) __pageErrors.push(e.message + ' (line ' + e.lineno + ')'); });"
+                 "addEventListener('unhandledrejection', e => __pageErrors.push('promise: ' + (e.reason && e.reason.message || e.reason)));")
+
+
 def build_page(test_src, harness):
     page = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     before = header(test_src, "before", "")     # runs before the page's own script, e.g. to remove speech
-    if before:
-        k = page.index("<head>") + len("<head>")
-        page = page[:k] + "<script>" + before + "</script>" + page[k:]
+    k = page.index("<head>") + len("<head>")
+    # Every test also fails if the page's own scripts threw an error, whether or not the test was
+    # looking there: this records them, and runTest() in harness.js turns them into a check.
+    page = (page[:k] + "<script>" + ERROR_CATCHER + "</script>" + ("<script>" + before + "</script>" if before else "")
+            + page[k:])
     # let tests reach the game data and a few internals (only in this test copy)
     hook = "let G = null, T = null,"
     i = page.index(hook)
     e = page.index("\n", i)
-    page = page[:e + 1] + "window.__dbg = {get G() { return G; }, get T() { return T; }, get called() { return called; }, toggle: n => toggleCall(n), load: g => load(g), pick: n => pickCard(n), pick2: n => pickCard(n, 1), rss: () => renderStageStatus(), setGoTo: f => { goTo = f; }, open: (text, name) => openGameText(text, name), gameLink: () => gameLink(), resetVoices: () => { voices = []; fillVoices.ids = undefined; document.getElementById('voiceSel').innerHTML = ''; fillVoices(); }};\n" + page[e + 1:]
+    page = page[:e + 1] + "window.__dbg = {get G() { return G; }, get games() { return DATA.games; }, get T() { return T; }, get called() { return called; }, toggle: n => toggleCall(n), load: g => load(g), pick: n => pickCard(n), pick2: n => pickCard(n, 1), rss: () => renderStageStatus(), setGoTo: f => { goTo = f; }, open: (text, name) => openGameText(text, name), gameLink: () => gameLink(), resetVoices: () => { voices = []; fillVoices.ids = undefined; document.getElementById('voiceSel').innerHTML = ''; fillVoices(); }};\n" + page[e + 1:]
     j = page.rindex("</body>")
     return page[:j] + "<script>\n" + harness + "\n" + test_src + "\nrunTest(test);\n</script>\n" + page[j:]
 

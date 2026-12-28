@@ -188,7 +188,7 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   localhost) it uses a path relative to the page. Anywhere else it uses
   `<repo>/raw/main/<path>`. The folder link is `<repo>/tree/main/<folder>`.
 - **Source line:** `generate.py` reads `bingo.json` (or else the git remote; see `repo_source()`) and
-  stores the repo link and today's date in the page, so anyone holding a
+  stores the repo link and the day the page last changed in the page, so anyone holding a
   copy can tell where it came from.
 - **Header scenes** go inside a centered banner. **New game** advances
   `sceneIx`, which is saved along with the calls.
@@ -202,10 +202,17 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   - **Picture Frame:** the outside edge (16 squares).
   - **Cover All:** all 25 squares.
 
-  The shape patterns live in one `SHAPES` table, shared by the caller's
-  `evalCard()` and the player card's `playerEval()`; the player link carries
-  them as `win=line,corners,x,plus,frame,cover`. The little pattern pictures
-  in Win with come from `PATTERNS` / `pattern_glyph()` in `engine/caller.py`.
+  Every pattern is one row of the `WIN_PATTERNS` table in `engine/caller.py`
+  (tile id, link word, names, hover text, squares). The Win With tiles and
+  their little pictures (`win_tiles()`, `pattern_glyph()`) are drawn from it
+  at build time, and the page gets the same rows as `WINS`: `SHAPES` (every
+  pattern but Line), `WIN_IDS` and `WIN_KEYS` are made from them and shared
+  by the caller's `evalCard()` and the player card's `playerEval()`; the
+  player link carries them as `win=line,corners,x,plus,frame,cover`. A new
+  pattern is a new row: its tile, picture, link word and messages follow.
+  Only Line's any-row-column-or-diagonal rule (`LINES`) and its "2 lines"
+  wording sit outside the table. The `patterns` test checks that each tile's
+  picture lights exactly the squares the app judges.
 
   Every square in a winning pattern is highlighted, and the ticked conditions
   are saved in `localStorage`. `evalCard()` holds this logic and is shared by
@@ -214,6 +221,17 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   the bingo moment. The Cards tab marks winners; tapping a number (there or on
   Winners) opens that card's map. `winLog()` works out, per card, the call on
   which it first won, for the Winners tab.
+- **Everything the browser remembers** is one row of the `SAVED` table in
+  the page (`engine/caller.py`): a short name, the storage key (the old
+  `bingo-caller:` / `bingo-player:` keys, unchanged), the value used when
+  nothing is saved, and for some rows a test. `store.get(name, tail)`,
+  `store.set(name, value, tail)` and `store.del(name, tail)` are the only
+  way in or out (`tail` is the set or theme id for keys that end in one).
+  `store.get()` checks what it reads: a value of the wrong kind (damaged,
+  or left by something else) reads as the row's default, so bad saved data
+  can never stop the page. A new setting is a new row. `saved_damaged`
+  starts the caller with every one of its rows damaged; `player` does the
+  same for the player card's rows.
 - **State** is saved per game in `localStorage` (in `try/catch`, since some
   viewers block it). That includes which set was open last.
 - **Old games start fresh:** `save()` stores the time (`at`) with the calls.
@@ -248,6 +266,21 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   - writes the library caller to `index.html`;
   - zips `skill/picture-bingo-generator/` into `skill/picture-bingo-generator.zip`,
     ready to upload to Claude.
+
+  Every one of those files goes through `put()` in `generate.py`, which writes
+  a file only when its content changed. A caller page carries the day it was
+  built ("library updated ..." in Game Setup); when a rebuilt page differs
+  from the saved one only in that date, `put()` keeps the saved page, so the
+  date means "last changed" and the same source builds the same files on any
+  day. The skill zip is stored uncompressed with a fixed date for the same
+  reason. (The app's PNG icons are the exception: they are redrawn only where
+  `rsvg-convert` is installed, and `status` does not look at them.) The
+  offline cache name in `sw.js` is made from the page, the tour and every
+  other file the worker keeps (each set's PDFs and `game.json`, the icons),
+  so it changes exactly when one of them does. `python3 generate.py status` runs the same build without writing
+  and lists any built file that no longer matches the source: on `main` it
+  should say ok (the workflow runs it after each rebuild); on a branch the
+  built files are expected to lag.
 
 ### The caller screen, countdown, winners log
 
@@ -696,6 +729,24 @@ compares them with the committed `game.json`. If they differ, the printed
 cards would no longer match the caller, so the pull request fails. The
 workflow runs the full check on pull requests, and after a merge it commits
 the rebuilt files (branches don't commit them).
+
+The static part of the check also holds the built pages to a size limit
+(`PAGE_LIMIT` for `index.html`, `SET_PAGE_LIMIT` for a set's `caller.html`, at
+the top of `tests/check.py`: every guest phone downloads the page, so going
+over is a decision to make, not a surprise) and confirms the data built into
+`index.html` joins up (`page_data()`: every saved set finds its pictures in
+its own drawing style, its header scenes, and every card square in its
+letter's column).
+
+Every browser test also fails on a script error anywhere on the page:
+`tests/run_ui.py` adds a small recorder (`ERROR_CATCHER`) ahead of the page's
+own script, and `runTest()` in `tests/ui/harness.js` turns anything it caught
+into a failed check, "the page ran without script errors". The `readable`
+test measures text contrast in light and Dark Mode, in every colour scheme in
+the library, on the start screen, each tab, Controls and Game Setup (text
+drawn in a theme's own colours is on a short waiting list at the top of the
+test until the owner decides how pale theme colours should be handled); `saved_damaged` starts the page with every
+saved setting holding the wrong kind of value.
 
 `tests/snapshot.py` is for changes meant to leave output alone: it renders
 every saved set's sheets (HTML and printed PDF) and the caller in fixed

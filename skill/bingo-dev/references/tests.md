@@ -22,6 +22,11 @@ lose the race with the test browser's fast-forwarded clock, so tests that only n
 The app script is one `{ … }` block, so a test can't replace a page function by assigning `window.name`;
 add a setter to the `__dbg` hook in `tests/run_ui.py` instead.
 
+- Every test ends with one more check, "the page ran without script errors": `run_ui.py` records
+  uncaught errors and rejected promises from the page's own script, and `runTest()` reports them.
+  A test that expects one clears `window.__pageErrors` after checking it.
+- CSS fades run on real time, which the virtual clock skips: a test that reads colours right after
+  a change turns transitions off first (see `readable.js`).
 - Each test and size runs in a fresh browser context (clean storage). Write the check so it would
   have failed before your fix. Wait for something asynchronous (a file read) with `until(cond)`,
   not a fixed `wait()`.
