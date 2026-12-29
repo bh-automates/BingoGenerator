@@ -256,31 +256,7 @@ STILL_HERE = {
   del(name, tail) { try { localStorage.removeItem(store.key(name, tail)); } catch (e) {} }
 };
 """,
-"rest-2": r"""// Print links: next to the page when it sits inside the repo (GitHub Pages, a
-// downloaded copy); otherwise (shared link, artifact) the file on GitHub.
-function fileHref(path) {
-  const src = DATA.source || {}, host = location.hostname || '';
-  const inRepo = location.protocol === 'file:' || host.endsWith('github.io') || host === 'localhost' || host === '127.0.0.1';
-  if (inRepo || !src.repo) {
-    const dir = (DATA.page_dir || '').split('/').filter(Boolean);
-    return '../'.repeat(dir.length) + path;
-  }
-  return src.repo + '/raw/main/' + path.split('/').map(encodeURIComponent).join('/');
-}
-function showPrint() {
-  const f = G.files || {}, src = DATA.source || {}, sheets = Math.ceil(G.cards.length / 2);
-  const items = [];
-  if (f.cards) items.push('<a class="btn" target="_blank" rel="noopener" href="' + esc(fileHref(f.cards)) + '">' + ic('printer') + '<span>Bingo Cards (PDF)<small>' + G.cards.length + ' cards · ' + sheets + ' sheets</small></span></a>');
-  if (f.legend) items.push('<a class="btn" target="_blank" rel="noopener" href="' + esc(fileHref(f.legend)) + '">' + ic('printer') + '<span>Caller Sheets (PDF)<small>Master sheet + calling cards</small></span></a>');
-  $('noPrint').hidden = !!items.length;
-  $('printBtns').innerHTML = items.join('');
-  const fl = $('folderLink');
-  if (f.folder && src.repo) { fl.href = src.repo + '/tree/main/' + f.folder.split('/').map(encodeURIComponent).join('/'); fl.hidden = false; }
-  else fl.hidden = true;
-}
-
-""",
-"rest-3": r"""// Saved under a new key so everyone starts on Device Default again (speed and pause carry over).
+"rest-2": r"""// Saved under a new key so everyone starts on Device Default again (speed and pause carry over).
 const oldVs = Object.assign({}, store.get('voiceV1'), store.get('voiceV2'));
 const vs = Object.assign({voice: '', rate: oldVs.rate || 0.9, gap: oldVs.gap || 0.5}, store.get('voice'));   // '' = Device Default
 let voices = [];
@@ -376,7 +352,7 @@ function say(L, name) {
 }
 
 """,
-"rest-4": r"""// Auto-call runs only while "Auto-call" is ticked AND Pause is off.
+"rest-3": r"""// Auto-call runs only while "Auto-call" is ticked AND Pause is off.
 // Each call schedules the next, so the countdown knows exactly when it's due.
 let paused = false, nextAt = 0, period = 0;
 function runTimer() {
@@ -535,7 +511,7 @@ function zRelease(cancel) {
 document.addEventListener('keyup', e => { if (e.key === 'z' || e.key === 'Z') zRelease(false); });
 window.addEventListener('blur', () => zRelease(true));   // switched away mid-hold: no undo
 """,
-"rest-5": r"""// 3. Keyboard shortcuts (ignored while typing in a field or with Ctrl/Cmd/Alt held).
+"rest-4": r"""// 3. Keyboard shortcuts (ignored while typing in a field or with Ctrl/Cmd/Alt held).
 function flipSwitch(id, name) {
   const el = $(id); el.checked = !el.checked; el.dispatchEvent(new Event('change'));
   flash(name + (el.checked ? ' On' : ' Off'));
@@ -585,7 +561,7 @@ document.addEventListener('keydown', e => {
 });
 
 """,
-"rest-6": r"""const pickView = v => { const was = sShow; sView = v; sShow = true; store.set('view', v); store.set('viewShown', true); renderStageStatus(); if (!was) refitCall(); };
+"rest-5": r"""const pickView = v => { const was = sShow; sView = v; sShow = true; store.set('view', v); store.set('viewShown', true); renderStageStatus(); if (!was) refitCall(); };
 // ` or ~ steps through 1-5: Master, Called, Cards, Winners, panel hidden, then Master again.
 function cycleView() {
   if (!sShow) pickView(VIEWS[0]);
@@ -603,296 +579,8 @@ $('sEye').onclick = () => { sShow = !sShow; store.set('viewShown', sShow); rende
 let fitQueued = false;
 if ('ResizeObserver' in window) new ResizeObserver(() => { if (fitQueued) return; fitQueued = true; requestAnimationFrame(() => { fitQueued = false; renderStageStatus(); }); }).observe($('sStatus'));
 
-function setDrawer(open) { $('sDrawer').hidden = !open; $('sCtl').setAttribute('aria-expanded', open); if (open && !$('info').hidden) setInfo(false); }
-$('sCtl').onclick = () => setDrawer($('sDrawer').hidden);
-// Esc closes the Controls drawer (or a picture-name tip).
-document.addEventListener('keydown', e => {
-  if (e.key !== 'Escape' || $('stage').hidden || !$('help').hidden || !$('clearAsk').hidden || !$('qrBig').hidden || !$('sCard').hidden) return;
-  if (!$('sDrawer').hidden) { e.stopImmediatePropagation(); e.preventDefault(); setDrawer(false); $('sCtl').focus(); }
-  else if (!$('sTip').hidden) { e.stopImmediatePropagation(); e.preventDefault(); $('sTip').hidden = true; }
-}, true);
-$('sDrawerX').onclick = () => { setDrawer(false); $('sCtl').focus(); };
-// "· # cards have bingo" on the presenter count line can be turned off (remembered).
-$('sBingoPop').checked = store.get('bingoPop');
-$('sBingoPop').onchange = () => store.set('bingoPop', $('sBingoPop').checked);
-$('sDark').checked = store.get('dark');
-const applyDark = () => $('stage').classList.toggle('dark', $('sDark').checked);
-$('sDark').onchange = () => { store.set('dark', $('sDark').checked); applyDark(); };
-applyDark();
-$('sShowCount').checked = store.get('showCount');
-$('sShowCount').onchange = () => { store.set('showCount', $('sShowCount').checked); renderStageStatus(); };
-// The caller screen (#stage): opened at start-up on every device; Full Screen is requestFullscreen on
-// it, so every pop-up and panel lives inside it.
-function openStage() {
-  $('stage').hidden = false;
-  document.body.style.overflow = 'hidden';
-  setDrawer(false);
-  document.body.classList.add('presenting');
-  renderStage(); drawCountdown();
-  requestAnimationFrame(() => { document.body.style.setProperty('--sbar', document.querySelector('.s-bar').offsetHeight + 'px');
-                                document.body.style.setProperty('--stop', ($('sTop').offsetHeight + 6) + 'px'); });
-  if ($('info').hidden) $('sNext').focus();
-  requestAnimationFrame(() => { if (!$('stage').hidden) renderStage(); });
-  updateWakeLock();
-}
-function goFullscreen() { try { const p = $('stage').requestFullscreen && $('stage').requestFullscreen(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
-// Full Screen: the same screen without the browser around it (F toggles). Esc leaves it.
-function toggleFull() {
-  if (document.fullscreenElement) { try { document.exitFullscreen().catch(() => {}); } catch (e) {} }
-  else goFullscreen();
-}
-function showFullBtn() {
-  const on = !!document.fullscreenElement;
-  $('sFull').innerHTML = ic(on ? 'full-exit' : 'full') + '<span class="lbl">' + (on ? 'Exit Full Screen' : 'Full Screen') + '</span>';
-  $('sFull').setAttribute('aria-label', on ? 'Exit Full Screen' : 'Full Screen');
-  $('sFull').hidden = !document.fullscreenEnabled;   // e.g. iPhone Safari has no full screen for pages
-}
-showFullBtn();
-$('sFull').onclick = toggleFull;
-$('sSetup').onclick = $('sSetupG').onclick = () => setInfo($('info').hidden);
-$('sNext').onclick = () => { if (nHeld) { nHeld = false; return; } next(); };
-// Leaving full screen (Esc, the button, a dark phone screen) closes any open pop-up too: the
-// browser may take the Esc itself, so the page never sees it.
-document.addEventListener('fullscreenchange', () => {
-  showFullBtn(); updateWakeLock();
-  // Chrome and Edge: Keyboard Lock hands Esc to the page in full screen, so Esc closes the top
-  // pop-up first and only leaves full screen when nothing is open (holding Esc always leaves).
-  // Other browsers take Esc themselves: leaving full screen then closes any open pop-up too.
-  try { if (document.fullscreenElement) { if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(['Escape']).catch(() => {}); }
-        else if (navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock(); } catch (err) {}
-  if (!document.fullscreenElement) closePresenterPopups();
-});
-let lastPopupEsc = 0;
-// window capture runs before every other key handler: note when Esc lands while a pop-up is open
-window.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('stage').hidden && (['sCard', 'qrBig', 'clearAsk', 'help', 'sDrawer', 'info'].some(id => !$(id).hidden))) lastPopupEsc = Date.now(); }, true);
-function closePresenterPopups() {
-  const open = ['sCard', 'qrBig', 'clearAsk', 'help', 'sDrawer', 'info'].filter(id => !$(id).hidden);
-  if (!$('info').hidden) setInfo(false);
-  if (!$('sCard').hidden) hideStageCard();
-  if (!$('qrBig').hidden) showQrBig(false);
-  if (!$('clearAsk').hidden) setClearAsk(false);
-  if (!$('help').hidden) setHelp(false);
-  if (!$('sDrawer').hidden) setDrawer(false);
-  return open.length > 0;
-}
-document.addEventListener('keydown', e => {
-  // e.defaultPrevented: another handler already used this key (e.g. Esc closed a pop-up)
-  if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || !$('help').hidden || !$('clearAsk').hidden) return;
-  if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
-  if (document.body.classList.contains('player')) return;   // a player card has its own Esc (menu, picker)
-  if (!$('sCard').hidden && $('sCard').classList.contains('bingo') && e.key !== 'Escape') return;   // bingo moment: Back to Calling first
-  if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleFull(); }
-  // Esc that no pop-up used: leave full screen (with Keyboard Lock the browser no longer does it)
-  else if (e.key === 'Escape' && document.fullscreenElement && ['sCard', 'qrBig', 'clearAsk', 'help', 'sDrawer', 'info', 'sTip'].every(id => $(id).hidden)) {
-    e.preventDefault(); try { document.exitFullscreen().catch(() => {}); } catch (err) {}
-  }
-});
-
-// Game setup panel: which set is loaded, printing and info (kept off the calling screen)
-function setInfo(open, quiet) { $('info').hidden = !open; $('sSetup').setAttribute('aria-expanded', open); if (open) setDrawer(false); if (open && !quiet) $('infoX').focus(); if (!open) fileError(''); }
-// Closing Game Setup returns to the calling screen with focus on Controls (where its button lives).
-$('infoClose').onclick = $('infoX').onclick = () => { setInfo(false); $('sCtl').focus(); };
-document.addEventListener('keydown', e => {   // Esc closes Game Setup when it's the top layer
-  if (e.key !== 'Escape' || $('info').hidden || e.defaultPrevented || ['help', 'clearAsk', 'qrBig', 'sCard'].some(id => !$(id).hidden)) return;
-  e.preventDefault(); setInfo(false); $('sCtl').focus();
-});
-
 """,
-"rest-7": r"""// Collapsible sections: the triangle hides/shows a section; state remembered.
-const SECTIONS = {call: () => [$('callBody')], game: () => [$('gameBody')]};
-const collapsed = store.get('collapsed');
-function applySection(key) {
-  const shut = !!collapsed[key];
-  document.querySelectorAll('.tog[data-sec="' + key + '"]').forEach(b => b.setAttribute('aria-expanded', !shut));
-  SECTIONS[key]().forEach(el => { el.hidden = shut; });
-}
-document.querySelectorAll('.tog[data-sec]').forEach(b => b.onclick = () => {
-  const k = b.dataset.sec;
-  collapsed[k] = !collapsed[k]; store.set('collapsed', collapsed); applySection(k);
-});
-Object.keys(SECTIONS).forEach(applySection);
-
-
-""",
-"rest-8": r"""// library picker: Theme -> Saved set, plus loading any game.json
-// Switching theme comes back to the set last used in that theme, not its first one, so a caller who
-// printed (say) Baby Girl and looks at another theme doesn't land on Baby Boy.
-// ?theme=slug or slug/preset: that theme's set last used here if it fits, else its biggest one.
-function linkGame(want) {
-  want = String(want).toLowerCase();
-  const exact = DATA.games.find(g => g.id.toLowerCase() === want); if (exact) return exact;   // a whole set id
-  const [slug, preset] = want.split('/');
-  let cand = DATA.games.filter(g => g.theme === slug && (!preset || g.preset === preset));
-  if (!cand.length) cand = DATA.games.filter(g => g.theme === slug);   // a style that isn't there: still that theme
-  if (!cand.length) return null;
-  const last = cand.find(g => g.id === store.get('themeSet', slug));
-  return last || cand.reduce((a, b) => picsOf(b) > picsOf(a) || (picsOf(b) === picsOf(a) && b.cards.length > a.cards.length) ? b : a);
-}
-function gameLink() {   // this page, opening on this exact set (just the theme when it has only one)
-  const one = DATA.games.filter(g => g.theme === G.theme).length === 1;
-  return playerBase() + '?theme=' + (one ? G.theme : G.id).split('/').map(encodeURIComponent).join('/');
-}
-function pickTheme(slug) { fillSets(slug, store.get('themeSet', slug)); }
-// The gallery and set box in Game Setup mirror #themeSel / #setSel (hidden), which stay the one
-// source of truth. A theme with one set shows a single line; styles with one length each show as
-// cards; otherwise each style is a row of picture-count chips (Standard Bingo).
-const picsOf = g => g.letters.reduce((n, L) => n + g.columns[L].length, 0);
-const lenWord = n => n / 5 <= 8 ? 'Quick' : n / 5 <= 12 ? 'Medium' : 'Full';
-function themeThumb(slug) {
-  const th = DATA.themes[slug] || {};
-  if (th.thumb) return th.thumb;
-  const a = Object.values(th.art || {})[0];
-  return a ? Object.values(a.icons)[0] || '' : '';
-}
-function renderPick() {
-  if (!DATA.library || !G) return;
-  $('gameLinkRow').hidden = false;
-  const slugs = [...$('themeSel').options].map(o => o.value);
-  $('gal').innerHTML = slugs.map(s => { const n = DATA.games.filter(g => g.theme === s).length;
-    return '<button type="button" class="gtile" data-theme="' + esc(s) + '" aria-pressed="' + (s === G.theme) + '"><span class="gth">' + themeThumb(s) +
-      '</span><b>' + esc((DATA.themes[s] || {}).name || s) + '</b><span>' + n + (n === 1 ? ' set' : ' sets') + '</span></button>'; }).join('');
-  const games = DATA.games.filter(g => g.theme === G.theme);
-  const opened = g => /\(opened\)$/.test(g.label || '');
-  const thName = (DATA.themes[G.theme] || {}).name || G.title;
-  const styleOf = g => g.set_name || (opened(g) ? g.label.replace(/\s*\(opened\)$/, '') : thName);
-  const tag = g => opened(g) ? '<span class="gtag">Opened</span>' : '';
-  const groups = new Map();
-  games.forEach(g => { const k = styleOf(g); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(g); });
-  groups.forEach(v => v.sort((a, b) => picsOf(a) - picsOf(b)));
-  let h = '';
-  if (games.length === 1) h = '<div class="gone"><span class="ok">' + ic('check') + '</span><span><b>' + esc((DATA.themes[G.theme] || {}).name || G.title) + '</b><small>' +
-    picsOf(G) + ' pictures · ' + G.cards.length + ' cards · the only set</small></span></div>';
-  else if ([...groups.values()].every(v => v.length === 1)) h = '<div class="gcards">' + games.map(g => '<button type="button" class="gcard" data-set="' + esc(g.id) + '" aria-pressed="' + (g.id === G.id) + '"><b>' +
-    esc(styleOf(g)) + tag(g) + '</b>' + (g.set_note ? '<small>' + esc(g.set_note) + '</small>' : '') + '<i>' + picsOf(g) + ' pictures</i></button>').join('') + '</div>';
-  else {
-    groups.forEach((v, k) => { h += '<div class="gsrow"><div class="gsn"><b>' + esc(k) + '</b>' + (v[0].set_note ? '<small>' + esc(v[0].set_note) + '</small>' : '') + '</div><div class="gchips">' +
-      v.map(g => { const twin = v.some(x => x !== g && picsOf(x) === picsOf(g));   // same size twice: say what differs
-        const small = opened(g) ? 'Opened' : twin ? g.cards.length + ' cards' : lenWord(picsOf(g));
-        return '<button type="button" class="gchip" data-set="' + esc(g.id) + '" aria-pressed="' + (g.id === G.id) + '" aria-label="' +
-          esc(k + ', ' + picsOf(g) + ' pictures' + (twin || opened(g) ? ', ' + small : '')) + '"><b>' + picsOf(g) + '</b><small>' + small + '</small></button>'; }).join('') + '</div></div>'; });
-    h += '<p class="note">Pictures = how many get called: more pictures, a longer game.</p>';
-  }
-  $('setBox').innerHTML = h;
-}
-$('gal').onclick = e => {
-  const b = e.target.closest('[data-theme]'); if (!b) return;
-  const s = b.dataset.theme;
-  if (s !== G.theme) { $('themeSel').value = s; pickTheme(s); }
-  const nb = $('gal').querySelector('[data-theme="' + CSS.escape(s) + '"]'); if (nb) nb.focus();   // the tile was redrawn
-};
-$('setBox').onclick = e => {
-  const b = e.target.closest('[data-set]'); if (!b) return;
-  const id = b.dataset.set;
-  if (id !== G.id) { $('setSel').value = id; load(DATA.games.find(g => g.id === id)); }
-  const nb = $('setBox').querySelector('[data-set="' + CSS.escape(id) + '"]'); if (nb) nb.focus();
-};
-function fillSets(themeSlug, pickId) {
-  const games = DATA.games.filter(g => g.theme === themeSlug);
-  $('setSel').innerHTML = games.map(g => '<option value="' + esc(g.id) + '">' + esc(g.label) + ' · ' + g.cards.length + ' cards</option>').join('');
-  const g = games.find(x => x.id === pickId) || games[0];
-  $('setSel').value = g.id; load(g);
-}
-{
-  const src = DATA.source || {}, el = $('source');
-  let html = DATA.library ? 'Games built into this page' : 'This game is built into this page';
-  if (src.repo) html += ' from <a href="' + esc(src.repo) + '" target="_blank" rel="noopener">' + esc(src.repo.replace(/^https?:\/\//, '')) + '</a>';
-  if (src.updated) html += ' · library updated <span style="white-space:nowrap">' + esc(src.updated) + '</span>';
-  if (src.app) html += ' · app version <b id="appVer" style="white-space:nowrap">' + esc(src.app) + '</b>';
-  el.innerHTML = html + '.';
-  const repo = src.repo || 'https://github.com/bh-automates/BingoGenerator';
-  $('skillZip').href = repo + '/raw/main/skill/picture-bingo-generator.zip';
-  $('repoZip').href = repo;
-  $('tourLink').href = tourHref(repo, location.protocol, !!DATA.library);
-}
-// How It Works (tour.html) sits beside the online caller on GitHub Pages: github.com/OWNER/REPO ->
-// OWNER.github.io/REPO/tour.html (a user-site repo, OWNER.github.io, is served at its root). A
-// downloaded copy opens the tour.html beside it instead, so it works offline: the library page is at
-// the repo root, a set's caller.html four folders down (library/<theme>/generations/<set>/).
-function tourHref(repo, protocol, library) {
-  if (protocol === 'file:') return library ? 'tour.html' : '../../../../tour.html';
-  const m = /^https:\/\/github\.com\/([^/]+)\/([^/#?]+)/.exec(repo || '');
-  if (!m) return 'https://bh-automates.github.io/BingoGenerator/tour.html';
-  return /\.github\.io$/i.test(m[2]) ? 'https://' + m[2].toLowerCase() + '/tour.html'
-    : 'https://' + m[1].toLowerCase() + '.github.io/' + m[2] + '/tour.html';
-}
-// Open game file: works on every caller page. A game.json carries its own pictures,
-// so sets from any theme (or anyone) can be loaded.
-$('openWrap').hidden = false;
-$('openBtn').onclick = () => $('file').click();
-// A file that can't be used says why under the button and leaves Game Setup open to try another.
-function fileError(msg) { $('fileErr').textContent = msg; $('fileErr').hidden = !msg; if (msg) $('file').value = ''; }
-$('file').onchange = async () => {
-  const f = $('file').files[0]; if (!f) return;
-  fileError('');   // clear an old message now, not after the read
-  let text = null;
-  try { text = await f.text(); } catch (e) {}
-  openGameText(text, f.name);
-  $('file').value = '';
-};
-// Add an opened game.json to the page and load it (the test copy calls this directly).
-function openGameText(text, fname) {
-  fileError('');
-  try {
-    const g = JSON.parse(text);
-    if (!g.columns || !g.cards || !g.letters) throw new Error('not a game.json');
-    if (g.assets) {                         // pictures travel inside game.json
-      const th = DATA.themes[g.theme] || (DATA.themes[g.theme] = {name: g.assets.name, art: {}});
-      const a = th.art[artKey(g)] || (th.art[artKey(g)] = {icons: {}, scenes: {}});
-      Object.assign(a.icons, g.assets.icons || {});
-      (g.assets.scene_names || []).forEach((n, i) => { if (g.assets.scenes && g.assets.scenes[i] && !a.scenes[n]) a.scenes[n] = g.assets.scenes[i]; });
-      g.scenes = g.assets.scene_names || g.scenes || [];
-      delete g.assets;
-      if (![...$('themeSel').options].some(o => o.value === g.theme))
-        $('themeSel').insertAdjacentHTML('beforeend', '<option value="' + esc(g.theme) + '">' + esc(th.name) + '</option>');
-    }
-    const art = themeArt(g);
-    if (!DATA.themes[g.theme] || g.letters.some(L => (g.columns[L] || []).some(n => !art.icons[n]))) {
-      fileError('That file is missing some pictures. Rebuild it with the latest generator, or open its own caller.html.'); return;
-    }
-    g.id = g.id || (g.theme + '/' + fname); g.label = (g.label || fname) + ' (opened)';
-    if (!DATA.library) { DATA.library = true; $('fixed').hidden = true; $('pick').hidden = false;
-      const slugs = [...new Set(DATA.games.map(x => x.theme).concat(g.theme))];
-      $('themeSel').innerHTML = slugs.map(s => '<option value="' + esc(s) + '">' + esc(DATA.themes[s].name) + '</option>').join('');
-      $('themeSel').onchange = () => pickTheme($('themeSel').value);
-      $('setSel').onchange = () => load(DATA.games.find(x => x.id === $('setSel').value)); }
-    DATA.games.push(g); $('themeSel').value = g.theme; fillSets(g.theme, g.id); setInfo(false);
-  } catch (e) { fileError('Couldn’t read that file. Choose a game.json from a saved set.'); }
-}
-
-
-// Installable app: register the offline worker and show "Install app" when the browser offers it.
-// ---------- Player cards ----------
-// A player link is this page + ?play=<set id>&win=line,corners,cover. The player picks a card
-// number (the same cards as the printed ones), taps pictures as they're called, and sees BINGO.
-const WIN_KEYS = Object.fromEntries(WINS.map(w => [w.id, w.key]));
-function playerBase() {
-  if (/^https?:$/.test(location.protocol)) return location.origin + location.pathname;
-  const m = /github\.com\/([^/]+)\/([^/?#]+)/.exec((DATA.source || {}).repo || '');   // opened from a file: use GitHub Pages
-  return m ? 'https://' + m[1].toLowerCase() + '.github.io/' + m[2] + '/' : '';
-}
-function playerLink() {
-  const base = playerBase(); if (!base || !G) return '';
-  const win = WIN_IDS.filter(id => $(id).checked).map(id => WIN_KEYS[id]).join(',') || 'line';
-  return base + '?play=' + encodeURIComponent(G.id) + '&win=' + win;
-}
-function renderPlayerQr() {
-  const link = playerLink(), builtIn = G && !/\(opened\)$/.test(G.label || '');
-  $('plQr').innerHTML = link && builtIn ? QR.svg(link) : '';
-  $('plQr').hidden = !(link && builtIn);
-  ['plBig', 'plCopy', 'plShare'].forEach(id => { $(id).disabled = !(link && builtIn); });
-  $('plShare').hidden = !navigator.share;
-  if (!builtIn) $('plNote').textContent = 'Player links only work for sets built into this page, not ones opened from a file.';
-  else if (!link) $('plNote').textContent = 'Player links need the online caller (GitHub Pages).';
-}
-function showQrBig(open) {
-  $('qrBig').hidden = !open; if (!open) return;
-  $('qrBigCode').innerHTML = QR.svg(playerLink());
-  $('qrBigT').textContent = G.title + ' ' + G.subtitle;
-  $('qrBigSub').textContent = 'Cards 1–' + G.cards.length + ' · use your printed card number, or pick one at random';
-  $('qrBigX').focus();
-}
-$('plBig').onclick = () => showQrBig(true);
-// Get Latest Version: drop the offline copy (service worker and its caches) and reload past the
+"rest-6": r"""// Get Latest Version: drop the offline copy (service worker and its caches) and reload past the
 // browser's own cache. Reset This Device (two taps) also clears everything this page saved here.
 async function clearOffline() {   // never waits more than 2 s: some pages (a file on disk) never answer
   const work = (async () => {
@@ -948,95 +636,7 @@ $('gameLink').onclick = async () => {
 $('plShare').onclick = () => { try { navigator.share({title: G.title + ' ' + G.subtitle, text: 'Join the bingo game', url: playerLink()}).catch(() => {}); } catch (e) {} };
 
 """,
-"rest-9": r"""let pickSlot = 0;
-function openPicker(k = 0) {
-  pickSlot = k; setPMenu(false);
-  const other = PL.slots[k ? 0 : 1];
-  $('pPickT').textContent = k ? 'Choose a Second Card' : 'Choose Your Card';
-  $('pPickP').textContent = k ? 'Play two cards side by side with your phone held sideways.' : 'Use the number on your printed card or the one the caller gave you, or pick one at random.';
-  $('pNums').innerHTML = G.cards.map((_, i) => { const no = i + 1, sel = PL.slots[k] && PL.slots[k].no === no, taken = k && other && other.no === no;
-    return '<button type="button" data-no="' + no + '"' + (sel ? ' class="sel"' : '') + (taken ? ' disabled' : '') + '>' + no + '</button>'; }).join('');
-  $('pPickX').hidden = !PL.slots.length; $('pPick').hidden = false;
-}
-// Card Options: Full Screen, a second card, the card title on/off, Clear Marks.
-function setPMenu(open) {
-  $('pMenu').hidden = !open; $('pMenuBtn').setAttribute('aria-expanded', open); $('pMenuBtn').classList.toggle('on', open);
-  if (open) showPFull();
-}
-function showPFull() {
-  const on = !!document.fullscreenElement;
-  $('pFull').innerHTML = ic(on ? 'full-exit' : 'full') + '<span>' + (on ? 'Exit Full Screen' : 'Full Screen') + '</span>';
-  $('pFull').hidden = !document.fullscreenEnabled;   // iPhone Safari has no full screen for pages
-}
-// Double tap to unmark: a tap marks; a tapped square that's already marked waits for a second tap,
-// so a slip of the finger can't unmark a called square.
-let lastTap = null, nudgeT = 0;
-function playerTap(k, i) {
-  const sl = PL.slots[k]; if (!sl) return;
-  if (!sl.marks.has(i)) { sl.marks.add(i); lastTap = null; }
-  else if (lastTap && lastTap.k === k && lastTap.i === i && Date.now() - lastTap.t < 450) { sl.marks.delete(i); lastTap = null; }
-  else { lastTap = {k, i, t: Date.now()}; $('pNote').classList.add('nudge'); clearTimeout(nudgeT); nudgeT = setTimeout(() => $('pNote').classList.remove('nudge'), 1600); return; }
-  savePlayer(k); renderPlayer(true);
-}
-function startPlayer(id, params) {
-  const game = DATA.games.find(g => g.id === id) || (DATA.games.length === 1 ? DATA.games[0] : null);
-  document.body.classList.add('player'); $('player').hidden = false;
-  if (!game) { $('player').innerHTML = '<div class="p-msg"><h2>That game isn’t here</h2><p>Ask the caller for a new link or QR code.</p></div>'; return; }
-  $('player').classList.add('has-card');
-  load(game); stopAuto();
-  document.title = 'Card — ' + G.title + ' ' + G.subtitle;
-  const wins = (params.get('win') || 'line').split(',').filter(w => Object.values(WIN_KEYS).includes(w));
-  PL = {slots: [], cur: 0, wins: wins.length ? wins : ['line']};
-  const names = Object.fromEntries(WINS.map(w => [w.key, w.says]));
-  $('pWin').textContent = 'Win with ' + PL.wins.map(w => names[w]).join(' or ');
-  $('pHead').checked = store.get('playerHead');
-  const ok = n => n >= 1 && n <= G.cards.length;
-  const want = parseInt(params.get('card'), 10), saved = store.get(SLOT_KEY[0], G.id), saved2 = store.get(SLOT_KEY[1], G.id);
-  const start = ok(want) ? want : ok(saved) ? saved : 0;
-  if (start) { PL.slots[0] = slotFor(start); store.set(SLOT_KEY[0], start, G.id); if (ok(saved2) && saved2 !== start) PL.slots[1] = slotFor(saved2); else store.del(SLOT_KEY[1], G.id); }
-  renderPlayer(false);
-  if (!start) openPicker(0);
-  $('pCards').onclick = e => {
-    const b = e.target.closest('button[data-i]'); if (!b) return;
-    playerTap(+b.closest('.p-card').dataset.slot, +b.dataset.i);
-  };
-  // the card buttons: with two cards held upright, tap the other card to show it, the shown one to change it
-  [$('pCardBtn'), $('pCardBtn2')].forEach((b, k) => { b.onclick = () => {
-    if (PL.slots.length > 1 && !sideways() && PL.cur !== k) { PL.cur = k; renderPlayer(false); return; }
-    openPicker(k);
-  }; });
-  $('pPickX').onclick = () => { $('pPick').hidden = true; };
-  $('pNums').onclick = e => { const b = e.target.closest('button[data-no]'); if (b && !b.disabled) pickCard(+b.dataset.no, pickSlot); };
-  $('pRandom').onclick = () => {
-    const free = G.cards.map((_, i) => i + 1).filter(no => !(pickSlot && PL.slots[0] && PL.slots[0].no === no));
-    pickCard(free[Math.floor(Math.random() * free.length)], pickSlot);
-  };
-  $('pMenuBtn').onclick = () => setPMenu($('pMenu').hidden);
-  // a tap outside closes the menu and does nothing else (no square gets marked on the way out)
-  let swallowT = 0;
-  document.addEventListener('pointerdown', e => { if (!$('pMenu').hidden && !e.target.closest('#pMenu, #pMenuBtn')) { setPMenu(false); swallowT = Date.now(); } });
-  document.addEventListener('click', e => { if (swallowT && Date.now() - swallowT < 800 && !e.target.closest('#pMenu, #pMenuBtn')) { swallowT = 0; e.stopPropagation(); e.preventDefault(); } }, true);
-  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return;
-    if (!$('pPick').hidden && PL.slots.length) { $('pPick').hidden = true; e.preventDefault(); }
-    else if (!$('pMenu').hidden) { setPMenu(false); $('pMenuBtn').focus(); e.preventDefault(); } });
-  $('pFull').onclick = () => { setPMenu(false);
-    try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else { const r = document.documentElement.requestFullscreen(); if (r && r.catch) r.catch(() => {}); } } catch (err) {} };
-  document.addEventListener('fullscreenchange', () => { showPFull(); requestAnimationFrame(fitPlayer); });
-  $('pAdd2').onclick = () => openPicker(1);
-  $('pDrop2').onclick = () => { setPMenu(false); dropSecond(); };
-  $('pHead').onchange = () => { store.set('playerHead', $('pHead').checked); renderPlayer(false); };
-  window.addEventListener('resize', () => { fitPlayer(); });
-  let armedClear = null;
-  $('pClear').onclick = () => {
-    if (!armedClear) { $('pClear').classList.add('armed'); armedClear = setTimeout(() => { armedClear = null; $('pClear').classList.remove('armed'); }, 3000); return; }
-    clearTimeout(armedClear); armedClear = null; $('pClear').classList.remove('armed');
-    PL.slots.forEach((sl, k) => { sl.marks = new Set(); sl.won = false; savePlayer(k); }); setPMenu(false); renderPlayer(false);
-  };
-  try { document.fonts.ready.then(() => fitPlayer()); } catch (err) {}   // titles can wrap differently in the real fonts
-  showPFull(); updateWakeLock();
-}
-
-if (DATA.pwa) {
+"rest-7": r"""if (DATA.pwa) {
   $('installWrap').hidden = false;
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
     navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => {});   // notice a new sw.js at once
