@@ -256,16 +256,7 @@ STILL_HERE = {
   del(name, tail) { try { localStorage.removeItem(store.key(name, tail)); } catch (e) {} }
 };
 """,
-"rest-2": r"""function showScene() {
-  // the header shows the scene as a band behind the title
-  const top = $('sTop');
-  top.querySelectorAll('.scene').forEach(x => x.remove());
-  if (T.scenes && T.scenes.length) top.insertAdjacentHTML('afterbegin', T.scenes[sceneIx % T.scenes.length].replace('class="scene"', 'class="scene sl"')
-    .replace(/id="([^"]+)"/g, 'id="$1-p"').replace(/url\(#([^)]+)\)/g, 'url(#$1-p)').replace(/href="#([^"]+)"/g, 'href="#$1-p"'));   // own ids: the top bar has the same scene
-}
-
-""",
-"rest-3": r"""// Print links: next to the page when it sits inside the repo (GitHub Pages, a
+"rest-2": r"""// Print links: next to the page when it sits inside the repo (GitHub Pages, a
 // downloaded copy); otherwise (shared link, artifact) the file on GitHub.
 function fileHref(path) {
   const src = DATA.source || {}, host = location.hostname || '';
@@ -289,7 +280,7 @@ function showPrint() {
 }
 
 """,
-"rest-4": r"""// Saved under a new key so everyone starts on Device Default again (speed and pause carry over).
+"rest-3": r"""// Saved under a new key so everyone starts on Device Default again (speed and pause carry over).
 const oldVs = Object.assign({}, store.get('voiceV1'), store.get('voiceV2'));
 const vs = Object.assign({voice: '', rate: oldVs.rate || 0.9, gap: oldVs.gap || 0.5}, store.get('voice'));   // '' = Device Default
 let voices = [];
@@ -385,7 +376,7 @@ function say(L, name) {
 }
 
 """,
-"rest-5": r"""// Auto-call runs only while "Auto-call" is ticked AND Pause is off.
+"rest-4": r"""// Auto-call runs only while "Auto-call" is ticked AND Pause is off.
 // Each call schedules the next, so the countdown knows exactly when it's due.
 let paused = false, nextAt = 0, period = 0;
 function runTimer() {
@@ -543,12 +534,8 @@ function zRelease(cancel) {
 }
 document.addEventListener('keyup', e => { if (e.key === 'z' || e.key === 'Z') zRelease(false); });
 window.addEventListener('blur', () => zRelease(true));   // switched away mid-hold: no undo
-// 2. "Called B Bells" note for a few seconds after each call (Undo is a button next to Pause)
-let snackTimer = null;
-function snack(html) { $('snackText').innerHTML = html; $('snack').classList.add('show'); clearTimeout(snackTimer); snackTimer = setTimeout(hideSnack, 4500); }
-function hideSnack() { $('snack').classList.remove('show'); }
 """,
-"rest-6": r"""// 3. Keyboard shortcuts (ignored while typing in a field or with Ctrl/Cmd/Alt held).
+"rest-5": r"""// 3. Keyboard shortcuts (ignored while typing in a field or with Ctrl/Cmd/Alt held).
 function flipSwitch(id, name) {
   const el = $(id); el.checked = !el.checked; el.dispatchEvent(new Event('change'));
   flash(name + (el.checked ? ' On' : ' Off'));
@@ -597,378 +584,8 @@ document.addEventListener('keydown', e => {
   else if (k === '?' || k === '/') { e.preventDefault(); setHelp($('help').hidden); }   // / is ? without Shift
 });
 
-// Presenter mode: a full-screen view for a TV or projector (F toggles, Esc exits).
-// Each picture has several fun facts; every round (New game) shows the next one.
-function factFor(name) {
-  const f = G && G.facts && G.facts[name]; if (!f) return '';
-  const list = Array.isArray(f) ? f : [f];
-  return list[factRound % list.length];
-}
-// Fun fact: a fixed two-line box under the name, so the picture never changes size. A long fact
-// shrinks until it fits two lines; a short one sits centered in the box.
-// The picture name stays on one line: a long name ("Star of Bethlehem" on a phone) shrinks to fit.
-function fitName() {
-  const el = $('sNow').querySelector('.s-call'); if (!el) return;
-  el.style.fontSize = ''; el.style.height = '';
-  el.style.height = el.offsetHeight + 'px';   // keep the full-size line height when the text shrinks
-  let fs = parseFloat(getComputedStyle(el).fontSize);
-  while (el.scrollWidth > el.clientWidth + 1 && fs > 16) { fs -= 1; el.style.fontSize = fs + 'px'; }
-}
-// Phone on its side: the title, subtitle and pills share one row beside the buttons. When they don't
-// fit (a small phone, a long title), the title and subtitle shrink together. It fits against the widest
-// pills the game can show ("40 / 40 called", the bingo pill), so the title never changes size mid-game.
-function fitTop() {
-  const w = document.querySelector('.stage .s-top .words'), h = document.querySelector('.stage .s-top h1'), sp = document.querySelector('.stage .s-top .ttl span');
-  if (!w || !h) return;
-  h.style.fontSize = ''; if (sp) sp.style.fontSize = '';
-  if (!SHORT_LAND.matches) return;
-  const tools = document.querySelector('.stage .s-tools');   // the row stops where the buttons start
-  if (tools) document.querySelector('.stage .s-top').style.setProperty('--toolsw', tools.offsetWidth + 'px');
-  const pills = $('sCountTop'), was = pills.innerHTML;
-  if (G) pills.innerHTML = '<span class="pill"><span class="pt">' + ALL.length + ' / ' + ALL.length + ' called</span></span><span class="pill red">' + ic('trophy') + '<span class="pt">' + G.cards.length + ' bingos</span></span>';
-  const room = () => (tools ? tools.getBoundingClientRect().left : w.getBoundingClientRect().right) - 8;
-  const end = () => Math.max(...[...w.querySelectorAll('.ttl > *, .s-hcount > *')].map(e => e.getBoundingClientRect().right));
-  let f = parseFloat(getComputedStyle(h).fontSize); const r = sp ? parseFloat(getComputedStyle(sp).fontSize) / f : 0;
-  while (end() > room() && f > 14) { f -= 1; h.style.fontSize = f + 'px'; if (sp) sp.style.fontSize = (f * r).toFixed(1) + 'px'; }
-  pills.innerHTML = was;
-}
-function fitFact() {
-  const box = $('sNow').querySelector('.s-fact'), sp = box && box.firstChild; if (!sp) return;
-  sp.style.fontSize = '';
-  let fs = parseFloat(getComputedStyle(sp).fontSize);
-  while (sp.offsetHeight > box.clientHeight + 1 && fs > 9) { fs -= 0.5; sp.style.fontSize = fs + 'px'; }
-}
-// The picture takes the height the name and the fun-fact box leave. On a short screen (a phone on
-// its side with the browser bar showing) it shrinks, so the name and fact never run into Call Next.
-// Its size depends only on the screen (the name and fact boxes are fixed heights), so it doesn't
-// change from call to call.
-function fitHalo() {
-  const now = $('sNow'), halo = now.querySelector('.s-halo'); if (!halo) return;
-  halo.style.width = halo.style.height = '';
-  const cs = getComputedStyle(now);
-  const room = now.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-  let rest = 0;
-  for (const el of now.children) if (el !== halo) { const m = getComputedStyle(el); rest += el.offsetHeight + parseFloat(m.marginTop) + parseFloat(m.marginBottom); }
-  const fit = Math.floor(room - rest), r = $('sRecent');
-  r.style.removeProperty('--pv'); r.dataset.fitpv = '';
-  if (fit < halo.offsetHeight) {
-    const size = Math.max(60, fit);
-    halo.style.width = halo.style.height = size + 'px';
-    // the recent-calls column beside it shrinks to match, so it stays centred on the picture
-    if (matchMedia('(orientation:landscape)').matches) {
-      const gap = parseFloat(getComputedStyle(r).rowGap) || 0, pv = Math.floor((size - 3 * gap) / 4);
-      if (r.firstElementChild && r.firstElementChild.offsetHeight > pv) { r.style.setProperty('--pv', pv + 'px'); r.dataset.fitpv = pv; }
-    }
-  }
-}
-// Landscape: the recent-calls column is centred on the big picture's circle (the picture sits above
-// the name and fact, so it isn't the middle of its row).
-// Panel hidden: the eye lines up under the last top-bar button (Full Screen, or Controls where full
-// screen isn't possible), right edges matching and the same size, a small gap below the header line.
-function placeEye() {
-  const side = document.querySelector('#stage .s-side'), eye = $('sEye');
-  side.style.top = side.style.right = ''; eye.style.width = eye.style.height = '';
-  if (sShow) return;
-  const anchor = [$('sFull'), $('sCtl')].find(b => b.offsetWidth), st = $('stage').getBoundingClientRect();
-  if (!anchor) return;
-  const a = anchor.getBoundingClientRect(), small = innerWidth <= 600 || innerHeight <= 520;
-  side.style.right = Math.round(st.right - a.right) + 'px';
-  side.style.top = Math.round($('sTop').getBoundingClientRect().bottom - st.top + (small ? 10 : 16)) + 'px';
-  eye.style.width = eye.style.height = Math.round(Math.min(a.height, 48)) + 'px';
-}
-function placeRecent() {
-  placeEye();
-  const r = $('sRecent'), halo = $('sNow').querySelector('.s-halo'), land = matchMedia('(orientation:landscape)').matches;
-  r.style.marginTop = r.style.marginLeft = '';
-  const call0 = $('sNow').querySelector('.s-call');
-  if (call0 && call0.style.maxWidth) { call0.style.maxWidth = ''; fitName(); }
-  if (!halo || !r.offsetHeight || !land) return;
-  // tabs panel hidden in landscape: the call is centred, so the column sits just right of the picture
-  if (land && !sShow) { const h0 = halo.getBoundingClientRect(), b0 = r.getBoundingClientRect(); r.style.marginLeft = Math.max(0, h0.right + 14 - b0.left) + 'px'; }
-  if (innerHeight <= 520 && sizeRecentTall(r, halo)) return;
-  const h = halo.getBoundingClientRect(), b = r.getBoundingClientRect();
-  r.style.marginTop = Math.max(0, h.top + h.height / 2 - b.top - b.height / 2) + 'px';
-}
-// Short landscape (a phone on its side): the recent-calls column may run from the top of the picture
-// down to the bottom of the called name instead of staying centred on the picture, so each chip's
-// picture can be at least twice its letter badge. Its size depends only on the screen (the picture's
-// size), never on the called name, so the chips don't move from call to call; instead the name line is
-// kept clear of the column (a long name shrinks, as fitName() does anyway). Returns false (keep the
-// centred column) when the picture alone already gives chips that size.
-function sizeRecentTall(r, halo) {
-  const call = $('sNow').querySelector('.s-call'), first = r.firstElementChild; if (!call || !first) return false;
-  if (r.dataset.fitpv) r.style.setProperty('--pv', r.dataset.fitpv + 'px'); else r.style.removeProperty('--pv');   // start from fitHalo's size
-  const gap = parseFloat(getComputedStyle(r).rowGap) || 0, badge = first.querySelector('b'), bw = badge ? badge.offsetWidth : 14;
-  const need = Math.ceil(2 * bw / 0.74);                    // chip size whose picture (74%) is 2x the badge
-  if (first.offsetHeight >= need) return false;
-  const h = halo.getBoundingClientRect(), c = call.getBoundingClientRect(), b = r.getBoundingClientRect();
-  const span = c.bottom - h.top;
-  const side = b.right - h.right - 8;                      // room right of the picture
-  const pv = Math.floor(Math.min(64, (span - 3 * gap) / 4, side));
-  if (pv <= first.offsetHeight) return false;
-  r.style.setProperty('--pv', pv + 'px');
-  const b2 = r.getBoundingClientRect();
-  r.style.marginTop = Math.max(0, h.top - b2.top) + 'px';   // top of the column level with the picture's top
-  // keep the name (centred under the picture) clear of the column: a long name shrinks instead
-  const cx = h.left + h.width / 2, maxw = Math.floor(2 * (b2.left - 8 - cx));
-  if (maxw > 0 && c.width > maxw) { call.style.maxWidth = maxw + 'px'; fitName(); }
-  else if (maxw > 0) call.style.maxWidth = maxw + 'px';
-  return true;
-}
-window.addEventListener('resize', () => { if (!$('stage').hidden) { fitTop(); fitName(); fitFact(); fitHalo(); placeRecent(); } });
-// Fonts and the first layout settle after start-up: size everything again once they have.
-const resettle = () => { if (!$('stage').hidden && G) renderStage(); };
-window.addEventListener('load', resettle);
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(resettle);
-function renderStage() {
-  if ($('stage').hidden) return;
-  const last = called[called.length - 1];
-  $('sRecent').hidden = !called.length;   // the start screen (QR code) has no recent calls
-  $('sT').textContent = G.title; $('sSt').textContent = G.subtitle;
-  if (last) {
-    const L = letterOf[last];
-    $('sNow').innerHTML = '<div class="s-halo" style="--c:' + G.letter_colors[L] + '">' + (T.icons[last] || '').replace('class="ico"', 'class="pop"') + '</div>' +
-      '<div class="s-call"><b class="lb" style="background:' + G.letter_colors[L] + '">' + L + '</b><span>' + esc(last) + '</span></div>' +
-      ($('showFacts').checked && G.facts && Object.keys(G.facts).length ? '<div class="s-fact"><span>' + esc(factFor(last) || '') + '</span></div>' : '');
-  } else {
-    // Start screen (first load and after every New Game): the theme and Game Setup on top, then the
-    // two ways to play, phones (QR code, taps to Show Big) and paper (this set's PDFs), how to win,
-    // and Restore when an older game is waiting. All of it goes at the first call.
-    const link = playerLink(), builtIn = !/\(opened\)$/.test(G.label || '');
-    const wins = WIN_IDS.filter(id => $(id).checked).map(id => $(id).closest('label').textContent.trim());
-    const f = G.files || {}, sheets = Math.ceil(G.cards.length / 2), phones = !!(link && builtIn), paper = builtIn && !!(f.cards || f.legend);
-    const sets = DATA.games.filter(g => g.theme === G.theme).length;
-    const nm = G.set_name || (/\(opened\)$/.test(G.label || '') ? G.label : '');
-    const sub = (sets > 1 && nm ? nm + ' · ' : '') + picsOf(G) + ' pictures · ' + G.cards.length + ' cards';
-    const own = T.icons[(DATA.themes[G.theme] || {}).thumb_name] || themeThumb(G.theme);   // drawn like this set
-    const pick = '<span class="gth">' + own + '</span><span class="sname"><b>' + esc((DATA.themes[G.theme] || {}).name || G.title) + '</b><small>' + esc(sub) + '</small></span>';
-    const ways = (phones ? '<div class="s-way"><div class="s-wt">' + ic('qr') + 'On phones</div>' +
-        '<button class="s-qr" id="sQrBig" type="button" aria-label="Show the QR code big" title="Show big">' + QR.svg(link) + '<span class="s-zoom">' + ic('full') + '</span></button>' +
-        '<div class="s-wn">Scan for a card</div></div>' : '') +
-      (paper ? '<div class="s-way"><div class="s-wt">' + ic('printer') + 'On paper</div><span class="s-pbig">' + ic('printer') + '</span>' +
-        (f.cards ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(fileHref(f.cards)) + '">' + ic('printer') + '<span>Bingo Cards<i> (PDF)</i></span></a>' : '') +
-        (f.legend ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(fileHref(f.legend)) + '">' + ic('printer') + '<span>Caller Sheets<i> (PDF)</i></span></a>' : '') +
-        '<div class="s-wn">' + G.cards.length + ' cards · ' + sheets + ' sheets</div></div>' : '');
-    $('sNow').innerHTML = '<div class="s-start' + (restoreGame ? ' has-restore' : '') + '">' +
-      '<div class="s-setup">' + pick +
-        '<button class="btn" id="sStartSetup" type="button" title="Game Setup (E)">' + ic('gear') + '<span>' + (DATA.library ? 'Change' : 'Game Setup') + '</span></button></div>' +
-      (ways ? (phones && paper ? '<div class="s-how">How are you playing?</div>' : '') + '<div class="s-ways">' + ways + '</div>'
-        : '<div class="s-wait">Get ready…</div><div class="s-startl">Cards 1–' + G.cards.length + '</div>') +
-      (wins.length ? '<div class="s-startp">Win with <b>' + esc(wins.join(' · ')) + '</b></div>' : '') +
-      (restoreGame ? '<div class="s-restore"><span class="rt">Started fresh · last game ' + (restoreGame.at ? esc(new Date(restoreGame.at).toLocaleDateString(undefined, {weekday: 'short', month: 'short', day: 'numeric'})) + ', ' : '') +
-        restoreGame.called.length + ' called</span><button class="btn" id="sRestore" type="button">' + ic('undo') + '<span class="r1">Restore</span><span class="rx">Restore Last Game</span></button></div>' : '') + '</div>';
-    $('sStartSetup').onclick = () => setInfo(true);
-    if ($('sQrBig')) $('sQrBig').onclick = () => showQrBig(true);
-  }
-  $('sNextL').textContent = called.length ? 'Call Next' : 'Call First Picture';
-  $('sNext').setAttribute('aria-label', $('sNextL').textContent + ($('auto').checked ? ', hold to stop Auto-Call' : ', hold for Auto-Call'));
-  fitTop(); fitName(); fitFact(); fitHalo();
-  // the 4 calls before this one, beside the big picture: tinted with the letter colour, letter in the
-  // corner; always 4 slots (empty ones dashed) so nothing moves as the game starts
-  const prev = called.slice(-5, -1).reverse();   // the 4 calls before this one, newest first
-  $('sRecent').innerHTML = [0, 1, 2, 3].map(i => { const n = prev[i];
-    return n ? '<div class="s-pv" style="--c:' + G.letter_colors[letterOf[n]] + '" title="' + letterOf[n] + ' ' + esc(n) + '"><b>' + letterOf[n] + '</b>' + (T.icons[n] || '') + '</div>'
-             : '<div class="s-pv empty" aria-hidden="true"></div>'; }).join('');
-  $('sNext').disabled = called.length === ALL.length;
-  doneBar(called.length === ALL.length);
-  placeRecent(); requestAnimationFrame(() => { fitHalo(); placeRecent(); });
-  renderStageStatus();
-}
-// Every picture called: Undo becomes the big green "Hold for Reset" button (the primary one; a tap
-// still undoes) and Call Next, which has nothing left to call, shrinks to a quiet white button.
-// The two swap the primary look, so each screen size's sizing rules carry over unchanged.
-function doneBar(done) {
-  const u = $('sUndo'), n = $('sNext');
-  document.querySelector('.stage .s-bar').classList.toggle('done', done);
-  n.classList.toggle('primary', !done);
-  u.classList.toggle('primary', done); u.classList.toggle('iconbtn', !done);
-  u.setAttribute('aria-label', done ? 'Hold for Reset (tap to Undo Last Call)' : 'Undo Last Call (hold for New Game)');
-  u.title = done ? 'Hold 3 s to Reset · tap to Undo Last Call (Z)' : 'Undo Last Call (Z) · hold 3 s to clear all';
-}
-// Side panel tabs (choices remembered): Master, Called, Cards, Winners.
-//   Master  - the master board: names where there's room (click marks by hand), else pictures with a
-//             tap tip and a Mark button. Sized to fit.
-//   Called  - every call so far, newest first, with its call number.
-//   Cards   - every card number; bingos in red with a star. Sized to fit, no scrollbar.
-//   Winners - each card's first bingo, in order, ties flagged.
-//   Eye       - show / hide the panel.
-let sView = store.get('view');
-let sShow = store.get('viewShown');
-// Biggest square cells that fit n items in a W x H box.
-function fitCells(n, W, H, gap) {
-  let best = {cols: 1, size: 0};
-  for (let cols = 1; cols <= n; cols++) {
-    const rows = Math.ceil(n / cols);
-    const size = Math.min((W - (cols - 1) * gap) / cols, (H - (rows - 1) * gap) / rows);
-    if (size > best.size) best = {cols, size};
-  }
-  best.size = Math.floor(Math.min(best.size, 72));
-  return best;
-}
-function renderStageStatus() {
-  if ($('stage').hidden || !G) return;
-  if (sCardNo) showStageCard(sCardNo, true);   // keep an open card up to date as calls come in
-  const anyCond = WIN_IDS.some(id => $(id).checked), cs = new Set(called);
-  // "# called · # cards have bingo" on one line
-  let n = 0;
-  if (anyCond) G.cards.forEach(card => { if (evalCard(card, cs).met.length) n++; });
-  $('sCountTop').innerHTML = '<span class="pill"><span class="pt">' + called.length + ' / ' + ALL.length + ' called</span><span class="pbar"><span style="width:' + (called.length / ALL.length * 100) + '%"></span></span></span>' +
-    (anyCond && $('sShowCount').checked ? '<span class="pill' + (n ? ' red' : '') + '">' + (n ? ic('trophy') + '<span class="pt">' + n + (n === 1 ? ' bingo' : ' bingos') + '</span>' : '<span class="pt">No bingos yet</span>') + '</span>' : '');
-  [['sViewCards', 'cards'], ['sViewWins', 'wins'], ['sViewBoard', 'board'], ['sViewCalled', 'called']].forEach(([id, v]) => $(id).setAttribute('aria-pressed', sShow && sView === v));
-  $('sEye').setAttribute('aria-pressed', sShow); $('sEye').innerHTML = ic(sShow ? 'eye' : 'eye-off');
-  $('sEye').setAttribute('aria-label', sShow ? 'Hide this panel' : 'Show this panel');
-  const box = $('sStatus');
-  $('stage').classList.toggle('status-on', sShow);
-  $('stage').classList.toggle('view-board', sShow && sView === 'board');
-  if (!(sShow && sView === 'board')) $('stage').classList.remove('wide-board', 'wider-board');
-  box.hidden = !sShow; if (!sShow) return;
-  box.classList.toggle('scroll', sView === 'wins' || sView === 'called');
-  const W = box.clientWidth, H = box.clientHeight, gap = 5;
-  if (sView === 'cards') {
-    const cline = anyCond ? '<p class="s-cgc">' + (n ? n + (n === 1 ? ' card has' : ' cards have') + ' bingo <span class="star"></span>' : 'No bingos yet') + ' · tap a card to see its map</p>' : '';
-    const f = fitCells(G.cards.length, W, H - (cline ? 28 : 0), gap);
-    if (f.size < 22) { f.size = 22; f.cols = Math.max(1, Math.floor((W + gap) / (22 + gap))); box.classList.add('scroll'); }   // tiny screens: readable + scroll
-    box.innerHTML = cline + '<div class="s-cg" style="grid-template-columns:repeat(' + f.cols + ',' + f.size + 'px)">' +
-      G.cards.map((card, i) => {
-        const win = anyCond && evalCard(card, cs).met.length > 0;
-        return '<div role="button" tabindex="0" data-no="' + (i + 1) + '" aria-label="Card ' + (i + 1) + '" class="' + (win ? 'win' : '') + '" style="height:' + f.size + 'px;font-size:' + Math.max(11, Math.round(f.size * 0.36)) + 'px">' + (i + 1) + '</div>';
-      }).join('') + '</div>' + (anyCond ? '' : '<p class="s-note">No win condition ticked</p>');
-  } else if (sView === 'called') {
-    box.innerHTML = called.length
-      ? '<p class="s-cgc">Newest first · ' + called.length + ' of ' + ALL.length + ' called</p><div class="s-cl">' + called.map((nm, i) => [nm, i]).reverse().map(([nm, i]) =>
-          '<span' + (G.labels === false ? ' class="in"' : '') + ' style="--c:' + G.letter_colors[letterOf[nm]] + '" title="' + esc(letterOf[nm] + ' ' + nm) + '"><b>' + letterOf[nm] + '</b>' + (T.icons[nm] || '') +
-          (G.labels === false ? '' : esc(nm)) + '<small>#' + (i + 1) + '</small></span>').join('') + '</div>'
-      : '<p class="s-note">Nothing called yet</p>';
-  } else if (sView === 'board') {
-    // Room for names (laptops, TVs): tiles show the picture with its name, and a click marks or
-    // unmarks it by hand. Otherwise pictures only; a tap shows the name with a Mark button.
-    {
-      const k0 = Math.max(...G.letters.map(L => G.columns[L].length)), gw = (W - 16) / 5, th = Math.floor(Math.min((H - 34 - 4 - (k0 - 1) * 4) / k0, 96));
-      if (gw >= 88 && th >= 58) {
-        $('stage').classList.remove('wide-board', 'wider-board');
-        let h = '<div class="s-mb named' + (G.labels === false ? ' nolabels' : '') + '" style="grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:34px">' +
-          G.letters.map(L => '<div class="h" style="background:' + G.letter_colors[L] + '">' + L + '</div>').join('');
-        for (let r = 0; r < k0; r++) G.letters.forEach(L => { const name = G.columns[L][r];
-          h += name ? '<div class="t' + (cs.has(name) ? ' on' : '') + (name === called[called.length - 1] ? ' last' : '') + '" role="button" tabindex="0" style="--c:' + G.letter_colors[L] + ';height:' + th + 'px" data-l="' + L + '" data-name="' + esc(name) + '" aria-pressed="' + cs.has(name) + '">' +
-            (T.icons[name] || '') + (G.labels === false ? '' : '<span class="nm">' + esc(name) + '</span>') + '</div>' : '<div style="height:' + th + 'px"></div>'; });
-        box.innerHTML = h + '</div>';
-        return;
-      }
-    }
-    // Letters across the top (like the master sheet), or down the side when that gives bigger
-    // pictures - e.g. a phone on its side, where height is scarce.
-    const k = Math.max(...G.letters.map(L => G.columns[L].length)), g2 = 4, half = Math.ceil(k / 2), split = 14;
-    // Three layouts; whichever gives the biggest pictures wins:
-    //   across - B I N G O over the columns (like the master sheet)
-    //   down   - letters down the left side (short, wide screens)
-    //   halves - two "across" boards side by side, rows split between them (many pictures per letter)
-    // `m` keeps a few px spare: real phones lose some to rounding, safe areas and borders.
-    const m = 4;
-    const across = Math.floor(Math.min((W - 4 * g2 - m) / 5, (H - k * g2 - m) / (k + 0.7), 72));
-    const down = Math.floor(Math.min((W - k * g2 - m) / (k + 0.7), (H - 4 * g2 - m) / 5, 72));
-    const halves = k >= 8 ? Math.floor(Math.min((W - 8 * g2 - split - m) / 10, (H - half * g2 - m) / (half + 0.7), 72)) : 0;
-    // Near ties go to halves (two compact boards): a long sideways row only wins when its pictures
-    // are clearly bigger, so a pixel either way doesn't flip the layout between window sizes.
-    const best = Math.max(across, down);
-    let size = halves && halves >= best - 2 ? halves : best;
-    let mode = size === halves && halves >= best - 2 ? 'halves' : size === across ? 'across' : 'down';
-    // Small pictures on a landscape screen: give the board half the width and draw again at
-    // the new size. Window resizes start the choice over.
-    if (size < 34 && !$('stage').classList.contains('wide-board') && matchMedia('(orientation:landscape)').matches) { $('stage').classList.add('wide-board'); return renderStageStatus(); }
-    // Still too small (a short phone on its side, browser and system bars showing): give the board
-    // more of the width before falling back to scrolling.
-    if (size < 16 && $('stage').classList.contains('wide-board') && !$('stage').classList.contains('wider-board')) { $('stage').classList.add('wider-board'); return renderStageStatus(); }
-    if (size < 16) { size = 16; box.classList.add('scroll'); }   // tiny screens: readable + scroll
-    let head = Math.round(size * 0.7);
-    const tile = (L, r) => { const name = G.columns[L][r];
-      return name ? '<div class="t' + (cs.has(name) ? ' on' : '') + '" style="--c:' + G.letter_colors[L] + ';height:' + size + 'px" title="' + esc(L + ' ' + name) + '" data-l="' + L + '" data-name="' + esc(name) + '">' + (T.icons[name] || '') + '</div>' : '<div style="height:' + size + 'px"></div>'; };
-    const hdr = L => '<div class="h" style="background:' + G.letter_colors[L] + ';font-size:' + Math.round(head * 0.72) + 'px' + (mode === 'down' ? ';height:' + size + 'px' : '') + '">' + L + '</div>';
-    const acrossBoard = (r0, r1) => {
-      let h = '<div class="s-mb" style="grid-template-columns:repeat(5,' + size + 'px);grid-template-rows:' + head + 'px">' + G.letters.map(hdr).join('');
-      for (let r = r0; r < r1; r++) G.letters.forEach(L => { h += tile(L, r); });
-      return h + '</div>';
-    };
-    const draw = () => {
-    head = Math.round(size * 0.7);
-    let html;
-    if (mode === 'down') {
-      html = '<div class="s-mb" style="grid-template-columns:' + head + 'px repeat(' + k + ',' + size + 'px)">';
-      G.letters.forEach(L => { html += hdr(L); for (let r = 0; r < k; r++) html += tile(L, r); });
-      html += '</div>';
-    } else if (mode === 'halves') {
-      html = '<div class="s-mb2" style="gap:' + split + 'px">' + acrossBoard(0, half) + acrossBoard(half, k) + '</div>';
-    } else html = acrossBoard(0, k);
-    box.innerHTML = html;
-    };
-    draw();
-    // Safety net: if the board still spills over on a real device, redraw before it's painted -
-    // as halves when the sideways row didn't fit, otherwise a size smaller.
-    // (the last tile's edge is checked too: a grid's fixed tracks can stick out of its own box)
-    const spills = () => { const b = box.getBoundingClientRect(), ts = box.querySelectorAll('.t'), l = ts.length ? ts[ts.length - 1].getBoundingClientRect() : b;
-      return box.scrollWidth > box.clientWidth || box.scrollHeight > box.clientHeight || l.right > b.right + 0.5 || l.bottom > b.bottom + 0.5; };
-    for (let tries = 0; tries < 6 && !box.classList.contains('scroll') && spills(); tries++) {
-      if (mode === 'down' && halves >= 16) { mode = 'halves'; size = halves; }
-      else if (size > 16) size--;
-      else break;
-      draw();
-    }
-  } else {
-    const log = anyCond ? winLog() : [], per = {};
-    log.forEach(w => per[w.call] = (per[w.call] || 0) + 1);
-    box.innerHTML = log.length
-      ? '<ol class="s-wl">' + log.map(w => '<li data-no="' + w.no + '" role="button" tabindex="0"><span class="callno">Call #' + w.call + '</span><span class="card">Card ' + w.no + '</span><span>' +
-          esc(w.met.join(' + ')) + '</span>' + (per[w.call] > 1 ? '<span class="tie">tie</span>' : '') + '</li>').join('') + '</ol>'
-      : '<p class="s-note">' + (anyCond ? 'No winners yet' : 'No win condition ticked') + '</p>';
-  }
-}
-// Tap a card number (Cards) or a winner (Winners) to pop up that card's bingo map.
-var sCardNo = 0;
-let bingoPaused = false;
-let bingoTie = [];
-function showBingoMoment(nos) {
-  bingoTie = nos.slice(1);
-  $('sCard').classList.add('bingo'); showStageCard(nos[0], true);
-  if ($('auto').checked && !paused) { bingoPaused = true; setPaused(true); }
-  $('sCard').querySelector('.s-card-in').scrollTop = 0;
-  $('sCardBack').focus({preventScroll: true});
-}
-function showStageCard(no, keepFocus) {
-  if (!keepFocus) $('sCard').classList.remove('bingo');
-  sCardNo = no; const v = cardView(no);
-  const w = $('sCard').classList.contains('bingo') && winLog().find(x => x.no === no);
-  $('sCardT').textContent = 'Card #' + no + (w ? ' · ' + w.met.join(' + ') : '') +
-    (w && bingoTie.length ? ' · tie with ' + (bingoTie.length === 1 ? 'Card ' : 'Cards ') + bingoTie.join(', ') : ''); $('sCardMini').innerHTML = v.mini;
-  $('sCardV').innerHTML = v.verdict; $('sCardV').style.color = v.color; $('sCard').hidden = false; if (!keepFocus) $('sCardX').focus();
-}
-function hideStageCard() {
-  sCardNo = 0; $('sCard').hidden = true; $('sCard').classList.remove('bingo');
-  if (bingoPaused) { bingoPaused = false; if (paused) setPaused(false); }
-}
-$('sStatus').addEventListener('click', e => {
-  const t = e.target.closest('[data-no]'); if (t) { showStageCard(+t.dataset.no); return; }
-  const p = e.target.closest('.t[data-name]'); if (!p) return;
-  if (p.closest('.named')) toggleCall(p.dataset.name); else showTip(p);
-});
-// Called board: tap a picture to see its letter and name for a moment.
-let tipTimer = null;
-function showTip(el) {
-  const r = el.getBoundingClientRect(), tip = $('sTip');
-  const on = called.includes(el.dataset.name); tip.dataset.name = el.dataset.name;
-  tip.innerHTML = '<b style="color:color-mix(in srgb,' + G.letter_colors[el.dataset.l] + ' 55%, white)">' + el.dataset.l + '</b>' + esc(el.dataset.name) +
-    '<button type="button" class="tipmark">' + ic('check') + (on ? 'Unmark' : 'Mark') + '</button>';
-  tip.hidden = false;
-  const half = tip.offsetWidth / 2 + 6, x = Math.min(Math.max(r.left + r.width / 2, half), innerWidth - half);
-  tip.style.left = x + 'px'; tip.style.top = Math.max(r.top, tip.offsetHeight + 12) + 'px';
-  clearTimeout(tipTimer); tipTimer = setTimeout(() => { tip.hidden = true; }, 4000);
-}
-$('sTip').addEventListener('click', e => { if (e.target.closest('.tipmark')) { const n = $('sTip').dataset.name; $('sTip').hidden = true; if (letterOf[n]) toggleCall(n); } });
-window.addEventListener('resize', () => { $('sTip').hidden = true; if ($('stage').classList.contains('wide-board')) { $('stage').classList.remove('wide-board', 'wider-board'); renderStageStatus(); } });
-$('sStatus').addEventListener('keydown', e => { const m = e.target.closest('.named .t[data-name]'); if (m && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); toggleCall(m.dataset.name); return; }
-  const t = e.target.closest('[data-no]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); showStageCard(+t.dataset.no); } });
-$('sCardX').onclick = $('sCardBack').onclick = () => { hideStageCard(); if (!$('stage').hidden) $('sNext').focus(); };
-$('sCard').onclick = e => { if (e.target === $('sCard')) hideStageCard(); };   // tap outside the card
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sCard').hidden) { e.stopImmediatePropagation(); e.preventDefault(); hideStageCard(); } }, true);
-const pickView = v => { const was = sShow; sView = v; sShow = true; store.set('view', v); store.set('viewShown', true); renderStageStatus(); if (!was) refitCall(); };
+""",
+"rest-6": r"""const pickView = v => { const was = sShow; sView = v; sShow = true; store.set('view', v); store.set('viewShown', true); renderStageStatus(); if (!was) refitCall(); };
 // ` or ~ steps through 1-5: Master, Called, Cards, Winners, panel hidden, then Master again.
 function cycleView() {
   if (!sShow) pickView(VIEWS[0]);
@@ -1081,41 +698,7 @@ document.addEventListener('keydown', e => {   // Esc closes Game Setup when it's
 });
 
 """,
-"rest-7": r"""// New winner: a short two-note chime and a banner (optional).
-let actx = null;
-function chime() {
-  try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    if (actx.state === 'suspended') actx.resume();
-    [[784, 0], [1047, 0.16]].forEach(([f, t]) => {
-      const o = actx.createOscillator(), g = actx.createGain(), at = actx.currentTime + t;
-      o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(actx.destination);
-      g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.18, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.45);
-      o.start(at); o.stop(at + 0.5);
-    });
-  } catch (e) {}
-}
-let toastTimer = null;
-function toast(html) {
-  $('toast').innerHTML = html; $('toast').classList.add('show');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('show'), 6000);
-}
-function announceWinners(nos) {
-  if (!$('chime').checked) return;
-  const log = winLog(), info = no => (log.find(w => w.no === no) || {met: []}).met.join(' + ');
-  const txt = nos.length === 1 ? 'BINGO! Card ' + nos[0] + ' — ' + esc(info(nos[0]))
-                               : 'BINGO! Cards ' + nos.join(', ') + ' (tie)';
-  if (!$('stage').hidden && $('sBingoPop').checked) showBingoMoment(nos);   // presenter: the big bingo moment (can be turned off)
-  else toast(ic('trophy') + '<span>' + txt + '</span>');
-  chime();
-}
-$('chime').checked = store.get('chime');
-$('chime').onchange = () => store.set('chime', $('chime').checked);
-// Fun facts show under the picture name, and are never read aloud.
-$('showFacts').checked = store.get('facts');
-$('showFacts').onchange = () => { store.set('facts', $('showFacts').checked); renderStage(); };
-
-// Collapsible sections: the triangle hides/shows a section; state remembered.
+"rest-7": r"""// Collapsible sections: the triangle hides/shows a section; state remembered.
 const SECTIONS = {call: () => [$('callBody')], game: () => [$('gameBody')]};
 const collapsed = store.get('collapsed');
 function applySection(key) {
@@ -1130,26 +713,8 @@ document.querySelectorAll('.tog[data-sec]').forEach(b => b.onclick = () => {
 Object.keys(SECTIONS).forEach(applySection);
 
 
-// One card's bingo map and verdict (the card pop-up).
-function cardView(no) {
-  const card = G.cards[no - 1];
-  if (!card) return {mini: '', verdict: 'Card #' + (no || '?') + " isn't in this set (1–" + G.cards.length + ').', color: ''};
-  const {hit, met, winCells} = evalCard(card);
-  const noNames = G.labels === false;   // names off (e.g. numbers): the picture is enough
-  let html = '<div class="mini' + (noNames ? ' nolabels' : '') + '">' + G.letters.map(L => '<div class="lh" style="background:' + G.letter_colors[L] + '">' + L + '</div>').join('');
-  card.forEach((n, i) => {
-    const cls = (winCells.has(i) ? 'win' : hit[i] ? 'hit' : '') + (n === null ? ' free' : '');
-    html += '<div class="' + cls + '" style="--c:' + G.letter_colors[G.letters[i % G.letters.length]] + '">' + (n === null ? esc(G.free_top) : (T.icons[n] || '') + (noNames ? '' : '<span>' + esc(n) + '</span>')) + '</div>';
-  });
-  html += '</div>';
-  const marked = hit.filter(Boolean).length;
-  if (!WIN_IDS.some(id => $(id).checked)) return {mini: html, verdict: 'Pick at least one pattern in Game Settings → Win With.', color: ''};
-  return {mini: html, color: met.length ? G.colors.frame_outer : '',
-          verdict: met.length ? ic('check-circle') + '<span>BINGO! Card #' + no + ' has ' + esc(met.join(' + ')) + '.</span>'
-                              : '<span>No bingo yet — ' + marked + ' of 25 squares marked.</span>'};
-}
-
-// library picker: Theme -> Saved set, plus loading any game.json
+""",
+"rest-8": r"""// library picker: Theme -> Saved set, plus loading any game.json
 // Switching theme comes back to the set last used in that theme, not its first one, so a caller who
 // printed (say) Baby Girl and looks at another theme doesn't land on Baby Boy.
 // ?theme=slug or slug/preset: that theme's set last used here if it fits, else its biggest one.
@@ -1382,63 +947,6 @@ $('gameLink').onclick = async () => {
 };
 $('plShare').onclick = () => { try { navigator.share({title: G.title + ' ' + G.subtitle, text: 'Join the bingo game', url: playerLink()}).catch(() => {}); } catch (e) {} };
 
-""",
-"rest-8": r"""function cardHtml(sl, ev) {
-  const no = sl.no, card = G.cards[no - 1], k = G.letters.length;
-  const sc = T.scenes.length ? T.scenes[(no - 1) % T.scenes.length] : '';
-  const c = G.colors, f = G.fonts || {};
-  let h = '<div class="pc' + (sc ? ' scened' : '') + (G.labels === false ? ' nolabels' : '') + '" style="--fo:' + c.frame_outer + ';--fi:' + c.frame_inner + '">' +
-    (sc ? sc.replace('<svg', '<svg class="scene" preserveAspectRatio="xMidYMid slice"') : '');
-  if (G.header !== false) h += '<div class="pc-top" style="font-family:\'' + esc(f.title || 'Lora') + '\',Lora,Georgia,serif"><div class="pc-ttl" style="color:' + c.title_color + '">' + esc(G.title) + '</div><div class="pc-ttl2" style="color:' + c.subtitle_color + '">' + esc(G.subtitle) + '</div></div>';
-  else if (sc) h += '<div class="pc-top"></div>';
-  h += '<div class="pc-letters">' + G.letters.map(L => '<div class="pc-lt" style="color:' + G.letter_colors[L] + ';border-color:' + G.letter_colors[L] + '">' + L + '</div>').join('') + '</div><div class="pc-grid">';
-  card.forEach((n, i) => {
-    const L = G.letters[i % k], win = ev.winCells.has(i) ? ' win' : '';
-    if (n === null) h += '<div class="pc-cell pc-free' + win + '"><div class="fr" style="color:' + (c.free_top_color || c.frame_inner) + '">' + esc(G.free_top) + '</div>' +
-      '<div class="fs" style="color:' + (c.free_bottom_color || c.frame_outer) + ';font-family:\'' + esc(f.free_bottom || 'Lora') + '\',\'Lora\',cursive;font-style:italic">' + esc(G.free_bottom) + '</div></div>';
-    else h += '<button type="button" class="pc-cell' + (sl.marks.has(i) ? ' on' : '') + win + '" data-i="' + i + '" style="--c:' + G.letter_colors[L] + '" aria-pressed="' + sl.marks.has(i) + '" aria-label="' + esc(L + ' ' + n) + '">' +
-      (T.icons[n] || '') + (G.labels === false ? '' : '<span class="pc-nm">' + esc(n) + '</span>') + '</button>';
-  });
-  return h + '</div><div class="pc-foot">Card #' + no + '</div></div>';
-}
-function renderPlayer(fresh) {
-  const S = PL.slots, two = S.length > 1;
-  if (PL.cur >= S.length) PL.cur = 0;
-  $('player').classList.toggle('two', two); $('player').dataset.cur = PL.cur;
-  $('player').classList.toggle('nohead', !$('pHead').checked);
-  $('pCardBtn2').hidden = !two;
-  $('pAdd2').hidden = !S.length || two; $('pDrop2').hidden = !two;
-  if (two) $('pDrop2L').textContent = 'Remove Card #' + S[1].no;
-  if (!S.length) { $('pCard').innerHTML = $('pCard2').innerHTML = ''; $('pBingo').hidden = true; $('pCardBtn').textContent = 'Choose a Card'; return; }
-  const evs = S.map(sl => playerEval(G.cards[sl.no - 1], sl.marks, PL.wins));
-  $('pCard').innerHTML = cardHtml(S[0], evs[0]);
-  $('pCard2').innerHTML = two ? cardHtml(S[1], evs[1]) : '';
-  [$('pCardBtn'), $('pCardBtn2')].forEach((b, k) => { if (!S[k]) return;
-    b.innerHTML = '<span class="cl">Card&nbsp;</span>#' + S[k].no + ' ▾'; b.classList.toggle('cur', two && PL.cur === k);
-    b.setAttribute('aria-label', 'Card #' + S[k].no + (two ? (PL.cur === k ? ', shown, tap to change' : ', tap to show') : ', tap to change')); });
-  const won = S.map((sl, k) => [sl, evs[k]]).filter(([, ev]) => ev.met.length);
-  $('pBingo').hidden = !won.length;
-  if (won.length) $('pBingo').innerHTML = 'BINGO! ' + (two ? 'Card #' + won.map(([sl]) => sl.no).join(' and #') : 'You have ' + esc(won[0][1].met.join(' + '))) +
-    '<small>Show card #' + won.map(([sl]) => sl.no).join(' and #') + ' to the caller</small>';
-  if (fresh && won.some(([sl]) => !sl.won)) { try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch (e) {} }
-  S.forEach((sl, k) => { sl.won = evs[k].met.length > 0; });
-  fitPlayer();
-}
-// Sideways: the cards fill the height (no scrolling), side by side. A card's sizes are in cqw, so its
-// height grows with its width: measure once at a set width, then scale. Upright, the width decides.
-function fitPlayer() {
-  const box = $('pCards'), cards = [$('pCard'), $('pCard2')].filter(c => c.firstChild && c.offsetParent);
-  [$('pCard'), $('pCard2')].forEach(c => { c.style.width = ''; });
-  if (!sideways() || !cards.length) return;
-  const n = cards.length, gap = parseFloat(getComputedStyle(box).columnGap) || 0;
-  const W = (box.clientWidth - gap * (n - 1)) / n, H = box.clientHeight;
-  cards.forEach(c => { c.style.width = '300px'; });
-  const h = Math.max(...cards.map(c => c.offsetHeight));
-  let w = Math.floor(Math.min(W, 300 * H / h));
-  cards.forEach(c => { c.style.width = w + 'px'; });
-  const h2 = Math.max(...cards.map(c => c.offsetHeight));
-  if (h2 > H) { w = Math.floor(w * H / h2) - 1; cards.forEach(c => { c.style.width = w + 'px'; }); }
-}
 """,
 "rest-9": r"""let pickSlot = 0;
 function openPicker(k = 0) {
