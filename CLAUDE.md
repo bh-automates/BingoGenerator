@@ -6,6 +6,9 @@ changes, and which calls to make yourself versus ask about; the long explanation
 `skill/bingo-dev/references/`, read only for the area you're working in. Current behavior is described in `README.md` (for users) and
 `docs/WALKTHROUGH.md` (internals), so a new chat needs no long handoff, only what to do next.
 
+**Where things are:** `AGENTS.md` is the map. The caller page's styles, markup and script are in
+`src/`, one folder per stage, joined by the build in the order `src/order.txt` gives.
+
 ## How the owner works
 
 - **Branches:** a fresh branch from the latest `origin/main` for each change; never commit to main.

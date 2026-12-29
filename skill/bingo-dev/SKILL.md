@@ -23,17 +23,25 @@ python3 generate.py status             # on main: do the built files match the s
 
 Each prints one line on pass and only what failed otherwise; both rebuild the generated files first.
 Every browser test also fails on a script error anywhere on the page, and the static part holds the
-pages to a size limit (`PAGE_LIMIT` in `tests/check.py`).
+pages to a size limit (`PAGE_LIMIT` in `tests/check.py`) and fails when a file in `src/` is missing
+from `src/order.txt` (it would drop out of the page). A script syntax error is reported with its file
+and line in `src/`.
 A failing check is a finding: fix the code (or a test that is genuinely wrong, saying why), never
 loosen a check to make it pass.
 
 ## Map
 
-- `engine/caller.py`: the whole caller app (`TEMPLATE` = CSS, markup and JS in one string;
-  `game_data()`, `caller_html()`). About 250 KB: never read it whole. `grep -n` the id, class or
-  function, then read about 40 lines around each hit. Its two tables: `WIN_PATTERNS` (Python, one
-  row per win pattern: tile, picture, link word, squares judged) and `SAVED` (in the page, one row
-  per thing the browser remembers: key, default, test).
+- `AGENTS.md`: the map, with where to go for each kind of change. Start there.
+- `src/`: the caller app's page, one folder per stage: `styles/` (numbered in the order they
+  apply), `markup/`, then the script's `3-tables/`, `4-model/`, `5-parts/`, `6-pages/`, `7-shell/`.
+  Each folder's README lists its files. `src/order.txt` is the one list of what is joined, in
+  order: the page is those files exactly as written (`engine/source.py`). `grep -rn` the id, class
+  or function across `src/`, then read that file (in `styles/` the lines are long: read around the
+  hit). The script is still in the order it was written, so the list takes turns between folders.
+- `engine/caller.py`: what the build fills into the page (`game_data()`, `caller_html()`, the
+  icons). The app's two tables: `WIN_PATTERNS` (Python, in `caller.py`, one row per win pattern:
+  tile, picture, link word, squares judged) and `SAVED` (`src/3-tables/saved.js`, one row per
+  thing the browser remembers: key, default, test).
 - `engine/pages.py` print layouts · `planner.py` columns and cards · `svgkit.py`, `theme.py`
   drawing (`Theme.look()` = theme colors + the building preset's `look`, set by `use_preset()` in
   `generate.resolve()`) · `qr.js` QR codes · `pdf.py` printing · `generate.py` the CLI.
@@ -48,8 +56,9 @@ loosen a check to make it pass.
 1. **Branch** from the latest main: `git fetch origin && git checkout -B <name> origin/main`
    (from an unmerged branch if the change depends on it; say so). Never commit to main.
 2. **Find the recipe** below and read only the reference it names.
-3. **grep before you edit**: every use of a thing before renaming or moving it. Edit the template
-   with exact, unique replacements.
+3. **grep before you edit**: every use of a thing across `src/` and `tests/` before renaming or
+   moving it. Edit with exact, unique replacements. A new file in `src/` needs its line in
+   `src/order.txt`, at the place its code belongs in the page.
 4. **Change**, running FAST after each edit.
 5. **Test**: add or update a test that fails without the change (`references/tests.md`).
 6. **Look** (visual changes): screenshots only at the sizes and modes the change touches; read them
@@ -130,25 +139,27 @@ loosen a check to make it pass.
   (only Line's any-line rule and "2 lines" wording live in the page).
 - Python 3.9; offline single file; `sw.js` fetches pages `no-cache`; QR codes decode.
 - Generated files are never hand-edited and stay out of branch commits.
+- The page is `src/order.txt`'s files joined as written: a file that isn't listed isn't in the page,
+  and the order is the order styles apply and the script runs.
 - Kid-facing facts are true, hedged where needed, under ~90 characters.
 
 ## Recipes
 
 | Change | Where | Read | Check |
 | --- | --- | --- | --- |
-| Style or spacing on the caller screen | caller.py CSS: grep the selector, edit the rule that wins | design | FAST + the area's test (`layout`, `header`, `one_screen`); shots |
-| New on/off setting | row in `#callBody`/`#gameBody`, row in `SAVED` + `store` load/save, key + ? list, `flash()` note | design, input-and-sound | FAST + `shortcuts controls saved_damaged` |
+| Style or spacing on the caller screen | `src/styles/`: grep the selector, edit the rule that wins | design | FAST + the area's test (`layout`, `header`, `one_screen`); shots |
+| New on/off setting | row in `#callBody`/`#gameBody` (`src/markup/`), row in `SAVED` + `store` load/save, key + ? list, `flash()` note | design, input-and-sound | FAST + `shortcuts controls saved_damaged` |
 | New win pattern (Ask first) | a row in `WIN_PATTERNS` | data-and-print | FAST (runs `patterns`) + `player` |
-| New pop-up or menu | markup in `#stage`, open/close function, the three lists, dark CSS | caller-screen | FAST + `presenter_popups fullscreen_esc` |
-| New keyboard shortcut | key handler, ? list, README keys | input-and-sound | FAST (runs `shortcuts`) |
-| Fit or layout on phones | fit functions (`fitHalo`, `fitCells` …) + media CSS | caller-screen | FAST + `landscape_fit phone_side_fit board_fit header_countdown`; shots |
-| Calls, hand marks, wins | `next`, `toggleCall`, `evalCard`, `updateWinners` | data-and-print | FAST + `patterns card_check presenter_look` |
-| Player card | `startPlayer` | data-and-print | FAST (runs `player`) |
-| Read-aloud or Voice list | `say`, `fillVoices`, `deviceVoice` | input-and-sound | FAST + `voices` |
+| New pop-up or menu | markup in `#stage` (`src/markup/`), open/close function, the three lists (`src/6-pages/caller-screen.js`), dark CSS | caller-screen | FAST + `presenter_popups fullscreen_esc` |
+| New keyboard shortcut | key handler (`src/7-shell/keyboard.js`), ? list, README keys | input-and-sound | FAST (runs `shortcuts`) |
+| Fit or layout on phones | fit functions (`fitHalo`, `fitCells` …, in `src/5-parts/`) + media CSS | caller-screen | FAST + `landscape_fit phone_side_fit board_fit header_countdown`; shots |
+| Calls, hand marks, wins | `next`, `toggleCall`, `evalCard`, `updateWinners` (`src/4-model/`) | data-and-print | FAST + `patterns card_check presenter_look` |
+| Player card | `startPlayer` (`src/6-pages/player-screen.js`), `src/5-parts/player-card.js` | data-and-print | FAST (runs `player`) |
+| Read-aloud or Voice list | `say`, `fillVoices`, `deviceVoice` (`src/7-shell/read-aloud.js`), lists in `src/3-tables/voices.js` | input-and-sound | FAST + `voices` |
 | Printed sheets (Ask first) | `pages.py` | data-and-print | FULL + `generate.py build --theme christmas --sample`; snapshot shows which pages changed |
 | New theme, pictures or facts | `library/<theme>/` (picture-bingo-generator skill, CONTRIBUTING) | data-and-print (Content) | FAST |
 | Offline worker | `generate.py` `SERVICE_WORKER` | data-and-print | FULL (runs `sw`) |
-| Refactor or cleanup, output unchanged | anywhere | tests (snapshot) | FULL + snapshot compare |
+| Refactor or cleanup, output unchanged | anywhere | tests (snapshot) | FULL + snapshot compare; a move with no rewrite also compares the built `index.html` and every `caller.html` with main's, byte for byte apart from the app version |
 
 ## Limits: say these, don't hide them
 

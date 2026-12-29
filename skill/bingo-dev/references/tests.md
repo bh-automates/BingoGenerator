@@ -20,7 +20,8 @@ Copy Link to This Game address. To test the first visit, `// before:` can clear 
 (see `first_game_month.js`). (A real `File.text()` read can
 lose the race with the test browser's fast-forwarded clock, so tests that only need the result use `.open`.)
 The app script is one `{ … }` block, so a test can't replace a page function by assigning `window.name`;
-add a setter to the `__dbg` hook in `tests/run_ui.py` instead.
+add a setter to the `__dbg` hook in `tests/run_ui.py` instead. The hook is put in after the script's
+`let G = null, T = null,` line (the first line of `src/4-model/game-state.js`): keep that line's start as it is.
 
 - Every test ends with two more checks. "The page ran without script errors": `run_ui.py` records
   uncaught errors and rejected promises from the page's own script, and `runTest()` reports them
@@ -73,6 +74,10 @@ It renders every saved set's card sheets and caller's sheets (HTML and the print
 pictures) and the caller app (library page, one per-set page, a player card) in fixed states with
 seeded calls, then compares pixel for pixel; changed pictures get a red overlay in `after/_diff/`.
 The app version in Game Setup is blanked, since it changes with every code change. About 2 minutes.
+
+A move with no rewrite (files moved between or within `src/` folders) can be held to more: build
+main and the branch (`python3 generate.py index`) and compare `index.html` and every `caller.html`
+byte for byte; only the app version in the Source line (and the build date beside it) may differ.
 
 ## Independent review
 

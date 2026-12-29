@@ -75,8 +75,9 @@ These came from many rounds of revisions. Apply them to new features without bei
 - Key hints (`.kh`) are hidden on touch and at ≤600px.
 - The stylesheet grew by appending sections (Premium UI, Phone polish, Layout fixes, One screen,
   Header polish), so many selectors are defined several times and the last matching rule wins.
-  Before changing a style, `grep -n` the selector and edit the rule that actually applies
-  (usually the latest one), rather than adding another override.
+  Those sections are the numbered files in `src/styles/`, joined in that order. Before changing a
+  style, `grep -rn` the selector there and edit the rule that actually applies (usually the one
+  in the highest-numbered file), rather than adding another override.
 
 ## Check before showing
 
