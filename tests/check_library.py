@@ -22,7 +22,7 @@ sys.path.insert(0, ROOT)
 from engine.theme import Theme, list_themes, LIBRARY   # noqa: E402
 from engine.planner import LETTERS               # noqa: E402
 from engine.fonts import FONTS, FAMILIES, FONT_DIR, unknown_families   # noqa: E402
-import generate                                  # noqa: E402
+from engine import build_set, card_record, library_index   # noqa: E402
 
 problems = []
 
@@ -101,21 +101,21 @@ for slug in themes:
             continue
         sets += 1
         try:
-            _, data = generate.game_from_settings(sp, write=False)
+            _, data = build_set.game_from_settings(sp, write=False)
         except BaseException as e:
             fail(f"{slug}/{g}: settings.json doesn't rebuild: {e}")
             continue
         built.append(data)
-        rp = os.path.join(gdir, g, generate.CARDS_FILE)
+        rp = os.path.join(gdir, g, card_record.CARDS_FILE)
         if os.path.isfile(rp):
             with open(rp, encoding="utf-8") as f:
                 text = f.read()
             if json.loads(text).get("cards") != data["cards"]:
-                fail(f"{slug}/{g}: rebuilt cards differ from its {generate.CARDS_FILE} - printed cards would no longer match")
-            elif text != generate.cards_record(data["cards"]):
-                fail(f"{slug}/{g}: {generate.CARDS_FILE} isn't in the form generate.py writes (it is never edited by hand)")
+                fail(f"{slug}/{g}: rebuilt cards differ from its {card_record.CARDS_FILE} - printed cards would no longer match")
+            elif text != card_record.cards_record(data["cards"]):
+                fail(f"{slug}/{g}: {card_record.CARDS_FILE} isn't in the form generate.py writes (it is never edited by hand)")
         else:
-            fail(f"{slug}/{g}: {generate.CARDS_FILE} (the record of its printed cards) is missing; "
+            fail(f"{slug}/{g}: {card_record.CARDS_FILE} (the record of its printed cards) is missing; "
                  "`build ... --save-as` writes it with the PDFs (a set saved before it existed, with its game.json still there, "
                  "gets it from `python3 generate.py index`)")
         for fn in ("cards.pdf", "caller_legend.pdf"):
@@ -129,8 +129,8 @@ for slug in list_themes():
     for pname, p in t.meta.get("presets", {}).items():
         if not p.get("look"):
             continue
-        cfg = {**generate.DEFAULTS, "theme": slug, "preset": pname}
-        _, th = generate.resolve(cfg)
+        cfg = {**build_set.DEFAULTS, "theme": slug, "preset": pname}
+        _, th = build_set.resolve(cfg)
         got = th.look()
         for k, v in p["look"].items():
             if k == "letter_colors":
@@ -153,38 +153,38 @@ saved = sorted(os.path.dirname(p) for p in glob.glob(os.path.join(LIBRARY, "*", 
 
 def guard_case(what, prepare, change_planner):
     tmp = tempfile.mkdtemp(prefix="bingo-guard-")
-    real = generate.make_cards
+    real = build_set.make_cards
     try:
         copy = os.path.join(tmp, "set")
         shutil.copytree(saved[0], copy)
         prepare(copy)
-        names = (generate.CARDS_FILE, "game.json")
+        names = (card_record.CARDS_FILE, "game.json")
         before = [open(os.path.join(copy, n), "rb").read() if os.path.isfile(os.path.join(copy, n)) else None for n in names]
         if change_planner:
-            generate.make_cards = lambda *a, **k: [{L: c[L][::-1] for L in c} for c in real(*a, **k)]   # every column reversed
+            build_set.make_cards = lambda *a, **k: [{L: c[L][::-1] for L in c} for c in real(*a, **k)]   # every column reversed
         try:
-            generate.game_from_settings(os.path.join(copy, "settings.json"))
+            build_set.game_from_settings(os.path.join(copy, "settings.json"))
             fail(f"generate.py index would write a saved set {what} (it must refuse)")
         except SystemExit:
             after = [open(os.path.join(copy, n), "rb").read() if os.path.isfile(os.path.join(copy, n)) else None for n in names]
             if after != before:
                 fail(f"generate.py index refused a saved set {what} but still changed its files")
     finally:
-        generate.make_cards = real
+        build_set.make_cards = real
         shutil.rmtree(tmp, ignore_errors=True)
 
 
 def no_cards_list(copy):
-    with open(os.path.join(copy, generate.CARDS_FILE), "w", encoding="utf-8") as f:
+    with open(os.path.join(copy, card_record.CARDS_FILE), "w", encoding="utf-8") as f:
         f.write('{"about": "no cards here"}')
 
 
-if saved and os.path.isfile(os.path.join(saved[0], generate.CARDS_FILE)):
+if saved and os.path.isfile(os.path.join(saved[0], card_record.CARDS_FILE)):
     guard_case("whose rebuilt cards differ from its record", lambda copy: None, True)
     guard_case("whose record is gone, from a changed planner",
-               lambda copy: os.remove(os.path.join(copy, generate.CARDS_FILE)), True)
+               lambda copy: os.remove(os.path.join(copy, card_record.CARDS_FILE)), True)
     guard_case("that has no record of its printed cards at all",
-               lambda copy: [os.remove(os.path.join(copy, n)) for n in (generate.CARDS_FILE, "game.json") if os.path.isfile(os.path.join(copy, n))], False)
+               lambda copy: [os.remove(os.path.join(copy, n)) for n in (card_record.CARDS_FILE, "game.json") if os.path.isfile(os.path.join(copy, n))], False)
     guard_case("whose record holds no list of cards", no_cards_list, True)
 
 # An existing set's record never changes: every cards.json that main already has must be byte for
@@ -194,7 +194,7 @@ try:
     listed = subprocess.run(["git", "-C", ROOT, "ls-tree", "-r", "--name-only", "origin/main", "library"],
                             capture_output=True, text=True)
     for rel in (listed.stdout.split("\n") if listed.returncode == 0 else []):
-        if rel.endswith("/" + generate.CARDS_FILE):
+        if rel.endswith("/" + card_record.CARDS_FILE):
             on_main = subprocess.run(["git", "-C", ROOT, "show", "origin/main:" + rel], capture_output=True).stdout
             here = os.path.join(ROOT, rel)
             if not os.path.isfile(here):
@@ -216,7 +216,7 @@ if os.path.isfile(fpath):
         for k, v in specs.items():
             if k != "otherwise" and not (str(k).isdigit() and 1 <= int(k) <= 12):
                 fail(f"featured.json: '{k}' isn't a month number 1-12")
-            if v is not None and not generate.pick_featured(v, all_games):
+            if v is not None and not library_index.pick_featured(v, all_games):
                 fail(f"featured.json: '{v}' ({k}) doesn't match a saved set (use theme or theme/preset)")
     except Exception as e:
         fail(f"featured.json won't load: {e}")
