@@ -1,0 +1,154 @@
+/* ===================== One screen for every device ===================== */
+/* the caller is one screen (#stage) for every device; there is no separate normal view */
+
+.stage .s-top .s-tools{gap:8px}
+@media (max-width:1100px),(max-height:520px){.stage .s-tools .lbl{display:none}.stage .s-tools .btn{width:44px;padding:0;justify-content:center}}
+/* wider tabs panel so the tab names always fit */
+@media (orientation:landscape){.stage{--sidew:minmax(360px,42vw)}}
+@media (orientation:landscape) and (max-height:520px){.stage{--sidew:minmax(300px,50vw)}}
+@media (orientation:landscape){.stage .s-halo{width:min(50vh,34vw);height:min(50vh,34vw)}}
+.s-seg{flex:1 1 auto;display:flex}
+.s-seg button,.s-seg button + button{flex:1 1 0;padding:6px 10px;text-overflow:clip}
+@media (max-width:420px),(max-height:520px){.s-seg button,.s-seg button + button{padding:4px 6px;font-size:13px}}
+/* Controls: Call Settings and Game Settings fold up with the arrow on the right */
+.s-drawer h3{margin:0}
+.s-drawer h3 .tog{width:100%;min-height:44px;flex-direction:row-reverse;justify-content:space-between;font-size:16px;font-weight:700;color:var(--ink)}
+.s-drawer .dcol{border-bottom:1px solid var(--line2);padding-bottom:6px}
+/* Game Setup: a full-width button at the bottom of Controls, pinned to the bottom edge when
+   Controls scrolls (phones), so it's always in sight. It opens the full Game Setup page. */
+/* Controls: the frame stays put and holds the close button and the Game Setup gear (top right, on every
+   screen); the settings scroll inside .dbody. Padding lives on .dbody, so the frame has none. */
+.s-drawer{display:flex;flex-direction:column;overflow:hidden;padding:0!important;
+  min-height:104px}   /* never shorter than the close button + Game Setup gear (8 + 40 + 8 + 40 + 8), even with both sections folded */
+.s-drawer .dbody{flex:1 1 auto;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:12px 26px;padding:18px 60px 18px 22px;align-items:start}
+@media (orientation:landscape) and (max-height:520px){.stage .s-drawer .dbody{padding-top:8px;padding-bottom:8px}}
+/* Game Setup opens over the screen, below the top bar */
+.stage #info{position:absolute;left:0;right:0;top:var(--stop,80px);bottom:0;z-index:7;overflow:auto;border-bottom:0;margin:0}
+/* Game Setup: one type scale for all three panels (the Game Setup column set the standard)
+   panel title 17px · section header (h2, a fold's title) 15px · subheader (h3) 13px · body 13px muted */
+#info .panel > h2:first-child{font-size:17px;margin:0 0 12px}
+#info h2{font-size:15px;font-weight:700;color:var(--ink);margin:20px 0 8px;line-height:1.3}
+#info h3{font-size:13px;font-weight:700;color:var(--ink);margin:14px 0 4px}
+#info .note,#info .note li,#info .src{font-size:13px;line-height:1.5;color:var(--muted);margin:0 0 8px}
+#info .note b,#info .note i{color:var(--ink)}
+#info .note b{font-weight:600}
+#info .ferr{font-size:13px;line-height:1.5;font-weight:600;color:#B00D27;margin:8px 0 0}
+.stage.dark #info .ferr{color:#FF9BAC}
+#info ol.note,#info ul.note{padding-left:20px}
+#info .note li{margin:0 0 4px}
+#info a:not(.btn){color:var(--inner-deep);font-weight:600}
+#info .print .folder{margin:12px 0 6px}
+#info code{font-size:12px;background:var(--chip);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+#info code.cmd{display:block;margin:6px 0 2px;padding:8px 10px;border-radius:8px;white-space:normal;overflow-wrap:normal;color:var(--ink);line-height:1.6}
+#info code.cmd span{white-space:nowrap}   /* wraps only between words, never inside --card-seed */
+/* folds: a section header with the fold arrow on the right, like Controls */
+#info details{border-top:1px solid var(--line2);padding:4px 0}
+#info details:last-child{border-bottom:1px solid var(--line2)}
+#info details[open]{padding-bottom:12px}
+#info summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px}
+#info summary::-webkit-details-marker{display:none}
+#info summary::after{content:'';flex:0 0 auto;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:0 4px 4px 0;transition:transform .2s}
+#info details[open] > summary::after{transform:rotate(225deg);margin:4px 4px 0 0}
+#info summary .st{display:flex;flex-direction:column;font-size:15px;font-weight:700;color:var(--ink);line-height:1.3}
+#info summary .sub{font-size:13px;font-weight:400;color:var(--muted)}
+#info .tips{margin-bottom:16px}
+#info #openBtn{margin-top:2px}
+#info #infoClose{width:100%;justify-content:center}
+.stage.dark #info h2,.stage.dark #info h3,.stage.dark #info summary .st,.stage.dark #info .note b,.stage.dark #info .note i,.stage.dark #info code.cmd{color:var(--sink)}
+.stage.dark #info .note,.stage.dark #info .note li,.stage.dark #info .src,.stage.dark #info summary .sub{color:var(--smuted)}
+.stage.dark #info code{background:#24252B}
+.stage.dark #info details{border-color:#2C2D34}
+/* recent calls: always 4 slots, empty ones dashed, so nothing shifts as the game starts */
+.s-pv.empty{background:transparent!important;border:1.5px dashed var(--sline)!important}
+@media (orientation:portrait){
+  .stage .s-recent{--pv:min(56px,12vw,calc((30vh - 18px) / 4))}
+  .stage .s-recent,.stage.view-board .s-recent{display:flex}
+  .stage.view-board .s-recent{height:min(22vh,52vw);--pv:min(44px,10vw,calc((22vh - 18px) / 4))}
+}
+@media (orientation:portrait) and (min-width:601px){.stage .s-recent{--pv:min(80px,9vw,calc((30vh - 30px) / 4))}}
+@media (orientation:landscape){
+  .stage .s-recent,.stage.view-board .s-recent{display:flex}
+  .stage .s-recent{gap:10px;--pv:min(84px,calc((min(50vh,34vw) - 30px) / 4))}
+}
+@media (orientation:landscape) and (max-height:520px){.stage .s-recent{gap:5px;--pv:calc((min(46vh,30vw) - 15px) / 4)}}
+/* Cards: count line; Called: the calls, newest first */
+.s-cgc{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--smuted)}
+.s-cgc .star{display:inline-block;width:11px;height:11px;background:var(--outer);-webkit-mask:var(--star) center/contain no-repeat;mask:var(--star) center/contain no-repeat}
+.s-cl{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;padding:5px 0 0 5px}
+.s-cl span{position:relative;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 10px 0 4px;border-radius:10px;background:color-mix(in srgb,var(--c) 12%,var(--sface));color:var(--sink);font-size:14px;font-weight:600}
+.s-cl svg{width:32px;height:32px;flex:0 0 auto}
+.s-cl b{position:absolute;left:-5px;top:-5px;min-width:16px;height:16px;padding:0 3px;border-radius:5px;background:var(--c);color:#fff;
+  font:900 11px/16px Bitter,Georgia,serif;text-align:center;box-shadow:0 0 0 1.5px var(--sface)}
+/* names off (numbers): the letter sits inside the pill, before the picture, like the call itself */
+.s-cl span.in{padding-left:5px;gap:5px}
+.s-cl span.in b{position:static;flex:0 0 auto;width:24px;height:24px;padding:0;border-radius:6px;font:900 15px/24px Bitter,Georgia,serif;box-shadow:none}
+.s-cl small{font-size:11px;color:color-mix(in srgb,var(--smuted) 85%,var(--sink));font-weight:500}   /* a touch darker than muted: it sits on a letter tint */
+.stage.dark .s-cl span{background:color-mix(in srgb,var(--c) 26%,var(--sface))}
+.stage.dark .s-cl b{color:#fff}
+/* Master with names */
+.s-mb.named{display:grid;gap:4px;width:100%}
+.s-mb.named .h{height:34px;font-size:20px;border-radius:8px}
+.s-mb.named .t{flex-direction:column;gap:2px;padding:2px 4px;cursor:pointer;border-radius:10px}
+.s-mb.named .t svg{width:auto!important;height:58%!important;max-width:70%}
+.s-mb.named.nolabels .t svg{height:80%!important;max-width:86%}
+.s-mb.named .t .nm{position:relative;z-index:1;font-size:12px;font-weight:500;line-height:1.1;text-align:center;color:var(--sink)}
+.s-mb.named .t:not(.on) svg{opacity:1;filter:none}
+.s-mb.named .t.last{box-shadow:inset 0 0 0 2px var(--c)}
+.s-mb.named .t:focus-visible{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 5px #2E6DA4}
+@media (hover:hover){.s-mb.named .t:hover{border-color:var(--c)}}
+.s-mb .t[data-name]{cursor:pointer}
+/* picture tip: name plus a Mark / Unmark button */
+.s-tip{pointer-events:auto;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:12px;background:rgba(30,30,34,.94)}
+.s-tip[hidden]{display:none}
+.s-tip .tipmark{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px;border:0;border-radius:8px;background:#fff;color:#1E1E22;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.s-tip .tipmark .i{width:14px;height:14px}
+/* Dark Mode covers everything: Controls, Game Setup */
+.stage.dark .s-drawer,.stage.dark #info{background:#1B1C21;border-color:#2C2D34;color:var(--sink)}
+.stage.dark #info{background:#111216}
+.stage.dark #info .panel{background:#1B1C21;border-color:#2C2D34;color:var(--sink)}
+.stage.dark .s-drawer h3 .tog,.stage.dark .sname,.stage.dark #info h2,.stage.dark .wins label.ptile{color:var(--sink)}
+.stage.dark .shint,.stage.dark #info .note,.stage.dark .sublbl,.stage.dark .field .lbl{color:var(--smuted)}
+.stage.dark .srow{border-top-color:#2C2D34}
+.stage.dark .s-drawer .dcol{border-bottom-color:#2C2D34}
+.stage.dark .chip,.stage.dark .spick,.stage.dark .voice,.stage.dark .qsecs button{background:#24252B;border-color:#3A3B42;color:var(--sink)}
+.stage.dark .qsecs button[aria-pressed=true]{background:var(--inner-deep);border-color:var(--inner-deep);color:#fff}
+.stage.dark .wins label.ptile{background:#24252B;border-color:#3A3B42}
+.stage.dark .wins label.ptile:has(input:checked){background:#17301F;border-color:#45B064}
+.stage.dark .wins label.ptile:has(input:checked) .pat rect.on{fill:#45B064}
+.stage.dark .wins .pat rect{fill:#3A3B42}.stage.dark .wins .pat rect.on{fill:#8E8A94}
+.stage.dark input.switch:not(:checked){background:#3A3B42}
+.stage.dark .s-drawer .btn:not(.primary),.stage.dark #info .btn:not(.primary){background:#24252B;border-color:#3A3B42;color:var(--sink)}
+.stage.dark .s-drawer .btn.warn{color:#FF9BAC;border-color:#6A2A36}
+.stage.dark select,.stage.dark #info select{background:#24252B;border-color:#3A3B42;color:var(--sink)}
+.stage.dark #info a{color:#9CC3E8}
+
+/* top bar: title left, after the scene; buttons right; never overlapping */
+.stage .s-top .words{padding:0 500px 0 calc(3vw + min(18vw,260px));align-items:flex-start}
+.stage .s-top .ttl,.stage .s-hcount{justify-content:flex-start!important}
+@media (min-width:601px) and (min-height:521px){.stage .s-top h1{font-size:clamp(24px,2.6vw,44px)}.stage .s-top .ttl span{font-size:clamp(17px,1.75vw,30px)}}
+@media (max-width:1100px){.stage .s-top .words{padding-right:236px}}
+@media (max-width:600px),(max-height:520px){.stage .s-top .words{padding-left:3vw}}
+@media (max-width:600px){.stage .s-top .words{padding-right:172px;padding-left:12px}.stage .s-hcount .pbar{display:none}.stage .s-top h1{font-size:min(22px,5.4vw)}.stage .s-top .ttl span{font-size:min(15px,3.7vw)}.stage .s-top .ttl > *{flex:0 0 auto}}
+@media (orientation:landscape) and (max-height:520px){.stage .s-top .words{padding-right:240px}}
+
+.stage .s-call{white-space:nowrap;max-width:100%;overflow:hidden;flex:0 0 auto}   /* never squeezed: the picture gives way (fitHalo) */
+/* overflow:hidden must never cut a letter. A fixed 1.05em line box is shorter than most fonts' letters
+   (the system font on a Mac reaches well below Inter), so the line box is the font's own height
+   (line-height:normal, which covers its g, j, p, q, y), plus a little above for accented capitals
+   (Á) and a hair below for ink that overshoots the font's own box. */
+.stage .s-call{line-height:normal;padding:.11em 0 .06em}
+.stage .s-call > span{flex:0 0 auto}
+.stage.dark input[type=range]{accent-color:var(--inner);color-scheme:dark}
+
+/* keyboard list: grouped by keyboard row, compact so it fits a laptop screen */
+.help .card{max-height:calc(100vh - 32px);overflow:auto}
+.help .kgrp th{text-align:left;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:12px 0 4px}
+.help td{padding:6px 0}
+.help td:first-child{white-space:nowrap;padding-right:14px}
+.stage.dark .help .kgrp th{color:var(--smuted)}
+
+/* Game Setup button looks "on" while Game Setup is open, like Controls */
+/* Dark Mode: the open button stands out with a white outline */
+.stage.dark .s-tools #sCtl[aria-expanded=true]{background:#000;border:2px solid #fff;color:#fff}
+

@@ -1,0 +1,53 @@
+/* ---------- Player cards: a player's own card on their phone (?play=<set id>) ---------- */
+body.player .bar,body.player #info,body.player .snack{display:none!important}
+body.player{background:#f3f3f7;padding:0}
+section.player{max-width:560px;margin:0 auto;padding:10px 10px calc(16px + env(safe-area-inset-bottom))}   /* not body.player */
+.p-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.p-top .p-win{flex:1;font-size:13px;color:var(--muted);font-weight:600;text-align:center}
+#pClear.armed{background:var(--outer-deep);border-color:var(--outer-deep);color:#fff}
+.p-card{container-type:inline-size}
+.pc{position:relative;background:#fff;border:3px solid var(--fo);border-radius:14px;outline:2px solid var(--fi);outline-offset:-8px;padding:3.2cqw 3.6cqw 2.4cqw;overflow:hidden;display:flex;flex-direction:column;align-items:center}
+.pc > svg.scene{position:absolute;top:6px;left:6px;width:calc(100% - 12px);height:34cqw;z-index:0;border-radius:8px 8px 0 0}
+.pc-top{position:relative;z-index:1;text-align:center;min-height:16cqw;display:flex;flex-direction:column;justify-content:center;text-shadow:0 0 6px #fff,0 0 12px #fff}
+.pc.scened .pc-top{min-height:24cqw}
+.pc-ttl{font-weight:700;font-size:9cqw;line-height:1}.pc-ttl2{font-weight:700;font-size:6cqw;line-height:1.15}
+.pc-letters{position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,1fr);gap:1.2cqw;width:100%;margin:2cqw 0 1.6cqw}
+.pc-lt{background:#fff;border:0.8cqw solid;border-radius:1.6cqw;font-family:Bitter,Georgia,serif;font-weight:900;font-size:9cqw;line-height:1.25;text-align:center}
+.pc-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,1fr);width:100%;border:2px solid #2b2b2b;background:#fff}
+.pc-cell{position:relative;aspect-ratio:1;border:1px solid #2b2b2b;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0.6cqw;overflow:hidden;font:inherit;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.pc-cell svg{width:68%;height:68%;flex:0 0 auto}
+.pc.nolabels .pc-cell svg{width:84%;height:84%}
+.pc-nm{font-family:'Fira Sans',Poppins,sans-serif;font-weight:500;font-size:2.35cqw;line-height:1.02;text-align:center;width:100%;overflow-wrap:anywhere}
+.pc-free{cursor:default}
+.pc-free .fr{font-family:'Archivo Black',Poppins,sans-serif;font-weight:900;font-size:4.6cqw;line-height:1}
+.pc-free .fs{font-size:3.2cqw;line-height:1;text-align:center;margin-top:0.4cqw}
+.pc-cell.on{background:color-mix(in srgb,var(--c) 20%,white)}
+.pc-cell.on::before{content:"";position:absolute;right:4%;top:4%;width:26%;height:26%;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #fff}
+.pc-cell.on::after{content:"";position:absolute;right:calc(4% + 5%);top:calc(4% + 5%);width:16%;height:16%;background:#fff;-webkit-mask:var(--ck) center/contain no-repeat;mask:var(--ck) center/contain no-repeat}
+.pc-cell.win{background:color-mix(in srgb,var(--fo) 32%,white);box-shadow:inset 0 0 0 3px var(--fo)}
+.pc-foot{position:relative;z-index:1;align-self:flex-end;font-size:3cqw;color:#777;margin-top:1.4cqw}
+.p-bingo{margin-top:10px;background:var(--outer-deep);color:#fff;border-radius:12px;padding:12px 14px;text-align:center;font-weight:700;font-size:20px;line-height:1.25;animation:pop .35s ease-out}
+.p-bingo small{display:block;font-size:14px;font-weight:600;opacity:.9;margin-top:2px}
+.p-note{font-size:13px;color:var(--muted);text-align:center;margin:10px 4px 0}
+.p-pick{position:fixed;inset:0;z-index:230;background:rgba(20,20,28,.45);display:flex;align-items:center;justify-content:center;padding:14px}
+.p-pick-in{background:#fff;border-radius:16px;padding:18px;max-width:440px;width:100%;max-height:100%;overflow:auto;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.p-pick-in h2{margin:0 0 4px;color:var(--ink);text-transform:none;letter-spacing:0;font-size:20px}
+.p-pick-in p{margin:0 0 12px;font-size:14px;color:var(--muted)}
+.p-nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;margin-bottom:12px}
+.p-nums button{font:inherit;font-weight:700;font-size:17px;min-height:46px;border:1.5px solid #c6c6d0;border-radius:9px;background:#fff;color:var(--ink);cursor:pointer}
+.p-nums button.sel{background:var(--ink);border-color:var(--ink);color:#fff}
+.p-pick-btns{display:flex;gap:8px;flex-wrap:wrap}
+.p-msg{background:#fff;border-radius:14px;padding:22px;text-align:center;margin-top:20px}
+/* caller side: Player cards section and the big QR */
+.pl-row{display:flex;gap:12px;align-items:flex-start}
+.pl-qr{flex:0 0 112px;width:112px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;cursor:zoom-in}
+.pl-qr svg{display:block;width:100%;height:auto}
+.pl-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pl-btns .btn{padding:6px 10px;min-height:36px;font-size:14px}
+.qrbig{position:fixed;inset:0;z-index:240;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;padding:3vh 3vw;text-align:center}
+.qrbig .qr{width:min(70vh,86vw);height:auto}
+.qrbig h2{margin:0;font-family:Lora,Georgia,serif;font-size:clamp(24px,4vw,48px);color:var(--title);text-transform:none;letter-spacing:0}
+.qrbig p{margin:0;font-size:clamp(15px,1.8vw,24px);color:var(--muted);font-weight:600}
+.qrbig .closex{position:absolute;top:14px;right:14px}
+@media (orientation:landscape) and (max-height:600px){.qrbig{flex-direction:row;gap:4vw}.qrbig .qr{width:min(84vh,50vw)}.qrbig .words{max-width:40vw}}
+

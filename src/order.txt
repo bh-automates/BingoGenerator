@@ -1,0 +1,24 @@
+# The caller page is these files, joined top to bottom exactly as written.
+# One path per line, from src/. Blank lines and lines that start with # are skipped.
+# The order is the page's order: styles later in the list win over earlier ones, and
+# the script runs from the top. Moving a line here moves that code in the page.
+
+@rest-1
+styles/01-base.css
+styles/02-game-setup-gallery.css
+styles/03-buttons-and-small-parts.css
+styles/04-presenter.css
+styles/05-chips-notes-and-phone-bar.css
+styles/06-player-card.css
+styles/07-design-system.css
+styles/08-design-presenter.css
+styles/09-design-player-and-setup.css
+styles/10-phone-polish.css
+styles/11-layout-fixes.css
+styles/12-recent-calls.css
+styles/13-one-screen.css
+styles/14-tabs-panel-hidden.css
+styles/15-header-polish.css
+styles/16-all-called-and-restore.css
+styles/17-player-card-round-2.css
+@rest-2

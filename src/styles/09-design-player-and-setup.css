@@ -1,0 +1,33 @@
+/* ===================== Premium UI: player card ===================== */
+body.player{background:var(--bg)}
+.p-top .btn{min-height:44px}
+.p-top .p-win{font-size:13px}
+.pc-cell.on{background:color-mix(in srgb,var(--c) 15%,white)}
+.pc-cell.on::before{content:none}
+.pc-cell.on::after{right:auto;top:auto;inset:10%;width:auto;height:auto;background:var(--c);opacity:.22;z-index:0}
+.pc-cell svg,.pc-cell .pc-nm{position:relative;z-index:1}
+.p-nums button{border:1px solid var(--line);border-radius:10px}
+.p-nums button.sel{background:var(--ink);border-color:var(--ink)}
+.p-pick-in{border-radius:20px;padding:22px}
+.p-bingo{border-radius:14px}
+
+/* ===================== Premium UI: Game Setup ===================== */
+.info .panel{border-radius:16px}
+.info .pl-btns .btn{min-height:40px}
+.info .print .btns a.btn{justify-content:flex-start;text-align:left}
+@media (max-width:600px){
+  .info{padding:60px 12px 16px}
+  .info .closex{top:12px;right:12px}
+  .info .panel{padding:16px}
+  .pl-row{gap:12px}
+}
+
+/* review fixes: pop-ups stay light cards in Dark Presenter, so give them dark text */
+.stage.dark .help .card,.stage.dark .s-card-in,.stage.dark .s-drawer,.stage.dark .qrbig{color:var(--ink)}
+/* key hints in Controls: after each setting's name, and on its buttons (hidden on touch screens, see .kh) */
+.srow .sname .kh{margin-left:8px;vertical-align:2px}
+.stage.dark .kh{border-color:var(--sline);color:var(--smuted)}
+.stage.dark .btn.primary .kh{border-color:rgba(255,255,255,.45);color:#fff}   /* on the green button: as in light */
+.s-drawer .gbtns .btn{white-space:nowrap}
+@media (max-height:520px){.s-card.bingo .s-bigb{font-size:40px}.s-card.bingo #sCardT{font-size:16px;margin:4px 0}}
+

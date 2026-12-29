@@ -41,7 +41,7 @@ from engine.svgkit import FINISHES                             # noqa: E402
 from engine.planner import plan_columns, category_columns, make_cards, LETTERS   # noqa: E402
 from engine.pages import cards_html, legend_html               # noqa: E402
 from engine.pdf import html_to_pdf                             # noqa: E402
-from engine.caller import game_data, caller_html, app_icon_svg # noqa: E402
+from engine.caller import game_data, caller_html, app_icon_svg, TEMPLATE # noqa: E402
 
 DEFAULTS = {
     "theme": None,              # required: a folder in library/
@@ -286,12 +286,14 @@ def repo_source():
 
 
 def app_version():
-    """A short id for the caller app's code (engine/caller.py and engine/qr.js): it changes only when
-    the app changes, so the Source line shows which version a page is running."""
+    """A short id for the caller app's code (engine/caller.py, engine/qr.js and the page source in
+    src/, joined in src/order.txt's order): it changes only when the app changes, so the Source
+    line shows which version a page is running."""
     h = hashlib.sha1()
     for name in ("caller.py", "qr.js"):
         with open(os.path.join(ROOT, "engine", name), "rb") as f:
             h.update(f.read())
+    h.update(TEMPLATE.encode("utf-8"))    # the joined page: how src/ is cut into files doesn't matter
     return h.hexdigest()[:7]
 
 
@@ -617,9 +619,12 @@ def cmd_export(args):
         for f in sorted(os.listdir(os.path.join(ROOT, "engine"))):
             if f.endswith((".py", ".js")):      # qr.js: the caller page is built with it
                 add(os.path.join(ROOT, "engine", f), f"engine/{f}")
-        for base, _dirs, names in os.walk(os.path.join(ROOT, "fonts")):   # the sheets carry these fonts
-            for f in sorted(names):
-                add(os.path.join(base, f), os.path.relpath(os.path.join(base, f), ROOT))
+        # fonts/: the sheets carry these fonts. src/: the caller page's styles, markup and script.
+        for folder in ("fonts", "src"):
+            for base, dirs, names in os.walk(os.path.join(ROOT, folder)):
+                dirs.sort()
+                for f in sorted(names):
+                    add(os.path.join(base, f), os.path.relpath(os.path.join(base, f), ROOT))
         for f in ("theme.json", "icons.py", "scenes.py"):
             if os.path.isfile(os.path.join(theme.dir, f)):
                 add(os.path.join(theme.dir, f), f"library/{args.theme}/{f}")

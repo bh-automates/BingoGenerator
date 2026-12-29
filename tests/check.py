@@ -20,6 +20,9 @@ import tempfile
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from engine import source   # noqa: E402  (the caller page's source: src/, joined in src/order.txt's order)
+
 SMOKE = ["shortcuts", "patterns", "player"]      # quick, single size, and they touch most of the app
 # Size limits, in bytes. Every guest phone downloads the page, so growth should be a decision and
 # not a surprise: when a new theme or feature goes over, slim it down, or ask the owner before
@@ -73,6 +76,36 @@ def py39():
     return bad
 
 
+def source_line(text):
+    """Where a line of the built page's script was written: the first file in src/order.txt's order
+    that has it, as src/<file>:<line>. (A line the build filled in, such as the game data, is in none.)"""
+    for rel in source.listed():
+        if text and not rel.startswith("@"):
+            for n, line in enumerate(source.read(rel).split("\n")):
+                if text in line:
+                    return f"src/{rel}:{n + 1}"
+    return "src/?"
+
+
+def source_list():
+    """src/order.txt and the files in src/ agree: every listed file exists and is listed once, and
+    every file in src/ is listed (a file left off the list would silently drop out of the page).
+    Each folder's README.md and order.txt itself are the only files that aren't part of the page."""
+    bad = []
+    names = [rel for rel in source.listed() if not rel.startswith("@")]
+    for rel in sorted(set(names)):
+        if names.count(rel) > 1:
+            bad.append(f"src/order.txt lists {rel} {names.count(rel)} times")
+        if not os.path.isfile(os.path.join(source.SRC, *rel.split("/"))):
+            bad.append(f"src/order.txt lists {rel}, which isn't in src/")
+    for base, _dirs, files in os.walk(source.SRC):
+        for f in sorted(files):
+            rel = os.path.relpath(os.path.join(base, f), source.SRC).replace(os.sep, "/")
+            if rel != "order.txt" and f != "README.md" and rel not in names:
+                bad.append(f"src/{rel} isn't in src/order.txt, so it isn't in the page")
+    return bad
+
+
 def js_syntax():
     """The caller page's scripts parse (a syntax error otherwise shows up as every browser test timing out)."""
     page = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
@@ -83,12 +116,10 @@ def js_syntax():
         rc, out = run(["node", "--check", f.name])
         os.unlink(f.name)
         if rc:
-            # node prints "file:LINE" then the line, a caret and the message; map LINE back to caller.py
+            # node prints "file:LINE" then the line, a caret and the message; map LINE back to its file in src/
             m = re.search(r":(\d+)\n(.*)\n.*\n\n?(SyntaxError.*)", out)
             if m:
-                src = open(os.path.join(ROOT, "engine", "caller.py"), encoding="utf-8").read().split("\n")
-                hit = next((n + 1 for n, line in enumerate(src) if m.group(2).strip() and m.group(2).strip() in line), None)
-                bad.append(f"page script {i + 1}: {m.group(3)} at engine/caller.py:{hit or '?'}: {m.group(2).strip()[:120]}")
+                bad.append(f"page script {i + 1}: {m.group(3)} at {source_line(m.group(2).strip())}: {m.group(2).strip()[:120]}")
             else:
                 bad.append(f"page script {i + 1}: " + out[-400:])
     return bad
@@ -182,6 +213,10 @@ def main():
     bad = py39()
     if bad:
         print("FAIL python 3.9:\n  " + "\n  ".join(bad))
+        sys.exit(1)
+    bad = source_list()
+    if bad:
+        print("FAIL page source (src/):\n  " + "\n  ".join(bad))
         sys.exit(1)
     rc, out = run([sys.executable, "generate.py", "index"])
     if rc:

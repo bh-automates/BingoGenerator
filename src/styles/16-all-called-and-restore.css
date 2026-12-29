@@ -1,0 +1,25 @@
+/* All called: Undo is the big green Hold for Reset button, Call Next a small white one (doneBar) */
+#sUndo .ur,#sUndo .ux{display:none}
+.stage .s-bar.done #sUndo .uu{display:none}
+.stage .s-bar.done #sUndo .ur{display:inline-flex}
+.stage .s-bar.done #sUndo .ux{display:flex;flex-direction:column;align-items:center;line-height:1.1;min-width:0}
+#sUndo .ul{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#sUndo .usub{font-size:12px;font-weight:500;opacity:.85;margin-top:3px;white-space:nowrap}
+.stage .s-bar.done #sUndo{background:#1E7B3A;border-color:#1E7B3A;color:#fff}
+@media (hover:hover){.stage .s-bar.done #sUndo:hover{background:#196832;border-color:#196832}}
+.stage .s-bar.done #sUndo::after{background:rgba(255,255,255,.28)}
+.stage .s-bar.done #sNext{flex:0 0 auto;min-width:0;width:auto;align-self:stretch;padding:0 18px;font-size:16px;font-weight:600;background:var(--sface);border:1px solid var(--sline);color:#A3A3AB;box-shadow:none}
+.stage .s-bar.done #sNext .nsub,.stage .s-bar.done #sNext .kh{display:none}
+.stage.dark .s-bar.done #sUndo{background:#2E9A4F;border-color:#2E9A4F}
+.stage.dark .s-bar.done #sNext{color:#5A5960;border-color:#26272D;background:#17181C}
+@media (max-width:600px),(max-height:520px){.stage .s-bar.done #sNext{padding:0 12px;font-size:15px}}
+@media (orientation:landscape) and (max-height:520px){.stage .s-bar.done #sUndo{padding-top:3px;padding-bottom:3px}#sUndo .usub{font-size:11px;margin-top:1px}}   /* same fit as Call Next's two lines in 44px */
+/* Start screen: an old game was set aside (freshIfOld); Restore brings it back */
+.s-restore{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:clamp(14px,1vw,18px);color:var(--smuted);margin-top:.6vh}
+.s-restore .btn{min-height:36px;padding:0 12px;font-size:14px;white-space:nowrap;background:var(--sface);border-color:var(--sline);color:var(--sink)}
+.stage .s-now .s-restore svg{width:16px;height:16px;flex:none}
+.s-restore .rx{display:none}.s-restore .btn{max-width:100%}
+@media (hover:hover){.s-restore .btn:hover{background:var(--schip);border-color:var(--sline)}}
+/* phones: the button alone ("Restore Last Game"), so the board keeps its room */
+@media (orientation:portrait){.s-restore{justify-content:center;margin-top:0}.s-start.has-restore .s-startl,.s-restore .rt,.s-restore .r1{display:none}.s-restore .rx{display:inline}.s-restore .btn{min-height:32px}}
+@media (orientation:landscape) and (max-height:520px){.s-restore{margin-top:0}.s-start.has-restore .s-startl,.s-restore .rt,.s-restore .r1{display:none}.s-restore .rx{display:inline}.s-restore .btn{min-height:32px;padding:3px 10px;white-space:normal;text-align:left;line-height:1.1;font-size:13px}}   /* every pixel of height counts: the button alone */

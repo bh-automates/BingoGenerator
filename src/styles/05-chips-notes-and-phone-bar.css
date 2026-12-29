@@ -1,0 +1,91 @@
+/* 1. picture chips in "Called so far" */
+
+
+.history span{display:inline-flex;align-items:center;gap:5px;padding:2px 9px 2px 3px}
+.history span svg{width:22px;height:22px;flex:0 0 auto}
+/* 2. undo snackbar */
+.snack{position:fixed;left:50%;bottom:20px;transform:translate(-50%,calc(100% + 40px));z-index:210;display:flex;align-items:center;gap:14px;background:rgba(30,30,30,.55);color:#fff;font-size:15px;padding:10px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);visibility:hidden;pointer-events:none;transition:transform .3s ease,visibility 0s linear .3s;max-width:calc(100vw - 24px)}
+.snack.show{transform:translate(-50%,0);visibility:visible;transition:transform .3s ease}
+.snack b{font-family:Bitter,Georgia,serif}
+@media (hover:none) and (pointer:coarse),(max-width:600px){#sHelp{display:none!important}}   /* keyboard shortcuts: laptops and desktops only */
+
+
+
+/* presenter: a card's bingo map pops up over the screen */
+.s-card{position:absolute;inset:0;z-index:8;background:rgba(20,20,30,.35);display:flex;align-items:center;justify-content:center;padding:2vh 2vw}
+.s-card-in{position:relative;background:#fff;border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.25);padding:14px 18px 16px;max-height:100%;overflow:auto;display:flex;flex-direction:column;align-items:center}
+.s-card-in h3{margin:0 44px 4px;font-size:clamp(18px,2.2vw,28px);color:var(--ink)}
+.s-card-in .closex{position:absolute;top:8px;right:8px}
+.s-card .mini{width:min(62vh,86vw);max-width:none;margin-top:6px}
+.s-card .mini div{font-size:clamp(9px,1.3vh,14px)}
+.s-card .mini .lh{font-size:clamp(18px,3vh,32px)}
+.s-card .verdict{font-size:clamp(15px,1.6vw,22px);justify-content:center;text-align:center}
+@media (orientation:landscape) and (max-height:520px){.s-card .mini{width:min(56vh,60vw)}.s-card .mini div{font-size:8px}.s-card .mini div svg{width:72%;height:72%}.s-card .mini.nolabels div svg{width:86%;height:86%}}
+.s-cg div[data-no],.s-wl li[data-no]{cursor:pointer}
+/* Called board with many pictures per letter: in landscape the board takes half the screen */
+@media (orientation:landscape){
+  .stage.wide-board{--sidew:minmax(0,48vw)!important}
+  .stage.wide-board.wider-board{--sidew:minmax(0,60vw)!important}
+  .stage.wide-board .s-now svg{width:min(40vh,26vw);height:min(40vh,26vw)}
+  .stage.wide-board .s-call{font-size:clamp(24px,3.6vw,64px)}
+}
+.s-mb .t{cursor:pointer}
+.s-mb2{display:flex;align-items:flex-start}
+.s-tip{position:fixed;z-index:9;pointer-events:none;background:rgba(30,30,30,.85);color:#fff;font-weight:700;font-size:15px;padding:5px 10px;border-radius:8px;white-space:nowrap;transform:translate(-50%,calc(-100% - 6px));box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.s-tip b{font-family:Bitter,Georgia,serif;font-weight:900;margin-right:4px}
+@media (hover:hover){.s-cg div[data-no]:hover{border-color:var(--ink)}}
+.toast,.snack{text-shadow:0 1px 2px rgba(0,0,0,.45)}
+/* portrait (phones, tablets upright): the bingo banner sits top left and the "Called" note top right,
+   both see-through so the screen behind stays visible; Undo lives next to Call next instead */
+@media (orientation:portrait){
+  .toast{left:10px;top:10px;transform:translateY(calc(-100% - 30px));max-width:calc(50vw - 15px);font-size:15px;padding:8px 12px;gap:8px;border-radius:12px;
+    background:color-mix(in srgb,var(--outer) 62%,transparent);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+  .toast.show{transform:translateY(0)}
+  .toast .i{width:18px;height:18px;flex:0 0 auto}
+  .snack,body.presenting .snack{left:auto;right:10px;top:10px;bottom:auto!important;transform:translateY(calc(-100% - 30px));max-width:calc(50vw - 15px);
+    font-size:14px;padding:8px 12px;background:rgba(30,30,30,.55);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+  .snack.show,body.presenting .snack.show{transform:translateY(0)}
+  .toast,.snack{pointer-events:none}
+  body.presenting .toast,body.presenting .snack{top:calc(var(--stop,70px) + 8px)}   /* under the presenter header, clear of Controls / Exit */
+}
+/* 3. keyboard help */
+.help{position:fixed;inset:0;z-index:220;background:rgba(20,20,28,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.help .card{background:#fff;border-radius:16px;padding:20px 22px;max-width:420px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.3);position:relative}
+.help h3{margin:0 0 10px;font-size:18px}
+.help table{width:100%;border-collapse:collapse;font-size:15px}
+.help td{padding:7px 0;border-top:1px solid var(--line)}
+.help kbd{display:inline-block;min-width:30px;text-align:center;font:600 13px/1 Inter,system-ui,sans-serif;background:#f3f3f7;border:1px solid #cfcfd8;border-bottom-width:2px;border-radius:6px;padding:5px 7px}
+.help .closex{position:absolute;top:10px;right:10px}
+/* 4. voice settings */
+.voice{margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:8px;background:#fafafb}
+.voice label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+.voice select{font:inherit;font-size:14px;color:var(--ink);background:#fff;border:1.5px solid #c6c6d0;border-radius:8px;padding:7px 8px;min-height:40px;max-width:100%}
+.voice .rng{display:flex;align-items:center;gap:8px}
+.voice .rng input{flex:1;width:auto}
+.voice .rng span{min-width:44px;font-weight:600;color:var(--ink);font-size:13px;text-align:right}
+.btn.sm{min-height:36px;padding:6px 10px;font-size:14px}
+/* 6. screen-reader-only text */
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* 7. phone: sticky call bar */
+
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.pop{animation:pop .35s ease-out}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}}
+@media (max-width:600px){
+  body{padding-bottom:84px}
+  .bar{padding:10px 14px;justify-content:flex-end}.bar .count{display:none!important}
+  
+  
+  
+  
+  
+  
+  .snack{bottom:92px}
+  .board{gap:6px}.col .h{font-size:22px}
+  .tile{flex-direction:column;gap:2px;padding:6px 2px 5px;text-align:center}
+  .tile svg{width:36px!important;height:36px!important}
+  .tile .n{font-size:10px!important;line-height:1.1;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+  .tile.on::before{left:calc(50% + 6px)!important;top:28px!important;width:16px!important;height:16px!important}
+  .tile.on::after{left:calc(50% + 9px)!important;top:31px!important;width:10px!important;height:10px!important}
+}
+@media (max-width:900px){.tile .n{font-size:11px}.tile svg{width:32px;height:32px}.tile.on::before{left:28px;top:calc(50% + 1px);width:16px;height:16px}.tile.on::after{left:31px;top:calc(50% + 4px);width:10px;height:10px}.banner{height:150px}.banner h1{font-size:32px}}

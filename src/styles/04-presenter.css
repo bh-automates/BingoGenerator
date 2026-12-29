@@ -1,0 +1,143 @@
+/* presenter mode (TV / projector) */
+.stage{position:fixed;inset:0;z-index:100;background:#fff;display:grid;grid-template-rows:auto 1fr auto auto;overflow:hidden}
+.stage .s-top{position:relative;height:clamp(72px,12vh,130px);border-bottom:3px solid var(--outer);background:linear-gradient(180deg,color-mix(in srgb,var(--inner) 9%,white),#fff)}
+.stage .s-top .scene{position:absolute;inset:0;width:100%;height:100%}
+.stage .s-top .words{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-shadow:0 0 6px #fff,0 0 12px #fff;padding:0 200px}
+.stage .s-top .ttl{display:flex;align-items:baseline;justify-content:center;gap:16px;flex-wrap:wrap}
+.stage .s-hcount{display:none;font-size:14px;font-weight:700;color:var(--muted);text-shadow:none}
+.stage .s-hcount .bingos{color:var(--outer);font:inherit;color:var(--outer)}
+.stage .s-tools{position:absolute;right:2vw;top:50%;transform:translateY(-50%);display:flex;gap:6px;align-items:center}
+.stage .s-top h1{margin:0;font-family:Lora,Georgia,serif;font-size:clamp(26px,4vw,52px);color:var(--title)}
+.stage .s-top span{font-family:Lora,Georgia,serif;font-weight:700;font-size:clamp(18px,2.6vw,34px);color:var(--subtitle-ink)}
+.stage .s-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,26vw);gap:2vw;padding:2vh 3vw;min-height:0}
+.stage .s-now{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;text-align:center}
+.stage .s-now svg{width:min(48vh,40vw);height:min(48vh,40vw)}
+.stage .s-call{font-weight:700;font-size:clamp(34px,5.6vw,92px);text-wrap:balance;line-height:1.05;margin-top:1vh}
+.stage .s-call b{font-family:Bitter,Georgia,serif;font-weight:900;margin-right:.25em}
+.stage .s-wait{font-size:clamp(28px,4vw,60px);color:var(--muted);font-weight:600}
+.stage .s-side{display:flex;flex-direction:column;gap:1.2vh;min-height:0;overflow:hidden}
+
+
+
+
+
+.stage .s-bar{display:flex;align-items:center;gap:12px;padding:12px 3vw;border-top:1px solid var(--line);background:#fafafb}
+.stage .s-bar .btn.primary{width:auto;min-width:220px}
+.stage .s-bar .countdown{flex:1;margin:0;max-width:420px}
+.stage .s-bar .btn.iconbtn{width:56px}
+#sCtl[aria-expanded=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+#sCtl[aria-expanded=true] .lbl{color:#fff}
+.stage .s-top{z-index:6}
+/* while presenting, the "Called ... Undo" banner sits above the presenter's button bar */
+body.presenting .snack{bottom:calc(var(--sbar,70px) + 14px)}
+/* Controls drawer: Call Settings and Game Settings */
+/* controls drawer: drops down from the header and floats OVER the content (keeps the panel's full height) */
+.s-drawer{position:absolute;z-index:5;top:var(--stop,110px);right:2vw;width:min(780px,96vw);max-height:calc(100% - var(--stop,110px) - 90px);overflow:auto;
+  background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.22);padding:14px 52px 16px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 26px}
+.s-drawer .dx{position:absolute;top:8px;right:8px}
+.s-drawer h3{margin:0 0 6px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.s-drawer label{font-size:15px;display:flex;align-items:center;gap:6px}
+.s-drawer .row{margin-top:8px}
+.s-drawer .voice{margin-top:8px}
+/* presenter side panel: all-cards status or winners */
+.s-seg{display:flex;border:1.5px solid #c6c6d0;border-radius:10px;overflow:hidden;align-self:flex-start;max-width:100%}
+.s-seg button{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.s-seg button{white-space:nowrap;font:inherit;font-size:clamp(13px,1.1vw,16px);font-weight:600;color:var(--muted);background:#fff;border:0;padding:7px 14px;cursor:pointer;min-height:38px}
+.s-seg button + button{border-left:1.5px solid #c6c6d0}
+.s-seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.s-status{flex:1 1 0;min-height:0;overflow:hidden}
+.s-status.scroll{overflow:auto}
+.s-seg button.eye{padding:7px 10px;display:inline-flex;align-items:center}
+.s-seg button.eye .i{width:18px;height:18px}
+.s-seg button.eye[aria-pressed=true]{background:#fff;color:var(--ink)}
+.s-seg button.eye[aria-pressed=false]{background:#f1f1f5;color:var(--muted)}
+/* All cards: sized by script to fill the panel exactly (no scrollbar) */
+.s-cg{display:grid;gap:5px;align-content:start}
+.s-cg div{display:flex;align-items:center;justify-content:center;font-weight:700;border:1.5px solid #d4d4dc;border-radius:7px;color:var(--ink);background:#fff;line-height:1}
+/* Called: a mini master board, also sized to fit */
+.s-mb{display:grid;gap:4px;align-content:start}
+.s-mb .h{color:#fff;font-family:Bitter,Georgia,serif;font-weight:900;text-align:center;border-radius:6px;display:flex;align-items:center;justify-content:center}
+.s-mb .t{position:relative;border-radius:7px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #e6e6ec}
+.s-mb .t svg{width:82%;height:82%}
+.s-mb .t.on{background:color-mix(in srgb,var(--c) 18%,white);border-color:color-mix(in srgb,var(--c) 45%,white)}
+.s-mb .t.on::before{content:"";position:absolute;right:2px;bottom:2px;width:36%;height:36%;max-width:20px;max-height:20px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1.5px #fff}
+.s-mb .t.on::after{content:"";position:absolute;right:calc(2px + min(36%,20px) * .2);bottom:calc(2px + min(36%,20px) * .2);width:calc(min(36%,20px) * .6);height:calc(min(36%,20px) * .6);background:#fff;-webkit-mask:var(--ck) center/contain no-repeat;mask:var(--ck) center/contain no-repeat}
+.s-mb .t:not(.on) svg{opacity:.45;filter:grayscale(.5)}
+.s-cg div.win{background:var(--outer-deep);border-color:var(--outer-deep);color:#fff}
+.s-cg div.win::after{content:"";display:inline-block;width:9px;height:9px;margin-left:2px;background:currentColor;-webkit-mask:var(--star) center/contain no-repeat;mask:var(--star) center/contain no-repeat}
+.s-note{font-size:clamp(13px,1.1vw,16px);color:var(--smuted,var(--muted));margin:6px 0 0;font-weight:600}
+
+/* while the status panel is showing, "Last called" is compact (3 items) to give it room */
+
+
+
+
+.s-wl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.s-wl li{display:flex;align-items:center;gap:10px;background:#f6f6f9;border-radius:10px;padding:7px 10px;font-size:clamp(14px,1.3vw,20px)}
+.s-wl .callno{font-weight:700;color:var(--muted);font-size:.8em;min-width:4.6em}
+.s-wl .card{font-weight:700;color:var(--outer-ink)}
+.s-wl .tie{margin-left:auto;font-size:.7em;font-weight:700;color:#6e4b00;background:#fff4d9;border:1px solid #e8c879;border-radius:99px;padding:1px 7px}
+/* Presenter adapts to the screen's shape automatically (also when a phone/tablet is rotated). */
+@media (orientation:portrait){
+  .stage .s-main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:2vh;padding:2vh 4vw}
+  .stage .s-now svg{width:min(34vh,72vw);height:min(34vh,72vw)}
+  .stage .s-call{font-size:clamp(30px,8.5vw,84px)}
+  .stage .s-side{border-top:1px solid var(--line);padding-top:1.5vh}
+  
+  
+  
+  .stage .s-bar{flex-wrap:wrap;gap:8px 10px;padding:10px 4vw calc(10px + env(safe-area-inset-bottom))}
+  .stage .s-bar .btn.primary{flex:1 1 auto;min-width:0}
+  .stage .s-bar .countdown{flex:1 1 100%;min-width:0;max-width:none;order:3}
+  .stage .s-bar .countdown .cdText{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .stage .s-top{height:auto;min-height:clamp(64px,9vh,120px);padding:6px 0}
+  .stage .s-top .words{padding:0 120px}
+  .stage .s-hcount{display:block}
+  
+  .stage .s-drawer{right:2vw;left:2vw;width:auto}
+  .stage.view-board .s-now svg{width:min(24vh,56vw);height:min(24vh,56vw)}   /* Called board needs the room */
+  .stage.view-board .s-call{font-size:clamp(26px,7vw,72px)}
+  .stage.status-on .s-fact{font-size:13px;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}   /* keep the panel's height */
+}
+@media (orientation:portrait) and (max-width:520px){
+  .stage .lbl{display:none}            /* icon-only Controls / Exit on phones */
+  .stage .s-tools .btn{padding:8px 10px;min-height:40px}
+  .stage .s-top .words{padding:0 116px 0 12px;align-items:flex-start}
+  .stage .s-hcount{font-size:12px;line-height:1.3}
+  .stage .s-top .ttl{justify-content:flex-start}
+  .stage .s-top h1{font-size:24px}.stage .s-top .ttl span{font-size:16px}
+}
+@media (orientation:landscape) and (max-height:520px){   /* phone on its side: every pixel of height counts */
+  .stage .s-top{height:52px}
+  .stage .s-tools .btn{min-height:38px;padding:5px 10px}
+  .stage .s-top h1{font-size:24px}.stage .s-top span{font-size:17px}
+  .stage .s-main{padding:1vh 3vw;gap:2vw;grid-template-columns:minmax(0,1fr) minmax(270px,36vw)}
+  .stage .s-now svg{width:min(42vh,30vw);height:min(42vh,30vw)}
+  .stage .s-call{font-size:clamp(26px,4.6vw,48px);margin-top:0}
+  .stage .s-bar{padding:6px 3vw calc(6px + env(safe-area-inset-bottom));gap:8px}
+  .stage .s-bar .btn{min-height:40px;padding:6px 12px}
+  .stage .s-bar .btn.primary{min-width:160px;padding:8px 14px;font-size:17px}
+  .s-seg button{padding:5px 8px;min-height:32px;font-size:12px}
+  .stage .s-drawer{padding-top:8px;padding-bottom:8px}
+  .stage .s-hcount{display:block;font-size:12px}   /* count moves up into the header */
+  .stage .s-top .words{gap:0}
+  
+  .stage .s-side{gap:6px}
+}
+/* Presenter, landscape: the status panel runs the full height on the right and the call controls sit
+   under the picture on the left (not a full-width bottom bar), to give the panel more height. */
+@media (orientation:landscape){
+  .stage{grid-template-columns:minmax(0,1fr) var(--sidew,minmax(220px,26vw));grid-template-rows:auto minmax(0,1fr) auto;column-gap:2vw}
+  .stage .s-top{grid-column:1/-1}
+  .stage .s-main{display:contents}
+  .stage .s-now{grid-column:1;grid-row:2;padding:2vh 0 0 3vw;min-height:0}
+  .stage .s-side{grid-column:2;grid-row:2/4;padding:2vh 3vw 2vh 0;min-height:0}
+  .stage .s-bar{grid-column:1;grid-row:3;border-top:0;background:none;justify-content:center;padding:1vh 0 2vh 3vw}
+  .stage .s-bar .countdown{max-width:340px}
+  body.presenting .toast,body.presenting .snack{left:12px;right:auto;bottom:auto!important;max-width:min(420px,45vw);font-size:16px;padding:8px 14px;gap:8px;border-radius:12px;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+  body.presenting .snack{top:calc(var(--stop,70px) + 8px);transform:translateX(calc(-100% - 30px));background:rgba(30,30,30,.55)}
+  body.presenting .toast{top:calc(var(--stop,70px) + 58px);transform:translateX(calc(-100% - 30px));background:color-mix(in srgb,var(--outer) 62%,transparent)}
+  body.presenting .snack.show,body.presenting .toast.show{transform:translateX(0)}
+  body.presenting .toast .i{width:18px;height:18px;flex:0 0 auto}
+}
+@media (orientation:landscape) and (max-height:520px){.stage{--sidew:minmax(270px,36vw)}.stage .s-now{padding-top:1vh}.stage .s-bar{padding:4px 0 6px 3vw}}
