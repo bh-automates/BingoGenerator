@@ -42,7 +42,7 @@ Read this before touching the planner, seeds, `game_data()`, `pages.py`, saved b
   fast check parses every Python file as 3.9 and flags nested same-quote f-strings; it can't see
   `int | None` annotations (3.10+), so don't use them.
 - The page must work offline from a single file: no new network dependencies beyond Google Fonts.
-- `sw.js` (made from `engine/offline_worker.js`) must fetch pages with `cache: 'no-cache'`:
+- `sw.js` (made from `engine/offline_worker.js`: edit that file, never `sw.js`) must fetch pages with `cache: 'no-cache'`:
   GitHub Pages serves everything with `max-age=600`, so otherwise a refresh shows the old version
   for 10 minutes after a merge. Keep the offline and slow-network fallback; `tests/sw_check.js`
   covers it. Tell the owner the new **app version** (Game Setup → Source) so they can confirm a

@@ -2,8 +2,7 @@
 import os
 import zipfile
 
-from .built_files import ROOT
-from .theme import Theme
+from .theme import ROOT, Theme
 
 
 def cmd_export(args):
@@ -17,7 +16,7 @@ def cmd_export(args):
             z.write(src, os.path.join(top, arc))
         add(os.path.join(ROOT, "generate.py"), "generate.py")
         for f in sorted(os.listdir(os.path.join(ROOT, "engine"))):
-            if f.endswith((".py", ".js")):      # qr.js: the caller page is built with it
+            if f.endswith((".py", ".js")):      # .js: qr.js (in the caller page) and offline_worker.js (sw.js) are read by the build
                 add(os.path.join(ROOT, "engine", f), f"engine/{f}")
         # fonts/: the sheets carry these fonts. src/: the caller page's styles, markup and script.
         for folder in ("fonts", "src"):

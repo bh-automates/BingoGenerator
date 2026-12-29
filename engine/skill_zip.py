@@ -3,7 +3,8 @@ import io
 import os
 import zipfile
 
-from .built_files import ROOT, put
+from .built_files import put
+from .theme import ROOT
 
 
 def build_skill_zip():

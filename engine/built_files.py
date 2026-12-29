@@ -2,7 +2,7 @@
 import os
 import re
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))     # the repo folder
+from .theme import ROOT
 
 # ------------------------------------------------------------------ built files
 # Every file `index` makes goes through put(), so that:

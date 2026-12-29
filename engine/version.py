@@ -6,8 +6,8 @@ import os
 import re
 import subprocess
 
-from .built_files import ROOT
 from .caller import TEMPLATE
+from .theme import ROOT
 
 
 def repo_source():

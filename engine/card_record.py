@@ -2,7 +2,7 @@
 import json
 import os
 
-from .built_files import ROOT
+from .theme import ROOT
 
 # ------------------------------------------------------------------ the record of printed cards
 # One row is one printed card: its 25 squares, left to right and top to bottom (null = FREE).

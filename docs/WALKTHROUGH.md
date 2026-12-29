@@ -19,7 +19,8 @@ pictures**, which is why it can be parameterized:
    fills the HTML templates, and calls Chrome.
 
 ```
-settings ─► generate.py ─► engine/theme.py (loads library/<theme>/: icons, scenes, look)
+settings ─► generate.py (the command line) ─► engine/build_set.py
+                      ├─► engine/theme.py (loads library/<theme>/: icons, scenes, look)
                       ├─► engine/planner.py (columns + cards)
                       ├─► engine/pages.py (HTML) ─► engine/svgkit.py (outline + finish)
                       └─► engine/pdf.py (Chrome) ─► PDFs (+ settings.json)

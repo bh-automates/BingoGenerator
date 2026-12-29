@@ -6,11 +6,11 @@ import re
 
 from .app_files import write_app_files
 from .build_set import game_from_settings
-from .built_files import ROOT, put
+from .built_files import put
 from .caller import caller_html
 from .planner import LETTERS
 from .skill_zip import build_skill_zip
-from .theme import Theme, list_themes, LIBRARY
+from .theme import ROOT, Theme, list_themes, LIBRARY
 from .version import repo_source
 
 

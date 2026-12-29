@@ -17,8 +17,8 @@ where things are. Rules and routine: `skill/bingo-dev/SKILL.md`. Owner's prefere
 | `src/7-shell/` | Saved-settings store, timers, taps and keys, read-aloud, start-up |
 | `engine/caller.py`, `source.py` | What the build fills into the page (game data, `WIN_PATTERNS`, icons); joins `src/` exactly as written |
 | `engine/build_set.py`, `library_index.py` | Makes a set (settings, plan, cards, sheets, `game.json`, `caller.html`); `index` (every set's built files, `index.html`) |
-| `engine/` (the rest) | Print layouts (`pages.py`), cards (`planner.py`), the printed-cards record, built-file writer, version id, app files, drawing, PDF, fonts, export, `qr.js` |
-| `generate.py` | The command line only: one short function per command |
+| `engine/` (the rest) | Print layouts (`pages.py`), cards (`planner.py`), the printed-cards record, built-file writer, version id, app files, skill zip, `export`, `new-theme`, drawing, PDF, fonts, `qr.js` |
+| `generate.py` | The command line only: the options, and what each command calls |
 | `library/<theme>/` | A theme's pictures, scenes and saved sets |
 | `tests/` | `check.py`, the browser tests in `ui/`, `snapshot.py` |
 | `fonts/`, `tour.html`, `tour/`, `app/`, `docs/`, `skill/` | Print fonts, the How It Works page, app icons, docs, the two skills |

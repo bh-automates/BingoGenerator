@@ -38,7 +38,8 @@ from engine.library_index import write_index                   # noqa: E402
 from engine.export_zip import cmd_export                       # noqa: E402
 from engine.new_theme import cmd_new_theme                     # noqa: E402
 
-# This file is the command line only: the options, and one short function per command.
+# This file is the command line only: the options, and a short function for each command
+# (`export` and `new-theme` go straight to engine/export_zip.py and engine/new_theme.py).
 # The work is in engine/ (build_set.py makes a set, library_index.py is `index`; AGENTS.md has the map).
 
 

@@ -7,14 +7,14 @@ import datetime
 import json
 import os
 
-from .built_files import ROOT, put
+from .built_files import put
 from .caller import game_data, caller_html
 from .card_record import CARDS_FILE, cards_record, printed_cards
 from .pages import cards_html, legend_html
 from .pdf import html_to_pdf
 from .planner import plan_columns, category_columns, make_cards, LETTERS
 from .svgkit import FINISHES
-from .theme import Theme
+from .theme import ROOT, Theme
 from .version import repo_source
 
 DEFAULTS = {
