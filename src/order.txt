@@ -3,7 +3,7 @@
 # The order is the page's order: styles later in the list win over earlier ones, and
 # the script runs from the top. Moving a line here moves that code in the page.
 
-@rest-1
+markup/head.html
 styles/01-base.css
 styles/02-game-setup-gallery.css
 styles/03-buttons-and-small-parts.css
@@ -21,4 +21,12 @@ styles/14-tabs-panel-hidden.css
 styles/15-header-polish.css
 styles/16-all-called-and-restore.css
 styles/17-player-card-round-2.css
-@rest-2
+markup/body-start.html
+markup/player-card.html
+markup/caller-top-bar-and-controls.html
+markup/caller-call-area.html
+markup/pop-ups.html
+markup/game-setup.html
+markup/script-start.html
+@rest-1
+markup/page-end.html

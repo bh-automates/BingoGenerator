@@ -1,0 +1,59 @@
+<div class="sr" id="live" aria-live="assertive"></div>
+<div class="stage" id="stage" hidden aria-label="Bingo caller">
+  <div class="s-top" id="sTop">
+    <div class="words"><div class="ttl"><h1 id="sT"></h1><span id="sSt"></span></div><div class="s-hcount" id="sCountTop"></div></div>
+    <div class="s-tools">
+      <button class="btn ghost round" id="sHelp" type="button" aria-label="Keyboard Shortcuts" title="Keyboard Shortcuts (? or /)">{{i:keyboard}}</button>
+      <button class="btn" id="sCtl" type="button" aria-expanded="false" aria-controls="sDrawer">{{i:sliders}}<span class="lbl">Controls</span></button>
+      <button class="btn" id="sFull" type="button" aria-label="Full Screen" title="Full Screen (F)">{{i:full}}<span class="lbl">Full Screen</span></button>
+    </div>
+  </div>
+  <div class="s-drawer" id="sDrawer" hidden>
+    <div class="dtools"><button class="btn ghost round dx" id="sDrawerX" type="button" aria-label="Close Controls" title="Close Controls">{{i:x}}</button><button class="btn ghost round dgear" id="sSetupG" type="button" aria-controls="info" aria-label="Game Setup" title="Game Setup (E)">{{i:gear}}</button></div>
+    <div class="dbody" id="sDrawerBody">
+    <div class="dcol"><h3><button type="button" class="tog" data-sec="call" aria-expanded="true"><span class="tri"></span>Call Settings</button></h3><div id="dCall">
+      <div class="secbody" id="callBody">
+        <div class="srow">
+          <label class="stext" for="auto"><span class="sname">Auto-Call<span class="kh" aria-hidden="true">A</span></span><span class="shint">Calls the next picture on a timer</span></label>
+          <button class="chip" id="secsChip" type="button" aria-expanded="false" aria-controls="secsPick" title="How often to call">Every 6s<span class="chev">▾</span></button>
+          <input type="checkbox" class="switch" id="auto" aria-label="Auto-Call">
+        </div>
+        <div class="spick" id="secsPick" hidden>
+          <div class="shint">Call every</div>
+          <div class="qsecs" id="qsecs"><button type="button" data-s="4">4s</button><button type="button" data-s="6">6s</button><button type="button" data-s="8">8s</button><button type="button" data-s="10">10s</button><button type="button" data-s="15">15s</button></div>
+          <div class="rng"><input type="range" id="secs" min="3" max="15" value="6" aria-label="Seconds between calls"><span id="secsv">6s</span></div>
+        </div>
+        <div class="srow">
+          <label class="stext" for="speak"><span class="sname">Read Calls Aloud<span class="kh" aria-hidden="true">V</span></span><span class="shint" id="speakHint">Says the letter, then the picture</span></label>
+          <button class="chip" id="voiceBtn" type="button" aria-expanded="false" aria-controls="voice">{{i:sliders}}Voice</button>
+          <input type="checkbox" class="switch" id="speak" checked aria-label="Read Calls Aloud">
+        </div>
+        <div class="voice" id="voice" hidden>
+          <label>Voice<select id="voiceSel"><option value="">Browser default</option></select><span class="shint" id="voiceNote">Loading voices…</span></label>
+          <label>Speed<span class="rng"><input type="range" id="rate" min="0.6" max="1.3" step="0.05" value="0.9"><span id="rateV">0.9×</span></span></label>
+          <label>Pause Between Letter and Picture<span class="rng"><input type="range" id="gap" min="0.2" max="1.5" step="0.1" value="0.5"><span id="gapV">0.5 s</span></span></label>
+          <div><button class="btn sm" id="voiceTest" type="button">{{i:volume}}Test Voice</button></div>
+        </div>
+        <label class="srow" id="factsLine"><span class="stext"><span class="sname">Fun Facts<span class="kh" aria-hidden="true">S</span></span><span class="shint">Shown under the picture, never read aloud</span></span><input type="checkbox" class="switch" id="showFacts" checked></label>
+        <label class="srow presenter-only"><span class="stext"><span class="sname">Show Bingo Count<span class="kh" aria-hidden="true">B</span></span><span class="shint">The bingos pill in the top bar</span></span><input type="checkbox" class="switch" id="sShowCount" checked></label>
+        <label class="srow"><span class="stext"><span class="sname">Chime on Bingo<span class="kh" aria-hidden="true">C</span></span><span class="shint">Sound and banner when a card wins</span></span><input type="checkbox" class="switch" id="chime" checked></label>
+        <label class="srow presenter-only"><span class="stext"><span class="sname">Bingo Pop-Up<span class="kh" aria-hidden="true">P</span></span><span class="shint">Confetti and the winning card fill the screen; off shows a small banner</span></span><input type="checkbox" class="switch" id="sBingoPop"></label>
+      </div>
+</div></div>
+    <div class="dcol"><h3><button type="button" class="tog" data-sec="game" aria-expanded="true"><span class="tri"></span>Game Settings</button></h3><div id="dGame">
+      <div class="secbody" id="gameBody">
+        <div class="sublbl">Win With <span>· pick one or more</span></div>
+        <div class="wins" id="winsBox">
+__WIN_TILES__
+        </div>
+        <label class="srow presenter-only"><span class="stext"><span class="sname">Dark Mode<span class="kh" aria-hidden="true">D</span></span><span class="shint">Easier on the eyes in a dim room or on a TV</span></span><input type="checkbox" class="switch" id="sDark"></label>
+        <div class="presenter-only d-players"><button class="btn" id="dQr" type="button" title="Player Cards QR Code (R)">{{i:qr}}Player Cards QR Code <span class="kh" aria-hidden="true">R</span></button></div>
+        <div class="row gbtns">
+          <button class="btn" id="undo" type="button">{{i:undo}}Undo Last Call <span class="kh">Z</span></button>
+          <button class="btn warn" id="reset" type="button" aria-label="New Game">{{i:restart}}<span class="rl"><span class="ra">New Game</span><span class="rb">Clear Boards?</span></span> <span class="kh">Q</span></button>
+        </div>
+        <div class="presenter-only d-players d-setup"><button class="btn" id="sSetup" type="button" aria-expanded="false" aria-controls="info" title="Game Setup (E)">{{i:gear}}Game Setup <span class="kh" aria-hidden="true">E</span></button></div>
+      </div>
+</div></div>
+    </div>
+  </div>
