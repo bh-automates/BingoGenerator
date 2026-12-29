@@ -256,47 +256,7 @@ STILL_HERE = {
   del(name, tail) { try { localStorage.removeItem(store.key(name, tail)); } catch (e) {} }
 };
 """,
-"rest-2": r"""let G = null, T = null, letterOf = {}, ALL = [], called = [], sceneIx = 0, timer = null, armed = null;
-const KEY = () => G.id + ':' + ALL.length + ':' + G.cards.length;   // the tail of this game's rows in SAVED
-let factRound = 0;   // which fun fact each picture shows; moves on with every New game
-// A saved game with no calls for STALE_MS (or saved before games carried a time) is from an earlier
-// party: the caller opens on a new game, and the old one waits under KEY():prev with a Restore
-// button on the start screen until the first call. Player cards clear their old marks the same way.
-const STALE_MS = 6 * 3600 * 1000;
-const KEEP_PREV = 3;   // the old game stays restorable until the new one has this many calls (a reflex tap + Undo is no loss)
-let savedAt = 0, restoreGame = null, autoPick = false;
-const isOld = at => !(at > Date.now() - STALE_MS);
-const save = () => {
-  savedAt = Date.now();
-  store.set('game', {called, scene: sceneIx, round: factRound, at: savedAt}, KEY());
-  if (called.length && DATA.library) store.set('last', G.id);   // a game being played is the one to reopen
-  if (called.length >= KEEP_PREV && restoreGame) { restoreGame = null; store.del('gamePrev', KEY() + ':prev'); }   // the new game is under way
-};
-function freshIfOld() {
-  if (document.body.classList.contains('player') || !called.length || !isOld(savedAt)) return false;
-  restoreGame = {called: called.slice(), scene: sceneIx, round: factRound, at: savedAt};
-  store.set('gamePrev', restoreGame, KEY() + ':prev');
-  stopAuto(); called = []; prevWinners = new Set();
-  sceneIx = (sceneIx + 1) % Math.max(1, T.scenes.length); factRound++; save();
-  return true;
-}
-// A tab coming back into view: if another tab or window saved this game since, take that game
-// (never set it aside from this tab's stale copy); otherwise set this tab's game aside if it's old.
-function recheckSaved() {
-  if (!G || document.body.classList.contains('player')) return;
-  if ((store.get('game', KEY()).at || 0) > savedAt) { load(G); return; }
-  if (freshIfOld()) { $('toast').classList.remove('show'); setClearAsk(false); showScene(); render(false); }
-}
-function restoreLast() {
-  if (!restoreGame) return;
-  const r = restoreGame; restoreGame = null; store.del('gamePrev', KEY() + ':prev');
-  called = r.called.filter(n => letterOf[n]); sceneIx = r.scene || 0; factRound = r.round || 0;
-  prevWinners = new Set(); save(); showScene(); render(false);
-  flash('Last Game Restored · ' + called.length + ' called');
-}
-function rand(n) { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
-
-function showScene() {
+"rest-2": r"""function showScene() {
   // the header shows the scene as a band behind the title
   const top = $('sTop');
   top.querySelectorAll('.scene').forEach(x => x.remove());
@@ -304,56 +264,8 @@ function showScene() {
     .replace(/id="([^"]+)"/g, 'id="$1-p"').replace(/url\(#([^)]+)\)/g, 'url(#$1-p)').replace(/href="#([^"]+)"/g, 'href="#$1-p"'));   // own ids: the top bar has the same scene
 }
 
-// The pictures and header scenes for one game, in that game's art style (finish, plus the drawing
-// style for themes drawn several ways). Must match art_key() in caller.py.
-function artKey(g) { return (g.style ? g.style + '/' : '') + (g.finish || 'color'); }
-// Pictures with ids inside (clip paths) get fresh ids every time they're read: the page holds many
-// copies of one picture, and url(#id) resolves to the first, which may sit in a hidden element.
-let uidSeq = 0;
-function uniqueIds(svg) {
-  if (typeof svg !== 'string' || svg.indexOf(' id="') < 0) return svg;
-  const u = '-u' + (++uidSeq);
-  return svg.replace(/ id="([^"]+)"/g, ' id="$1' + u + '"').replace(/url\(#([^)]+)\)/g, 'url(#$1' + u + ')').replace(/href="#([^"]+)"/g, 'href="#$1' + u + '"');
-}
-function themeArt(g) {
-  const th = DATA.themes[g.theme] || {}, a = (th.art || {})[artKey(g)] || {icons: {}, scenes: {}};
-  const icons = new Proxy(a.icons, {get: (o, k) => uniqueIds(o[k])});
-  return {name: th.name, icons: icons, scenes: (g.scenes || []).map(n => a.scenes[n]).filter(Boolean)};
-}
-function load(game) {
-  stopAuto();
-  G = game; T = themeArt(G);
-  const r = document.documentElement.style;
-  r.setProperty('--outer', G.colors.frame_outer); r.setProperty('--inner', G.colors.frame_inner);
-  r.setProperty('--title', G.colors.title_color); r.setProperty('--subtitle', G.colors.subtitle_color);
-  const band = (hexRgb(G.colors.frame_inner) || WHITE).map(v => Math.round(v * 0.09 + 255 * 0.91));   // the header's pale band: 9% of the inner colour
-  r.setProperty('--inner-deep', deepen(G.colors.frame_inner, WHITE)); r.setProperty('--outer-deep', deepen(G.colors.frame_outer, WHITE));
-  r.setProperty('--outer-ink', deepen(G.colors.frame_outer, CHIP)); r.setProperty('--subtitle-ink', deepen(G.colors.subtitle_color, band));
-  $('themeVal').textContent = T.name; $('setVal').textContent = G.label;
-  $('cmdEx').innerHTML = ('python3 generate.py build --theme ' + G.theme + ' --cards 40 --card-seed 7 --save-as my-set').split(' ').map(w => '<span>' + esc(w) + '</span>').join(' ');
-  $('pathEx').textContent = 'library/' + G.theme + '/generations/my-set/';
-  letterOf = {}; G.letters.forEach(L => G.columns[L].forEach(n => letterOf[n] = L));
-  ALL = Object.keys(letterOf);
-  const saved = store.get('game', KEY());
-  called = (Array.isArray(saved) ? saved : (saved.called || [])).filter(n => letterOf[n]);
-  sceneIx = saved.scene || 0; factRound = saved.round || 0; savedAt = saved.at || 0;
-  const prev = store.get('gamePrev', KEY() + ':prev');
-  restoreGame = called.length < KEEP_PREV && prev && Array.isArray(prev.called) && prev.called.length ? prev : null;
-  freshIfOld();
-  showScene();
-  if (typeof renderPlayerQr === 'function') renderPlayerQr();
-  $('factsLine').hidden = !(G.facts && Object.keys(G.facts).length);   // only for themes that have facts
-  prevWinners = new Set();
-  if (!autoPick) {   // remember the choice (this month's automatic game waits for a choice or a call)
-    store.set('last', G.id);
-    if (G.theme) store.set('themeSet', G.id, G.theme);
-  }
-  renderPick();
-  showPrint();
-  render(false);
-}
-
-// Print links: next to the page when it sits inside the repo (GitHub Pages, a
+""",
+"rest-3": r"""// Print links: next to the page when it sits inside the repo (GitHub Pages, a
 // downloaded copy); otherwise (shared link, artifact) the file on GitHub.
 function fileHref(path) {
   const src = DATA.source || {}, host = location.hostname || '';
@@ -377,7 +289,7 @@ function showPrint() {
 }
 
 """,
-"rest-3": r"""// Saved under a new key so everyone starts on Device Default again (speed and pause carry over).
+"rest-4": r"""// Saved under a new key so everyone starts on Device Default again (speed and pause carry over).
 const oldVs = Object.assign({}, store.get('voiceV1'), store.get('voiceV2'));
 const vs = Object.assign({voice: '', rate: oldVs.rate || 0.9, gap: oldVs.gap || 0.5}, store.get('voice'));   // '' = Device Default
 let voices = [];
@@ -472,26 +384,8 @@ function say(L, name) {
   } catch (e) {}
 }
 
-function render(announce) {
-  const last = called[called.length - 1];
-  if (last && announce) {
-    say(letterOf[last], last);
-    $('live').textContent = letterOf[last] + ', ' + last + '. ' + called.length + ' of ' + ALL.length + ' called.';
-  }
-  document.title = last ? letterOf[last] + ' · ' + last + ' — ' + G.title + ' ' + G.subtitle : G.title + ' ' + G.subtitle + ' — Caller';
-  $('sUndo').disabled = $('undo').disabled = !called.length;
-  updateWinners(announce);
-  renderStage();
-}
-// Mark or unmark a picture by hand (Master tab).
-function toggleCall(n) { called.includes(n) ? called.splice(called.indexOf(n), 1) : called.push(n); save(); render(false); }
-
-function next() {
-  const left = ALL.filter(n => !called.includes(n));
-  if (!left.length) { stopAuto(); return; }
-  called.push(left[rand(left.length)]); save(); render(true);
-}
-// Auto-call runs only while "Auto-call" is ticked AND Pause is off.
+""",
+"rest-5": r"""// Auto-call runs only while "Auto-call" is ticked AND Pause is off.
 // Each call schedules the next, so the countdown knows exactly when it's due.
 let paused = false, nextAt = 0, period = 0;
 function runTimer() {
@@ -653,27 +547,8 @@ window.addEventListener('blur', () => zRelease(true));   // switched away mid-ho
 let snackTimer = null;
 function snack(html) { $('snackText').innerHTML = html; $('snack').classList.add('show'); clearTimeout(snackTimer); snackTimer = setTimeout(hideSnack, 4500); }
 function hideSnack() { $('snack').classList.remove('show'); }
-$('reset').onclick = () => {      // two taps: pop-up confirm dialogs are blocked in some viewers
-  // Both labels sit in the same spot (the wider one sets the width), so the button never moves.
-  const arm = on => { $('reset').classList.toggle('armed', on); $('reset').setAttribute('aria-label', on ? 'Clear Boards? Tap again to confirm' : 'New Game'); };
-  if (!armed) { arm(true); armed = setTimeout(() => { armed = null; arm(false); }, 3000); return; }
-  clearTimeout(armed); armed = null; arm(false);
-  newGame();
-};
-function newGame() {
-  setClearAsk(false);
-  stopAuto(); called = []; prevWinners = new Set(); $('toast').classList.remove('show');
-  sceneIx = (sceneIx + 1) % Math.max(1, T.scenes.length); factRound++; save(); showScene();
-  render(false);
-  if (!$('stage').hidden) { setDrawer(false); renderStage(); $('sNext').focus(); }
-}
-// Q asks first; Q again (or Clear Boards) clears. x, Cancel or Esc closes.
-function setClearAsk(open) { $('clearAsk').hidden = !open; if (open) $('clearAskGo').focus(); }
-$('clearAskGo').onclick = newGame;
-$('sNow').addEventListener('click', e => { if (e.target.closest('#sRestore')) restoreLast(); });   // Restore on the start screen
-$('clearAskX').onclick = $('clearAskNo').onclick = () => setClearAsk(false);
-$('clearAsk').onclick = e => { if (e.target === $('clearAsk')) setClearAsk(false); };
-// 3. Keyboard shortcuts (ignored while typing in a field or with Ctrl/Cmd/Alt held).
+""",
+"rest-6": r"""// 3. Keyboard shortcuts (ignored while typing in a field or with Ctrl/Cmd/Alt held).
 function flipSwitch(id, name) {
   const el = $(id); el.checked = !el.checked; el.dispatchEvent(new Event('change'));
   flash(name + (el.checked ? ' On' : ' Off'));
@@ -1205,69 +1080,8 @@ document.addEventListener('keydown', e => {   // Esc closes Game Setup when it's
   e.preventDefault(); setInfo(false); $('sCtl').focus();
 });
 
-// card checker. Win conditions (any combination):
-//   Line         - any of the 12 lines: 5 rows, 5 columns, 2 diagonals
-//   Four Corners - squares 0, 4, 20, 24
-//   Cover All    - all 25 squares
-// FREE (null) always counts as marked.
-const LINES = [];
-for (let i = 0; i < 5; i++) { LINES.push([0,1,2,3,4].map(c => i * 5 + c)); LINES.push([0,1,2,3,4].map(r => r * 5 + i)); }
-LINES.push([0,6,12,18,24]); LINES.push([4,8,12,16,20]);
-// Everything else about a pattern comes from its row in WINS (the WIN_PATTERNS table in caller.py).
-// Shape patterns (every pattern but Line): [checkbox id, link key, name in messages, cells]
-const SHAPES = WINS.filter(w => !w.any_line).map(w => [w.id, w.key, w.says, w.cells]);
-const LINE = WINS.find(w => w.any_line);   // the one pattern with many ways to win: any of LINES
-const WIN_IDS = WINS.map(w => w.id);
-const savedWins = store.get('wins');
-WIN_IDS.forEach(id => { $(id).checked = !!savedWins[id]; $(id).onchange = () => { store.set('wins', Object.fromEntries(WIN_IDS.map(k => [k, $(k).checked]))); updateWinners(false); renderPlayerQr(); renderStage(); }; });
-// Does a card win under the ticked conditions? Returns what it met and which squares.
-function evalCard(card, calledSet) {
-  const cs = calledSet || new Set(called);
-  const hit = card.map(n => n === null || cs.has(n));
-  const full = cells => cells.every(i => hit[i]);
-  const met = [], winCells = new Set();
-  if ($(LINE.id).checked) {
-    const lines = LINES.filter(full);
-    if (lines.length) { met.push(lines.length > 1 ? lines.length + ' lines' : LINE.says); lines.flat().forEach(i => winCells.add(i)); }
-  }
-  SHAPES.forEach(([id, , name, cells]) => { if ($(id).checked && full(cells)) { met.push(name); cells.forEach(i => winCells.add(i)); } });
-  return {hit, met, winCells};
-}
-
-// Which cards have bingo after each call; new winners get the chime and the bingo moment.
-// Callers redraw the screen afterwards (renderStage), which draws the tabs panel once.
-let prevWinners = new Set();
-function updateWinners(flashNew) {
-  if (!G) return;
-  const winners = new Set(), cs = new Set(called);
-  G.cards.forEach((card, i) => { if (evalCard(card, cs).met.length > 0) winners.add(i + 1); });
-  const fresh = [...winners].filter(no => !prevWinners.has(no));
-  prevWinners = winners;
-  if (flashNew && fresh.length) announceWinners(fresh);
-}
-// Winners log: for each card, the call number on which it FIRST won (under the ticked
-// conditions). Worked out from the call order, so it stays right after undo or changes.
-function winLog() {
-  const at = {}; called.forEach((n, i) => at[n] = i + 1);          // picture -> call number
-  const pats = [];
-  WINS.forEach(w => {
-    if (!$(w.id).checked) return;
-    if (w.any_line) LINES.forEach(l => pats.push([w.name, l])); else pats.push([w.name, w.cells]);
-  });
-  const out = [];
-  G.cards.forEach((card, i) => {
-    const when = cells => Math.max(0, ...cells.map(c => card[c] === null ? 0 : (at[card[c]] || Infinity)));
-    let best = Infinity, names = [];
-    pats.forEach(([name, cells]) => {
-      const w = when(cells);
-      if (w < best) { best = w; names = [name]; } else if (w === best && w !== Infinity && !names.includes(name)) names.push(name);
-    });
-    if (best !== Infinity) out.push({no: i + 1, call: best, met: names});
-  });
-  return out.sort((a, b) => a.call - b.call || a.no - b.no);
-}
-
-// New winner: a short two-note chime and a banner (optional).
+""",
+"rest-7": r"""// New winner: a short two-note chime and a banner (optional).
 let actx = null;
 function chime() {
   try {
@@ -1568,20 +1382,8 @@ $('gameLink').onclick = async () => {
 };
 $('plShare').onclick = () => { try { navigator.share({title: G.title + ' ' + G.subtitle, text: 'Join the bingo game', url: playerLink()}).catch(() => {}); } catch (e) {} };
 
-// The player's own screen. One card, or two side by side on a phone held sideways (upright, tabs
-// switch between them). PL.slots[k] = {no, marks:Set, at, won}; PL.cur = the card shown upright.
-let PL = null;
-const pKey = no => G.id + ':' + no;        // the tail of a card's row in SAVED ('marks')
-const SLOT_KEY = ['card', 'card2'];       // the SAVED rows for the player's first and second card
-const sideways = () => matchMedia('(orientation:landscape)').matches;
-function playerEval(card, marks, wins) {
-  const hit = card.map((n, i) => n === null || marks.has(i)), full = cells => cells.every(i => hit[i]);
-  const met = [], winCells = new Set();
-  if (wins.includes(LINE.key)) { const ls = LINES.filter(full); if (ls.length) { met.push(ls.length > 1 ? ls.length + ' lines' : LINE.says); ls.flat().forEach(i => winCells.add(i)); } }
-  SHAPES.forEach(([, key, name, cells]) => { if (wins.includes(key) && full(cells)) { met.push(name); cells.forEach(i => winCells.add(i)); } });
-  return {met, winCells};
-}
-function cardHtml(sl, ev) {
+""",
+"rest-8": r"""function cardHtml(sl, ev) {
   const no = sl.no, card = G.cards[no - 1], k = G.letters.length;
   const sc = T.scenes.length ? T.scenes[(no - 1) % T.scenes.length] : '';
   const c = G.colors, f = G.fonts || {};
@@ -1637,33 +1439,8 @@ function fitPlayer() {
   const h2 = Math.max(...cards.map(c => c.offsetHeight));
   if (h2 > H) { w = Math.floor(w * H / h2) - 1; cards.forEach(c => { c.style.width = w + 'px'; }); }
 }
-function savePlayer(k) {
-  const sl = PL.slots[k]; if (!sl) return;
-  sl.at = Date.now(); store.set('marks', {marks: [...sl.marks], at: sl.at}, pKey(sl.no)); store.set(SLOT_KEY[k], sl.no, G.id);
-}
-// Marks with no change for STALE_MS (or saved before marks carried a time) are from an earlier game.
-function playerMarks(no) {
-  const v = store.get('marks', pKey(no));
-  return v && !Array.isArray(v) && Array.isArray(v.marks) && !isOld(v.at) ? {marks: v.marks, at: v.at} : {marks: [], at: 0};
-}
-function playerFreshIfOld() {
-  let any = false;
-  PL.slots.forEach((sl, k) => { if (sl.marks.size && isOld(sl.at)) { sl.marks = new Set(); sl.won = false; savePlayer(k); any = true; } });
-  return any;
-}
-function slotFor(no) { const pm = playerMarks(no); return {no, marks: new Set(pm.marks), at: pm.at, won: false}; }
-function pickCard(no, k = 0) {
-  if (k && (!PL.slots.length || PL.slots[0].no === no)) k = 0;
-  if (!k && PL.slots[1] && PL.slots[1].no === no) { dropSecond(true); }   // card 2 picked as card 1: just one card
-  PL.slots[k] = slotFor(no); store.set(SLOT_KEY[k], no, G.id);
-  if (k) PL.cur = 1;
-  $('pPick').hidden = true; renderPlayer(false);
-}
-function dropSecond(quiet) {
-  PL.slots.length = Math.min(PL.slots.length, 1); PL.cur = 0; store.del(SLOT_KEY[1], G.id);
-  if (!quiet) renderPlayer(false);
-}
-let pickSlot = 0;
+""",
+"rest-9": r"""let pickSlot = 0;
 function openPicker(k = 0) {
   pickSlot = k; setPMenu(false);
   const other = PL.slots[k ? 0 : 1];
