@@ -96,6 +96,8 @@ loosen a check to make it pass.
 - The top bar stays ⌨, Controls, Full Screen; new things go inside Controls.
 - Dark Mode on every new surface, using the stage tokens (`--sface`, `--sink` …), never hard-coded colors.
   The `readable` test measures contrast in light and Dark: add a new surface's state to it.
+- Theme colors can be pale: white text goes on `--inner-deep` / `--outer-deep`, theme-colored text
+  uses those or `--outer-ink` / `--subtitle-ink`, never `--inner` / `--outer` themselves.
 - Destructive actions take two taps; never take over (no automatic full screen, pop-ups off by
   default, only the call is spoken).
 - Phones first: nothing needs hover or a keyboard; icons without labels at ≤1100 px wide.

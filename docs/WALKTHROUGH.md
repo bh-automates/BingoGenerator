@@ -653,6 +653,19 @@ token or a button kind changes every screen.
 - **Tokens** (`:root`): ground `--bg` #F6F5F2, cards `--surface` white,
   lines `--line` / `--line2`, text `--ink` and `--muted`, chips `--chip`, and
   the theme's own colors (`--inner` green, `--outer` red, letter colors).
+- **Readable theme colors:** a theme's colors are picked for its printed
+  cards, and some are too pale for text on a screen (white on Standard
+  Bingo's gold was 1.8 to 1). When a game loads, `deepen()` leaves a color
+  alone if it already reads and otherwise mixes in just enough black to
+  reach 4.5 to 1 (`TEXT_MIN`), and `load()` sets four more tokens:
+  `--inner-deep` and `--outer-deep` (a background under white text, or text
+  on white: Call Next, armed two-tap buttons, winning cards, Game Setup
+  links), `--outer-ink` (text on a chip: Winners tab card numbers) and
+  `--subtitle-ink` (the subtitle on the header's pale band). Christmas's
+  colors already read, so it looks as before. Never put white text on
+  `--inner` / `--outer`, or use them as text color: use these tokens. Printed
+  cards keep the theme's exact colors. The `readable` test judges every
+  color scheme in the library.
 - **Fonts:** Inter for everything you read or tap, Lora for titles and
   Bitter for B‑I‑N‑G‑O letters, all from Google Fonts so they look the same on
   every device. Labels are in Title Case everywhere.
@@ -743,9 +756,8 @@ Every browser test also fails on a script error anywhere on the page:
 own script, and `runTest()` in `tests/ui/harness.js` turns anything it caught
 into a failed check, "the page ran without script errors". The `readable`
 test measures text contrast in light and Dark Mode, in every colour scheme in
-the library, on the start screen, each tab, Controls and Game Setup (text
-drawn in a theme's own colours is on a short waiting list at the top of the
-test until the owner decides how pale theme colours should be handled); `saved_damaged` starts the page with every
+the library, on the start screen, each tab, Controls and Game Setup (text and buttons in
+a theme's own colors included); `saved_damaged` starts the page with every
 saved setting holding the wrong kind of value.
 
 `tests/snapshot.py` is for changes meant to leave output alone: it renders

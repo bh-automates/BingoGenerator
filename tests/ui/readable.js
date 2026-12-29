@@ -6,10 +6,8 @@
 // gradient, text drawn inside a picture, and anything under a CSS filter (the Winners tab's card
 // numbers in Dark Mode are brightened that way). Disabled controls and single characters (the
 // B-I-N-G-O letter badges) are left out too.
-// WAITING below lists text drawn in a theme's own colours, which is too pale in most themes
-// (white on Standard Bingo's gold Call Next button is 1.8 to 1). How the app should turn a theme
-// colour into readable text is the owner's design call (asked 2026-12-28). Until it is made the
-// test reports how many of those it saw and judges everything else. Empty the list once fixed.
+// Text and buttons in a theme's own colours are judged too: the page deepens a pale theme colour
+// just enough to read (deepen() in engine/caller.py), so a new theme can't bring back white on gold.
 // sizes: 390x844 1600x900
 // budget: 60000
 async function test(t) {
@@ -24,9 +22,7 @@ async function test(t) {
   const over = (top, under) => [0, 1, 2].map(i => top[i] * top[3] + under[i] * (1 - top[3])).concat(1);
   const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
   const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-  // the main button and its key hint · the subtitle · Game Setup's links · a winning card's number
-  const WAITING = ['.btn.primary', '#sSt', '.about a', '.make a', '.s-wl .card', '.s-cg .win'];
-  let judged = 0, waiting = 0;
+  let judged = 0;
   function low() {
     const out = [];
     document.querySelectorAll('body *').forEach(el => {
@@ -48,7 +44,6 @@ async function test(t) {
       const size = parseFloat(cs.fontSize), need = size >= 24 || (+cs.fontWeight >= 700 && size >= 18.66) ? 3 : 4.5;
       const got = ratio(over(rgba(cs.color), bg), bg);
       judged++;
-      if (got < need && WAITING.some(sel => el.closest(sel))) { waiting++; return; }
       if (got < need) out.push(got.toFixed(2) + ' (needs ' + need + ') ' + (el.id ? '#' + el.id : el.tagName.toLowerCase() + '.' + String(el.className).replace(/ /g, '.')) + ' "' + el.textContent.trim().slice(0, 16) + '"');
     });
     return [...new Set(out)];
@@ -74,11 +69,14 @@ async function test(t) {
       }
       $('sCtl').click(); await wait(60);
       check(mode + ', Controls open');
+      $('reset').click(); await wait(60);                 // first tap: New Game arms, white on the theme colour
+      check(mode + ', New Game armed');
+      $('reset').click(); await wait(60);                 // second tap clears the board
       $('sCtl').click(); await wait(60);
       $('info').hidden = false; await wait(60);
       check(mode + ', Game Setup');
       $('info').hidden = true; await wait(60);
     }
   }
-  t.ok('plenty of text was judged', judged > 2000, judged + ' judged; ' + waiting + ' in theme colours are waiting on the design call');
+  t.ok('plenty of text was judged', judged > 2000, judged);
 }
