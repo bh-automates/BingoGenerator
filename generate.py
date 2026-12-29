@@ -42,6 +42,9 @@ from engine.planner import plan_columns, category_columns, make_cards, LETTERS  
 from engine.pages import cards_html, legend_html               # noqa: E402
 from engine.pdf import html_to_pdf                             # noqa: E402
 from engine.caller import game_data, caller_html, app_icon_svg, TEMPLATE # noqa: E402
+from engine import built_files                                 # noqa: E402
+from engine.built_files import put, WOULD_CHANGE               # noqa: E402
+from engine.version import repo_source, app_version            # noqa: E402
 
 DEFAULTS = {
     "theme": None,              # required: a folder in library/
@@ -64,38 +67,6 @@ DEFAULTS = {
     "card_seed": 1225,          # change for a different set of cards
 }
 BOOL_KEYS = ["header", "header_picture", "fix_letters", "alpha", "labels", "free_space"]
-
-
-# ------------------------------------------------------------------ built files
-# Every file `index` makes goes through put(), so that:
-#   * a file whose content hasn't changed is left alone (the same source builds the same files on
-#     any day and any computer);
-#   * `status` can run the same build without writing, and list what it would change.
-DRY = False          # True while `status` runs: compare only, write nothing
-WOULD_CHANGE = []    # repo-relative paths whose built content differs from the file on disk
-DATE_STAMP = re.compile(r'"updated": "\d{4}-\d\d-\d\d"')
-
-
-def put(path, data, dated=False):
-    """Write a built file only if its content changed. dated=True is for caller pages, which carry
-    the day they were built ("library updated ..." in Game Setup): a page that differs from the
-    saved one only in that date keeps the saved page, so the date means "last changed"."""
-    raw = data.encode("utf-8") if isinstance(data, str) else data
-    old = None
-    if os.path.isfile(path):
-        with open(path, "rb") as f:
-            old = f.read()
-    if old is not None and dated:
-        stamp = DATE_STAMP.search(old.decode("utf-8", "replace"))
-        if stamp and DATE_STAMP.sub(stamp.group(0), data, count=1).encode("utf-8") == old:
-            return old.decode("utf-8")
-    if raw != old:
-        WOULD_CHANGE.append(os.path.relpath(path, ROOT))
-        if not DRY:
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-            with open(path, "wb") as f:
-                f.write(raw)
-    return data
 
 
 # ------------------------------------------------------------------ settings
@@ -265,38 +236,6 @@ def set_files(folder):
     return out
 
 
-def repo_source():
-    """Where the games come from, shown in the caller's Source line: bingo.json's "repo"
-    (or else the git remote, as a web link) + today's date."""
-    repo = None
-    cfg_path = os.path.join(ROOT, "bingo.json")
-    if os.path.isfile(cfg_path):
-        with open(cfg_path) as f:
-            repo = json.load(f).get("repo")
-        if repo:
-            return {"repo": repo.rstrip("/"), "updated": datetime.date.today().isoformat(), "app": app_version()}
-    try:
-        url = subprocess.run(["git", "-C", ROOT, "remote", "get-url", "origin"], capture_output=True, text=True).stdout.strip()
-        m = re.search(r"github\.com[:/]+([^/]+)/([^/.\s]+)", url)
-        if m:
-            repo = f"https://github.com/{m.group(1)}/{m.group(2)}"
-    except Exception:
-        pass
-    return {"repo": repo, "updated": datetime.date.today().isoformat(), "app": app_version()}
-
-
-def app_version():
-    """A short id for the caller app's code (engine/caller.py, engine/qr.js and the page source in
-    src/, joined in src/order.txt's order): it changes only when the app changes, so the Source
-    line shows which version a page is running."""
-    h = hashlib.sha1()
-    for name in ("caller.py", "qr.js"):
-        with open(os.path.join(ROOT, "engine", name), "rb") as f:
-            h.update(f.read())
-    h.update(TEMPLATE.encode("utf-8"))    # the joined page: how src/ is cut into files doesn't matter
-    return h.hexdigest()[:7]
-
-
 # ------------------------------------------------------------------ the record of printed cards
 # One row is one printed card: its 25 squares, left to right and top to bottom (null = FREE).
 # cards.json is written when a set is saved and is the record of what was printed: nothing in a
@@ -449,7 +388,7 @@ def write_app_files(page):
         put(os.path.join(app, name), app_icon_svg(maskable))
     # PNG icons need a rasteriser; if none is installed the committed PNGs are kept as they are.
     rsvg = shutil.which("rsvg-convert")
-    if rsvg and not DRY:
+    if rsvg and not built_files.DRY:
         for out, src, size in (("icon-192.png", "icon.svg", 192), ("icon-512.png", "icon.svg", 512),
                                ("icon-maskable-512.png", "icon-maskable.svg", 512), ("apple-touch-icon.png", "icon-maskable.svg", 180)):
             subprocess.run([rsvg, "-w", str(size), "-h", str(size), "-o", os.path.join(app, out), os.path.join(app, src)], check=True)
@@ -585,8 +524,7 @@ def cmd_status(_args):
     """Do the built files in the repo (index.html, every caller.html, sw.js, library/index.json ...)
     still match the source? Runs the same build as `index` without writing anything. On main this
     should say ok; on a branch the built files are expected to lag (GitHub rebuilds them after a merge)."""
-    global DRY
-    DRY = True
+    built_files.DRY = True
     del WOULD_CHANGE[:]
     out = sys.stdout
     sys.stdout = io.StringIO()      # the build's own progress lines aren't the answer
@@ -594,7 +532,7 @@ def cmd_status(_args):
         write_index()
     finally:
         sys.stdout = out
-        DRY = False
+        built_files.DRY = False
     if WOULD_CHANGE:
         print(f"status FAIL: {len(WOULD_CHANGE)} built file(s) no longer match the source "
               "(run `python3 generate.py index`, or merge to main and let GitHub rebuild):")
