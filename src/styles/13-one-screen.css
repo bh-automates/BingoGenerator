@@ -33,8 +33,8 @@
 #info .note,#info .note li,#info .src{font-size:13px;line-height:1.5;color:var(--muted);margin:0 0 8px}
 #info .note b,#info .note i{color:var(--ink)}
 #info .note b{font-weight:600}
-#info .ferr{font-size:13px;line-height:1.5;font-weight:600;color:#B00D27;margin:8px 0 0}
-.stage.dark #info .ferr{color:#FF9BAC}
+#info .ferr{font-size:13px;line-height:1.5;font-weight:600;color:var(--red-37);margin:8px 0 0}
+.stage.dark #info .ferr{color:var(--red-80)}
 #info ol.note,#info ul.note{padding-left:20px}
 #info .note li{margin:0 0 4px}
 #info a:not(.btn){color:var(--inner-deep);font-weight:600}
@@ -57,8 +57,8 @@
 #info #infoClose{width:100%;justify-content:center}
 .stage.dark #info h2,.stage.dark #info h3,.stage.dark #info summary .st,.stage.dark #info .note b,.stage.dark #info .note i,.stage.dark #info code.cmd{color:var(--sink)}
 .stage.dark #info .note,.stage.dark #info .note li,.stage.dark #info .src,.stage.dark #info summary .sub{color:var(--smuted)}
-.stage.dark #info code{background:#24252B}
-.stage.dark #info details{border-color:#2C2D34}
+.stage.dark #info code{background:var(--grey-15)}
+.stage.dark #info details{border-color:var(--grey-19)}
 /* recent calls: always 4 slots, empty ones dashed, so nothing shifts as the game starts */
 .s-pv.empty{background:transparent!important;border:1.5px dashed var(--sline)!important}
 @media (orientation:portrait){
@@ -78,14 +78,14 @@
 .s-cl{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;padding:5px 0 0 5px}
 .s-cl span{position:relative;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 10px 0 4px;border-radius:10px;background:color-mix(in srgb,var(--c) 12%,var(--sface));color:var(--sink);font-size:14px;font-weight:600}
 .s-cl svg{width:32px;height:32px;flex:0 0 auto}
-.s-cl b{position:absolute;left:-5px;top:-5px;min-width:16px;height:16px;padding:0 3px;border-radius:5px;background:var(--c);color:#fff;
+.s-cl b{position:absolute;left:-5px;top:-5px;min-width:16px;height:16px;padding:0 3px;border-radius:5px;background:var(--c);color:var(--white);
   font:900 11px/16px Bitter,Georgia,serif;text-align:center;box-shadow:0 0 0 1.5px var(--sface)}
 /* names off (numbers): the letter sits inside the pill, before the picture, like the call itself */
 .s-cl span.in{padding-left:5px;gap:5px}
 .s-cl span.in b{position:static;flex:0 0 auto;width:24px;height:24px;padding:0;border-radius:6px;font:900 15px/24px Bitter,Georgia,serif;box-shadow:none}
 .s-cl small{font-size:11px;color:color-mix(in srgb,var(--smuted) 85%,var(--sink));font-weight:500}   /* a touch darker than muted: it sits on a letter tint */
 .stage.dark .s-cl span{background:color-mix(in srgb,var(--c) 26%,var(--sface))}
-.stage.dark .s-cl b{color:#fff}
+.stage.dark .s-cl b{color:var(--white)}
 /* Master with names */
 .s-mb.named{display:grid;gap:4px;width:100%}
 .s-mb.named .h{height:34px;font-size:20px;border-radius:8px}
@@ -95,33 +95,33 @@
 .s-mb.named .t .nm{position:relative;z-index:1;font-size:12px;font-weight:500;line-height:1.1;text-align:center;color:var(--sink)}
 .s-mb.named .t:not(.on) svg{opacity:1;filter:none}
 .s-mb.named .t.last{box-shadow:inset 0 0 0 2px var(--c)}
-.s-mb.named .t:focus-visible{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 5px #2E6DA4}
+.s-mb.named .t:focus-visible{outline:none;box-shadow:0 0 0 3px var(--white),0 0 0 5px var(--blue-41)}
 @media (hover:hover){.s-mb.named .t:hover{border-color:var(--c)}}
 .s-mb .t[data-name]{cursor:pointer}
 /* picture tip: name plus a Mark / Unmark button */
-.s-tip{pointer-events:auto;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:12px;background:rgba(30,30,34,.94)}
+.s-tip{pointer-events:auto;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:12px;background:var(--grey-13-a94)}
 .s-tip[hidden]{display:none}
-.s-tip .tipmark{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px;border:0;border-radius:8px;background:#fff;color:#1E1E22;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.s-tip .tipmark{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px;border:0;border-radius:8px;background:var(--white);color:var(--grey-13);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .s-tip .tipmark .i{width:14px;height:14px}
 /* Dark Mode covers everything: Controls, Game Setup */
-.stage.dark .s-drawer,.stage.dark #info{background:#1B1C21;border-color:#2C2D34;color:var(--sink)}
-.stage.dark #info{background:#111216}
-.stage.dark #info .panel{background:#1B1C21;border-color:#2C2D34;color:var(--sink)}
+.stage.dark .s-drawer,.stage.dark #info{background:var(--grey-12);border-color:var(--grey-19);color:var(--sink)}
+.stage.dark #info{background:var(--grey-08)}
+.stage.dark #info .panel{background:var(--grey-12);border-color:var(--grey-19);color:var(--sink)}
 .stage.dark .s-drawer h3 .tog,.stage.dark .sname,.stage.dark #info h2,.stage.dark .wins label.ptile{color:var(--sink)}
 .stage.dark .shint,.stage.dark #info .note,.stage.dark .sublbl,.stage.dark .field .lbl{color:var(--smuted)}
-.stage.dark .srow{border-top-color:#2C2D34}
-.stage.dark .s-drawer .dcol{border-bottom-color:#2C2D34}
-.stage.dark .chip,.stage.dark .spick,.stage.dark .voice,.stage.dark .qsecs button{background:#24252B;border-color:#3A3B42;color:var(--sink)}
-.stage.dark .qsecs button[aria-pressed=true]{background:var(--inner-deep);border-color:var(--inner-deep);color:#fff}
-.stage.dark .wins label.ptile{background:#24252B;border-color:#3A3B42}
-.stage.dark .wins label.ptile:has(input:checked){background:#17301F;border-color:#45B064}
-.stage.dark .wins label.ptile:has(input:checked) .pat rect.on{fill:#45B064}
-.stage.dark .wins .pat rect{fill:#3A3B42}.stage.dark .wins .pat rect.on{fill:#8E8A94}
-.stage.dark input.switch:not(:checked){background:#3A3B42}
-.stage.dark .s-drawer .btn:not(.primary),.stage.dark #info .btn:not(.primary){background:#24252B;border-color:#3A3B42;color:var(--sink)}
-.stage.dark .s-drawer .btn.warn{color:#FF9BAC;border-color:#6A2A36}
-.stage.dark select,.stage.dark #info select{background:#24252B;border-color:#3A3B42;color:var(--sink)}
-.stage.dark #info a{color:#9CC3E8}
+.stage.dark .srow{border-top-color:var(--grey-19)}
+.stage.dark .s-drawer .dcol{border-bottom-color:var(--grey-19)}
+.stage.dark .chip,.stage.dark .spick,.stage.dark .voice,.stage.dark .qsecs button{background:var(--grey-15);border-color:var(--grey-24);color:var(--sink)}
+.stage.dark .qsecs button[aria-pressed=true]{background:var(--inner-deep);border-color:var(--inner-deep);color:var(--white)}
+.stage.dark .wins label.ptile{background:var(--grey-15);border-color:var(--grey-24)}
+.stage.dark .wins label.ptile:has(input:checked){background:var(--green-14);border-color:var(--green-48)}
+.stage.dark .wins label.ptile:has(input:checked) .pat rect.on{fill:var(--green-48)}
+.stage.dark .wins .pat rect{fill:var(--grey-24)}.stage.dark .wins .pat rect.on{fill:var(--grey-56)}
+.stage.dark input.switch:not(:checked){background:var(--grey-24)}
+.stage.dark .s-drawer .btn:not(.primary),.stage.dark #info .btn:not(.primary){background:var(--grey-15);border-color:var(--grey-24);color:var(--sink)}
+.stage.dark .s-drawer .btn.warn{color:var(--red-80);border-color:var(--red-29)}
+.stage.dark select,.stage.dark #info select{background:var(--grey-15);border-color:var(--grey-24);color:var(--sink)}
+.stage.dark #info a{color:var(--blue-76)}
 
 /* top bar: title left, after the scene; buttons right; never overlapping */
 .stage .s-top .words{padding:0 500px 0 calc(3vw + min(18vw,260px));align-items:flex-start}
@@ -150,5 +150,5 @@
 
 /* Game Setup button looks "on" while Game Setup is open, like Controls */
 /* Dark Mode: the open button stands out with a white outline */
-.stage.dark .s-tools #sCtl[aria-expanded=true]{background:#000;border:2px solid #fff;color:#fff}
+.stage.dark .s-tools #sCtl[aria-expanded=true]{background:var(--black);border:2px solid var(--white);color:var(--white)}
 

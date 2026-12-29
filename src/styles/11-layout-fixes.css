@@ -9,18 +9,18 @@
 @media (orientation:landscape) and (max-height:520px){.stage .s-fact{--ffs:13px;margin-top:2px}}
 @media (orientation:portrait){.stage.status-on .s-fact{--ffs:13px;margin-top:4px;display:flex}}
 /* Dark Presenter: card map / bingo card and the small pop-ups go dark too */
-.stage.dark .s-card-in,.stage.dark .help .card{background:#1B1C21;color:var(--sink);box-shadow:0 18px 50px rgba(0,0,0,.6);border:1px solid #2C2D34}
+.stage.dark .s-card-in,.stage.dark .help .card{background:var(--grey-12);color:var(--sink);box-shadow:0 18px 50px var(--black-a60);border:1px solid var(--grey-19)}
 .stage.dark .s-card-in h3,.stage.dark .help h3,.stage.dark #sCardT{color:var(--sink)}
-.stage.dark .s-card .mini div{background:#24252B;border-color:#2C2D34;color:var(--sink)}
-.stage.dark .s-card .mini .lh{color:#fff}
-.stage.dark .s-card .mini .hit,.stage.dark .s-card .mini .win{background:color-mix(in srgb,var(--c) 30%,#1B1C21);border-color:transparent}
+.stage.dark .s-card .mini div{background:var(--grey-15);border-color:var(--grey-19);color:var(--sink)}
+.stage.dark .s-card .mini .lh{color:var(--white)}
+.stage.dark .s-card .mini .hit,.stage.dark .s-card .mini .win{background:color-mix(in srgb,var(--c) 30%,var(--grey-12));border-color:transparent}
 .stage.dark .s-card .mini .hit::after,.stage.dark .s-card .mini .win::after{opacity:.35}
-.stage.dark .s-card .mini .free{color:color-mix(in srgb,var(--inner) 55%,white)}
-.stage.dark .s-card .verdict{background:#24252B;color:var(--sink)}
-.stage.dark .s-card .verdict.won{background:#4A1620}
-.stage.dark .help td{border-top-color:#2C2D34}
-.stage.dark .help kbd{background:#24252B;border-color:#3A3B42;color:var(--sink)}
-.stage.dark .s-card-in .btn:not(.primary),.stage.dark .help .btn:not(.primary):not(.danger){background:#24252B;border-color:#3A3B42;color:var(--sink)}
-.stage.dark .help .btn.warn{color:#FF9BAC;border-color:#6A2A36}
+.stage.dark .s-card .mini .free{color:color-mix(in srgb,var(--inner) 55%,var(--white))}
+.stage.dark .s-card .verdict{background:var(--grey-15);color:var(--sink)}
+.stage.dark .s-card .verdict.won{background:var(--red-19)}
+.stage.dark .help td{border-top-color:var(--grey-19)}
+.stage.dark .help kbd{background:var(--grey-15);border-color:var(--grey-24);color:var(--sink)}
+.stage.dark .s-card-in .btn:not(.primary),.stage.dark .help .btn:not(.primary):not(.danger){background:var(--grey-15);border-color:var(--grey-24);color:var(--sink)}
+.stage.dark .help .btn.warn{color:var(--red-80);border-color:var(--red-29)}
 .stage.dark .s-wl .card{color:var(--outer);filter:brightness(1.9) saturate(1.1)}   /* dark letter colours on dark chips */
 

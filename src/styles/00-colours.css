@@ -1,0 +1,129 @@
+/* The colour table: every colour the styles write, once. Rules use these names and never write
+   a colour themselves (tests/check.py checks that). A name says the family and how light the
+   colour is, 0 to 100: grey-12 is nearly black, grey-96 nearly white. A letter (grey-12b) is a
+   second colour at the same lightness. -aNN is how solid a see-through colour is (a45 = 45%).
+   The colours a theme brings (--outer, --inner, the letter colours) are set when a game loads. */
+:root{
+  /* white, solid and see-through */
+  --white:#FFFFFF;
+  --white-a90:rgba(255,255,255,.9);
+  --white-a88:rgba(255,255,255,.88);
+  --white-a70:rgba(255,255,255,.7);
+  --white-a45:rgba(255,255,255,.45);
+  --white-a28:rgba(255,255,255,.28);
+  --white-a00:rgba(255,255,255,0);
+  /* black, solid and see-through (shadows, dimming) */
+  --black:#000000;
+  --black-a80:rgba(0,0,0,.8);
+  --black-a60:rgba(0,0,0,.6);
+  --black-a45:rgba(0,0,0,.45);
+  --black-a30:rgba(0,0,0,.3);
+  --black-a25:rgba(0,0,0,.25);
+  --black-a22:rgba(0,0,0,.22);
+  --black-a20:rgba(0,0,0,.2);
+  --black-a18:rgba(0,0,0,.18);
+  --black-a12:rgba(0,0,0,.12);
+  --black-a10:rgba(0,0,0,.1);
+  --black-a08:rgba(0,0,0,.08);
+  /* greys, dark to light (-aNN: see-through) */
+  --grey-07-a62:rgba(14,15,20,.62);
+  --grey-08:#111216;
+  --grey-09-a45:rgba(20,20,28,.45);
+  --grey-10-a35:rgba(20,20,30,.35);
+  --grey-10b:#16171C;
+  --grey-10c:#17181C;
+  --grey-12:#1B1C21;
+  --grey-12-a90:rgba(27,28,33,.9);
+  --grey-12b-a85:rgba(30,30,30,.85);
+  --grey-12b-a55:rgba(30,30,30,.55);
+  --grey-13:#1E1E22;
+  --grey-13-a94:rgba(30,30,34,.94);
+  --grey-13b:#222222;
+  --grey-15:#24252B;
+  --grey-16:#26272D;
+  --grey-17:#2B2B2B;
+  --grey-19:#2C2D34;
+  --grey-20:#333333;
+  --grey-24:#3A3B42;
+  --grey-33:#555555;
+  --grey-36:#5A5960;
+  --grey-40:#666666;
+  --grey-43:#6B6872;
+  --grey-47:#777777;
+  --grey-56:#8E8A94;
+  --grey-57:#8B8B97;
+  --grey-65:#A3A3AB;
+  --grey-66:#A7A4AD;
+  --grey-66b:#A9A5AE;
+  --grey-73:#BBBBBB;
+  --grey-74:#B9B7C2;
+  --grey-80:#C6C6D0;
+  --grey-80b:#CCCCCC;
+  --grey-82:#D6D2CA;
+  --grey-83:#CFCFD8;
+  --grey-83b:#D9D6CF;
+  --grey-85:#D4D4DC;
+  --grey-86:#E1DED7;
+  --grey-87:#DDDDDD;
+  --grey-87b:#E3E0DA;
+  --grey-88:#DCDCE4;
+  --grey-88b:#E6E3DD;
+  --grey-89:#E8E5DF;
+  --grey-91:#E6E6EC;
+  --grey-91b:#ECE9E3;
+  --grey-91c:#ECEAE5;
+  --grey-92:#EDEBE6;
+  --grey-92b:#EEECE7;
+  --grey-93:#F0EEE9;
+  --grey-93b:#F1EFEA;
+  --grey-94:#ECECF1;
+  --grey-94b:#F2F1EE;
+  --grey-95:#F1F1F5;
+  --grey-95b:#F4F2EE;
+  --grey-96:#F3F3F7;
+  --grey-96b:#F4F4F7;
+  --grey-96c:#F6F5F2;
+  --grey-97:#F6F6F9;
+  --grey-98:#FAFAFB;
+  /* reds */
+  --red-19:#4A1620;
+  --red-29:#6A2A36;
+  --red-34:#A00D25;
+  --red-37:#B00D27;
+  --red-41:#B71C1C;
+  --red-42:#C8102E;
+  --red-47:#C62828;
+  --red-75:#E59AA8;
+  --red-80:#FF9BAC;
+  --red-85:#F0C3CB;
+  --red-92:#FFD6DD;
+  --red-95:#FBE7EA;
+  --red-95b:#FDEAEA;
+  --red-97:#FDF3F5;
+  /* plums */
+  --plum-31:#7A2368;
+  /* golds and yellows */
+  --gold-15:#3A2E10;
+  --gold-22:#6E4B00;
+  --gold-35:#B07800;
+  --gold-39:#C98A00;
+  --gold-44:#E0A100;
+  --gold-54:#C9A24A;
+  --gold-69:#E8C879;
+  --gold-77:#FFD98A;
+  --gold-93:#FFF4D9;
+  /* greens */
+  --green-14:#17301F;
+  --green-24:#1B5E20;
+  --green-25:#196832;
+  --green-30:#1E7B3A;
+  --green-30b:#1F7A3A;
+  --green-34:#2E7D32;
+  --green-39:#2E9A4F;
+  --green-48:#45B064;
+  --green-93:#E6F4E8;
+  --green-93b:#E7F4EA;
+  /* blues */
+  --blue-41:#2E6DA4;
+  --blue-76:#9CC3E8;
+}

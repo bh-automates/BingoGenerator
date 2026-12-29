@@ -24,8 +24,8 @@ python3 generate.py status             # on main: do the built files match the s
 Each prints one line on pass and only what failed otherwise; both rebuild the generated files first.
 Every browser test also fails on a script error anywhere on the page, and the static part holds the
 pages to a size limit (`PAGE_LIMIT` in `tests/check.py`) and fails when a file in `src/` is missing
-from `src/order.txt` (it would drop out of the page). A script syntax error is reported with its file
-and line in `src/`.
+from `src/order.txt` (it would drop out of the page), or when a style writes a colour outside the
+colour table. A script syntax error is reported with its file and line in `src/`.
 A failing check is a finding: fix the code (or a test that is genuinely wrong, saying why), never
 loosen a check to make it pass.
 
@@ -33,7 +33,7 @@ loosen a check to make it pass.
 
 - `AGENTS.md`: the map, with where to go for each kind of change. Start there.
 - `src/`: the caller app's page, one folder per stage: `styles/` (numbered in the order they
-  apply), `markup/`, then the script's `3-tables/`, `4-model/`, `5-parts/`, `6-pages/`, `7-shell/`.
+  apply; `00-colours.css` is the colour table), `markup/`, then the script's `3-tables/`, `4-model/`, `5-parts/`, `6-pages/`, `7-shell/`.
   Each folder's README lists its files. `src/order.txt` is the one list of what is joined, in
   order: the page is those files exactly as written (`engine/source.py`). `grep -rn` the id, class
   or function across `src/`, then read that file (in `styles/` the lines are long: read around the
@@ -111,6 +111,10 @@ loosen a check to make it pass.
 - The top bar stays ⌨, Controls, Full Screen; new things go inside Controls.
 - Dark Mode on every new surface, using the stage tokens (`--sface`, `--sink` …), never hard-coded colors.
   The `readable` test measures contrast in light and Dark: add a new surface's state to it.
+- A style file never writes a colour: a rule uses a name from the colour table
+  (`src/styles/00-colours.css`, one row per colour) or a job name that points at one. To recolour one
+  thing, point its rule at another row or add a row; edit a row's value only to change that colour
+  everywhere it is used. The check fails a colour written in any other style file.
 - Theme colors can be pale: white text goes on `--inner-deep` / `--outer-deep`, theme-colored text
   uses those or `--outer-ink` / `--subtitle-ink`, never `--inner` / `--outer` themselves.
 - Destructive actions take two taps; never take over (no automatic full screen, pop-ups off by

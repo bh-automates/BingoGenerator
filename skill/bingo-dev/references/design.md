@@ -71,6 +71,11 @@ These came from many rounds of revisions. Apply them to new features without bei
   `--inner` / `--outer` directly, for anything with text. `readable` checks every color scheme.
 - The caller screen has its own tokens (`--sface`, `--sline`, `--sink`, `--smuted`, `--schip`) so
   `.stage.dark` works; use them inside `#stage`, never hard-coded white or black.
+- Every colour is a row in the colour table, `src/styles/00-colours.css`, named by family and
+  lightness (`--grey-13` is nearly black, `--grey-96` nearly white; `-a45` is 45% solid). Rules use
+  the names, and the check fails a colour written in any other style file (the script and markup
+  still write a few of their own). Dark surfaces still have their own
+  hand-written `.stage.dark` rules; giving each job one name with a light and a Dark colour is planned.
 - Called squares everywhere use the faint check (letter tint + `--ck` mask at .22), not badges.
 - Key hints (`.kh`) are hidden on touch and at ≤600px.
 - The stylesheet grew by appending sections (Premium UI, Phone polish, Layout fixes, One screen,

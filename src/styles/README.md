@@ -10,12 +10,24 @@ the files are numbered in the order they apply and are not yet one file per part
 - Checked by: the layout tests (`layout`, `header`, `one_screen`, `landscape_fit` ...) and
   `readable` (contrast, light and Dark).
 
+Colours: a style file never writes a colour. A rule uses a name from `00-colours.css`
+(`var(--grey-13)`), or a job name that points at one (`var(--ink)`, `var(--sface)`).
+- To change one thing's colour, point its rule at another row, or add a row and use that.
+- Edit a row's value only to change that exact colour wherever the styles use it: rows are named
+  by what the colour is, and unrelated rules share them (`--white` is used over 100 times).
+- `tests/check.py` fails a colour written in any other style file, a row that isn't `#RRGGBB` or
+  `rgba(r,g,b,a)`, the same colour in two rows, a row nothing uses, and a name nothing sets.
+- The table covers the style files. The script and markup still write a few colours themselves
+  (`CHIP` in `3-tables/colours.js` is a copy of `--chip`; one inline `color:#fff` in
+  `markup/pop-ups.html`); moving those is a later pass.
+
 To change a style: `grep -rn '<selector>' src/styles/`, then edit the rule that wins (usually
 the last one). Lines are long: read around the hit, not the whole file.
 
 | File | Holds |
 | --- | --- |
-| `01-base.css` | Colour tokens, page basics, the old banner and bar |
+| `00-colours.css` | The colour table: every colour, once, with a name |
+| `01-base.css` | The page's job names for colours (`--ink`, `--line` ...), page basics, the old banner and bar |
 | `02-game-setup-gallery.css` | Game Setup: theme gallery and set box |
 | `03-buttons-and-small-parts.css` | Buttons, Pause, called badge, folds, countdown, winners log, banner |
 | `04-presenter.css` | The caller screen: Controls drawer, tabs panel, screen shapes |

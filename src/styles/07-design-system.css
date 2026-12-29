@@ -4,35 +4,35 @@
    (.btn.round / .btn.iconbtn). Same font, weight, corners and focus ring everywhere. */
 body{background:var(--bg);font-feature-settings:"cv11","ss01"}
 .btn{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:14px;font-weight:600;gap:8px;box-shadow:none;transition:background .15s,border-color .15s,color .15s,transform .05s}
-@media (hover:hover){.btn:hover{background:#F4F2EE;border-color:#D6D2CA}}
-.btn:active{background:#ECE9E3;transform:translateY(1px)}
-.btn.primary{min-height:52px;border-radius:12px;background:var(--inner-deep);border-color:var(--inner-deep);color:#fff;font-size:17px;font-weight:600;padding:0 18px;box-shadow:0 1px 0 rgba(0,0,0,.08)}
-@media (hover:hover){.btn.primary:hover{background:color-mix(in srgb,var(--inner-deep) 86%,black);border-color:color-mix(in srgb,var(--inner-deep) 86%,black)}}
-.btn.primary:active{background:color-mix(in srgb,var(--inner-deep) 80%,black);box-shadow:none;transform:translateY(1px)}
+@media (hover:hover){.btn:hover{background:var(--grey-95b);border-color:var(--grey-82)}}
+.btn:active{background:var(--grey-91b);transform:translateY(1px)}
+.btn.primary{min-height:52px;border-radius:12px;background:var(--inner-deep);border-color:var(--inner-deep);color:var(--white);font-size:17px;font-weight:600;padding:0 18px;box-shadow:0 1px 0 var(--black-a08)}
+@media (hover:hover){.btn.primary:hover{background:color-mix(in srgb,var(--inner-deep) 86%,var(--black));border-color:color-mix(in srgb,var(--inner-deep) 86%,var(--black))}}
+.btn.primary:active{background:color-mix(in srgb,var(--inner-deep) 80%,var(--black));box-shadow:none;transform:translateY(1px)}
 .btn.ghost{background:var(--surface);border-color:var(--line);color:var(--ink)}
 .btn.round{width:40px;height:40px;min-height:40px;padding:0;border-radius:10px}
 .btn.iconbtn{width:52px;height:52px;min-height:52px;border-radius:12px}
-.btn.warn{color:#B00D27;border-color:#F0C3CB;background:var(--surface)}
-@media (hover:hover){.btn.warn:hover{background:#FDF3F5;border-color:#E59AA8}}
-.btn.danger,#reset.armed,#pClear.armed,#wipeBtn.armed{background:var(--outer-deep);border-color:var(--outer-deep);color:#fff}
+.btn.warn{color:var(--red-37);border-color:var(--red-85);background:var(--surface)}
+@media (hover:hover){.btn.warn:hover{background:var(--red-97);border-color:var(--red-75)}}
+.btn.danger,#reset.armed,#pClear.armed,#wipeBtn.armed{background:var(--outer-deep);border-color:var(--outer-deep);color:var(--white)}
 .btn.sm{min-height:34px;padding:0 10px;font-size:13px}
-.btn:disabled,.btn:disabled:hover{opacity:1;background:var(--bg);border-color:#EEECE7;color:#A9A5AE;cursor:default;transform:none;box-shadow:none}
-.btn.primary:disabled{background:color-mix(in srgb,var(--inner) 35%,white);border-color:transparent;color:#fff}
-.btn:focus-visible,.chip:focus-visible,select:focus-visible,input:focus-visible,.tile:focus-visible,.s-seg button:focus-visible{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 5px #2E6DA4}
-.btn.on{background:#FFF4D9;border-color:#C98A00;color:#6E4B00}
+.btn:disabled,.btn:disabled:hover{opacity:1;background:var(--bg);border-color:var(--grey-92b);color:var(--grey-66b);cursor:default;transform:none;box-shadow:none}
+.btn.primary:disabled{background:color-mix(in srgb,var(--inner) 35%,var(--white));border-color:transparent;color:var(--white)}
+.btn:focus-visible,.chip:focus-visible,select:focus-visible,input:focus-visible,.tile:focus-visible,.s-seg button:focus-visible{outline:none;box-shadow:0 0 0 3px var(--white),0 0 0 5px var(--blue-41)}
+.btn.on{background:var(--gold-93);border-color:var(--gold-39);color:var(--gold-22)}
 .btn .i{width:18px;height:18px}
 .btn.iconbtn .i{width:22px;height:22px}
 /* keyboard hints: only where there's a keyboard */
-.kh{font-size:11px;font-weight:600;line-height:1;padding:3px 6px;border-radius:5px;border:1px solid #D6D2CA;color:var(--muted)}
-.btn.primary .kh{border-color:rgba(255,255,255,.45);color:#fff}
-.btn.warn .kh{border-color:#F0C3CB;color:#B00D27}
+.kh{font-size:11px;font-weight:600;line-height:1;padding:3px 6px;border-radius:5px;border:1px solid var(--grey-82);color:var(--muted)}
+.btn.primary .kh{border-color:var(--white-a45);color:var(--white)}
+.btn.warn .kh{border-color:var(--red-85);color:var(--red-37)}
 #reset.armed .kh{display:none}
 @media (hover:none) and (pointer:coarse),(max-width:600px){.kh{display:none}}
 /* pills */
 .pill{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;background:var(--chip);color:var(--ink);font-size:14px;font-weight:600;white-space:nowrap}
-.pill.red{background:#FBE7EA;color:#A00D25}
+.pill.red{background:var(--red-95);color:var(--red-34)}
 .pill .i{width:16px;height:16px}
-.pbar{display:block;position:relative;width:72px;height:6px;border-radius:3px;background:#E1DED7;overflow:hidden}
+.pbar{display:block;position:relative;width:72px;height:6px;border-radius:3px;background:var(--grey-86);overflow:hidden}
 .pbar span{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--inner);border-radius:3px;transition:width .3s}
 /* top bar (replaces the big banner) */
 
@@ -70,7 +70,7 @@ h2{font-size:15px;font-weight:700;color:var(--ink);text-transform:none;letter-sp
 
 
 
-.lb{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:40px;height:40px;border-radius:10px;color:#fff;font-family:Bitter,Georgia,serif;font-weight:900;font-size:24px;line-height:1}
+.lb{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:40px;height:40px;border-radius:10px;color:var(--white);font-family:Bitter,Georgia,serif;font-weight:900;font-size:24px;line-height:1}
 
 
 
@@ -78,9 +78,9 @@ h2{font-size:15px;font-weight:700;color:var(--ink);text-transform:none;letter-sp
 
 
 .countdown{width:100%;display:flex;align-items:center;gap:10px;margin-top:2px}
-.countdown .track{flex:1;margin:0;background:#EDEBE6}
+.countdown .track{flex:1;margin:0;background:var(--grey-92)}
 .countdown .cdText{white-space:nowrap}
-.countdown.paused .fill{background:#C98A00}
+.countdown.paused .fill{background:var(--gold-39)}
 /* settings rows with switches */
 .srow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line2);cursor:pointer}
 .secbody > .srow:first-child{border-top:0}
@@ -89,50 +89,50 @@ h2{font-size:15px;font-weight:700;color:var(--ink);text-transform:none;letter-sp
 .shint{font-size:13px;color:var(--muted);font-weight:400;line-height:1.35}
 .shint a{color:inherit;font-weight:600;text-decoration:underline}
 .switch:disabled{opacity:.45}
-input.switch{-webkit-appearance:none;appearance:none;flex:0 0 auto;width:44px;height:26px;margin:0;border-radius:13px;background:#D9D6CF;position:relative;cursor:pointer;transition:background .2s}
-input.switch::before{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .2s}
+input.switch{-webkit-appearance:none;appearance:none;flex:0 0 auto;width:44px;height:26px;margin:0;border-radius:13px;background:var(--grey-83b);position:relative;cursor:pointer;transition:background .2s}
+input.switch::before{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--white);box-shadow:0 1px 2px var(--black-a20);transition:transform .2s}
 input.switch:checked{background:var(--inner)}
 input.switch:checked::before{transform:translateX(18px)}
-input.switch:focus-visible{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 5px #2E6DA4}
+input.switch:focus-visible{outline:none;box-shadow:0 0 0 3px var(--white),0 0 0 5px var(--blue-41)}
 .chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
 .chip .i{width:16px;height:16px}
 .chip .chev{font-size:11px;transition:transform .2s}
-.chip[aria-expanded=true]{border-color:var(--inner);background:color-mix(in srgb,var(--inner) 10%,white);color:color-mix(in srgb,var(--inner) 75%,black)}
+.chip[aria-expanded=true]{border-color:var(--inner);background:color-mix(in srgb,var(--inner) 10%,var(--white));color:color-mix(in srgb,var(--inner) 75%,var(--black))}
 .chip[aria-expanded=true] .chev{transform:rotate(180deg)}
 .spick{margin:0 0 12px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
 .qsecs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0}
 .qsecs button{height:36px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.qsecs button[aria-pressed=true]{background:var(--inner-deep);border-color:var(--inner-deep);color:#fff}
+.qsecs button[aria-pressed=true]{background:var(--inner-deep);border-color:var(--inner-deep);color:var(--white)}
 .spick .rng{display:flex;align-items:center;gap:10px}
 .spick .rng input{flex:1;width:auto}
 .spick .rng span{font-size:13px;font-weight:600;min-width:32px;text-align:right}
 .voice{margin:0 0 12px;border-radius:12px;background:var(--bg);border-color:var(--line);padding:12px}
-.voice select,.pick select{border:1px solid #D6D2CA;border-radius:10px;min-height:44px}
+.voice select,.pick select{border:1px solid var(--grey-82);border-radius:10px;min-height:44px}
 /* Win With: pattern tiles */
 .wins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .wins label.ptile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:76px;padding:8px 4px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:600;text-align:center;cursor:pointer;line-height:1.15}
 .wins label.ptile input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
 /* a picked pattern is green in every theme (not the theme's colour), so "on" always reads the same */
-.wins label.ptile:has(input:checked){border:2px solid #1E7B3A;background:#E7F4EA;padding:7px 3px}
-.wins label.ptile:has(input:focus-visible){box-shadow:0 0 0 3px #fff,0 0 0 5px #2E6DA4}
+.wins label.ptile:has(input:checked){border:2px solid var(--green-30);background:var(--green-93b);padding:7px 3px}
+.wins label.ptile:has(input:focus-visible){box-shadow:0 0 0 3px var(--white),0 0 0 5px var(--blue-41)}
 .wins .pat{width:32px;height:32px}
-.wins .pat rect{fill:#E8E5DF}.wins .pat rect.on{fill:#8E8A94}
-.wins label.ptile:has(input:checked) .pat rect.on{fill:#1E7B3A}
-@media (hover:hover){.wins label.ptile:hover{border-color:#D6D2CA}}
+.wins .pat rect{fill:var(--grey-89)}.wins .pat rect.on{fill:var(--grey-56)}
+.wins label.ptile:has(input:checked) .pat rect.on{fill:var(--green-30)}
+@media (hover:hover){.wins label.ptile:hover{border-color:var(--grey-82)}}
 .gbtns{margin-top:16px}.gbtns .btn{flex:1}
 .d-players .btn{width:100%}
 /* Master board: letter chips, card-like tiles, called = letter tint + a large faint check behind */
 .board{gap:10px}
 .col{border:0;border-radius:0;overflow:visible;background:none;display:flex;flex-direction:column;gap:6px}
 .col .h{height:40px;border-radius:10px;font-size:22px;line-height:40px}
-.tile{min-height:56px;padding:0 10px;border:1px solid #EEECE7;border-top:1px solid #EEECE7;border-radius:10px;background:var(--surface);overflow:hidden}
+.tile{min-height:56px;padding:0 10px;border:1px solid var(--grey-92b);border-top:1px solid var(--grey-92b);border-radius:10px;background:var(--surface);overflow:hidden}
 .tile svg{position:relative;z-index:1;width:40px;height:40px}
 .tile .n{position:relative;z-index:1;font-size:13px}
-.tile.on{background:color-mix(in srgb,var(--c) 15%,white);border-color:transparent}
+.tile.on{background:color-mix(in srgb,var(--c) 15%,var(--white));border-color:transparent}
 .tile.on::before{content:none!important}
 .tile.on::after{content:""!important;position:absolute;right:4px!important;left:auto!important;top:50%!important;width:46px!important;height:46px!important;transform:translateY(-50%);background:var(--c)!important;opacity:.22;z-index:0;-webkit-mask:var(--ck) center/contain no-repeat;mask:var(--ck) center/contain no-repeat}
 .tile.last{outline:none;border:2px solid var(--c)}
-@media (hover:hover){.tile:hover{border-color:#D6D2CA}}
+@media (hover:hover){.tile:hover{border-color:var(--grey-82)}}
 
 /* Called So Far chips, card grid, card maps */
 .history span{background:var(--chip);font-size:13px}
@@ -140,22 +140,22 @@ input.switch:focus-visible{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 5px #2E6
 
 
 
-.checker input[type=number]{border:1px solid #D6D2CA;border-radius:10px}
+.checker input[type=number]{border:1px solid var(--grey-82);border-radius:10px}
 .mini{border:0;gap:3px;max-width:360px}
-.mini div{position:relative;border:1px solid #EEECE7;border-radius:8px;background:var(--surface)}
+.mini div{position:relative;border:1px solid var(--grey-92b);border-radius:8px;background:var(--surface)}
 .mini div svg,.mini div span{position:relative;z-index:1}
 .mini .lh{border:0;border-radius:7px;padding:4px 0}
-.mini .hit,.mini .win{background:color-mix(in srgb,var(--c) 15%,white);border-color:transparent}
+.mini .hit,.mini .win{background:color-mix(in srgb,var(--c) 15%,var(--white));border-color:transparent}
 .mini .hit::after,.mini .win::after{content:"";position:absolute;inset:10%;z-index:0;background:var(--c);opacity:.22;-webkit-mask:var(--ck) center/contain no-repeat;mask:var(--ck) center/contain no-repeat}
 .mini .win{box-shadow:inset 0 0 0 3px var(--outer)}
 .mini .free::after{content:none}
 .verdict{padding:10px 12px;border-radius:12px;background:var(--bg);font-weight:600}
-.verdict.won{background:#FBE7EA;font-weight:700}
+.verdict.won{background:var(--red-95);font-weight:700}
 /* snackbar / banners / help keep the system look */
 .help .card{border-radius:20px;padding:24px;max-width:460px}
 .help h3{font-size:22px;font-weight:700;margin:0 0 12px}
 .help td{padding:9px 0;border-top:1px solid var(--line2)}
-.help kbd{background:var(--bg);border-color:#D6D2CA}
+.help kbd{background:var(--bg);border-color:var(--grey-82)}
 .help .closex{top:16px;right:16px}
 .help .row .btn{flex:1}
 /* Game Setup panel */
