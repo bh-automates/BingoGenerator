@@ -1,0 +1,84 @@
+# The caller page is these files, joined top to bottom exactly as written.
+# One path per line, from src/. Blank lines and lines that start with # are skipped.
+# The order is the page's order: a style later in the list wins over an earlier one,
+# and the script runs from the top. Moving a line here moves that code in the page.
+# The script's files are still in the order the code was written, so its stage
+# folders (3-tables to 7-shell) take turns below. Sorting them by stage is a later pass.
+
+# The head: title, fonts link, and the start of the style block
+markup/head.html
+
+# Styles
+styles/01-base.css
+styles/02-game-setup-gallery.css
+styles/03-buttons-and-small-parts.css
+styles/04-presenter.css
+styles/05-chips-notes-and-phone-bar.css
+styles/06-player-card.css
+styles/07-design-system.css
+styles/08-design-presenter.css
+styles/09-design-player-and-setup.css
+styles/10-phone-polish.css
+styles/11-layout-fixes.css
+styles/12-recent-calls.css
+styles/13-one-screen.css
+styles/14-tabs-panel-hidden.css
+styles/15-header-polish.css
+styles/16-all-called-and-restore.css
+styles/17-player-card-round-2.css
+
+# Markup: the player card, then the caller screen with its pop-ups and Game Setup
+markup/body-start.html
+markup/player-card.html
+markup/caller-top-bar-and-controls.html
+markup/caller-call-area.html
+markup/pop-ups.html
+markup/game-setup.html
+
+# The script
+markup/script-start.html
+3-tables/built-in-data.js
+3-tables/wins-and-views.js
+3-tables/saved.js
+7-shell/store.js
+3-tables/colours.js
+4-model/game-state.js
+5-parts/header-scene.js
+4-model/theme-art.js
+4-model/load-game.js
+6-pages/game-setup-print.js
+3-tables/voices.js
+7-shell/read-aloud.js
+4-model/calls.js
+7-shell/auto-call.js
+7-shell/undo-and-holds.js
+5-parts/snack-note.js
+4-model/new-game.js
+7-shell/keyboard.js
+5-parts/now-calling-fit.js
+5-parts/now-calling.js
+5-parts/tabs-panel.js
+5-parts/card-pop-up-and-tip.js
+7-shell/tab-taps.js
+6-pages/controls.js
+6-pages/caller-screen.js
+6-pages/game-setup.js
+4-model/wins.js
+5-parts/bingo-chime-and-banner.js
+6-pages/controls-folds.js
+5-parts/card-map.js
+6-pages/game-setup-picker.js
+6-pages/game-setup-about.js
+6-pages/game-setup-open-file.js
+6-pages/player-link-and-qr.js
+7-shell/get-latest.js
+7-shell/share-taps.js
+4-model/player-state.js
+5-parts/player-card.js
+4-model/player-marks.js
+6-pages/player-screen.js
+7-shell/install-app.js
+7-shell/start.js
+
+# The end of the script and the page
+markup/page-end.html

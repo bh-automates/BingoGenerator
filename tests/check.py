@@ -20,6 +20,9 @@ import tempfile
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from engine import source   # noqa: E402  (the caller page's source: src/, joined in src/order.txt's order)
+
 SMOKE = ["shortcuts", "patterns", "player"]      # quick, single size, and they touch most of the app
 # Size limits, in bytes. Every guest phone downloads the page, so growth should be a decision and
 # not a surprise: when a new theme or feature goes over, slim it down, or ask the owner before
@@ -73,6 +76,51 @@ def py39():
     return bad
 
 
+def source_line(code, line_no, text, which=0):
+    """Where line `line_no` of the built page's script `code` was written, as src/<file>:<line>.
+    Everything the build fills into the script sits near its top, so the line is found by counting
+    back from the script's end, which is the same in the page and in src/: that gives the very
+    line node named, even when other lines read the same. If the text there isn't the text node
+    reported, the answer is the first script file that has the text; a line the build filled in
+    is in none (src/?)."""
+    where = []                      # one (file, line number, text) per line of the joined page
+    for rel in source.listed():
+        where += [(rel, n, line) for n, line in enumerate(source.read(rel).split("\n")[:-1], 1)]
+    scripts = list(re.finditer(r"<script>(.*?)</script>", "".join(line + "\n" for _, _, line in where), re.S))
+    if which < len(scripts):
+        m = scripts[which]
+        first = m.string.count("\n", 0, m.start(1))                # the page line the script starts on
+        at = first + m.group(1).count("\n") - (code.count("\n") - (line_no - 1))
+        if first <= at < len(where) and text and text in where[at][2]:
+            return f"src/{where[at][0]}:{where[at][1]}"
+    for rel, n, line in where:
+        if rel.endswith(".js") and text and text in line:
+            return f"src/{rel}:{n}"
+    return "src/?"
+
+
+def source_list():
+    """src/order.txt and the files in src/ agree: every listed file exists and is listed once, and
+    every file in src/ is listed (a file left off the list would silently drop out of the page).
+    Each folder's README.md and order.txt itself are the only files that aren't part of the page;
+    files a computer leaves behind (.DS_Store, an editor's backup~) are not counted."""
+    bad = []
+    names = source.listed()
+    for rel in sorted(set(names)):
+        if names.count(rel) > 1:
+            bad.append(f"src/order.txt lists {rel} {names.count(rel)} times")
+        if not re.fullmatch(r"[\w.-]+(/[\w.-]+)*", rel) or ".." in rel.split("/"):
+            bad.append(f"src/order.txt lists {rel}: a line must be a path inside src/, written with forward slashes")
+        elif not os.path.isfile(os.path.join(source.SRC, *rel.split("/"))):
+            bad.append(f"src/order.txt lists {rel}, which isn't in src/")
+    for base, _dirs, files in os.walk(source.SRC):
+        for f in sorted(files):
+            rel = os.path.relpath(os.path.join(base, f), source.SRC).replace(os.sep, "/")
+            if rel != "order.txt" and f != "README.md" and not f.startswith(".") and not f.endswith("~") and rel not in names:
+                bad.append(f"src/{rel} isn't in src/order.txt, so it isn't in the page")
+    return bad
+
+
 def js_syntax():
     """The caller page's scripts parse (a syntax error otherwise shows up as every browser test timing out)."""
     page = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
@@ -83,12 +131,11 @@ def js_syntax():
         rc, out = run(["node", "--check", f.name])
         os.unlink(f.name)
         if rc:
-            # node prints "file:LINE" then the line, a caret and the message; map LINE back to caller.py
+            # node prints "file:LINE" then the line, a caret and the message; map LINE back to its file in src/
             m = re.search(r":(\d+)\n(.*)\n.*\n\n?(SyntaxError.*)", out)
             if m:
-                src = open(os.path.join(ROOT, "engine", "caller.py"), encoding="utf-8").read().split("\n")
-                hit = next((n + 1 for n, line in enumerate(src) if m.group(2).strip() and m.group(2).strip() in line), None)
-                bad.append(f"page script {i + 1}: {m.group(3)} at engine/caller.py:{hit or '?'}: {m.group(2).strip()[:120]}")
+                at = source_line(code, int(m.group(1)), m.group(2).strip(), i)
+                bad.append(f"page script {i + 1}: {m.group(3)} at {at}: {m.group(2).strip()[:120]}")
             else:
                 bad.append(f"page script {i + 1}: " + out[-400:])
     return bad
@@ -173,7 +220,12 @@ def main():
     t0 = time.time()
     steps = []
 
-    # The library check runs first, against each set's committed cards.json, before anything is rebuilt.
+    # Nothing builds unless src/order.txt and the files in src/ agree, so that comes before everything.
+    bad = source_list()
+    if bad:
+        print("FAIL page source (src/):\n  " + "\n  ".join(bad))
+        sys.exit(1)
+    # The library check runs next, against each set's committed cards.json, before anything is rebuilt.
     rc, out = run([sys.executable, "tests/check_library.py"])
     if rc:
         print(out)

@@ -107,7 +107,8 @@ An automatic check runs on every pull request. It makes sure every picture
 draws and every saved set still rebuilds to exactly the cards that were
 printed. You can run the same checks yourself: `python3 tests/check.py` (fast) or
 `python3 tests/check.py full` (everything). Changing the caller app or engine? See
-`skill/bingo-dev/SKILL.md` for the development routine.
+`skill/bingo-dev/SKILL.md` for the development routine and `AGENTS.md` for where things are
+(the caller app's page is in `src/`).
 After merging, GitHub rebuilds `library/index.json`, the `svg/` files and the
 online caller (`index.html`) automatically, so you don't need to include
 those. It's fine if your PR includes them anyway.

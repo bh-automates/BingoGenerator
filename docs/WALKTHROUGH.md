@@ -158,8 +158,19 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   not solid fills, and the only solid color areas are on the master sheet's
   column headers.
 
-## 6. The caller app and database (`engine/caller.py`, `generate.py index`)
+## 6. The caller app and database (`src/`, `engine/caller.py`, `generate.py index`)
 
+- **Where the page's code is:** the caller page's styles, markup and script are the files in
+  `src/`, in stage folders named the way the work flows: `styles/`, `markup/`, then the script's
+  `3-tables/` (the values it runs on), `4-model/` (the game: calls, wins, what is saved),
+  `5-parts/` (one file per thing drawn), `6-pages/` (the screens) and `7-shell/` (saved settings,
+  timers, taps, start-up). `src/order.txt` is the one list of those files, in the order they are
+  joined, and `engine/source.py` joins them exactly as written into the template
+  `engine/caller.py` fills in. The order is the page's order: a later style wins, and the script
+  runs from the top. The script's files are still in the order the code was written, so the list
+  takes turns between stage folders. Each folder's README lists its files, and `AGENTS.md` says
+  where to go for each kind of change. `tests/check.py` fails if a file in `src/` is missing from
+  the list, or the list names a file that isn't there.
 - **`game_data()`** turns a saved set into plain data: the column plan, the
   theme's colors, the scene names, and every card as a list of 25 squares
   (`null` = FREE). It also includes `assets` (the set's pictures and scenes
@@ -222,7 +233,7 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   Winners) opens that card's map. `winLog()` works out, per card, the call on
   which it first won, for the Winners tab.
 - **Everything the browser remembers** is one row of the `SAVED` table in
-  the page (`engine/caller.py`): a short name, the storage key (the old
+  the page (`src/3-tables/saved.js`): a short name, the storage key (the old
   `bingo-caller:` / `bingo-player:` keys, unchanged), the value used when
   nothing is saved, and for some rows a test. `store.get(name, tail)`,
   `store.set(name, value, tail)` and `store.del(name, tail)` are the only
@@ -721,8 +732,9 @@ The library caller (`index.html`) works as an installable web app:
   Its cache name includes a hash of `index.html`, so every rebuild replaces
   the old cache. `tests/sw_check.js` runs it in Node with a fake network and
   cache (fresh pages, offline, a stalled network, redirects).
-- **App version:** `app_version()` in `generate.py` hashes `engine/caller.py`
-  and `engine/qr.js` into a 7-character id, shown in Game Setup's Source line
+- **App version:** `app_version()` in `generate.py` hashes `engine/caller.py`,
+  `engine/qr.js` and the joined page source (`src/`, in `src/order.txt`'s order)
+  into a 7-character id, shown in Game Setup's Source line
   ("app version ada1da4"). It changes only when the app's code changes, so you
   can tell whether a refresh brought a new version. Settings and the game in
   progress live in `localStorage`, which updates never touch.
@@ -735,9 +747,10 @@ The library caller (`index.html`) works as an installable web app:
 ### Automatic checks (`tests/check.py`, `.github/workflows/library.yml`)
 
 `tests/check.py` runs everything in two tiers, printing one line when all
-passes: the fast check (default) rebuilds the generated files, parses every
-Python file as Python 3.9 and the page's JavaScript with Node, runs the
-library check and a few quick browser tests; `full` runs every browser test,
+passes: the fast check (default) checks `src/` against `src/order.txt`,
+rebuilds the generated files, parses every Python file as Python 3.9 and the
+page's JavaScript with Node (a syntax error is reported with its file and
+line in `src/`), runs the library check and a few quick browser tests; `full` runs every browser test,
 the QR decoding and the offline-worker check too. The browser tests
 (`tests/run_ui.py` + `tests/ui_driver.js`) run in one headless Chrome over the
 DevTools protocol: each test and size in a fresh browser context, with a page

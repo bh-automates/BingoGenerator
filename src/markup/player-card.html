@@ -1,0 +1,30 @@
+<section class="player" id="player" hidden aria-label="Your bingo card">
+  <div class="p-side">
+    <div class="p-top">
+      <div class="p-cbtns" role="group" aria-label="Your cards">
+        <button class="btn" id="pCardBtn" type="button" aria-haspopup="dialog">Card #</button>
+        <button class="btn" id="pCardBtn2" type="button" aria-haspopup="dialog" hidden>Card #</button>
+      </div>
+      <span class="p-win" id="pWin"></span>
+      <button class="btn iconbtn" id="pMenuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="pMenu" aria-label="Card Options" title="Card Options">{{i:sliders}}<span class="lbl">Options</span></button>
+    </div>
+    <div class="p-bingo" id="pBingo" hidden role="status" aria-live="assertive"></div>
+    <p class="p-note" id="pNote">Tap a picture when the caller calls it. Double tap again to unmark it.</p>
+  </div>
+  <div class="p-cards" id="pCards"><div class="p-card" id="pCard" data-slot="0"></div><div class="p-card" id="pCard2" data-slot="1"></div></div>
+  <div class="p-menu" id="pMenu" hidden role="menu" aria-label="Card Options">
+    <button class="btn p-mrow" id="pFull" type="button">{{i:full}}<span>Full Screen</span></button>
+    <button class="btn p-mrow p-land" id="pAdd2" type="button">{{i:copy}}<span>Add a Second Card</span></button>
+    <button class="btn p-mrow" id="pDrop2" type="button" hidden>{{i:x}}<span id="pDrop2L">Remove Second Card</span></button>
+    <label class="srow p-mrow"><span class="stext"><span class="sname">Card Title &amp; Picture</span><span class="shint">Off makes room for bigger squares sideways</span></span><input type="checkbox" class="switch" id="pHead" checked></label>
+    <button class="btn warn p-mrow" id="pClear" type="button">{{i:restart}}<span class="rl"><span class="ra">Clear Marks</span><span class="rb">Clear All?</span></span></button>
+  </div>
+  <div class="p-pick" id="pPick" hidden role="dialog" aria-modal="true" aria-labelledby="pPickT">
+    <div class="p-pick-in">
+      <h2 id="pPickT">Choose Your Card</h2>
+      <p id="pPickP">Use the number on your printed card or the one the caller gave you, or pick one at random.</p>
+      <div class="p-nums" id="pNums"></div>
+      <div class="p-pick-btns"><button class="btn primary" id="pRandom" type="button" style="width:auto">{{i:shuffle}}Random Card</button><button class="btn" id="pPickX" type="button">Cancel</button></div>
+    </div>
+  </div>
+</section>

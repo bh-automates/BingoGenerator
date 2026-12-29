@@ -1,5 +1,5 @@
 // Damaged saved data never stops the page. Every setting this browser remembers is read through
-// the SAVED table in the page (engine/caller.py), which checks its kind: a bad value reads as the
+// the SAVED table in the page (src/3-tables/saved.js), which checks its kind: a bad value reads as the
 // setting's default. Here every saved setting holds something of the wrong kind before the page
 // starts, and a saved game of each wrong shape is opened.
 // before: localStorage.clear(); [['wins', 'null'], ['collapsed', 'null'], ['voice3', '"loud"'], ['voice2', '5'], ['voice', 'null'], ['stageView', '"zzz"'], ['stageShow', 'null'], ['stageDark', '"yes"'], ['stageShowCount', '[1]'], ['bingoPop', 'null'], ['chime', '7'], ['facts', '{}'], ['last', '{"a":1}'], ['themeSet:christmas', '5'], ['themeSet:standard-bingo', 'null']].forEach(([k, v]) => localStorage.setItem('bingo-caller:' + k, v));

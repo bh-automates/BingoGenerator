@@ -7,7 +7,7 @@
 // numbers in Dark Mode are brightened that way). Disabled controls and single characters (the
 // B-I-N-G-O letter badges) are left out too.
 // Text and buttons in a theme's own colours are judged too: the page deepens a pale theme colour
-// just enough to read (deepen() in engine/caller.py), so a new theme can't bring back white on gold.
+// just enough to read (deepen() in src/3-tables/colours.js), so a new theme can't bring back white on gold.
 // sizes: 390x844 1600x900
 // budget: 60000
 async function test(t) {

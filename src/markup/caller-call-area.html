@@ -1,0 +1,16 @@
+  <div class="s-main">
+    <div class="s-now" id="sNow"></div>
+    <div class="s-recent" id="sRecent" aria-label="Recent calls"></div>
+    <div class="s-side">
+      <div class="s-tabs"><div class="s-seg" role="group" aria-label="Show"><button type="button" id="sViewBoard" aria-pressed="true">Master</button><button type="button" id="sViewCalled" aria-pressed="false">Called</button><button type="button" id="sViewCards" aria-pressed="false">Cards</button><button type="button" id="sViewWins" aria-pressed="false">Winners</button></div><button type="button" class="eye" id="sEye" aria-pressed="true" aria-label="Hide this panel" title="Show / hide this panel">{{i:eye}}</button></div>
+      <div class="s-status" id="sStatus"></div>
+    </div>
+  </div>
+  <div class="s-tip" id="sTip" hidden></div>
+  <div class="s-card" id="sCard" hidden role="dialog" aria-modal="true" aria-labelledby="sCardT"><div class="confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="s-card-in"><button class="btn ghost round closex" id="sCardX" type="button" aria-label="Close This Card">{{i:x}}</button><div class="s-bigb" aria-hidden="true">BINGO!</div><h3 id="sCardT"></h3><div id="sCardMini"></div><div class="verdict" id="sCardV"></div><button class="btn primary" id="sCardBack" type="button">Back to Calling</button></div></div>
+  <div class="s-bar">
+    <button class="btn primary" id="sNext" type="button" aria-label="Call Next, hold for Auto-Call" title="Call Next (Space) · hold 3 s for Auto-Call"><span class="nx"><span id="sNextL">Call Next</span><span class="nsub" aria-hidden="true"><span class="off">Hold for Auto</span><span class="on">Hold to Stop</span></span></span> <span class="kh">Space</span></button>
+    <button class="pausebtn btn iconbtn" id="sPause" type="button" hidden aria-label="Pause Auto-Call" title="Pause / Resume Auto-Call (X)">{{i:pause}}</button>
+    <button class="btn iconbtn" id="sUndo" type="button" aria-label="Undo Last Call (hold for New Game)" title="Undo Last Call (Z) · hold 3 s to clear all"><span class="uu">{{i:undo}}</span><span class="ur" aria-hidden="true">{{i:restart}}</span><span class="ux" aria-hidden="true"><span class="ul">Hold for Reset</span><span class="usub">Tap to Undo</span></span></button>
+    <div class="countdown" id="sCd" hidden><div class="track"><div class="fill"></div></div><span class="cdText"></span></div>
+  </div>

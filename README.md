@@ -67,9 +67,20 @@ tour.html, tour/       How It Works page and its pictures (hand-written; linked 
 tests/                 check.py runs the checks (fast, or `full` on every pull request); ui/ holds the browser tests
 .github/workflows/     automatic checks and rebuilds
 bingo.json             this repo's GitHub address (used for links in the caller app)
+AGENTS.md              the map: where everything is, and where to go for each kind of change
+src/                   the caller app's page, one folder per stage; the build joins the files
+  order.txt            the one list of those files, in the order they are joined
+  styles/              styles, numbered in the order they apply
+  markup/              the page's HTML (head, player card, caller screen, pop-ups, Game Setup)
+  3-tables/            built-in data, everything the browser remembers (SAVED), colour rules, voice lists
+  4-model/             the game: state and saved game, calls, wins, the player's marks
+  5-parts/             one file per thing drawn on screen
+  6-pages/             the caller screen, Controls, Game Setup, the player's screen
+  7-shell/             saved-settings store, timers, taps and keys, read-aloud, start-up
 engine/                generic - knows nothing about any theme
-  caller.py            the caller app: its styles, markup and script, and the tables it runs on
-                       (win patterns, everything the browser remembers)
+  caller.py            what the build fills into the caller page: the game data, the win
+                       patterns table, the icons
+  source.py            joins src/ in order.txt's order, exactly as written
   qr.js                QR codes for the player links
   svgkit.py            shared drawing helpers, outline wrapper, finishes
   theme.py             loads a theme pack from library/
@@ -166,7 +177,7 @@ The index and every `game.json` are rebuilt automatically when a set is saved wi
   - **Google Streamed Voices (not always available)** come last. Chrome streams these from Google, and when that fails (offline, or a hiccup) the browser quietly plays its own voice instead, so you may hear Samantha. Pick one only if it plays when you press **Test Voice**.
   - Phones load their voices late, so the list keeps checking for a few seconds (and again when you open Voice); a line under it says how many voices are on the device and how many are streamed. A chosen voice that later disappears falls back to Device Default.
   - **Hidden:** novelty and character voices (Sandy, Rocko, Grandma, Grandpa, Flo, Eddy, Bubbles, Zarvox…).
-  - To change which voices are recommended or hidden, edit the `RECOMMENDED` and `HIDDEN` lists in `engine/caller.py`.
+  - To change which voices are recommended or hidden, edit the `RECOMMENDED` and `HIDDEN` lists in `src/3-tables/voices.js`.
 - **Read Calls Aloud** says the letter's name ("bee", not "capital B"), pauses half a second, then says the picture name as normal words. Fun facts are never read aloud. Some apps open a downloaded `caller.html` in their own viewer, which has no speech at all (on Android, tapping the file in the Claude app does this). Then the switch is greyed out and says so: open the file in Chrome instead, or open the online caller and load the set's `game.json` with **Open game file**.
 - **Fun facts:** under the picture name, a one-line fun fact (or, for faith pictures, a Bible reference). Each picture has five, and every **New Game** moves on to the next one, so five rounds in a row never repeat a fact. They come from `facts` in the theme's `theme.json`.
 - **Chime on Bingo:** when a call gives a card a new bingo, a short chime plays and a small see-through banner shows "BINGO! Card 12 — Line". You can turn this off.

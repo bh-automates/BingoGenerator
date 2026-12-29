@@ -1,0 +1,29 @@
+/* ===================== Phone polish ===================== */
+/* titles never wrap: they shrink to fit instead */
+.stage .s-top .ttl{flex-wrap:nowrap;white-space:nowrap;min-width:0;max-width:100%}
+.stage .s-top h1,.stage .s-top .ttl span{white-space:nowrap}
+
+
+@media (orientation:portrait) and (max-width:520px){
+  .stage .s-top h1{font-size:min(24px,5.6vw)}.stage .s-top .ttl span{font-size:min(16px,3.8vw)}
+  .stage .s-hcount{flex-wrap:nowrap}.stage .s-hcount .pill{font-size:min(12px,3.1vw);padding:0 8px}
+  .stage .s-top .ttl{gap:6px}
+}
+
+/* scenes add nothing on a phone's cramped header: drop them */
+@media (max-width:600px),(max-height:520px){
+  .stage .s-top .scene{display:none}
+  .stage .s-top::after{content:none}
+  
+}
+/* phone portrait presenter: "Last Called" as picture chips only, so the tabs keep their room */
+
+/* the close button (and, on a phone on its side, a Game Setup gear under it) */
+.s-drawer .dtools{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:8px;z-index:2}
+.s-drawer .dtools .dx{position:static}
+/* phone on its side: Controls fill the width under the header, Call Settings and Game Settings side by side */
+@media (orientation:landscape) and (max-height:520px){
+  .stage .s-drawer{left:0;right:0;top:var(--stop,60px);bottom:0;width:auto;max-height:none;border-radius:0}
+  .stage .s-drawer .dbody{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding-left:14px;gap:4px 18px}
+}
+

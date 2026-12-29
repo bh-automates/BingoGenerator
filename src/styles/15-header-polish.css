@@ -1,0 +1,58 @@
+/* ===================== Header polish ===================== */
+/* phone on its side: the title and pills sit on the buttons' centre line */
+@media (orientation:landscape) and (max-height:520px){.stage .s-top .words{align-items:center}}
+/* the header scene: full strength, fading out at its right edge into the header (no hard block edge,
+   no wash over it). Dark Mode draws the same scene as light grey lines on dark, with no colour. */
+.stage .s-top .scene.sl{-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent);mask-image:linear-gradient(90deg,#000 55%,transparent)}
+.stage .s-top::after{background:none}
+.stage.dark .s-top::after{background:none}
+.stage .s-top .scene.sl{filter:saturate(1.35) contrast(1.12)}
+.stage.dark .s-top .scene.sl{filter:none;opacity:.7}
+.stage.dark .s-top .scene.sl *{fill:none!important;stroke:#B9B7C2!important;stroke-width:1.1px!important;vector-effect:non-scaling-stroke}
+.stage.dark .s-top .scene.sl [fill^="url(#sky"],.stage.dark .s-top .scene.sl defs *{stroke:none!important}   /* no box round the sky */
+/* Header on laptops and TVs: the title and the pills set the height (never less than 12% of the
+   screen), so the pills never run into the red line on a short laptop screen. */
+@media (orientation:landscape) and (min-height:521px){
+  .stage .s-top{height:auto;min-height:clamp(72px,12vh,130px);padding:10px 0;display:flex;flex-direction:column;justify-content:center}
+  .stage .s-top .words{height:auto;gap:10px}   /* the trimmed title ends at its baseline: room for "g" and "y" above the pills */
+  .stage .s-top h1{line-height:1.1}
+}
+@media (min-width:601px) and (min-height:521px) and (orientation:landscape){   /* same sizes as before, capped on short screens */
+  .stage .s-top h1{font-size:clamp(24px,min(2.6vw,5.2vh),44px)}
+  .stage .s-top .ttl span{font-size:clamp(17px,min(1.75vw,3.5vh),30px)}
+}
+/* Short landscape screens: tabs size to their names ("Winners" needs more than "Cards"), so all four fit */
+@media (orientation:landscape) and (max-height:640px){.s-seg button,.s-seg button + button{flex:1 1 auto;padding-left:6px;padding-right:6px}}
+/* Phone on its side: the countdown stays inside the left column, words under the bar. */
+@media (orientation:landscape) and (max-height:520px){
+  .stage .s-bar{min-width:0}
+  .stage .s-bar .countdown{flex:1 1 0;min-width:0;max-width:340px;flex-direction:column;align-items:stretch;gap:3px}
+  .stage .s-bar .countdown .track{flex:0 0 6px;width:100%}
+  .stage .s-bar .countdown .cdText{font-size:12px;line-height:1.2;text-align:center;overflow:hidden;text-overflow:ellipsis}
+  .stage .s-top .ttl{align-items:center}   /* title, subtitle, pills and buttons share one centre line */
+  .stage .s-top .ttl,.stage .s-top .ttl>*,.stage .s-hcount{flex-shrink:0}   /* overflow is measured and shrunk by fitTop() */
+  .stage .s-top .words{padding-right:calc(var(--toolsw,160px) + 2vw + 14px)}   /* only the room the buttons use */
+  .stage .s-bar .kh{display:none}            /* key hints give their room to the countdown here */
+  .stage .s-bar .btn.primary{min-width:120px}
+  .stage .s-bar .countdown{min-width:84px}
+  .s-seg button,.s-seg button + button{padding:4px 5px;font-size:12px}
+  .stage .s-bar{justify-content:safe center}   /* if it ever overflows, never off the left edge */
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:700px){   /* small phones */
+  .stage .s-bar{gap:6px}
+  .stage .s-bar .btn.primary{min-width:0;padding-left:10px;padding-right:10px;white-space:nowrap;flex:0 0 auto}
+  .stage .s-bar .btn.iconbtn{width:40px;min-width:40px}
+  .stage .s-bar .countdown{min-width:60px}
+  .stage .s-bar .countdown .cdText{font-size:11px}
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:600px){   /* the very smallest phones */
+  .stage .s-bar .btn.primary{font-size:15px}
+  .s-seg button,.s-seg button + button{font-size:11px;padding:4px 4px}
+  .stage .s-bar .countdown{min-width:48px}
+}
+/* Header text is centred by its letters, not its line box: Lora leaves more room above its capitals
+   than below the baseline, which put the title about 1.5 px above the buttons' centre line. Trimming
+   the box to cap height and baseline centres what you see. (Older browsers keep the old look.) */
+@supports (text-box: trim-both cap alphabetic){
+  .stage .s-top h1,.stage .s-top .ttl span,.stage .s-hcount .pt{text-box:trim-both cap alphabetic}
+}

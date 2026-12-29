@@ -19,7 +19,7 @@ Read this before touching the planner, seeds, `game_data()`, `pages.py`, saved b
 - Player cards must match printed cards square for square (the `player` test checks this).
 - Pictures are stored per theme **and art style** (`themes[slug].art[artKey(g)]`: the finish, plus
   the drawing style for themes drawn several ways, whose pictures share names); use `themeArt(g)`.
-  `art_key()` in `caller.py` and `artKey()` in the page must stay the same.
+  `art_key()` in `engine/caller.py` and `artKey()` in `src/4-model/theme-art.js` must stay the same.
 - Print layouts live in `engine/pages.py` (HTML in inches, printed by headless Chrome in `pdf.py`).
   Any change there changes printed output: that's on the Ask-first list.
 
