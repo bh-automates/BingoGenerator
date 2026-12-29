@@ -3,6 +3,7 @@
 index.html linguist-generated -diff
 library/index.json linguist-generated -diff
 library/*/generations/*/caller.html linguist-generated -diff
+library/*/generations/*/game.json linguist-generated -diff
 library/*/svg/*.svg linguist-generated -diff
 sw.js linguist-generated
 manifest.webmanifest linguist-generated

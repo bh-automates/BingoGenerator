@@ -24,7 +24,7 @@ changes, and which calls to make yourself versus ask about; the long explanation
 - **Generated files** (`index.html`, `caller.html`, `game.json`, `sw.js`, `manifest.webmanifest`,
   `library/index.json`, `library/*/svg/`, `skill/*.zip`): never hand-edit them, and don't commit
   them from a branch (CI rebuilds them after a merge). A new saved set's own `settings.json`,
-  `game.json` and PDFs are committed.
+  `cards.json` (the record of its printed cards) and PDFs are committed.
 - **Docs:** keep README, `docs/WALKTHROUGH.md`, `CONTRIBUTING.md` and both skills current.
 - **Real devices:** say what only a real phone, laptop or TV can confirm (real full screen, speech,
   wake lock, touch hover, QR scanning).

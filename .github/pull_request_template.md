@@ -8,7 +8,7 @@
 ## Checklist
 
 - [ ] I made a sample (`--sample`) and checked that names fit, pictures are easy to tell apart, and the title isn't hidden.
-- [ ] Each saved set folder has `settings.json`, `game.json`, `cards.pdf` and `caller_legend.pdf` (`caller.html` is rebuilt automatically after merging).
+- [ ] Each saved set folder has `settings.json`, `cards.json`, `cards.pdf` and `caller_legend.pdf` (`game.json` and `caller.html` are rebuilt automatically after merging).
 - [ ] Card title and FREE text belong to this theme (no leftover wording from another theme).
 - [ ] Pictures are original drawings: no copyrighted characters, logos or brands.
 - [ ] I didn't change other themes' pictures, or the seeds/plan of any existing saved set.

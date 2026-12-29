@@ -76,15 +76,18 @@ engine/                generic - knows nothing about any theme
   planner.py           B-I-N-G-O column plan + unique random cards
   pages.py             HTML/CSS layouts (landscape, portrait, legend)
   pdf.py               headless Chrome -> PDF
+  fonts.py             the fonts table: one row per face in fonts/
 library/
   christmas/           a theme pack
     theme.json         name, text, colors, drawing-style notes, scenes, presets
     icons.py           the pictures (SVG code)
     scenes.py          header landscapes
     svg/               every picture as its own .svg file (made by `index`)
-    generations/       saved sets: settings.json, game.json, cards.pdf, caller_legend.pdf, caller.html
+    generations/       saved sets: settings.json, cards.json (the cards as printed), cards.pdf,
+                       caller_legend.pdf, plus game.json and caller.html (built from the settings)
   index.json           the database: every theme's words (+ letter, svg path), presets, saved sets
   featured.json        which game a first-time visitor sees, by month
+fonts/                 the fonts the printed sheets are set in, with their licences
 skill/picture-bingo-generator/SKILL.md   the Claude skill that drives all this
 skill/bingo-dev/SKILL.md                 the Claude skill for changing the app and engine
 docs/WALKTHROUGH.md    how the code works, step by step
@@ -121,9 +124,10 @@ and draw the icons yourself. See `docs/WALKTHROUGH.md`.
 ## The database
 
 - **`library/index.json`:** lists every theme with its words, which letter each word anchors (if any), the path to each picture's `.svg` file, its presets, and every saved set with its column plan and file paths. Themes drawn several ways also list their `styles` (the `svg/` files show the default drawing), and presets with categories per column list them under `categories`.
-- **`game.json`** in each saved set: the full game. It has the column plan, all 25 squares of every card (`null` = FREE), and the pictures and header scenes themselves (`assets`). It's self-contained: any caller page can open it with **Open Game File…**, even for a theme the page has never seen.
+- **`cards.json`** in each saved set: the record of its printed cards, one row per card with all 25 squares (`null` = FREE). It is written when the set is saved, and no rebuild changes it (only `--save-as NAME --force` replaces a set on purpose); every rebuild is checked against it, and a pull request that changes an existing one fails.
+- **`game.json`** in each saved set: the full game, built from the settings. It has the column plan, all 25 squares of every card (`null` = FREE), and the pictures and header scenes themselves (`assets`). It's self-contained: any caller page can open it with **Open Game File…**, even for a theme the page has never seen.
 
-Both are rebuilt automatically when a set is saved with `--save-as`.
+The index and every `game.json` are rebuilt automatically when a set is saved with `--save-as`.
 
 ## Using the caller app
 
@@ -237,6 +241,12 @@ Tests live in `tests/ui/*.js` (one file per area); add one for every feature or 
 
 Anyone can suggest a new theme or set with a pull request, and only the owner
 can merge. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Fonts and credits
+
+Printed sheets carry their fonts inside the page, so a set prints in the same fonts on any computer with Chrome; nothing needs installing. (A computer's own text settings can still shift letters by a hair.) The font files and their licences are in `fonts/` (see `fonts/README.md`): Archivo Black, Bitter, Fira Sans, Inter, Lora and Poppins under the SIL Open Font License, TeX Gyre Chorus under the GUST Font License, and DejaVu Sans under the Bitstream Vera and Arev licences.
+
+The caller app loads the same families from [Google Fonts](https://fonts.google.com) when it is online, and falls back to the device's own fonts when it isn't. That is the only outside service the app uses.
 
 ## Printing tips
 

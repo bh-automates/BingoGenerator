@@ -126,7 +126,7 @@ Ask with AskUserQuestion, in short rounds. Recommend defaults, but the user deci
    - The scene doesn't hide the title or the border.
    - The columns match the approved plan.
 2. Send the sample and wait for approval. Make changes and re-sample as needed.
-3. `python3 generate.py build ... --save-as <name>` writes `library/<slug>/generations/<name>/` with `settings.json`, `game.json`, `cards.pdf`, `caller_legend.pdf` and `caller.html`, and refreshes `library/index.json`, the `svg/` files and `index.html`. Check a middle page and both legend pages.
+3. `python3 generate.py build ... --save-as <name>` writes `library/<slug>/generations/<name>/` with `settings.json`, `cards.json` (the record of the cards as printed), `game.json`, `cards.pdf`, `caller_legend.pdf` and `caller.html`, and refreshes `library/index.json`, the `svg/` files and `index.html`. Check a middle page and both legend pages.
 4. **Deliver four files** from the generation folder (send them with SendUserFile), and list the final columns in the reply:
    - `cards.pdf` and `caller_legend.pdf`, for printing.
    - `game.json`, the complete game with its pictures built in. Tell the user they can play it right away, with no waiting for the repo to update: open the online caller at **https://bh-automates.github.io/BingoGenerator/**, click **⚙ Game Setup → Open Game File…**, and choose this `game.json`. It also works in any copy of the caller. Once the set is in the repo's library, players can also play on their phones: **⚙ Game Setup → Player Cards** shows a QR code and link that open a digital copy of any card in the set.
@@ -147,4 +147,4 @@ Ask with AskUserQuestion, in short rounds. Recommend defaults, but the user deci
 - **Calling cards use exactly the master sheet's order and grid,** with tinted backgrounds and checked boxes. The master sheet has empty boxes.
 - **Changing the picture list or column plan makes printed cards stale.** Tell the user to reprint cards and legend together.
 - **New themes and layouts always get a sample before the full build.**
-- **The caller app's card checker relies on `game.json` matching the printed cards.** Never change seeds or the plan of a saved set; save a new set instead. Always deliver the `game.json` from the same build as the PDFs.
+- **The caller app's card checker relies on `game.json` matching the printed cards.** Each saved set's `cards.json` is the record of what was printed, and the checks hold every rebuild to it: never edit it, and never change seeds or the plan of a saved set; save a new set instead. Always deliver the `game.json` from the same build as the PDFs.

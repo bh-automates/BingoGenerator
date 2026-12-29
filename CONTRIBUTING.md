@@ -89,8 +89,11 @@ request**). `docs/WALKTHROUGH.md` explains how icons, scenes and settings work.
 - Keep the middle third clear for the title.
 
 **Saved sets**
-- Commit `settings.json`, `game.json`, `cards.pdf` and `caller_legend.pdf`.
-  `caller.html` is rebuilt automatically after merging, so leave it out.
+- Commit `settings.json`, `cards.json` (the record of the cards you printed), `cards.pdf` and
+  `caller_legend.pdf`. `game.json` and `caller.html` are rebuilt automatically after merging, so
+  leave them out.
+- Use the fonts in `fonts/` for a theme's look and for any words inside a picture. A new font needs
+  its file and licence added there and a row in `engine/fonts.py`.
 - Name the folder `YYYY-MM-DD-description-N-cards`.
 
 **Leave other themes alone**

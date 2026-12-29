@@ -26,6 +26,34 @@ import glob, json, os, re, shutil, subprocess, sys, tempfile, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UI = os.path.join(ROOT, "tests", "ui")
+sys.path.insert(0, ROOT)
+from engine.fonts import font_face_css   # noqa: E402
+
+# The live caller loads its fonts from Google Fonts. The test copy gets the same faces from the
+# repo's fonts/ folder instead, so the tests ask no outside service for anything and measure the
+# same letters on every computer. LIVE_FACES mirrors the caller page's Google Fonts link (the
+# weights and styles it asks for, no more), so the tests see what a caller sees: keep the two in step.
+LIVE_FACES = [
+    ("Archivo Black", "400",     "normal", "ArchivoBlack-Regular.ttf"),
+    ("Bitter",        "900",     "normal", "Bitter-Variable.ttf"),
+    ("Fira Sans",     "500",     "normal", "FiraSans-Medium.ttf"),
+    ("Inter",         "400 800", "normal", "Inter-Variable.ttf"),
+    ("Lora",          "700",     "normal", "Lora-Variable.ttf"),
+    ("Lora",          "400",     "italic", "Lora-Italic-Variable.ttf"),
+]
+GOOGLE_FONTS = re.compile(r'<link rel="preconnect" href="https://fonts\.googleapis\.com">.*?<link rel="stylesheet" href="https://fonts\.googleapis\.com/[^"]*">', re.S)
+TEST_FONTS = None
+
+
+def repo_fonts(page):
+    global TEST_FONTS
+    if TEST_FONTS is None:
+        TEST_FONTS = "<style>" + font_face_css(faces=LIVE_FACES) + "</style>"
+    page, n = GOOGLE_FONTS.subn(lambda m: TEST_FONTS, page, count=1)
+    if n != 1:
+        sys.exit("ui: the caller page's Google Fonts link wasn't found, so the tests can't swap in the repo's fonts "
+                 "(tests/run_ui.py GOOGLE_FONTS)")
+    return page
 
 
 def find_chrome():
@@ -47,7 +75,7 @@ ERROR_CATCHER = ("window.__pageErrors = [];"
 
 
 def build_page(test_src, harness):
-    page = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    page = repo_fonts(open(os.path.join(ROOT, "index.html"), encoding="utf-8").read())
     before = header(test_src, "before", "")     # runs before the page's own script, e.g. to remove speech
     k = page.index("<head>") + len("<head>")
     # Every test also fails if the page's own scripts threw an error, whether or not the test was
@@ -61,6 +89,39 @@ def build_page(test_src, harness):
     page = page[:e + 1] + "window.__dbg = {get G() { return G; }, get games() { return DATA.games; }, get T() { return T; }, get called() { return called; }, toggle: n => toggleCall(n), load: g => load(g), pick: n => pickCard(n), pick2: n => pickCard(n, 1), rss: () => renderStageStatus(), setGoTo: f => { goTo = f; }, open: (text, name) => openGameText(text, name), gameLink: () => gameLink(), resetVoices: () => { voices = []; fillVoices.ids = undefined; document.getElementById('voiceSel').innerHTML = ''; fillVoices(); }};\n" + page[e + 1:]
     j = page.rindex("</body>")
     return page[:j] + "<script>\n" + harness + "\n" + test_src + "\nrunTest(test);\n</script>\n" + page[j:]
+
+
+def print_page_jobs(tmp, first_id):
+    """The printed sheets' own contract, checked on a sample of the first saved set: the page
+    carries its fonts, fits its text only after every one has loaded, marks itself fitted (which
+    engine/pdf.py waits for before printing) and asks nothing outside itself for anything."""
+    import generate
+    from engine.pages import cards_html, legend_html
+    settings = sorted(glob.glob(os.path.join(ROOT, "library", "*", "generations", "*", "settings.json")))
+    if not settings:
+        return []
+    with open(settings[0]) as f:
+        cfg, theme, groups, cards = generate.make_set(generate.settings_cfg(json.load(f)), 2)
+    probe = """<script>(async () => {
+  const r = [], ok = (name, cond, detail) => r.push({name, ok: !!cond, detail: String(detail === undefined ? cond : detail)});
+  for (let i = 0; i < 400 && document.documentElement.dataset.fitted !== '1'; i++) await new Promise(x => setTimeout(x, 25));
+  const faces = [...document.fonts], bad = faces.filter(f => f.status !== 'loaded').map(f => f.family + ' ' + f.weight);
+  ok('the page carries its fonts', faces.length >= 4, faces.length + ' faces');
+  ok('every font in the page loaded', !bad.length, bad.join(', ') || 'all ' + faces.length);
+  ok('the text was fitted after the fonts loaded', document.documentElement.dataset.fitted === '1');
+  ok('the names are set in the Fira Sans the page carries', document.fonts.check('500 10pt "Fira Sans"') && !!document.querySelector('.nm, .row .t'));
+  const outside = [...new Set(performance.getEntriesByType('resource').map(e => e.name).filter(n => /^https?:/.test(n)))];
+  ok('the page asked no outside service for anything', !outside.length, outside.join(', ') || 'none');
+  document.body.setAttribute('data-test-result', JSON.stringify(r));
+})();</script>"""
+    jobs = []
+    for kind, html in (("print_cards", cards_html(cfg, theme, cards)), ("print_legend", legend_html(cfg, theme, groups))):
+        page = os.path.join(tmp, kind + ".html")
+        with open(page, "w", encoding="utf-8") as f:
+            f.write(html.replace("</body>", probe + "</body>"))
+        jobs.append({"id": first_id + len(jobs), "name": kind, "size": "sheet", "url": "file://" + page, "w": 1056, "h": 816,
+                     "budget": 15000, "shot": None})
+    return jobs
 
 
 def qr_check():
@@ -118,7 +179,7 @@ def main():
     harness = open(os.path.join(UI, "harness.js"), encoding="utf-8").read()
     files = sorted(f for f in glob.glob(os.path.join(UI, "*.js")) if not f.endswith("harness.js"))
     if args:
-        unknown = [a for a in args if a not in ("qr", "sw") and not any(a in os.path.basename(f) for f in files)]
+        unknown = [a for a in args if a not in ("qr", "sw", "print") and not any(a in os.path.basename(f) for f in files)]
         if unknown:   # a misspelled name must not pass by running nothing
             sys.exit(f"ui: no test matches {', '.join(unknown)} (tests are named after tests/ui/*.js)")
         files = [f for f in files if any(a in os.path.basename(f) for a in args)]
@@ -137,6 +198,8 @@ def main():
                 jobs.append({"id": len(jobs), "name": name, "size": size, "url": url, "w": w, "h": h,
                              "budget": int(header(src, "budget", "9000")),
                              "shot": os.path.join(UI, "shots", f"{name}-{size}.png") if shots else None})
+        if not args or any(a == "print" for a in args):   # the printed sheets' pages, in the same Chrome
+            jobs += print_page_jobs(tmp, len(jobs))
         if jobs:
             with open(os.path.join(tmp, "jobs.json"), "w") as fh:
                 json.dump(jobs, fh)

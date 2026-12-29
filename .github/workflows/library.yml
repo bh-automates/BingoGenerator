@@ -41,6 +41,10 @@ jobs:
       - name: Install the QR decoder for the tests
         run: pip install opencv-python-headless
 
+      - name: Fetch main, so the checks can see that no saved set's printed-cards record changed
+        if: github.event_name == 'pull_request'
+        run: git fetch --depth=1 origin +refs/heads/main:refs/remotes/origin/main
+
       - name: Rebuild everything and run every check (app icon PNGs are kept as committed)
         run: python3 tests/check.py full
 

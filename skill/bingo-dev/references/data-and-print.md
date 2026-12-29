@@ -5,10 +5,17 @@ Read this before touching the planner, seeds, `game_data()`, `pages.py`, saved b
 
 ## Printed cards and saved sets
 
-- Printed cards must never change: `tests/check_library.py` (run first by the checks, before any
-  rebuild) compares rebuilt cards to each committed `game.json`, and `generate.py index` refuses to
-  write a set whose rebuilt cards differ. New fields in `game_data()` are fine (sets rebuild from
-  settings.json); changing the planner, seeds or card order is not.
+- Printed cards must never change. Each saved set has `cards.json`, the record of its cards as
+  printed (one row per card; written by `build --save-as`, never edited, never changed or invented
+  by a rebuild, and a pull request that changes one already on main fails).
+  `tests/check_library.py` (run first by the checks, before any rebuild) compares rebuilt cards to
+  it, and `generate.py index` refuses to write anything for a set whose rebuilt cards differ. New
+  fields in `game_data()` are fine (`game.json` is a built file, made again from settings.json);
+  changing the planner, seeds or card order is not.
+- Sheets print in the repo's fonts (`fonts/`, one row per face in `engine/fonts.py`), built into
+  the page; the fit-the-text script waits for them and `pdf.py` prints after it (the `print` check
+  in `run_ui.py` covers this). A first-choice font not in the table stops the build. Never rely on
+  a font being installed. A character none of the fonts has still falls back to the computer's own.
 - Player cards must match printed cards square for square (the `player` test checks this).
 - Pictures are stored per theme **and art style** (`themes[slug].art[artKey(g)]`: the finish, plus
   the drawing style for themes drawn several ways, whose pictures share names); use `themeArt(g)`.
@@ -44,15 +51,15 @@ Read this before touching the planner, seeds, `game_data()`, `pages.py`, saved b
 
 ## Generated files
 
-`index.html`, every `caller.html`, `library/index.json`, `library/*/svg/`, `sw.js`,
+`index.html`, every `caller.html` and `game.json`, `library/index.json`, `library/*/svg/`, `sw.js`,
 `manifest.webmanifest` and `skill/*.zip` are made by `python3 generate.py index` (the checks run it).
 Every one but the app's PNG icons is written through `put()` in `generate.py`: only when its
 content changed, and a caller page that differs only in its "library updated" date keeps the saved page. So the same source
 builds the same files on any day; keep it that way (no clock, no machine-dependent bytes).
 `python3 generate.py status` lists built files that no longer match the source, without writing.
 Never hand-edit them, and leave them out of branch commits: CI rebuilds and commits them after a
-merge to main. A new saved set's own `settings.json`, `game.json` and PDFs are source and are
-committed.
+merge to main. That now includes every `game.json`. A new saved set's own `settings.json`,
+`cards.json` and PDFs are source and are committed.
 
 ## Content
 
