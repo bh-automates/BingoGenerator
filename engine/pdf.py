@@ -23,7 +23,10 @@ def html_to_pdf(html_path, pdf_path):
     browser = find_browser()
     if browser:
         try:   # a stuck Chrome must not hang a build
+            # --virtual-time-budget: Chrome prints only once the page has gone quiet, which is after
+            # its built-in fonts have loaded and its fit-the-text script has run (it costs no real time).
             subprocess.run([browser, "--headless", "--no-sandbox", "--disable-gpu", "--no-pdf-header-footer",
+                            "--virtual-time-budget=20000",
                             f"--print-to-pdf={os.path.abspath(pdf_path)}", os.path.abspath(html_path)],
                            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=300)
         except subprocess.TimeoutExpired:
@@ -34,6 +37,7 @@ def html_to_pdf(html_path, pdf_path):
         with sync_playwright() as p:
             page = p.chromium.launch().new_page()
             page.goto("file://" + os.path.abspath(html_path))
+            page.wait_for_function("document.documentElement.dataset.fitted === '1'")   # fonts loaded, text fitted
             page.pdf(path=pdf_path, prefer_css_page_size=True, print_background=True)
         return pdf_path
     except ImportError:

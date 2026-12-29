@@ -40,6 +40,7 @@ loosen a check to make it pass.
 - `library/<theme>/`: `theme.json`, `icons.py`, `scenes.py`, `generations/<set>/`. `library/featured.json`: the
   first-visit game by month.
 - `tour.html` + `tour/`: the How It Works page (hand-written, linked from Game Setup, saved offline once opened).
+- `fonts/` + `engine/fonts.py`: the fonts printed sheets carry inside the page, one row per face.
 - `tests/`: `check.py`, `check_library.py`, `run_ui.py` + `ui/*.js`, `snapshot.py`.
 
 ## Routine
@@ -61,10 +62,11 @@ loosen a check to make it pass.
    (`https://github.com/bh-automates/BingoGenerator/compare/main...<branch>?expand=1`):
    ```
    git add -A && git reset -q -- index.html sw.js manifest.webmanifest library/index.json \
-     skill/picture-bingo-generator.zip 'library/*/generations/*/caller.html' 'library/*/svg/*'
+     skill/picture-bingo-generator.zip 'library/*/generations/*/caller.html' \
+     'library/*/generations/*/game.json' 'library/*/svg/*'
    ```
-   A change to `game_data()` rewrites every saved set's `game.json`: leave those out too (CI rebuilds them);
-   only a new saved set's own files are committed. The body lists user-visible changes and **Calls I made**.
+   A new saved set commits its `settings.json`, `cards.json` and PDFs; its `game.json` and `caller.html`
+   are built files like the rest. The body lists user-visible changes and **Calls I made**.
 10. **Report** in plain language: what changed for the caller and players, fixes along the way,
     Calls I made (one line each), checks run, and what only a real device can confirm (Limits).
     Screenshots of visual changes only, combined into one side-by-side image.
@@ -117,7 +119,11 @@ loosen a check to make it pass.
 - Voices: Device Default first and default; keep re-reading `getVoices()`; streamed voices last.
 
 **Data and print** (`references/data-and-print.md`)
-- Printed cards never change; player cards match them square for square.
+- Printed cards never change: each set's `cards.json` is the record, never edited and never changed by a rebuild;
+  player cards match them square for square.
+- Fonts come from `fonts/` (a row in `engine/fonts.py`), never from whatever a computer has installed.
+  The browser tests (`run_ui.py`) ask no outside service for anything; `snapshot.py` still opens the
+  real pages, Google Fonts link and all.
 - `art_key()` and `artKey()` match; old saved data still loads; `SAVED` keys are never renamed, and
   a saved value of the wrong kind reads as its default (`saved_damaged`).
 - A win pattern is one row of `WIN_PATTERNS`; never write its squares or names anywhere else

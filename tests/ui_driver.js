@@ -52,7 +52,9 @@ async function run(c, job) {
 }
 
 (async () => {
-  const {port, stop} = await startChrome(chrome, ['--disable-background-timer-throttling', '--disable-renderer-backgrounding',
+  // --host-resolver-rules: no outside address can be reached from the tests, whatever a page tries
+  const {port, stop} = await startChrome(chrome, ['--host-resolver-rules=MAP * ~NOTFOUND', '--disable-background-networking',
+    '--disable-background-timer-throttling', '--disable-renderer-backgrounding',
     '--disable-backgrounding-occluded-windows']);
   const out = [];
   try {

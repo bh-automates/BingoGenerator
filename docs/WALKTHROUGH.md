@@ -261,7 +261,14 @@ recreates the printed set. Change `card_seed` to get a fresh set.
 - **`generate.py index`** walks every theme pack. It:
   - writes each picture to `library/<theme>/svg/<word>.svg`;
   - rebuilds every saved set's `game.json` and `caller.html` from its
-    `settings.json` (the same seeds give the same cards);
+    `settings.json` (the same seeds give the same cards), refusing to write
+    anything for a set whose rebuilt cards differ from its `cards.json`.
+    That file is the record of the printed cards: `build --save-as` writes it
+    with the PDFs (one row per card, 25 squares, `null` = FREE), and no
+    rebuild changes or invents one (only `--save-as NAME --force` replaces a
+    set on purpose; a set with no record, or one with no card list, stops the
+    build). `check_library` also fails a pull request whose `cards.json`
+    differs from main's. `game.json` and `caller.html` are built files;
   - writes `library/index.json`;
   - writes the library caller to `index.html`;
   - zips `skill/picture-bingo-generator/` into `skill/picture-bingo-generator.zip`,
@@ -738,8 +745,9 @@ of exactly that size, on Chrome's virtual clock, several at once.
 
 The library check (`tests/check_library.py`) loads every theme and draws every
 picture. For each saved set it rebuilds the cards from `settings.json` and
-compares them with the committed `game.json`. If they differ, the printed
-cards would no longer match the caller, so the pull request fails. The
+compares them with the set's `cards.json`, the record of what was printed. If
+they differ, the printed cards would no longer match the caller, so the pull
+request fails. The
 workflow runs the full check on pull requests, and after a merge it commits
 the rebuilt files (branches don't commit them).
 
@@ -808,10 +816,21 @@ that a given card doesn't have, so games last longer.
   Playwright). If you don't have it, run
   `--html-only` and use Print → Save as PDF in Chrome, turning on
   "Background graphics".
-- **Fonts used:** Inter, Lora, Bitter, Fira Sans, Poppins and Archivo Black (all free
-  from Google Fonts), plus TeX Gyre Chorus for "Merry Christmas". If a font is
-  missing, the browser substitutes a similar one. Install them for the exact
-  look.
+- **Fonts:** nothing to install. The fonts the sheets use are in `fonts/`, one
+  row per face in `engine/fonts.py` (Archivo Black, Bitter, Fira Sans, Lora,
+  Poppins, TeX Gyre Chorus for "Merry Christmas", DejaVu Sans for the
+  scissors; Inter is there for the caller's tests). `_doc()` in
+  `engine/pages.py` builds every family the page names into the page as
+  `@font-face` rules, the fit-the-text script waits until they have loaded,
+  and `engine/pdf.py` prints only after that (`--virtual-time-budget`). A
+  look or picture whose first-choice font has no row stops the build
+  (`unknown_families()`), and `tests/check_library.py` fails it. The `print`
+  check in `tests/run_ui.py` opens a sample sheet and confirms its fonts
+  loaded and its text was fitted after them. The live caller still loads its fonts
+  from Google Fonts; the browser tests swap that link for the same faces from
+  the repo (`repo_fonts()` and `LIVE_FACES` in `tests/run_ui.py`), run Chrome
+  with every outside address blocked, and every test checks "the page asked no outside service for
+  anything".
 
 ## How It Works page (`tour.html`)
 

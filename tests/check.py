@@ -173,7 +173,7 @@ def main():
     t0 = time.time()
     steps = []
 
-    # The library check runs first, against the committed game.json files, before anything is rebuilt.
+    # The library check runs first, against each set's committed cards.json, before anything is rebuilt.
     rc, out = run([sys.executable, "tests/check_library.py"])
     if rc:
         print(out)

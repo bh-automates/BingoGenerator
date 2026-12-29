@@ -15,7 +15,8 @@ Commands
   status                             do those built files still match the source? Writes nothing
 
 Every build also writes game.json (columns + every card) and caller.html,
-a self-contained calling app for that set.
+a self-contained calling app for that set. A saved set also gets cards.json:
+its cards exactly as printed, the record every later rebuild is held to.
 
 Settings are merged lowest -> highest: DEFAULTS, theme.json, the preset,
 a --config file, then command-line flags. Run `build --help` for every option.
@@ -189,6 +190,9 @@ def build(cfg, sample=False, save_as=None, out=None, html_only=False, force=Fals
 
     saved = bool(save_as and not sample)
     data = game_data(cfg, theme, groups, cards, save_as if saved else None, set_files(folder) if saved else None)
+    if saved:   # the record of what is about to be printed (--force is the only way to replace one)
+        with open(os.path.join(folder, CARDS_FILE), "w", encoding="utf-8") as f:
+            f.write(cards_record(data["cards"]))
     with open(os.path.join(folder, f"game{tag}.json"), "w") as f:
         json.dump(data, f, indent=1)
     with open(os.path.join(folder, f"caller{tag}.html"), "w") as f:
@@ -291,24 +295,58 @@ def app_version():
     return h.hexdigest()[:7]
 
 
+# ------------------------------------------------------------------ the record of printed cards
+# One row is one printed card: its 25 squares, left to right and top to bottom (null = FREE).
+# cards.json is written when a set is saved and is the record of what was printed: nothing in a
+# rebuild changes it (only `build --save-as NAME --force` replaces a set on purpose). game.json and
+# caller.html are built files, made again from settings.json on every `index`, and every rebuild's
+# cards must equal the record.
+CARDS_FILE = "cards.json"
+CARDS_ABOUT = ("This set's cards exactly as printed: one row per card, 25 squares left to right and top to "
+               "bottom, null = FREE. Never edit it: every rebuild is checked against it.")
+
+
+def cards_record(cards):
+    """The text of a set's cards.json (one card per line, so a changed card shows up as one changed line)."""
+    rows = ",\n".join("  " + json.dumps(card, ensure_ascii=False) for card in cards)
+    return '{\n "about": %s,\n "cards": [\n%s\n ]\n}\n' % (json.dumps(CARDS_ABOUT), rows)
+
+
+def printed_cards(folder):
+    """A saved set's printed cards: from cards.json, or (a set saved before cards.json existed) from
+    the game.json that was saved with it. Stops if the set has neither, or one with no card list:
+    a rebuild must never invent the record of what was printed."""
+    where = os.path.relpath(folder, ROOT)
+    for name in (CARDS_FILE, "game.json"):
+        path = os.path.join(folder, name)
+        if os.path.isfile(path):
+            with open(path, encoding="utf-8") as f:
+                cards = json.load(f).get("cards")
+            if not (isinstance(cards, list) and cards and all(isinstance(c, list) and len(c) == 25 for c in cards)):
+                raise SystemExit(f"{where}: its {name} holds no list of cards, so there is nothing to hold the rebuild to. "
+                                 "Nothing was written. Restore the file (git checkout).")
+            return cards
+    raise SystemExit(f"{where}: it has no {CARDS_FILE}, the record of its printed cards. Nothing was written. "
+                     "A saved set gets one from `python3 generate.py build ... --save-as NAME`, with its PDFs.")
+
+
 def game_from_settings(settings_path, write=True):
     """Rebuild a saved set's game data from its settings.json (deterministic: same seeds -> same cards).
-    Writes game.json + caller.html next to it. Returns (theme, data). Refuses to write if the rebuilt
-    cards differ from the set's committed game.json: those cards may already be printed."""
+    Writes game.json + caller.html next to it. Returns (theme, data). Refuses to write anything if the
+    rebuilt cards differ from the set's record of printed cards (cards.json)."""
     with open(settings_path) as f:
         cfg, theme, groups, cards = make_set(settings_cfg(json.load(f)))
     folder = os.path.dirname(os.path.abspath(settings_path))
     files = set_files(folder)
     data = game_data(cfg, theme, groups, cards, os.path.basename(folder), files)
     if write:
-        gp = os.path.join(folder, "game.json")
-        if os.path.isfile(gp):
-            with open(gp) as f:
-                if json.load(f).get("cards") != data["cards"]:
-                    raise SystemExit(f"{os.path.relpath(folder, ROOT)}: the rebuilt cards differ from its game.json, so printed "
-                                     "cards would no longer match. Nothing was written. Undo the change to the planner, seeds "
-                                     "or pictures (or save the new cards as a new set).")
-        put(gp, json.dumps(data, indent=1))
+        if printed_cards(folder) != data["cards"]:
+            raise SystemExit(f"{os.path.relpath(folder, ROOT)}: the rebuilt cards differ from its {CARDS_FILE}, so printed "
+                             "cards would no longer match. Nothing was written. Undo the change to the planner, seeds "
+                             "or pictures (or save the new cards as a new set).")
+        if not os.path.isfile(os.path.join(folder, CARDS_FILE)):   # a set saved before the record had its own file:
+            put(os.path.join(folder, CARDS_FILE), cards_record(data["cards"]))   # its game.json was the record, and matches
+        put(os.path.join(folder, "game.json"), json.dumps(data, indent=1))
         put(os.path.join(folder, "caller.html"),
             caller_html([(theme, [data])], source=repo_source(), page_dir=files["folder"]), dated=True)
     return theme, data
@@ -577,8 +615,11 @@ def cmd_export(args):
             z.write(src, os.path.join(top, arc))
         add(os.path.join(ROOT, "generate.py"), "generate.py")
         for f in sorted(os.listdir(os.path.join(ROOT, "engine"))):
-            if f.endswith(".py"):
+            if f.endswith((".py", ".js")):      # qr.js: the caller page is built with it
                 add(os.path.join(ROOT, "engine", f), f"engine/{f}")
+        for base, _dirs, names in os.walk(os.path.join(ROOT, "fonts")):   # the sheets carry these fonts
+            for f in sorted(names):
+                add(os.path.join(base, f), os.path.relpath(os.path.join(base, f), ROOT))
         for f in ("theme.json", "icons.py", "scenes.py"):
             if os.path.isfile(os.path.join(theme.dir, f)):
                 add(os.path.join(theme.dir, f), f"library/{args.theme}/{f}")

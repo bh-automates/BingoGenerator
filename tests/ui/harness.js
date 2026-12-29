@@ -30,5 +30,9 @@ async function runTest(fn) {
   // expects one (damaged data, a missing feature) clears window.__pageErrors after checking it.
   const errs = window.__pageErrors || [];
   results.push({name: 'the page ran without script errors', ok: !errs.length, detail: errs.slice(0, 3).join(' | ') || 'none'});
+  // Nothing outside the page was asked for: the test copy carries the repo's fonts (tests/run_ui.py),
+  // and the app has no other outside service.
+  const outside = [...new Set(performance.getEntriesByType('resource').map(e => e.name).filter(n => /^https?:/.test(n)).map(n => new URL(n).host))];
+  results.push({name: 'the page asked no outside service for anything', ok: !outside.length, detail: outside.join(', ') || 'none'});
   document.body.setAttribute('data-test-result', JSON.stringify(results));
 }

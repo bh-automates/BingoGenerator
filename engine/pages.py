@@ -9,6 +9,7 @@ to PDF by a headless browser (see pdf.py).
                                     page 2 cut-apart calling cards (tinted, checked boxes)
 """
 from .planner import LETTERS, card_rows
+from .fonts import FAMILIES, font_face_css, named_families, unknown_families
 
 # Colors/fonts come from the theme's "look" block. CSS below uses __TOKENS__
 # that _skin() swaps for the theme's values.
@@ -16,26 +17,36 @@ LETTER_FONT = "font-family:'Bitter',serif;font-weight:900"   # slab serif: the I
 
 BASE_CSS = """
 html,body{background:#fff}
-body{margin:0;font-family:Poppins,sans-serif;color:#2b2b2b;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;font-family:Poppins,'DejaVu Sans',sans-serif;color:#2b2b2b;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .page{background:#fff;position:relative;overflow:hidden;page-break-after:always}
 .page:last-child{page-break-after:auto}
 """
 
 # Shrinks any name that doesn't fit its box (keeps big text where there's room),
 # then sizes each header scene so it ends right at the B-I-N-G-O letters.
+# The page carries its own fonts (engine/fonts.py), and a browser loads those a moment after the
+# page: the fitting waits for every one of them, so text is measured in the font it prints in.
+# It then marks the page data-fitted, which engine/pdf.py waits for before printing.
 FIT_JS = """<script>
 function fit(q,m,minS){document.querySelectorAll(q).forEach(e=>{let s=m;
   const box=e.parentElement, ic=e.previousElementSibling;
   const tooBig=()=>e.scrollWidth>e.clientWidth+0.5||(e.dataset.v&&e.scrollHeight>box.clientHeight-(ic?ic.offsetHeight:0));
   while(tooBig()&&s>minS){s-=0.25;e.style.fontSize=s+'pt';}});}
+function fitAll(){
 fit('.nm',parseFloat(document.body.dataset.nm),6.5);
 fit('.row .t',parseFloat(document.body.dataset.rt),6.5);
 document.querySelectorAll('.inner').forEach(i=>{const sc=i.querySelector('.scene'),l=i.querySelector('.letters');
   if(sc&&l){sc.style.height=(l.offsetTop+2)+'px';}});
+document.documentElement.dataset.fitted='1';}
+Promise.all([...document.fonts].map(f=>f.load())).then(fitAll,fitAll);
 </script>"""
 
 
 def _skin(css, look):
+    for key in ("title_font", "free_bottom_font"):   # a font that isn't in the repo would print differently elsewhere
+        if look[key] not in FAMILIES:
+            raise SystemExit(f"The look's {key} is '{look[key]}', which isn't one of the repo's fonts ({', '.join(FAMILIES)}). "
+                             "Pick one of those, or add the font's file to fonts/ and a row to engine/fonts.py.")
     for token, key in (("__FRAME_OUTER__", "frame_outer"), ("__FRAME_INNER__", "frame_inner"),
                        ("__TITLE_COLOR__", "title_color"), ("__SUBTITLE_COLOR__", "subtitle_color"),
                        ("__FREE_TOP_COLOR__", "free_top_color"), ("__FREE_BOTTOM_COLOR__", "free_bottom_color"),
@@ -45,8 +56,18 @@ def _skin(css, look):
 
 
 def _doc(css, pages, data=""):
-    return (f"<html lang='en'><head><meta charset='utf-8'><style>{css}</style></head>"
-            f"<body {data}>{''.join(pages)}{FIT_JS}</body></html>")
+    body = "".join(pages)
+    # The page's fonts travel inside it: every family in the fonts table that a font-family in the
+    # page's styles or pictures names. A first-choice font that isn't in the table would print in
+    # whatever the computer has instead, so it stops the build.
+    missing = unknown_families(css + body)
+    if missing:
+        raise SystemExit(f"This page names fonts that aren't in the repo: {', '.join(missing)}. Use one of "
+                         f"{', '.join(FAMILIES)}, or add the font's file to fonts/ and a row to engine/fonts.py.")
+    named = {n for names in named_families(css + body) for n in names}
+    used = [f for f in FAMILIES if f in named]
+    return (f"<html lang='en'><head><meta charset='utf-8'><style>{font_face_css(used)}\n{css}</style></head>"
+            f"<body {data}>{body}{FIT_JS}</body></html>")
 
 
 # ---------------------------------------------------------------- cards
