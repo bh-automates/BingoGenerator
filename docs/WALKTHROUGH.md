@@ -669,6 +669,21 @@ The look is one small design system, written as a "premium layer" of CSS at
 the end of the stylesheet (after the older rules, so it wins). Changing a
 token or a button kind changes every screen.
 
+- **The colour table:** every colour the styles use is one row of
+  `src/styles/00-colours.css`, named by family and lightness (`--grey-13` is
+  nearly black, `--grey-96` nearly white; `-a45` means 45% solid). Rules use
+  the names (`var(--grey-13)`), or a job name that points at one (`--ink`,
+  `--sface`), and never write a colour themselves: `tests/check.py`
+  (`colour_table()`) fails a colour written in any other style file (hex,
+  `rgb()`, `hsl()` and the like, or a colour word), a row that isn't
+  `#RRGGBB` or `rgba(r,g,b,a)`, the same colour in two rows, a row nothing
+  uses, and a `var(--name)` that nothing sets; it carries its own list of
+  lines that must and must not be caught. Rows are named by what the colour
+  is and shared by unrelated rules, so recolouring one thing means pointing
+  its rule at another row, not editing a row. The table covers the style
+  files; the script and markup still write a few colours of their own. A
+  theme's own colours (`--outer`, `--inner`, the letter colours) are set by
+  the script when a game loads.
 - **Tokens** (`:root`): ground `--bg` #F6F5F2, cards `--surface` white,
   lines `--line` / `--line2`, text `--ink` and `--muted`, chips `--chip`, and
   the theme's own colors (`--inner` green, `--outer` red, letter colors).

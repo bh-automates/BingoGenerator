@@ -29,7 +29,7 @@ Each `src/` folder's README lists its files. The script is still in the order it
 
 | To change | Go to |
 | --- | --- |
-| A colour, size or spacing | `src/styles/`: grep the selector, edit the rule that wins |
+| A colour, size or spacing | `src/styles/`: grep the selector, edit the rule that wins. Colours are names from the colour table, `00-colours.css` (its README says how) |
 | Words, buttons or a pop-up's layout | `src/markup/` |
 | A win pattern | `WIN_PATTERNS` in `engine/caller.py` |
 | Something the browser remembers | `src/3-tables/saved.js` (read and written through `src/7-shell/store.js`) |

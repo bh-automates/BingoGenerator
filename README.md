@@ -70,7 +70,7 @@ bingo.json             this repo's GitHub address (used for links in the caller 
 AGENTS.md              the map: where everything is, and where to go for each kind of change
 src/                   the caller app's page, one folder per stage; the build joins the files
   order.txt            the one list of those files, in the order they are joined
-  styles/              styles, numbered in the order they apply
+  styles/              styles, numbered in the order they apply; 00-colours.css is the colour table
   markup/              the page's HTML (head, player card, caller screen, pop-ups, Game Setup)
   3-tables/            built-in data, everything the browser remembers (SAVED), colour rules, voice lists
   4-model/             the game: state and saved game, calls, wins, the player's marks
