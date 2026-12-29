@@ -95,13 +95,13 @@ def print_page_jobs(tmp, first_id):
     """The printed sheets' own contract, checked on a sample of the first saved set: the page
     carries its fonts, fits its text only after every one has loaded, marks itself fitted (which
     engine/pdf.py waits for before printing) and asks nothing outside itself for anything."""
-    import generate
+    from engine import build_set
     from engine.pages import cards_html, legend_html
     settings = sorted(glob.glob(os.path.join(ROOT, "library", "*", "generations", "*", "settings.json")))
     if not settings:
         return []
     with open(settings[0]) as f:
-        cfg, theme, groups, cards = generate.make_set(generate.settings_cfg(json.load(f)), 2)
+        cfg, theme, groups, cards = build_set.make_set(build_set.settings_cfg(json.load(f)), 2)
     probe = """<script>(async () => {
   const r = [], ok = (name, cond, detail) => r.push({name, ok: !!cond, detail: String(detail === undefined ? cond : detail)});
   for (let i = 0; i < 400 && document.documentElement.dataset.fitted !== '1'; i++) await new Promise(x => setTimeout(x, 25));
