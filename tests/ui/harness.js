@@ -26,5 +26,9 @@ async function runTest(fn) {
   const results = [];
   const t = {ok: (name, cond, detail) => results.push({name, ok: !!cond, detail: detail === undefined ? String(cond) : String(detail)})};
   try { await fn(t); } catch (e) { results.push({name: 'test ran without errors', ok: false, detail: e.message + ' ' + (e.stack || '').split('\n')[1]}); }
+  // Script errors anywhere on the page, recorded by tests/run_ui.py's ERROR_CATCHER. A test that
+  // expects one (damaged data, a missing feature) clears window.__pageErrors after checking it.
+  const errs = window.__pageErrors || [];
+  results.push({name: 'the page ran without script errors', ok: !errs.length, detail: errs.slice(0, 3).join(' | ') || 'none'});
   document.body.setAttribute('data-test-result', JSON.stringify(results));
 }

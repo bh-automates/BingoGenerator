@@ -64,6 +64,11 @@ These came from many rounds of revisions. Apply them to new features without bei
 - New UI uses the tokens and kinds in the "Premium UI" CSS at the end of the stylesheet: `--bg`,
   `--surface`, `--line`, `--ink`, `--muted`, `--chip`; buttons `primary` (one per screen), default,
   `warn`, icon. On/off settings are `input.switch` rows (`.srow`). Labels are Title Case.
+- A theme's colors are chosen for print and can be too pale for text. `load()` sets readable
+  versions (`deepen()`: just enough black to reach 4.5 to 1, unchanged if the color already
+  reads): `--inner-deep` / `--outer-deep` for a background under white text or text on white,
+  `--outer-ink` for text on a chip, `--subtitle-ink` for the subtitle. Use those, never
+  `--inner` / `--outer` directly, for anything with text. `readable` checks every color scheme.
 - The caller screen has its own tokens (`--sface`, `--sline`, `--sink`, `--smuted`, `--schip`) so
   `.stage.dark` works; use them inside `#stage`, never hard-coded white or black.
 - Called squares everywhere use the faint check (letter tint + `--ck` mask at .22), not badges.

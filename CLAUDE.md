@@ -15,7 +15,8 @@ changes, and which calls to make yourself versus ask about; the long explanation
 - **Commit messages** end with the `Co-Authored-By:` line for the model in use and the
   `Claude-Session:` line for the current chat.
 - **Checks:** `python3 tests/check.py` (fast) after each edit; `python3 tests/check.py full` must
-  pass before pushing. Both print one line when everything passes.
+  pass before pushing. Both print one line when everything passes. On main,
+  `python3 generate.py status` says whether the built files still match the source.
 - **Screenshots:** only at the sizes and modes a change touches (phone portrait 390x844, phone
   landscape 844x390, laptop 1600x900; light and Dark). `python3 tests/run_ui.py --shots <test>`
   shoots at the sizes the test lists; `python3 tests/snapshot.py capture DIR` shoots every tab and

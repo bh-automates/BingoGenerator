@@ -52,10 +52,15 @@ request**). `docs/WALKTHROUGH.md` explains how icons, scenes and settings work.
 
 **Pictures**
 - 100×100 canvas, simple and bold, readable at about 0.6 inch.
+- Keep drawings light: every picture is built into the caller page that each guest's phone
+  downloads, and the checks hold that page under a size limit. A typical theme adds about
+  0.1 MB; if "page size" fails on your pull request, simplify the heaviest drawings.
 - One consistent drawing style per theme, written down in `theme.json` →
   `drawing.style`. A theme may offer several complete looks of the same pictures
   (`STYLES` in `icons.py`, picked by a preset's `style`, like Standard Bingo's
   plain, ball, fireworks and seasons); each look stays consistent on its own.
+- Write `look` colors as six-digit hex (`#C8102E`). Printed cards use them exactly; on screen the
+  caller deepens a pale color just enough for text on it to read, so pick colors for the page.
 - A preset may also carry its own `look` (frame, title and letter colors), so one set of
   pictures can print in several color schemes (Baby Shower's boy, girl and surprise presets).
 - In the caller's **Game Setup**, each theme is a tile showing one of its pictures (`theme.json` →

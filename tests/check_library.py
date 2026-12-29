@@ -13,6 +13,7 @@ Prints one line when everything passes; otherwise each problem, and exits with s
 """
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -45,6 +46,13 @@ for slug in themes:
         missing = [n for n in (p.get("icons") or []) if n not in t.style_icons(style)]
         if missing:
             fail(f"{slug} preset '{pname}' lists pictures that aren't drawn: {missing}")
+    # Colors must be six-digit hex: the caller reads them to deepen a pale color until text on it reads.
+    for where, look in [("theme", t.meta.get("look", {}))] + [(f"preset '{n}'", p.get("look", {})) for n, p in t.meta.get("presets", {}).items()]:
+        flat = {k: v for k, v in look.items() if k.endswith("_color") or k.startswith("frame_")}
+        flat.update({f"letter {L}": c for L, c in (look.get("letter_colors") or {}).items()})
+        for k, v in flat.items():
+            if not re.fullmatch(r"#[0-9A-Fa-f]{6}", str(v)):
+                fail(f"{slug} {where}: look color {k} is '{v}'; write it as six-digit hex like #C8102E")
     for pname, p in t.meta.get("presets", {}).items():
         cats = t.categories(p)
         if not cats:

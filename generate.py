@@ -12,6 +12,7 @@ Commands
   caller --config SETTINGS.json      (re)make the caller app for a saved set
   index                              rebuild library/index.json, per-picture SVGs, every
                                      set's caller.html, and index.html (the library caller)
+  status                             do those built files still match the source? Writes nothing
 
 Every build also writes game.json (columns + every card) and caller.html,
 a self-contained calling app for that set.
@@ -21,7 +22,9 @@ a --config file, then command-line flags. Run `build --help` for every option.
 """
 import argparse
 import datetime
+import glob
 import hashlib
+import io
 import json
 import os
 import re
@@ -60,6 +63,38 @@ DEFAULTS = {
     "card_seed": 1225,          # change for a different set of cards
 }
 BOOL_KEYS = ["header", "header_picture", "fix_letters", "alpha", "labels", "free_space"]
+
+
+# ------------------------------------------------------------------ built files
+# Every file `index` makes goes through put(), so that:
+#   * a file whose content hasn't changed is left alone (the same source builds the same files on
+#     any day and any computer);
+#   * `status` can run the same build without writing, and list what it would change.
+DRY = False          # True while `status` runs: compare only, write nothing
+WOULD_CHANGE = []    # repo-relative paths whose built content differs from the file on disk
+DATE_STAMP = re.compile(r'"updated": "\d{4}-\d\d-\d\d"')
+
+
+def put(path, data, dated=False):
+    """Write a built file only if its content changed. dated=True is for caller pages, which carry
+    the day they were built ("library updated ..." in Game Setup): a page that differs from the
+    saved one only in that date keeps the saved page, so the date means "last changed"."""
+    raw = data.encode("utf-8") if isinstance(data, str) else data
+    old = None
+    if os.path.isfile(path):
+        with open(path, "rb") as f:
+            old = f.read()
+    if old is not None and dated:
+        stamp = DATE_STAMP.search(old.decode("utf-8", "replace"))
+        if stamp and DATE_STAMP.sub(stamp.group(0), data, count=1).encode("utf-8") == old:
+            return old.decode("utf-8")
+    if raw != old:
+        WOULD_CHANGE.append(os.path.relpath(path, ROOT))
+        if not DRY:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "wb") as f:
+                f.write(raw)
+    return data
 
 
 # ------------------------------------------------------------------ settings
@@ -273,10 +308,9 @@ def game_from_settings(settings_path, write=True):
                     raise SystemExit(f"{os.path.relpath(folder, ROOT)}: the rebuilt cards differ from its game.json, so printed "
                                      "cards would no longer match. Nothing was written. Undo the change to the planner, seeds "
                                      "or pictures (or save the new cards as a new set).")
-        with open(gp, "w") as f:
-            json.dump(data, f, indent=1)
-        with open(os.path.join(folder, "caller.html"), "w") as f:
-            f.write(caller_html([(theme, [data])], source=repo_source(), page_dir=files["folder"]))
+        put(gp, json.dumps(data, indent=1))
+        put(os.path.join(folder, "caller.html"),
+            caller_html([(theme, [data])], source=repo_source(), page_dir=files["folder"]), dated=True)
     return theme, data
 
 
@@ -322,12 +356,10 @@ def write_index():
     for slug in list_themes():
         t = Theme(slug)
         sdir = os.path.join(t.dir, "svg")
-        os.makedirs(sdir, exist_ok=True)
         words = []
         for name in sorted(t.icons, key=str.lower):
             fn = _slug(name) + ".svg"
-            with open(os.path.join(sdir, fn), "w") as f:
-                f.write(t.icon_svg(name, "color").replace('class="ico" ', ""))
+            put(os.path.join(sdir, fn), t.icon_svg(name, "color").replace('class="ico" ', ""))
             pinned = next((L for p in t.meta.get("presets", {}).values() for L, c in (t.categories(p) or {}).items()
                            if name in c["pictures"]), None)
             words.append({"word": name, "letter_if_fixed": pinned or (name[0].upper() if name[0].upper() in LETTERS else None),
@@ -358,29 +390,26 @@ def write_index():
         })
         if games:
             library_games.append((t, games))
-    with open(os.path.join(LIBRARY, "index.json"), "w") as f:
-        json.dump(index, f, indent=1)
+    put(os.path.join(LIBRARY, "index.json"), json.dumps(index, indent=1))
     print("index  -> library/index.json")
     build_skill_zip()
     if library_games:   # the library caller: every saved set, with a Theme -> Version picker
-        html = caller_html(library_games, library=True, source=repo_source(), pwa=True,
-                           featured=resolve_featured(library_games))
-        with open(os.path.join(ROOT, "index.html"), "w") as f:
-            f.write(html)
+        html = put(os.path.join(ROOT, "index.html"),
+                   caller_html(library_games, library=True, source=repo_source(), pwa=True,
+                               featured=resolve_featured(library_games)), dated=True)
         print("library caller -> index.html")
-        write_app_files(hashlib.sha1(html.encode() + tour_bytes()).hexdigest()[:10])
+        write_app_files(html)
 
 
-def write_app_files(version):
-    """Make the library caller installable (GitHub Pages): app icons, manifest, offline service worker."""
+def write_app_files(page):
+    """Make the library caller installable (GitHub Pages): app icons, manifest, offline service worker.
+    page: the library caller's HTML; with the tour and the other kept files it names the offline cache."""
     app = os.path.join(ROOT, "app")
-    os.makedirs(app, exist_ok=True)
     for name, maskable in (("icon.svg", False), ("icon-maskable.svg", True)):
-        with open(os.path.join(app, name), "w") as f:
-            f.write(app_icon_svg(maskable))
+        put(os.path.join(app, name), app_icon_svg(maskable))
     # PNG icons need a rasteriser; if none is installed the committed PNGs are kept as they are.
     rsvg = shutil.which("rsvg-convert")
-    if rsvg:
+    if rsvg and not DRY:
         for out, src, size in (("icon-192.png", "icon.svg", 192), ("icon-512.png", "icon.svg", 512),
                                ("icon-maskable-512.png", "icon-maskable.svg", 512), ("apple-touch-icon.png", "icon-maskable.svg", 180)):
             subprocess.run([rsvg, "-w", str(size), "-h", str(size), "-o", os.path.join(app, out), os.path.join(app, src)], check=True)
@@ -394,15 +423,30 @@ def write_app_files(version):
                   {"src": "app/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
                   {"src": "app/icon.svg", "sizes": "any", "type": "image/svg+xml"}],
     }
-    with open(os.path.join(ROOT, "manifest.webmanifest"), "w") as f:
-        json.dump(manifest, f, indent=2)
-    with open(os.path.join(ROOT, "sw.js"), "w") as f:
-        f.write(SERVICE_WORKER.replace("__VERSION__", version))
+    put(os.path.join(ROOT, "manifest.webmanifest"), json.dumps(manifest, indent=2))
+    # worked out after the icons above are written, so a second build gives the same name
+    version = hashlib.sha1(page.encode() + tour_bytes() + kept_files_digest()).hexdigest()[:10]
+    put(os.path.join(ROOT, "sw.js"), SERVICE_WORKER.replace("__VERSION__", version))
     print("app    -> manifest.webmanifest, sw.js, app/ icons")
 
 
 # Offline support for the installed app. The page itself is fetched fresh when online
 # (so new sets show up), PDFs/game files/fonts are cached the first time they're opened.
+def kept_files_digest():
+    """A digest of the other files the offline worker keeps once opened (each saved set's PDFs and
+    game.json, and the app icons). It goes into the cache name with the page and the tour, so a
+    reprinted PDF or a changed icon reaches installed phones even when the page itself is unchanged."""
+    h = hashlib.sha1()
+    paths = sorted(glob.glob(os.path.join(LIBRARY, "*", "generations", "*", "*.pdf"))
+                   + glob.glob(os.path.join(LIBRARY, "*", "generations", "*", "game.json"))
+                   + glob.glob(os.path.join(ROOT, "app", "*")))
+    for path in paths:
+        h.update(os.path.relpath(path, ROOT).replace(os.sep, "/").encode())
+        with open(path, "rb") as f:
+            h.update(hashlib.sha1(f.read()).digest())
+    return h.digest()
+
+
 def tour_bytes():
     """The How It Works page (tour.html) and its pictures in tour/. They are not in the offline worker's
     install list (every guest phone that scans the QR code installs it); the worker saves them the first
@@ -476,16 +520,50 @@ def build_skill_zip():
     if not os.path.isdir(src):
         return
     out = os.path.join(ROOT, "skill", "picture-bingo-generator.zip")
-    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-        for base, _dirs, files in os.walk(src):
+    # Stored (not compressed) with a fixed date, so the same skill text gives the same zip on any
+    # computer and any day: compressed bytes differ between zlib versions.
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_STORED) as z:
+        for base, dirs, files in os.walk(src):
+            dirs.sort()
             for fn in sorted(files):
                 full = os.path.join(base, fn)
-                z.write(full, os.path.relpath(full, os.path.dirname(src)))
+                info = zipfile.ZipInfo(os.path.relpath(full, os.path.dirname(src)).replace(os.sep, "/"), (1980, 1, 1, 0, 0, 0))
+                info.external_attr = 0o644 << 16
+                info.create_system = 3      # the same bytes whichever system builds it
+                with open(full, "rb") as f:
+                    z.writestr(info, f.read())
+    put(out, buf.getvalue())
     print("skill  -> skill/picture-bingo-generator.zip")
 
 
 def cmd_index(_args):
     write_index()
+
+
+def cmd_status(_args):
+    """Do the built files in the repo (index.html, every caller.html, sw.js, library/index.json ...)
+    still match the source? Runs the same build as `index` without writing anything. On main this
+    should say ok; on a branch the built files are expected to lag (GitHub rebuilds them after a merge)."""
+    global DRY
+    DRY = True
+    del WOULD_CHANGE[:]
+    out = sys.stdout
+    sys.stdout = io.StringIO()      # the build's own progress lines aren't the answer
+    try:
+        write_index()
+    finally:
+        sys.stdout = out
+        DRY = False
+    if WOULD_CHANGE:
+        print(f"status FAIL: {len(WOULD_CHANGE)} built file(s) no longer match the source "
+              "(run `python3 generate.py index`, or merge to main and let GitHub rebuild):")
+        for p in WOULD_CHANGE[:40]:
+            print("  " + p)
+        if len(WOULD_CHANGE) > 40:
+            print(f"  ... and {len(WOULD_CHANGE) - 40} more")
+        sys.exit(1)
+    print("status ok: the built files match the source")
 
 
 def cmd_export(args):
@@ -624,6 +702,7 @@ def main(argv=None):
     c.set_defaults(fn=cmd_caller)
 
     sub.add_parser("index", help="rebuild library/index.json + per-picture SVGs").set_defaults(fn=cmd_index)
+    sub.add_parser("status", help="do the built files still match the source? (writes nothing)").set_defaults(fn=cmd_status)
 
     n = sub.add_parser("new-theme", help="start an empty theme pack")
     n.add_argument("slug"); n.add_argument("--name", required=True)

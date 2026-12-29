@@ -64,10 +64,13 @@ generate.py            command line: list / build / export / new-theme / caller 
 index.html             the online caller (library of every saved set) - installable app
 manifest.webmanifest, sw.js, app/   install-as-app files (icon, offline support)
 tour.html, tour/       How It Works page and its pictures (hand-written; linked from Game Setup)
-tests/check.py runs the checks (fast, or `full` on every pull request)
+tests/                 check.py runs the checks (fast, or `full` on every pull request); ui/ holds the browser tests
 .github/workflows/     automatic checks and rebuilds
 bingo.json             this repo's GitHub address (used for links in the caller app)
 engine/                generic - knows nothing about any theme
+  caller.py            the caller app: its styles, markup and script, and the tables it runs on
+                       (win patterns, everything the browser remembers)
+  qr.js                QR codes for the player links
   svgkit.py            shared drawing helpers, outline wrapper, finishes
   theme.py             loads a theme pack from library/
   planner.py           B-I-N-G-O column plan + unique random cards
@@ -81,7 +84,9 @@ library/
     svg/               every picture as its own .svg file (made by `index`)
     generations/       saved sets: settings.json, game.json, cards.pdf, caller_legend.pdf, caller.html
   index.json           the database: every theme's words (+ letter, svg path), presets, saved sets
+  featured.json        which game a first-time visitor sees, by month
 skill/picture-bingo-generator/SKILL.md   the Claude skill that drives all this
+skill/bingo-dev/SKILL.md                 the Claude skill for changing the app and engine
 docs/WALKTHROUGH.md    how the code works, step by step
 ```
 
@@ -204,8 +209,8 @@ Players can play on their own phones instead of (or alongside) paper cards.
 ## Automatic checks and rebuilds
 
 A GitHub workflow (`.github/workflows/library.yml`) runs on every pull request and every merge to `main`:
-- **Pull requests:** `tests/check_library.py` confirms every picture draws and every saved set still rebuilds to exactly the cards that were printed. Then the caller is built and `tests/run_ui.py` runs about 370 browser checks in headless Chrome: the caller screen at seven screen sizes, every pop-up and Esc case, keyboard shortcuts, win patterns, fun-fact rounds, player cards (matching printed cards square for square) and QR codes. A failing check blocks the merge.
-- **After a merge:** the same checks run, then `generate.py index` rebuilds the library index, every caller page, the online caller, the app files and the skill zip, and commits them. New sets appear on GitHub Pages without anyone running anything.
+- **Pull requests:** `tests/check_library.py` confirms every picture draws and every saved set still rebuilds to exactly the cards that were printed. Then the caller is built and checked: the pages stay under their size limits, and every saved set in the page finds its pictures, scenes and card squares. `tests/run_ui.py` then runs about 2,100 browser checks in headless Chrome: the caller screen at many screen sizes, every pop-up and Esc case, keyboard shortcuts, win patterns, fun-fact rounds, player cards (matching printed cards square for square), readable text in light and Dark Mode in every colour scheme, damaged saved data, and QR codes. Every browser test also fails if the page's own script throws an error. A failing check blocks the merge.
+- **After a merge:** the same checks run, then `generate.py index` rebuilds the library index, every caller page, the online caller, the app files and the skill zip, and commits them. New sets appear on GitHub Pages without anyone running anything. Last, `python3 generate.py status` confirms the built files match the source (run it yourself on `main` any time: it writes nothing).
 
 If the rebuild can't push, set **Settings → Actions → General → Workflow permissions** to **Read and write**.
 
@@ -219,9 +224,10 @@ python3 tests/check.py layout facts   # the fast check plus these browser tests
 python3 tests/check.py full           # everything, before you push (~1 min)
 python3 tests/run_ui.py --shots layout   # screenshots of a test to tests/ui/shots/
 python3 tests/snapshot.py capture DIR    # render every sheet and caller screen, to compare before/after a refactor
+python3 generate.py status               # do the built files (index.html, caller.html ...) match the source? Writes nothing
 ```
 
-Each check prints one line when everything passes and only the failures otherwise. Generated files (`index.html`, every `caller.html`, `library/index.json`, `svg/`, `sw.js`) are rebuilt by GitHub after a merge, so branches don't commit them.
+Each check prints one line when everything passes and only the failures otherwise. The same source builds the same files on any day: a rebuilt page that differs only in its "library updated" date keeps the saved page, so that date means the day the page last changed. Generated files (`index.html`, every `caller.html`, `library/index.json`, `svg/`, `sw.js`) are rebuilt by GitHub after a merge, so branches don't commit them.
 
 Tests live in `tests/ui/*.js` (one file per area); add one for every feature or bug fix. They need Google Chrome or Chromium and Node 22 or newer; the QR check also uses `pip install opencv-python-headless`.
 
