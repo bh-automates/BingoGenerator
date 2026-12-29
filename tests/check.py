@@ -80,10 +80,9 @@ def source_line(text):
     """Where a line of the built page's script was written: the first file in src/order.txt's order
     that has it, as src/<file>:<line>. (A line the build filled in, such as the game data, is in none.)"""
     for rel in source.listed():
-        if text and not rel.startswith("@"):
-            for n, line in enumerate(source.read(rel).split("\n")):
-                if text in line:
-                    return f"src/{rel}:{n + 1}"
+        for n, line in enumerate(source.read(rel).split("\n")):
+            if text and text in line:
+                return f"src/{rel}:{n + 1}"
     return "src/?"
 
 
@@ -92,7 +91,7 @@ def source_list():
     every file in src/ is listed (a file left off the list would silently drop out of the page).
     Each folder's README.md and order.txt itself are the only files that aren't part of the page."""
     bad = []
-    names = [rel for rel in source.listed() if not rel.startswith("@")]
+    names = source.listed()
     for rel in sorted(set(names)):
         if names.count(rel) > 1:
             bad.append(f"src/order.txt lists {rel} {names.count(rel)} times")
@@ -204,7 +203,12 @@ def main():
     t0 = time.time()
     steps = []
 
-    # The library check runs first, against each set's committed cards.json, before anything is rebuilt.
+    # Nothing builds unless src/order.txt and the files in src/ agree, so that comes before everything.
+    bad = source_list()
+    if bad:
+        print("FAIL page source (src/):\n  " + "\n  ".join(bad))
+        sys.exit(1)
+    # The library check runs next, against each set's committed cards.json, before anything is rebuilt.
     rc, out = run([sys.executable, "tests/check_library.py"])
     if rc:
         print(out)
@@ -213,10 +217,6 @@ def main():
     bad = py39()
     if bad:
         print("FAIL python 3.9:\n  " + "\n  ".join(bad))
-        sys.exit(1)
-    bad = source_list()
-    if bad:
-        print("FAIL page source (src/):\n  " + "\n  ".join(bad))
         sys.exit(1)
     rc, out = run([sys.executable, "generate.py", "index"])
     if rc:

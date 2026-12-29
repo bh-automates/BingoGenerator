@@ -22,8 +22,6 @@ def read(rel):
         return f.read()
 
 
-def join(still_here=None):
-    """The whole page template: every listed file, one after another.
-    still_here: the blocks caller.py still holds while the move to src/ is under way; the list
-    names them as @rest-1, @rest-2 ..."""
-    return "".join(still_here[rel[1:]] if rel.startswith("@") else read(rel) for rel in listed())
+def join():
+    """The whole page template: every listed file, one after another."""
+    return "".join(read(rel) for rel in listed())
