@@ -28,5 +28,11 @@ markup/caller-call-area.html
 markup/pop-ups.html
 markup/game-setup.html
 markup/script-start.html
+3-tables/built-in-data.js
+3-tables/saved.js
 @rest-1
+3-tables/colours.js
+@rest-2
+3-tables/voices.js
+@rest-3
 markup/page-end.html

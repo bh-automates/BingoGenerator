@@ -240,49 +240,7 @@ PWA_HEAD = ('<link rel="manifest" href="manifest.webmanifest">\n<meta name="them
 # Parts of the page that have not moved to src/ yet (the move goes one stage at a time). src/order.txt
 # names them as @rest-1, @rest-2 ... in the place each one sits in the page.
 STILL_HERE = {
-"rest-1": r"""__QR__
-const DATA = __DATA__;
-const IC = __ICONS__;
-const ic = n => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + IC[n] + '</svg>';
-const $ = id => document.getElementById(id);
-const WINS = __WINS__;   // the win patterns, one row each (WIN_PATTERNS in caller.py)
-const VIEWS = ['board', 'called', 'cards', 'wins'];   // the tabs, in the order ` steps through them
-
-// Everything this browser remembers: ONE table, one row per saved thing.
-//   name: [storage key, value when nothing is saved, test a saved value must pass]
-// A key that ends in ':' is followed by a set or theme id (the "tail" in store.get/set/del).
-// With no test, a saved value must be the same kind as the row's default (on/off, number, text,
-// list or record). A value that fails - damaged, or left there by something else - reads as the
-// default, so bad saved data can never stop the page, and the next save puts a good one over it.
-// Old data must keep loading: never rename a key, and keep older shapes passing their test.
-const kind = v => v === null ? 'null' : Array.isArray(v) ? 'list' : typeof v;
-// a record whose named fields, where it has them, are each of the kind given
-const rec = fields => v => kind(v) === 'object' && Object.keys(fields).every(f => v[f] === undefined || kind(v[f]) === fields[f]);
-const isText = v => typeof v === 'string';
-const GAME_REC = rec({called: 'list', scene: 'number', round: 'number', at: 'number'});
-const SAVED = {
-  game:       ['bingo-caller:', {}, v => Array.isArray(v) || GAME_REC(v)],   // + KEY(): the calls so far (a bare list is the oldest format)
-  gamePrev:   ['bingo-caller:', null, GAME_REC],                               // + KEY():prev: an old game set aside, for Restore
-  last:       ['bingo-caller:last', null, isText],                             // the set to reopen
-  themeSet:   ['bingo-caller:themeSet:', null, isText],                        // + theme: the set last used in that theme
-  voiceV1:    ['bingo-caller:voice', {}, rec({rate: 'number', gap: 'number'})],     // two older versions' voice settings: only their
-  voiceV2:    ['bingo-caller:voice2', {}, rec({rate: 'number', gap: 'number'})],    //   speed and pause are read; never written
-  voice:      ['bingo-caller:voice3', {}, rec({voice: 'string', rate: 'number', gap: 'number'})],
-  view:       ['bingo-caller:stageView', VIEWS[0], v => VIEWS.includes(v)],     // first run: tab 1 (Master), so a new caller sees the game
-  viewShown:  ['bingo-caller:stageShow', true],
-  bingoPop:   ['bingo-caller:bingoPop', false],
-  dark:       ['bingo-caller:stageDark', false],
-  showCount:  ['bingo-caller:stageShowCount', true],
-  wins:       ['bingo-caller:wins', Object.fromEntries(WINS.filter(w => w.on).map(w => [w.id, true]))],
-  chime:      ['bingo-caller:chime', true],
-  facts:      ['bingo-caller:facts', true],
-  collapsed:  ['bingo-caller:collapsed', {}],
-  marks:      ['bingo-player:', null, v => Array.isArray(v) || rec({marks: 'list', at: 'number'})(v)],   // + set id:card number (a bare list is the oldest format)
-  card:       ['bingo-player:card:', 0],      // + set id: the player's card number
-  card2:      ['bingo-player:card2:', 0],     // + set id: their second card
-  playerHead: ['bingo-player:head', true]
-};
-const store = {
+"rest-1": r"""const store = {
   key(name, tail) { return SAVED[name][0] + (tail || ''); },
   get(name, tail) {
     const [, def, ok] = SAVED[name];
@@ -297,29 +255,8 @@ const store = {
   set(name, v, tail) { try { localStorage.setItem(store.key(name, tail), JSON.stringify(v)); } catch (e) {} },
   del(name, tail) { try { localStorage.removeItem(store.key(name, tail)); } catch (e) {} }
 };
-// Letter colour for SMALL text: a touch darker so it stays readable (e.g. the gold N).
-const tc = L => 'color-mix(in srgb,' + G.letter_colors[L] + ' 78%, black)';
-// Readable theme colours. A theme's colours are chosen for its printed cards, and some are too pale
-// for text on a screen (white on Standard Bingo's gold was 1.8 to 1). deepen() leaves a colour
-// alone when it already reads, and otherwise mixes in just enough black, 2% at a time, to reach
-// TEXT_MIN against the colour it meets. load() turns the results into the CSS tokens
-// --inner-deep and --outer-deep (under white text, or as text on white), --outer-ink (text on a
-// chip) and --subtitle-ink (the subtitle on the header's pale band). Dark Mode has its own rules.
-const TEXT_MIN = 4.5;                                     // contrast for normal text (WCAG AA)
-const WHITE = [255, 255, 255], CHIP = [241, 239, 234];    // CHIP: the pale chips text sits on (--chip)
-const hexRgb = h => /^#[0-9a-f]{6}$/i.test(h || '') ? [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)) : null;
-const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
-const contrast = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
-function deepen(hex, meets) {
-  const c = hexRgb(hex);
-  if (!c) return hex;                                     // not #RRGGBB: left as it is
-  let p = 100, m = c;
-  while (p > 0 && contrast(m, meets) < TEXT_MIN) { p -= 2; m = c.map(v => Math.round(v * p / 100)); }
-  return p === 100 ? hex : 'rgb(' + m.join(',') + ')';
-}
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-let G = null, T = null, letterOf = {}, ALL = [], called = [], sceneIx = 0, timer = null, armed = null;
+""",
+"rest-2": r"""let G = null, T = null, letterOf = {}, ALL = [], called = [], sceneIx = 0, timer = null, armed = null;
 const KEY = () => G.id + ':' + ALL.length + ':' + G.cards.length;   // the tail of this game's rows in SAVED
 let factRound = 0;   // which fun fact each picture shows; moves on with every New game
 // A saved game with no calls for STALE_MS (or saved before games carried a time) is from an earlier
@@ -439,24 +376,8 @@ function showPrint() {
   else fl.hidden = true;
 }
 
-// Read aloud: the letter's name, a half-second pause, then the picture's name.
-// Letters are spelled the way they sound so voices don't say "capital B";
-// the picture name is lowercased so it's read as normal words.
-const SPOKEN = {B: 'bee', I: 'eye', N: 'en', G: 'gee', O: 'oh'};
-// 4. Voice settings (remembered): which voice, speed, and the pause after the letter.
-// Bingo needs a crisp, clear voice, so the list is curated:
-//   * Device Default (the device's own voice) is first and the default: it always plays,
-//   * RECOMMENDED voices come next, when they're on the device,
-//   * novelty / character / sound-effect voices are hidden,
-//   * other English voices and other languages are kept below, and streamed voices come last.
-const RECOMMENDED = ['Google US English', 'Samantha', 'Tessa', 'Daniel'];
-const HIDDEN = ['Albert', 'Bad News', 'Bahh', 'Bells', 'Boing', 'Bubbles', 'Cellos', 'Deranged', 'Eddy', 'Flo', 'Fred',
-  'Good News', 'Grandma', 'Grandpa', 'Hysterical', 'Jester', 'Junior', 'Kathy', 'Organ', 'Pipe Organ', 'Ralph', 'Reed',
-  'Rocko', 'Sandy', 'Shelley', 'Superstar', 'Trinoids', 'Whisper', 'Wobble', 'Zarvox'];
-const baseName = v => v.name.replace(/\s*\(.*$/, '').trim();          // "Flo (English (US))" -> "Flo"
-const recRank = v => { const i = RECOMMENDED.findIndex(r => baseName(v).toLowerCase() === r.toLowerCase()); return i < 0 ? 99 : i; };
-const isHidden = v => HIDDEN.some(h => baseName(v).toLowerCase() === h.toLowerCase());
-// Saved under a new key so everyone starts on Device Default again (speed and pause carry over).
+""",
+"rest-3": r"""// Saved under a new key so everyone starts on Device Default again (speed and pause carry over).
 const oldVs = Object.assign({}, store.get('voiceV1'), store.get('voiceV2'));
 const vs = Object.assign({voice: '', rate: oldVs.rate || 0.9, gap: oldVs.gap || 0.5}, store.get('voice'));   // '' = Device Default
 let voices = [];
