@@ -1,13 +1,13 @@
-:root{--ck:__CK__;--star:__STAR__;color-scheme:light;--ink:#1E1E22;--muted:#6B6872;--line:#E6E3DD;--line2:#F0EEE9;--bg:#F6F5F2;--chip:#F1EFEA;--surface:#FFFFFF;--outer:#C8102E;--inner:#1E7B3A;--inner-deep:var(--inner);--outer-deep:var(--outer);--outer-ink:var(--outer);--subtitle-ink:var(--subtitle);--title:#C8102E;--subtitle:#1E7B3A}
+:root{--ck:__CK__;--star:__STAR__;color-scheme:light;--ink:var(--grey-13);--muted:var(--grey-43);--line:var(--grey-88b);--line2:var(--grey-93);--bg:var(--grey-96c);--chip:var(--grey-93b);--surface:var(--white);--outer:var(--red-42);--inner:var(--green-30);--inner-deep:var(--inner);--outer-deep:var(--outer);--outer-ink:var(--outer);--subtitle-ink:var(--subtitle);--title:var(--red-42);--subtitle:var(--green-30)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
 
 
-.banner{position:relative;max-width:820px;height:190px;margin:0 auto;border-radius:14px;overflow:hidden;border:2px solid var(--line);background:#fff}
+.banner{position:relative;max-width:820px;height:190px;margin:0 auto;border-radius:14px;overflow:hidden;border:2px solid var(--line);background:var(--white)}
 .banner .scene{position:absolute;inset:0;width:100%;height:100%}
-.banner .words{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-shadow:0 0 6px #fff,0 0 12px #fff,0 0 3px #fff}
+.banner .words{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-shadow:0 0 6px var(--white),0 0 12px var(--white),0 0 3px var(--white)}
 .banner h1{margin:0;font-family:Lora,Georgia,serif;font-size:42px;line-height:1;color:var(--title)}
 .banner .sub{font-family:Lora,Georgia,serif;font-size:24px;color:var(--subtitle-ink);font-weight:700}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 22px;background:#fff;border-bottom:1px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 22px;background:var(--white);border-bottom:1px solid var(--line)}
 .pick{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:8px}

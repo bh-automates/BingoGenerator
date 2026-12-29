@@ -3,12 +3,12 @@
 @media (orientation:landscape) and (max-height:520px){.stage .s-top .words{align-items:center}}
 /* the header scene: full strength, fading out at its right edge into the header (no hard block edge,
    no wash over it). Dark Mode draws the same scene as light grey lines on dark, with no colour. */
-.stage .s-top .scene.sl{-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent);mask-image:linear-gradient(90deg,#000 55%,transparent)}
+.stage .s-top .scene.sl{-webkit-mask-image:linear-gradient(90deg,var(--black) 55%,transparent);mask-image:linear-gradient(90deg,var(--black) 55%,transparent)}
 .stage .s-top::after{background:none}
 .stage.dark .s-top::after{background:none}
 .stage .s-top .scene.sl{filter:saturate(1.35) contrast(1.12)}
 .stage.dark .s-top .scene.sl{filter:none;opacity:.7}
-.stage.dark .s-top .scene.sl *{fill:none!important;stroke:#B9B7C2!important;stroke-width:1.1px!important;vector-effect:non-scaling-stroke}
+.stage.dark .s-top .scene.sl *{fill:none!important;stroke:var(--grey-74)!important;stroke-width:1.1px!important;vector-effect:non-scaling-stroke}
 .stage.dark .s-top .scene.sl [fill^="url(#sky"],.stage.dark .s-top .scene.sl defs *{stroke:none!important}   /* no box round the sky */
 /* Header on laptops and TVs: the title and the pills set the height (never less than 12% of the
    screen), so the pills never run into the red line on a short laptop screen. */

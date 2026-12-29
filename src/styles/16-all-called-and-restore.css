@@ -5,13 +5,13 @@
 .stage .s-bar.done #sUndo .ux{display:flex;flex-direction:column;align-items:center;line-height:1.1;min-width:0}
 #sUndo .ul{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #sUndo .usub{font-size:12px;font-weight:500;opacity:.85;margin-top:3px;white-space:nowrap}
-.stage .s-bar.done #sUndo{background:#1E7B3A;border-color:#1E7B3A;color:#fff}
-@media (hover:hover){.stage .s-bar.done #sUndo:hover{background:#196832;border-color:#196832}}
-.stage .s-bar.done #sUndo::after{background:rgba(255,255,255,.28)}
-.stage .s-bar.done #sNext{flex:0 0 auto;min-width:0;width:auto;align-self:stretch;padding:0 18px;font-size:16px;font-weight:600;background:var(--sface);border:1px solid var(--sline);color:#A3A3AB;box-shadow:none}
+.stage .s-bar.done #sUndo{background:var(--green-30);border-color:var(--green-30);color:var(--white)}
+@media (hover:hover){.stage .s-bar.done #sUndo:hover{background:var(--green-25);border-color:var(--green-25)}}
+.stage .s-bar.done #sUndo::after{background:var(--white-a28)}
+.stage .s-bar.done #sNext{flex:0 0 auto;min-width:0;width:auto;align-self:stretch;padding:0 18px;font-size:16px;font-weight:600;background:var(--sface);border:1px solid var(--sline);color:var(--grey-65);box-shadow:none}
 .stage .s-bar.done #sNext .nsub,.stage .s-bar.done #sNext .kh{display:none}
-.stage.dark .s-bar.done #sUndo{background:#2E9A4F;border-color:#2E9A4F}
-.stage.dark .s-bar.done #sNext{color:#5A5960;border-color:#26272D;background:#17181C}
+.stage.dark .s-bar.done #sUndo{background:var(--green-39);border-color:var(--green-39)}
+.stage.dark .s-bar.done #sNext{color:var(--grey-36);border-color:var(--grey-16);background:var(--grey-10c)}
 @media (max-width:600px),(max-height:520px){.stage .s-bar.done #sNext{padding:0 12px;font-size:15px}}
 @media (orientation:landscape) and (max-height:520px){.stage .s-bar.done #sUndo{padding-top:3px;padding-bottom:3px}#sUndo .usub{font-size:11px;margin-top:1px}}   /* same fit as Call Next's two lines in 44px */
 /* Start screen: an old game was set aside (freshIfOld); Restore brings it back */

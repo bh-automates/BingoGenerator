@@ -5,7 +5,7 @@
 .stage:not(.status-on) .s-side{position:absolute;z-index:3;top:calc(var(--stop,80px) + 10px);right:3vw;margin:0;padding:0;
   background:none;border:0;box-shadow:none;overflow:visible;grid-row:auto;grid-column:auto}
 .stage:not(.status-on) .s-side > :not(.s-tabs),.stage:not(.status-on) .s-tabs .s-seg{display:none!important}
-.stage:not(.status-on) .s-tabs .eye{box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.stage:not(.status-on) .s-tabs .eye{box-shadow:0 2px 8px var(--black-a08)}
 @media (orientation:landscape){
   .stage:not(.status-on){grid-template-columns:minmax(0,1fr)}
   .stage:not(.status-on) .s-now{padding-right:3vw}

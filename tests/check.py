@@ -121,6 +121,125 @@ def source_list():
     return bad
 
 
+COLOUR_TABLE = "styles/00-colours.css"
+# CSS's own colour words (transparent and currentColor are not colours, so they are not here)
+COLOUR_WORDS = ("aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown "
+                "burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan "
+                "darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid "
+                "darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet "
+                "deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro "
+                "ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki "
+                "lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow "
+                "lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray "
+                "lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine "
+                "mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise "
+                "mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab "
+                "orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru "
+                "pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen "
+                "seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle "
+                "tomato turquoise violet wheat white whitesmoke yellow yellowgreen")
+A_COLOUR = re.compile(r"#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\([^)]*\)|(?<![-\w#.])(?:%s)(?![-\w(])"
+                      % COLOUR_WORDS.replace(" ", "|"), re.I)
+A_ROW = re.compile(r"#([0-9A-Fa-f]{2})([0-9A-Fa-f]{2})([0-9A-Fa-f]{2})|rgba\((\d+),(\d+),(\d+),(0|1|0?\.\d+)\)")
+
+
+def no_comments(css):
+    """A style file with its comments blanked out (same length, same line breaks)."""
+    return re.sub(r"/\*.*?\*/", lambda m: re.sub(r"[^\n]", " ", m.group(0)), css, flags=re.S)
+
+
+def values_only(css):
+    """A style file with everything blanked out except the values of its declarations (what comes
+    after "property:"), which is the only place a colour can be written. Comments, quoted text
+    and url(...) are blanked too. Same length and line breaks as the file."""
+    css = re.sub(r"\"[^\"\n]*\"|'[^'\n]*'|url\([^)]*\)", lambda m: " " * len(m.group(0)), no_comments(css))
+    out, holds_properties, in_value, head_from = [], [], False, 0
+    for i, ch in enumerate(css):
+        keep = False
+        if ch == "{":
+            head = css[head_from:i].strip()
+            holds_properties.append(not head.startswith("@") or head.startswith(("@font-face", "@page")))
+        elif ch == "}" and holds_properties:
+            holds_properties.pop()
+        elif ch == ":" and holds_properties and holds_properties[-1] and not in_value:
+            in_value = True
+            ch = " "
+        elif in_value and ch != ";":
+            keep = True
+        if ch in "{};":
+            in_value, head_from = False, i + 1
+        out.append(ch if keep or ch == "\n" else " ")
+    return "".join(out)
+
+
+def written_colours(css):
+    """[(line number, colour)] for every colour a style file writes itself."""
+    values = values_only(css)
+    return [(values.count("\n", 0, m.start()) + 1, m.group(0)) for m in A_COLOUR.finditer(values)]
+
+
+# The colour check checked: (a style line, how many colours it writes itself).
+COLOUR_CASES = [
+    (".a{color:#123456}", 1), (".a{color:#FFF;background:#aabbccdd}", 2), (".a{color:white}", 1), (".a{color:WHITE}", 1),
+    (".a{box-shadow:0 1px 2px rgba(0,0,0,.3)}", 1), (".a{color:RGBA(0, 0, 0, .33)}", 1), (".a{color:hsl(0,100%,50%)}", 1),
+    (".a{color:oklch(60% .1 20)}", 1), (".a{color:red}", 1), (".a{border:1px solid navy}", 1), (".a{--token:#fff}", 1),
+    (".a{background:linear-gradient(white 10%,var(--black))}", 1), (".a{color:color-mix(in srgb,var(--x) 78%,black)}", 1),
+    ("@media (max-width:600px){.a{color:gold}}", 1), ("@keyframes k{from{color:#000}to{color:var(--white)}}", 1),
+    ("#fed,#bad{color:var(--white)}", 0), ("/* #fff white red */\n.a{color:var(--grey-13)}", 0),
+    (".white{white-space:nowrap}", 0), (".a{content:\"black or white #123\"}", 0), (".a{mask:url(#abc)}", 0),
+    (".a{color:transparent;fill:currentColor}", 0), (".a{font-family:\"Arial Black\",sans-serif}", 0),
+    (".a{background:var(--black-a18);color:var(--red-42)}", 0), ("a:hover{color:var(--white)}", 0),
+    ("@media (max-width:600px){.a:not(.red){color:var(--white)}}", 0), (".a{background:color-mix(in srgb,var(--c) 11%,var(--white))}", 0),
+]
+
+
+def colour_table():
+    """Colours are written once, in the colour table (src/styles/00-colours.css). Fails when
+      * a style file writes a colour itself (hex, rgb(), hsl() and the like, or a colour word);
+      * a row of the table isn't written as #RRGGBB or rgba(r,g,b,a), two rows hold the same colour,
+        or a row isn't used by any style;
+      * a style asks for var(--name) and nothing sets that name (a style file, or the script or
+        markup, which set a theme's colours and a few sizes).
+    It covers the style files only: the script and markup still write a few colours of their own."""
+    bad = [f"the colour check itself is wrong about {line!r}: found {len(written_colours(line))} colour(s), should be {want}"
+           for line, want in COLOUR_CASES if len(written_colours(line)) != want]
+    styles = {rel: source.read(rel) for rel in source.listed() if rel.startswith("styles/")}
+    if COLOUR_TABLE not in styles:
+        return bad + [f"src/{COLOUR_TABLE} (the colour table) isn't in src/order.txt"]
+    rows, seen = [], {}
+    for n, line in enumerate(no_comments(styles[COLOUR_TABLE]).split("\n"), 1):
+        for name, value in re.findall(r"(--[\w-]+)\s*:\s*([^;}]*)", line):
+            rows.append(name)
+            m = A_ROW.fullmatch(value.strip())
+            if not m:
+                bad.append(f"src/{COLOUR_TABLE}:{n}: {name} is {value.strip() or 'empty'}; write a row as #RRGGBB or rgba(r,g,b,a)")
+                continue
+            colour = (tuple(int(x, 16) for x in m.groups()[:3]) + (1.0,) if m.group(1)
+                      else tuple(int(x) for x in m.groups()[3:6]) + (float(m.group(7)),))
+            if colour in seen:
+                bad.append(f"src/{COLOUR_TABLE}:{n}: {name} is the same colour as {seen[colour]}; keep one row")
+            seen.setdefault(colour, name)
+            if rows.count(name) > 1:
+                bad.append(f"src/{COLOUR_TABLE}:{n}: there is already a row named {name}")
+    asked, made = {}, set(rows)
+    for rel, css in styles.items():
+        for n, line in enumerate(no_comments(css).split("\n"), 1):
+            for name in re.findall(r"var\(\s*(--[\w-]+)", line):
+                asked.setdefault(name, f"src/{rel}:{n}")
+            if rel != COLOUR_TABLE:
+                made.update(re.findall(r"(?:^|[;{\s])(--[\w-]+)\s*:", line))
+        if rel != COLOUR_TABLE:
+            bad += [f"src/{rel}:{n} writes the colour {colour} itself: use its name from the colour table "
+                    f"(src/{COLOUR_TABLE}), or add a row there" for n, colour in written_colours(css)]
+    for rel in source.listed():                              # names the script or the markup sets
+        if not rel.startswith("styles/"):
+            made.update(re.findall(r"(--[a-z][\w-]*)\s*:|setProperty\(\s*['\"](--[\w-]+)", source.read(rel)))
+    made = {n for pair in made for n in (pair if isinstance(pair, tuple) else (pair,)) if n}
+    bad += [f"src/{COLOUR_TABLE}: {name} isn't used by any style: take the row out" for name in sorted(set(rows) - set(asked))]
+    bad += [f"{where} asks for var({name}), which nothing sets" for name, where in sorted(asked.items()) if name not in made]
+    return bad
+
+
 def js_syntax():
     """The caller page's scripts parse (a syntax error otherwise shows up as every browser test timing out)."""
     page = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
@@ -234,6 +353,10 @@ def main():
     bad = py39()
     if bad:
         print("FAIL python 3.9:\n  " + "\n  ".join(bad))
+        sys.exit(1)
+    bad = colour_table()
+    if bad:
+        print("FAIL colours:\n  " + "\n  ".join(bad[:30]))
         sys.exit(1)
     rc, out = run([sys.executable, "generate.py", "index"])
     if rc:

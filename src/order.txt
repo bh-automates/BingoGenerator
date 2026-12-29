@@ -9,6 +9,7 @@
 markup/head.html
 
 # Styles
+styles/00-colours.css
 styles/01-base.css
 styles/02-game-setup-gallery.css
 styles/03-buttons-and-small-parts.css

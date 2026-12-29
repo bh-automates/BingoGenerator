@@ -2,7 +2,7 @@
 body.player{background:var(--bg)}
 .p-top .btn{min-height:44px}
 .p-top .p-win{font-size:13px}
-.pc-cell.on{background:color-mix(in srgb,var(--c) 15%,white)}
+.pc-cell.on{background:color-mix(in srgb,var(--c) 15%,var(--white))}
 .pc-cell.on::before{content:none}
 .pc-cell.on::after{right:auto;top:auto;inset:10%;width:auto;height:auto;background:var(--c);opacity:.22;z-index:0}
 .pc-cell svg,.pc-cell .pc-nm{position:relative;z-index:1}
@@ -27,7 +27,7 @@ body.player{background:var(--bg)}
 /* key hints in Controls: after each setting's name, and on its buttons (hidden on touch screens, see .kh) */
 .srow .sname .kh{margin-left:8px;vertical-align:2px}
 .stage.dark .kh{border-color:var(--sline);color:var(--smuted)}
-.stage.dark .btn.primary .kh{border-color:rgba(255,255,255,.45);color:#fff}   /* on the green button: as in light */
+.stage.dark .btn.primary .kh{border-color:var(--white-a45);color:var(--white)}   /* on the green button: as in light */
 .s-drawer .gbtns .btn{white-space:nowrap}
 @media (max-height:520px){.s-card.bingo .s-bigb{font-size:40px}.s-card.bingo #sCardT{font-size:16px;margin:4px 0}}
 
