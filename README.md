@@ -60,7 +60,7 @@ python3 generate.py new-theme easter --name "Easter"      # start a new theme pa
 ## How it's organized
 
 ```
-generate.py            command line: list / build / export / new-theme / caller / index
+generate.py            command line only: list / build / export / new-theme / caller / index / status
 index.html             the online caller (library of every saved set) - installable app
 manifest.webmanifest, sw.js, app/   install-as-app files (icon, offline support)
 tour.html, tour/       How It Works page and its pictures (hand-written; linked from Game Setup)
@@ -88,6 +88,14 @@ engine/                generic - knows nothing about any theme
   pages.py             HTML/CSS layouts (landscape, portrait, legend)
   pdf.py               headless Chrome -> PDF
   fonts.py             the fonts table: one row per face in fonts/
+  build_set.py         makes a set: settings -> plan and cards -> sheets, game.json, caller.html
+  card_record.py       cards.json, the record of a saved set's printed cards
+  library_index.py     `index`: library/index.json, the svg files, every set's built files, index.html
+  app_files.py         install-as-app files: icons, manifest, and sw.js from offline_worker.js
+  offline_worker.js    the offline worker's script
+  built_files.py       the one way a built file is written (and what `status` compares)
+  version.py           the app version and the Source line
+  skill_zip.py, export_zip.py, new_theme.py   the skill zip, `export`, `new-theme`
 library/
   christmas/           a theme pack
     theme.json         name, text, colors, drawing-style notes, scenes, presets

@@ -42,7 +42,7 @@ Read this before touching the planner, seeds, `game_data()`, `pages.py`, saved b
   fast check parses every Python file as 3.9 and flags nested same-quote f-strings; it can't see
   `int | None` annotations (3.10+), so don't use them.
 - The page must work offline from a single file: no new network dependencies beyond Google Fonts.
-- `sw.js` (made by `generate.py`'s `SERVICE_WORKER`) must fetch pages with `cache: 'no-cache'`:
+- `sw.js` (made from `engine/offline_worker.js`) must fetch pages with `cache: 'no-cache'`:
   GitHub Pages serves everything with `max-age=600`, so otherwise a refresh shows the old version
   for 10 minutes after a merge. Keep the offline and slow-network fallback; `tests/sw_check.js`
   covers it. Tell the owner the new **app version** (Game Setup → Source) so they can confirm a
@@ -53,7 +53,7 @@ Read this before touching the planner, seeds, `game_data()`, `pages.py`, saved b
 
 `index.html`, every `caller.html` and `game.json`, `library/index.json`, `library/*/svg/`, `sw.js`,
 `manifest.webmanifest` and `skill/*.zip` are made by `python3 generate.py index` (the checks run it).
-Every one but the app's PNG icons is written through `put()` in `generate.py`: only when its
+Every one but the app's PNG icons is written through `put()` in `engine/built_files.py`: only when its
 content changed, and a caller page that differs only in its "library updated" date keeps the saved page. So the same source
 builds the same files on any day; keep it that way (no clock, no machine-dependent bytes).
 `python3 generate.py status` lists built files that no longer match the source, without writing.

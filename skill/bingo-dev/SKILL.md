@@ -44,7 +44,11 @@ loosen a check to make it pass.
   thing the browser remembers: key, default, test).
 - `engine/pages.py` print layouts · `planner.py` columns and cards · `svgkit.py`, `theme.py`
   drawing (`Theme.look()` = theme colors + the building preset's `look`, set by `use_preset()` in
-  `generate.resolve()`) · `qr.js` QR codes · `pdf.py` printing · `generate.py` the CLI.
+  `resolve()` in `build_set.py`) · `qr.js` QR codes · `pdf.py` printing.
+- `generate.py`: the command line only. Each command's work is in `engine/`: `build_set.py` (make a
+  set, `DEFAULTS`), `card_record.py` (`cards.json`), `library_index.py` (`index`), `app_files.py` +
+  `offline_worker.js` (icons, manifest, `sw.js`), `built_files.py` (`put()`, `status`), `version.py`
+  (app version), `skill_zip.py`, `export_zip.py`, `new_theme.py`.
 - `library/<theme>/`: `theme.json`, `icons.py`, `scenes.py`, `generations/<set>/`. `library/featured.json`: the
   first-visit game by month.
 - `tour.html` + `tour/`: the How It Works page (hand-written, linked from Game Setup, saved offline once opened).
@@ -158,7 +162,7 @@ loosen a check to make it pass.
 | Read-aloud or Voice list | `say`, `fillVoices`, `deviceVoice` (`src/7-shell/read-aloud.js`), lists in `src/3-tables/voices.js` | input-and-sound | FAST + `voices` |
 | Printed sheets (Ask first) | `pages.py` | data-and-print | FULL + `generate.py build --theme christmas --sample`; snapshot shows which pages changed |
 | New theme, pictures or facts | `library/<theme>/` (picture-bingo-generator skill, CONTRIBUTING) | data-and-print (Content) | FAST |
-| Offline worker | `generate.py` `SERVICE_WORKER` | data-and-print | FULL (runs `sw`) |
+| Offline worker | `engine/offline_worker.js` | data-and-print | FULL (runs `sw`) |
 | Refactor or cleanup, output unchanged | anywhere | tests (snapshot) | FULL + snapshot compare; a move with no rewrite also compares the built `index.html` and every `caller.html` with main's, byte for byte apart from the app version |
 
 ## Limits: say these, don't hide them

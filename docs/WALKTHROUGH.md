@@ -112,7 +112,7 @@ I["Candle"] = f'''
 **Categories per column**, `category_columns(categories, per_letter)`: when the
 preset has `categories` (`Theme.categories()` reads them), the plan is simply the
 first `per_letter` of each category in listed order (B 1–8, I 16–23 … for 8 per
-letter), and `fix_letters` / `alpha` don't apply. `generate.plan()` picks between
+letter), and `fix_letters` / `alpha` don't apply. `plan()` in `engine/build_set.py` picks between
 the two. Category names print under each letter on the caller's sheets and travel
 in `game.json` → `categories`. They're part of the preset, not a saved setting, so
 a saved set rebuilds from its preset like its picture list does.
@@ -198,7 +198,7 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   works out the link from where it's opened. Inside the repo (`file:`, `*.github.io`,
   localhost) it uses a path relative to the page. Anywhere else it uses
   `<repo>/raw/main/<path>`. The folder link is `<repo>/tree/main/<folder>`.
-- **Source line:** `generate.py` reads `bingo.json` (or else the git remote; see `repo_source()`) and
+- **Source line:** the build reads `bingo.json` (or else the git remote; see `repo_source()` in `engine/version.py`) and
   stores the repo link and the day the page last changed in the page, so anyone holding a
   copy can tell where it came from.
 - **Header scenes** go inside a centered banner. **New game** advances
@@ -285,7 +285,7 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   - zips `skill/picture-bingo-generator/` into `skill/picture-bingo-generator.zip`,
     ready to upload to Claude.
 
-  Every one of those files goes through `put()` in `generate.py`, which writes
+  Every one of those files goes through `put()` in `engine/built_files.py`, which writes
   a file only when its content changed. A caller page carries the day it was
   built ("library updated ..." in Game Setup); when a rebuilt page differs
   from the saved one only in that date, `put()` keeps the saved page, so the
@@ -642,7 +642,7 @@ recreates the printed set. Change `card_seed` to get a fresh set.
 - **Which game opens** (library page): `?theme=` a set id, `slug/preset` or `slug` (`linkGame()`: the exact
   set, else that theme's set last used here if it fits, else its biggest; an unknown style still opens the
   theme), then `bingo-caller:last`, then `DATA.featured`: `by_month[month]`
-  or `otherwise`, set ids resolved at build time by `generate.py` `resolve_featured()` / `pick_featured()`
+  or `otherwise`, set ids resolved at build time by `resolve_featured()` / `pick_featured()` in `engine/library_index.py`
   from `library/featured.json` (a theme or theme/preset; the biggest matching set). `?theme` is removed from
   the address after it's used. The month's automatic game sets `autoPick`, so `load()` doesn't save it as
   `bingo-caller:last` (or `themeSet`); a choice, a link, or `save()` with at least one call does. **Copy Link
@@ -709,7 +709,7 @@ token or a button kind changes every screen.
   drawn as inline SVG in the text colour, instead of emoji. Emoji draw
   differently on every device, and some show them as empty boxes.
 
-### Installable app (`generate.py write_app_files`)
+### Installable app (`engine/app_files.py`, `engine/offline_worker.js`)
 
 The library caller (`index.html`) works as an installable web app:
 - **`manifest.webmanifest`:** gives it a name, colours and icons, so browsers
@@ -732,7 +732,7 @@ The library caller (`index.html`) works as an installable web app:
   Its cache name includes a hash of `index.html`, so every rebuild replaces
   the old cache. `tests/sw_check.js` runs it in Node with a fake network and
   cache (fresh pages, offline, a stalled network, redirects).
-- **App version:** `app_version()` in `generate.py` hashes `engine/caller.py`,
+- **App version:** `app_version()` in `engine/version.py` hashes `engine/caller.py`,
   `engine/qr.js` and the joined page source (`src/`, in `src/order.txt`'s order)
   into a 7-character id, shown in Game Setup's Source line
   ("app version ada1da4"). It changes only when the app's code changes, so you
