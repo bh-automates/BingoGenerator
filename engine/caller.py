@@ -21,7 +21,7 @@ import json
 import os
 import urllib.parse
 
-from . import source
+from .source import join as join_page
 from .planner import LETTERS, card_rows
 
 # UI icons: 24x24 line icons (stroke = currentColor), so they match the text
@@ -240,4 +240,4 @@ PWA_HEAD = ('<link rel="manifest" href="manifest.webmanifest">\n<meta name="them
 
 # The page itself (styles, markup and script) is in src/, one folder per stage. src/order.txt
 # lists its files in the order they are joined; the placeholders above are filled in after that.
-TEMPLATE = source.join()
+TEMPLATE = join_page()

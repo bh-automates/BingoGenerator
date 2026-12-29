@@ -38,6 +38,7 @@ markup/game-setup.html
 # The script
 markup/script-start.html
 3-tables/built-in-data.js
+3-tables/wins-and-views.js
 3-tables/saved.js
 7-shell/store.js
 3-tables/colours.js

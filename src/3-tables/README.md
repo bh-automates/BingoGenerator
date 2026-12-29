@@ -9,7 +9,8 @@ in a table here (or in `WIN_PATTERNS` in `engine/caller.py`, which the build cop
 
 | File | Holds |
 | --- | --- |
-| `built-in-data.js` | The QR code maker, `DATA` (games and pictures), `IC` icons, `WINS`, `VIEWS`, and the helpers `$` and `ic` |
+| `built-in-data.js` | What the build fills in: the QR code maker, `DATA` (games and pictures), `IC` icons; also the helpers `$` and `ic` |
+| `wins-and-views.js` | `WINS` (the win patterns, copied from `WIN_PATTERNS`) and `VIEWS` (the tabs, in order) |
 | `saved.js` | `SAVED`: one row per thing the browser remembers (key, default, test). Never rename a key |
 | `colours.js` | Letter colour for small text, `TEXT_MIN` and `deepen()` (readable theme colours); also `esc()` |
 | `voices.js` | `SPOKEN` letters, `RECOMMENDED` and `HIDDEN` voices |

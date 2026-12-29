@@ -1,7 +1,8 @@
 # markup
 
-The page's HTML, top to bottom. `{{i:name}}` is an icon and `__WIN_TILES__` the Win With tiles;
-`engine/caller.py` fills both in.
+The page's HTML, top to bottom. `engine/caller.py` fills in the placeholders: an icon (`i:name`
+inside double curly braces), `__WIN_TILES__` (the Win With tiles), and `__TITLE__` and `__HEAD__`
+in `head.html`.
 
 - Reads: nothing.
 - Writes: the elements the script finds by id (`$('sNext')` ...). Before renaming an id or class,

@@ -74,6 +74,10 @@ It renders every saved set's card sheets and caller's sheets (HTML and the print
 pictures) and the caller app (library page, one per-set page, a player card) in fixed states with
 seeded calls, then compares pixel for pixel; changed pictures get a red overlay in `after/_diff/`.
 The app version in Game Setup is blanked, since it changes with every code change. About 2 minutes.
+The build date beside it ("library updated") is not blanked, and a page whose version changed is
+stamped with today's date by this computer's clock: if the only differences are that line on the
+setup pictures, capture again with main's date (GitHub stamps in UTC: `TZ=UTC python3 tests/snapshot.py capture ...`
+after `git checkout -- index.html 'library/*/generations/*/caller.html'`).
 
 A move with no rewrite (files moved between or within `src/` folders) can be held to more: build
 main and the branch (`python3 generate.py index`) and compare `index.html` and every `caller.html`

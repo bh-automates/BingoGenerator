@@ -623,7 +623,7 @@ def cmd_export(args):
         for folder in ("fonts", "src"):
             for base, dirs, names in os.walk(os.path.join(ROOT, folder)):
                 dirs.sort()
-                for f in sorted(names):
+                for f in sorted(n for n in names if not n.startswith(".") and not n.endswith("~")):
                     add(os.path.join(base, f), os.path.relpath(os.path.join(base, f), ROOT))
         for f in ("theme.json", "icons.py", "scenes.py"):
             if os.path.isfile(os.path.join(theme.dir, f)):
