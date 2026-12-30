@@ -56,3 +56,14 @@
 @supports (text-box: trim-both cap alphabetic){
   .stage .s-top h1,.stage .s-top .ttl span,.stage .s-hcount .pt{text-box:trim-both cap alphabetic}
 }
+/* Phones: the bingo banner shows in the top bar, over the title and pills, so it never covers the picture
+   just called (it used to sit on it for its 6 seconds). It stops short of the buttons and is solid, since
+   the title would show through. Tablets, laptops and TVs keep the see-through banner under the bar. */
+@media (orientation:portrait) and (max-width:520px){
+  body.presenting .toast{top:6px;left:8px;right:calc(2vw + 104px);max-width:none;box-sizing:border-box;min-height:calc(clamp(64px,9vh,120px) - 12px);background:var(--outer-deep);transform:translateY(calc(-100% - 30px))}
+  body.presenting .toast.show{transform:none}
+}
+@media (orientation:landscape) and (max-height:520px){
+  body.presenting .toast{top:5px;left:8px;right:calc(var(--toolsw,148px) + 2vw + 8px);max-width:none;box-sizing:border-box;min-height:40px;background:var(--outer-deep);transform:translateY(calc(-100% - 30px))}
+  body.presenting .toast.show{transform:none}
+}

@@ -384,8 +384,8 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   At 700 px wide or less the bar's buttons tighten; at 600 px or less
   (`TINY_LAND`) Call Next's text is 15px and the words are just the seconds
   ("6s", only while the panel shows), so the smallest phones (568 px) still fit.
-- **Top bar, phone on its side:** `fitTop()` sets `--toolsw` to the buttons'
-  width (the title row stops just before them) and, when the title, subtitle
+- **Top bar, phone on its side:** `fitTop()` sets `--toolsw` (on `#stage`) to the buttons'
+  width (the title row and the phone bingo banner stop just before them) and, when the title, subtitle
   and pills still don't reach no further than 8 px before the buttons, shrinks
   the title and subtitle together (down to 14 px). It measures with the widest
   pills the game can show ("40 / 40 called" and a bingo pill for every card),
@@ -572,8 +572,11 @@ recreates the printed set. Change `card_seed` to get a fresh set.
   than "Call Next", so the button is no wider than without it (a phone on its
   side has no room to spare). Space and N ignore key repeat, so holding Space
   calls once.
-- **Pop-ups:** the BINGO banner (`.toast`) is see-through and ignores taps; it
-  sits top left under the top bar (`--stop`, set on `body`). There is no
+- **Pop-ups:** the BINGO banner (`.toast`) ignores taps. On tablets, laptops and TVs it is
+  see-through and sits top left under the top bar (`--stop`, set on `body`). On phones (upright
+  up to 520 px wide, or on its side up to 520 px tall) it is solid and sits inside the top bar,
+  over the title and pills and short of the buttons, so it never covers the picture just called
+  or the Controls menu (`15-header-polish.css`; `phone_touch` checks it). There is no
   "Called" note any more (the recent-calls column shows what was called).
 - **Card bingo map:** `cardView(no)` builds one card's map and verdict;
   `showStageCard()` shows it in the `#sCard` pop-up (from the Cards or Winners
@@ -719,7 +722,15 @@ token or a button kind changes every screen.
   `#17301F`), the same in every theme.
 - **Faint checks:** called squares (master board, Called board, card maps,
   player cards) get their letter's tint plus a large check at 22% opacity
-  behind the picture, a CSS mask (`--ck`) in the letter's color. The card
+  behind the picture, a CSS mask (`--ck`) in the letter's color.
+- **Master board, called and not called:** one rule on every screen and in both modes
+  (`08-design-presenter.css`; `board_look` checks it). A called square has a 2px ring in its
+  letter's colour (`--ring`); a picture not called yet is at 50% with its colour kept. On the
+  board with names the latest call's ring is 4px (`.t.last`). Board pictures without names are
+  small (about 27px), so their outline is drawn at 4.2 instead of 2.5. In Dark Mode a called
+  picture gets a pale sticker edge from an SVG filter in the page (`#stickerEdge`,
+  `#stickerEdgeWide` in `caller-call-area.html`), because the drawings' dark outline sinks into
+  a dark tile; if a browser can't draw the filter the picture simply shows without the edge. The card
   grid's star is a mask too (`--star`).
 - **Icons:** buttons use small line icons (`UI_ICONS` in `engine/caller.py`)
   drawn as inline SVG in the text colour, instead of emoji. Emoji draw

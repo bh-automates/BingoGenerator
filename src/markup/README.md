@@ -15,7 +15,7 @@ in `head.html`.
 | `body-start.html` | Closes the styles, opens the page body |
 | `player-card.html` | A player's card on their phone: card buttons, Card Options, Choose Your Card |
 | `caller-top-bar-and-controls.html` | The caller screen opens (`#stage`): top bar, Controls (Call Settings, Game Settings) |
-| `caller-call-area.html` | The call, recent calls, tabs panel, picture tip, card pop-up, bottom bar |
+| `caller-call-area.html` | The Dark Mode sticker-edge filters, then the call, recent calls, tabs panel, picture tip, card pop-up, bottom bar |
 | `pop-ups.html` | Notes, keyboard list, Clear the Boards?, the big QR |
 | `game-setup.html` | Game Setup (three panels); closes the caller screen |
 | `script-start.html` | Opens the script |
