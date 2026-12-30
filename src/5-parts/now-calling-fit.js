@@ -24,7 +24,7 @@ function fitTop() {
   h.style.fontSize = ''; if (sp) sp.style.fontSize = '';
   if (!SHORT_LAND.matches) return;
   const tools = document.querySelector('.stage .s-tools');   // the row stops where the buttons start
-  if (tools) document.querySelector('.stage .s-top').style.setProperty('--toolsw', tools.offsetWidth + 'px');
+  if (tools) $('stage').style.setProperty('--toolsw', tools.offsetWidth + 'px');   // on the stage: the top bar's words and the phone bingo banner both read it
   const pills = $('sCountTop'), was = pills.innerHTML;
   if (G) pills.innerHTML = '<span class="pill"><span class="pt">' + ALL.length + ' / ' + ALL.length + ' called</span></span><span class="pill red">' + ic('trophy') + '<span class="pt">' + G.cards.length + ' bingos</span></span>';
   const room = () => (tools ? tools.getBoundingClientRect().left : w.getBoundingClientRect().right) - 8;

@@ -122,6 +122,12 @@ loosen a check to make it pass.
 - Phones first: nothing needs hover or a keyboard; icons without labels at ≤1100 px wide.
 - Called items use their letter's tint and the faint check; one primary button per screen; Game
   Setup uses its one type scale.
+- Master board: called squares are ringed in their letter's colour, uncalled pictures are at 50%
+  with colour kept, the same on phone and laptop, light and Dark (`board_look`). Don't give one
+  screen or mode its own rule.
+- Phone tap sizes: 44px upright; on its side the tabs row stops at 36px, because 38 flips the
+  75-ball board's layout (`board_fit`, `phone_touch`).
+- The bingo banner on phones lives in the top bar, never over the picture or Controls.
 - Line up with existing edges and centre lines, measured in a test.
 
 **Caller screen** (`references/caller-screen.md`)

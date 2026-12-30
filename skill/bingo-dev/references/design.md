@@ -43,11 +43,21 @@ These came from many rounds of revisions. Apply them to new features without bei
 - **Destructive actions take two taps.** No key skips the confirm.
 - **Never take over unasked:** no automatic full screen, interrupting pop-ups off by default, and
   nothing read aloud but the call.
-- **Phones first:** nothing needs hover or a keyboard, and tap targets are comfortably finger-sized.
+- **Phones first:** nothing needs hover or a keyboard, and tap targets are comfortably finger-sized:
+  44px for the tabs, the eye and the top buttons on an upright phone. On its side the tabs row is
+  36px, the most it can take before the 75-ball board's layout flips (`board_fit`).
+- **The bingo banner never covers the picture just called.** On phones it shows inside the top
+  bar for its six seconds (solid, over the title and pills, short of the buttons); on bigger
+  screens it stays see-through under the bar, beside the picture.
   Laptops and TVs get the extras (names on the board, key hints) where there's room.
 - **Labels by width:** icons only on phones and screens 1100 px wide or less; icon and label above.
 - **The letter's color carries meaning:** called items use their letter's tint the same way
-  everywhere (Master, Called, recent calls, card maps), with the faint check. Player cards are the
+  everywhere (Master, Called, recent calls, card maps), with the faint check. On the Master board
+  the owner also asked for a ring in the letter's colour on every called square and uncalled
+  pictures at 50% with their colour kept, one rule for phone and laptop, light and Dark, so called
+  squares stand out without making uncalled ones hard to tell apart (`board_look` checks it); the
+  latest call's ring is thicker on the board with names. In Dark Mode only called pictures get the
+  pale sticker edge: an edge on every picture made called squares harder to spot. Player cards are the
   exception the owner asked for: a marked square there gets a strong tint (42%), a 3px border in
   the letter's color and the check at .4, so it reads at a glance on a phone.
 - **A picked Win With pattern is green in every theme** (green border and pattern on light green;

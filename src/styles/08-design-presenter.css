@@ -60,20 +60,27 @@ button.s-qr{position:relative;border:1px solid var(--sline);box-shadow:none;padd
 .s-seg{border:0;background:var(--schip);border-radius:10px;padding:3px;gap:2px;min-width:0;flex:0 1 auto}
 .s-seg button,.s-seg button + button{border:0;border-radius:8px;background:transparent;color:var(--smuted);min-height:34px;padding:6px 14px}
 .s-seg button[aria-pressed=true]{background:var(--sface);color:var(--sink);box-shadow:0 1px 3px var(--black-a12)}
+/* the ring is drawn inside the tab: .s-seg clips anything outside it, and the selected tab's own shadow used to replace it */
+.s-seg button:focus-visible{box-shadow:inset 0 0 0 2.5px var(--blue-41)}
 .s-tabs .eye{flex:0 0 auto;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--sline);border-radius:10px;background:var(--sface);color:var(--sink);cursor:pointer;padding:0}
 .s-tabs .eye .i{width:18px;height:18px}
+.s-defs{position:absolute}
 .s-tabs .eye[aria-pressed=false]{background:var(--schip);color:var(--smuted)}
 .s-tabs .eye:focus-visible{outline:none;box-shadow:0 0 0 3px var(--white),0 0 0 5px var(--blue-41)}
+@media (orientation:portrait){.s-seg button,.s-seg button + button{min-height:44px}.s-tabs .eye{width:44px;height:44px}}   /* finger-sized on upright phones and tablets */
 .stage:not(.status-on) .s-side{background:transparent;border-color:transparent}
 .s-cg div{border:1px solid var(--sline);background:var(--sface);color:var(--sink);border-radius:8px}
 .s-wl li{background:var(--schip);color:var(--sink)}
 /* Called board: faint check watermark, uncalled faded */
-.s-mb .t{background:var(--sface);border-color:var(--sline)}
+/* One rule for every screen and both modes (owner's call, December 2026): a called square is ringed
+   in its letter's colour, an uncalled picture is at half strength with its colour kept. */
+.s-mb .t{background:var(--sface);border-color:var(--sline);--ring:color-mix(in srgb,var(--c) 78%,var(--sface));--ring-last:var(--c)}
 .s-mb .t svg{position:relative;z-index:1}
-.s-mb .t.on{background:color-mix(in srgb,var(--c) 15%,var(--sface));border-color:transparent}
+.s-mb:not(.named) .t svg.ico > g{stroke-width:4.2}   /* small board pictures (about 27px): the 2.5 outline would be a hairline */
+.s-mb .t.on{background:color-mix(in srgb,var(--c) 15%,var(--sface));border-color:transparent;box-shadow:inset 0 0 0 2px var(--ring)}
 .s-mb .t.on::before{content:none}
 .s-mb .t.on::after{content:"";position:absolute;inset:8%;right:8%;bottom:8%;width:auto;height:auto;z-index:0;background:var(--c);opacity:.22;-webkit-mask:var(--ck) center/contain no-repeat;mask:var(--ck) center/contain no-repeat}
-.s-mb .t:not(.on) svg{opacity:.35;filter:grayscale(.6)}
+.s-mb .t:not(.on) svg{opacity:.5;filter:none}
 /* bottom controls */
 .stage .s-bar{background:transparent;border-top:0}
 .stage .s-bar .btn.primary{min-height:60px;border-radius:14px;font-size:20px;min-width:260px}
@@ -135,9 +142,14 @@ button.s-qr{position:relative;border:1px solid var(--sline);box-shadow:none;padd
 .stage.dark .s-wait,.stage.dark .s-call{color:var(--sink)}
 .stage.dark .s-halo{background:radial-gradient(circle,color-mix(in srgb,var(--c) 26%,transparent) 0 62%,transparent 63%)}
 .stage.dark .s-qr{box-shadow:none}
+.stage.dark .s-mb .t{--ring:color-mix(in srgb,var(--c) 70%,var(--white));--ring-last:var(--ring)}
 .stage.dark .s-mb .t.on{background:color-mix(in srgb,var(--c) 30%,var(--grey-12))}
+/* Dark: a called picture gets a pale sticker edge (the filters are in caller-call-area.html), because
+   the drawings' dark outline sinks into a dark tile. Uncalled pictures stay plain. */
+.stage.dark .s-mb .t.on svg{filter:url(#stickerEdge)}
+.stage.dark .s-mb.named .t.on svg{filter:url(#stickerEdgeWide)}
+#stickerEdge feFlood,#stickerEdgeWide feFlood{flood-color:var(--grey-95b)}
 .stage.dark .s-mb .t.on::after{opacity:.35}
-.stage.dark .s-mb .t:not(.on) svg{opacity:.5}
 .stage.dark .s-cg div.win{background:var(--outer-deep);border-color:var(--outer-deep);color:var(--white)}
 .stage.dark .s-wl .callno{color:var(--smuted)}
 /* phones and short screens */
@@ -188,8 +200,12 @@ button.s-qr{position:relative;border:1px solid var(--sline);box-shadow:none;padd
   .stage .s-bar .btn.primary{min-height:44px;font-size:17px;min-width:170px}
   #sNext{padding-top:3px;padding-bottom:3px}#sNext .nsub{font-size:11px;margin-top:1px}   /* the second line fits in 44px */
   .stage .s-bar .btn.iconbtn{width:44px;height:44px;min-height:44px}
-  .s-tabs .eye{width:32px;height:32px}
-  .s-seg button,.s-seg button + button{min-height:28px;padding:4px 8px}
+  /* 36px is the most this row can take: at 38 the 75-ball board on a 320px-tall page stops being a near tie
+     and flips from two halves to one long row (board_fit). The track gives up its top and bottom padding
+     so the tabs themselves are the full 36. */
+  .s-tabs .eye{width:36px;height:36px}
+  .s-seg{padding:0 3px}
+  .s-seg button,.s-seg button + button{min-height:36px;padding:4px 8px}
 }
 @media (orientation:landscape){.stage .s-side{margin:2vh 3vw 2vh 0;padding:16px}}
 @media (orientation:landscape) and (max-height:340px){   /* tiny sideways phones: Win With gives way, and with Restore showing a smaller QR makes room */

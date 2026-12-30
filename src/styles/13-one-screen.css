@@ -10,6 +10,7 @@
 .s-seg{flex:1 1 auto;display:flex}
 .s-seg button,.s-seg button + button{flex:1 1 0;padding:6px 10px;text-overflow:clip}
 @media (max-width:420px),(max-height:520px){.s-seg button,.s-seg button + button{padding:4px 6px;font-size:13px}}
+@media (max-width:340px){.s-seg button,.s-seg button + button{padding:4px 2px;font-size:12px}}   /* "Winners" fits on a 320px phone */
 /* Controls: Call Settings and Game Settings fold up with the arrow on the right */
 .s-drawer h3{margin:0}
 .s-drawer h3 .tog{width:100%;min-height:44px;flex-direction:row-reverse;justify-content:space-between;font-size:16px;font-weight:700;color:var(--ink)}
@@ -93,8 +94,7 @@
 .s-mb.named .t svg{width:auto!important;height:58%!important;max-width:70%}
 .s-mb.named.nolabels .t svg{height:80%!important;max-width:86%}
 .s-mb.named .t .nm{position:relative;z-index:1;font-size:12px;font-weight:500;line-height:1.1;text-align:center;color:var(--sink)}
-.s-mb.named .t:not(.on) svg{opacity:1;filter:none}
-.s-mb.named .t.last{box-shadow:inset 0 0 0 2px var(--c)}
+.s-mb.named .t.last{box-shadow:inset 0 0 0 4px var(--ring-last)}   /* the latest call: a thicker ring than the other called squares */
 .s-mb.named .t:focus-visible{outline:none;box-shadow:0 0 0 3px var(--white),0 0 0 5px var(--blue-41)}
 @media (hover:hover){.s-mb.named .t:hover{border-color:var(--c)}}
 .s-mb .t[data-name]{cursor:pointer}
