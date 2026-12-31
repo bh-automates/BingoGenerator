@@ -130,10 +130,10 @@ def qr_check():
         import cv2, numpy as np
     except ImportError:
         return None
-    texts = ["hi", "https://bh-automates.github.io/BingoGenerator/?play=christmas%2F2026-11-27-christ-centered-30-cards&win=line,corners,x",
+    texts = ["hi", "https://bh-automates.github.io/BingoGenerator/", "https://bh-automates.github.io/BingoGenerator/?play=christmas%2F2026-11-27-christ-centered-30-cards&win=line,corners,x",
              "Ünïcödé ✓ bingo", "x" * 300]
     # every text with the automatic mask, plus one text with each of the 8 masks forced
-    cases = [(t, None) for t in texts] + [(texts[1], k) for k in range(8)]
+    cases = [(t, None) for t in texts] + [(texts[2], k) for k in range(8)]
     js = ("const QR=require(%s);process.stdout.write(JSON.stringify(%s.map(([t,k])=>QR.matrix(t,k===null?undefined:k).map(r=>r.map(b=>b?1:0)))))"
           % (json.dumps(os.path.join(ROOT, "engine", "qr.js")), json.dumps(cases)))
     mats = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)

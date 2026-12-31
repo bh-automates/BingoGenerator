@@ -887,6 +887,14 @@ the only outside file is the Google Fonts link (it falls back to system fonts).
   button points at its own Pages site (the page's own text and QR codes still name this repo). In a
   downloaded copy (`file:`) it opens the `tour.html` beside it: `tour.html` from the library page,
   `../../../../tour.html` from a set's `caller.html`. `tour_link` checks it.
+- **Share This Bingo:** under How It Works, a small QR code (`#appQr`) with **Show Big**, **Copy
+  Link** and **Share** (`#appBig`, `#appCopy`, `#appShare`; Share only where the browser has
+  `navigator.share`). The link is `appLink()` (`src/6-pages/game-setup-about.js`): the online
+  caller's front page, `tourHref(repo, 'https:', true)` without `tour.html`, the same from a
+  downloaded copy or a set's own `caller.html`, so whoever scans it gets every game. It is for
+  another host, not for players (they use Player Cards). Show Big reuses the player QR pop-up:
+  `showQrBig(true, 'app')` swaps the code and the three lines of words (`#qrBigT`, `#qrBigP`,
+  `#qrBigSub`); **R** still opens the player code. `tour_link` checks it, and `qr` decodes the link.
 - **Offline:** the tour is NOT in the worker's install list, because every guest phone that scans
   the player QR code installs the worker. The worker saves the page and its pictures the first time
   the tour is opened (pages network-first, pictures cache-first), and `tour_bytes()` folds them into
