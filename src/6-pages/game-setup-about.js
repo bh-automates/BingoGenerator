@@ -9,7 +9,12 @@
   $('skillZip').href = repo + '/raw/main/skill/picture-bingo-generator.zip';
   $('repoZip').href = repo;
   $('tourLink').href = tourHref(repo, location.protocol, !!DATA.library);
+  $('appQr').innerHTML = QR.svg(appLink());
+  $('appShare').hidden = !navigator.share;
 }
+// Share This Bingo: the online caller's own address (the library page on GitHub Pages, every game
+// in it), the same from any copy of the page, so whoever scans it gets the bingo for themselves.
+function appLink() { return tourHref((DATA.source || {}).repo, 'https:', true).replace(/tour\.html$/, ''); }
 // How It Works (tour.html) sits beside the online caller on GitHub Pages: github.com/OWNER/REPO ->
 // OWNER.github.io/REPO/tour.html (a user-site repo, OWNER.github.io, is served at its root). A
 // downloaded copy opens the tour.html beside it instead, so it works offline: the library page is at

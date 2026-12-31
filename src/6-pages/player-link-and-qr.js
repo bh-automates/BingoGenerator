@@ -22,11 +22,14 @@ function renderPlayerQr() {
   if (!builtIn) $('plNote').textContent = 'Player links only work for sets built into this page, not ones opened from a file.';
   else if (!link) $('plNote').textContent = 'Player links need the online caller (GitHub Pages).';
 }
-function showQrBig(open) {
+function showQrBig(open, what) {
   $('qrBig').hidden = !open; if (!open) return;
-  $('qrBigCode').innerHTML = QR.svg(playerLink());
-  $('qrBigT').textContent = G.title + ' ' + G.subtitle;
-  $('qrBigSub').textContent = 'Cards 1–' + G.cards.length + ' · use your printed card number, or pick one at random';
+  const app = what === 'app';
+  $('qrBigCode').innerHTML = QR.svg(app ? appLink() : playerLink());
+  $('qrBigT').textContent = app ? 'Picture Bingo' : G.title + ' ' + G.subtitle;
+  $('qrBigP').textContent = app ? 'Scan to get this bingo for your own party' : 'Scan to get a bingo card on your phone';
+  $('qrBigSub').textContent = app ? 'Every game and its printable cards · free'
+    : 'Cards 1–' + G.cards.length + ' · use your printed card number, or pick one at random';
   $('qrBigX').focus();
 }
 $('plBig').onclick = () => showQrBig(true);

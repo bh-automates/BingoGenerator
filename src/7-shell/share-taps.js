@@ -16,5 +16,12 @@ $('gameLink').onclick = async () => {
   await copyText(gameLink());
   const b = $('gameLink'); b.innerHTML = ic('check') + '<span>Copied</span>'; setTimeout(() => { b.innerHTML = ic('copy') + '<span>Copy Link to This Game</span>'; }, 1800);
 };
+$('appBig').onclick = $('appQr').onclick = () => showQrBig(true, 'app');
+$('appQr').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showQrBig(true, 'app'); } };
+$('appCopy').onclick = async () => {
+  await copyText(appLink());
+  $('appCopy').innerHTML = ic('check') + 'Copied'; setTimeout(() => { $('appCopy').innerHTML = ic('copy') + 'Copy Link'; }, 1800);
+};
+$('appShare').onclick = () => { try { navigator.share({title: 'Picture Bingo', text: 'Picture bingo for your own party', url: appLink()}).catch(() => {}); } catch (e) {} };
 $('plShare').onclick = () => { try { navigator.share({title: G.title + ' ' + G.subtitle, text: 'Join the bingo game', url: playerLink()}).catch(() => {}); } catch (e) {} };
 

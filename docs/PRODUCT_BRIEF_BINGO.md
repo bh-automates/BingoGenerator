@@ -96,8 +96,9 @@ Three panels side by side (stacked on phones), and a Done button:
     detail, a link to the set's folder, and a printing note.
 - **Make Your Own Set:** two folds, "Easiest: Ask Claude" and "On Your Own Computer", with numbered
   steps and the terminal command in its own block.
-- **About These Games:** where the games come from, Load Another Set (Open Game File…), and Tips as
-  a short list.
+- **About These Games:** where the games come from, How It Works (the tour), Share This Bingo (a QR
+  code to the online caller for someone who wants the bingo for their own party, with Show Big and
+  Copy Link, and Share on phones), Load Another Set (Open Game File…), and Tips as a short list.
 
 ### Pop-ups
 
